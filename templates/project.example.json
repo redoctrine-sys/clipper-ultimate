@@ -159,7 +159,8 @@
     "wrap": 28,
     "line_spacing": 8,
     "text_align": "center",
-    "_catatan": "Nilai = terukur dari build asli GR-2 (46 px, border 3, box black@0.45, boxborderw 20, y=h-280, DejaVuSans-Bold). GR-1: size 64 (kartu tertentu 56 lewat override size di cards.json), boxborderw 22. Override per kartu: size, y, lines, boxborderw. text_align butuh ffmpeg >= 6 [T VM]; 'none' bila tak ada. accent default #FFD60A (F6, caption ASS K3: kata kunci di cards.json `keywords` diwarnai aksen)."
+    "_catatan": "Nilai = terukur dari build asli GR-2 (46 px, border 3, box black@0.45, boxborderw 20, y=h-280, DejaVuSans-Bold). GR-1: size 64 (kartu tertentu 56 lewat override size di cards.json), boxborderw 22. Override per kartu: size, y, lines, boxborderw. text_align butuh ffmpeg >= 6 [T VM]; 'none' bila tak ada. accent default #FFD60A (F6, caption ASS K3: kata kunci di cards.json `keywords` diwarnai aksen).",
+    "_catatan_font": "Jalur font = contoh Linux. Windows: C:/Windows/Fonts/arialbd.ttf; macOS: /System/Library/Fonts/Supplemental/Arial Bold.ttf; atau env CAPTION_FONT (references/lingkungan-dan-routing.md §9)."
   },
   "encode": {
     "preset": "veryfast",
@@ -187,5 +188,21 @@
       "to": 24.37,
       "reason": "poster CTA gelap berisi teks (YMAX tinggi) — contoh. Hanya berlaku untuk 'gelap-berkonten'; hitam MURNI tetap FAIL walau dideklarasikan"
     }
-  ]
+  ],
+  "vo": {
+    "_catatan": "v0.9.0: perintah TTS dapat diatur (scripts/tts_batch.py). Urutan: argumen CLI > env CLIPPER_TTS_CMD(_JSON) > vo.tts_cmd ini > default Helio (hanya bila /opt/hatch/bin/tts ada). Penampung: {text} {text_file} {out} {lang} {voice} {unit}. Windows: pakai daftar JSON. render.py MENGABAIKAN kunci ini. Suara non-Helio: aturan override lock #45 (production.json blok vo).",
+    "tts_cmd": [
+      "<jalur-ke-program-tts>",
+      "--lang",
+      "{lang}",
+      "--out",
+      "{out}",
+      "--text-file",
+      "{text_file}"
+    ],
+    "tts_stdin": false,
+    "lang": "id",
+    "voice": ""
+  },
+  "_catatan_k9": "K9 (YouTube 16:9): project.json dirakit `k9_tools.py project` (size [1920,1080], still_fast:true, chunk_segments:8, focus {from,to} = pan Ken Burns, tanpa cards) — references/K9-edutainment.md §11."
 }

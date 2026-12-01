@@ -1,6 +1,6 @@
 # K1 — Klip trailer film
 
-Tanda: **[D]** terverifikasi · **[T]** butuh tes · **[A]** asumsi. Status resep: **disusun dari produksi nyata GR-2 (4 iterasi); render ulang GR-2 LULUS golden ronde 3 (24,40 dtk, ΔI 0,01, ΔTP 0,17, CTA frame 645, QC 0 FAIL); timing kartu dialog = JALUR MANUAL (otomatis `island`/`words` GAGAL pada dialog di atas musik, ronde 3). Belum dibuktikan dengan trailer BARU (F2).**
+Tanda: **[D]** terverifikasi · **[T]** butuh tes · **[A]** asumsi. Status resep: **disusun dari produksi nyata GR-2 (4 iterasi); render ulang GR-2 LULUS golden ronde 3 (24,40 dtk, ΔI 0,01, ΔTP 0,17, CTA frame 645, QC 0 FAIL); timing kartu dialog = JALUR MANUAL (otomatis `island`/`words` GAGAL pada dialog di atas musik, ronde 3). (Pembaruan v0.9.0: kalimat lama "belum dibuktikan dengan trailer BARU (F2)" basi — F2 dan F7 sudah membuktikan K1 pada materi baru; lihat blok STATUS SKILL.md.)**
 **Orientasi: landscape belum divalidasi [T]** — resep ini portrait 9:16; jalur landscape tervalidasi n=1 hanya untuk K2 materi statis dari sumber landscape (F11, v0.8.0; lihat `K2-statis.md`).
 
 

@@ -3,7 +3,11 @@
   A = VM tanpa GPU (jalur utama)   B = PC user dengan GPU (opsional, langkahnya dijalankan USER secara manual)
 Pakai:  python3 env_check.py --env A|B [--out DIR] [--bench] [--sample audio.wav --model ggml-small.bin] [--venv PATH_VENV]
         --venv: jalankan ulang skrip ini DI DALAM venv (pip sistem ditolak PEP 668; modul seperti cv2 hanya terlihat dari venv). Env var CLIPPER_VENV setara.
-Keluaran: env_report.<A|B>.json + ringkasan. Tidak menyimpan hostname/username; path rumah diganti '~'."""
+Keluaran: env_report.<A|B>.json + ringkasan. Tidak menyimpan hostname/username; path rumah diganti '~'.
+KODE KELUAR (v0.9.0; dulu selalu 0 walau core GAGAL): 0 = semua core siap · 1 = inti render hilang (ffmpeg/libx264/aac/filter wajib) ·
+3 = inti render ada tetapi core lain GAGAL (whisper-cli, model ggml, cv2, font kartu, Haar; Haar GAGAL di cv2 5.x itu NORMAL, lock #31).
+`--no-fail` = selalu 0 (perilaku lama). Jalur K9 (YouTube naratif) hanya butuh inti render + font; whisper dan Haar tidak wajib.
+`--out` dibuat otomatis bila belum ada."""
 import argparse, glob, importlib, importlib.util, json, os, platform, re, shutil, subprocess, sys, tempfile, time
 
 HOME = os.path.expanduser("~")
@@ -136,6 +140,7 @@ if __name__ == "__main__":
     ap.add_argument("--env", required=True, choices=["A", "B"]); ap.add_argument("--out", default=".")
     ap.add_argument("--bench", action="store_true"); ap.add_argument("--sample"); ap.add_argument("--model")
     ap.add_argument("--venv", default=os.environ.get("CLIPPER_VENV"))
+    ap.add_argument("--no-fail", action="store_true", help="selalu keluar 0 (perilaku lama)")
     a = ap.parse_args()
     if a.venv:
         vpy = os.path.join(os.path.expanduser(a.venv), "Scripts" if os.name == "nt" else "bin", "python.exe" if os.name == "nt" else "python")
@@ -157,6 +162,7 @@ if __name__ == "__main__":
     rep["core_siap"] = core; rep["core_siap_semua"] = all(core.values())
     gpu_found = bool(g["nvidia_smi"] and isinstance(g["nvidia_smi"], list)) or bool(isinstance(g["torch"], dict) and g["torch"].get("cuda"))
     rep["keputusan_tool_gpu_boleh"] = bool(a.env == "B" and gpu_found)  # [T] baru valid bila user menyetujui hasil env_report.B
+    os.makedirs(a.out, exist_ok=True)   # v0.9.0: dulu crash FileNotFoundError bila direktori --out belum ada (celah ai)
     path = os.path.join(a.out, f"env_report.{a.env}.json")
     json.dump(rep, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"[env {a.env}] CPU={rep['cpu_logis']} RAM={rep['ram_gb']}GB GPU={g['nvidia_smi'] or 'tidak terdeteksi'} ffmpeg={'ya' if ff.get('ada') else 'TIDAK'}")
@@ -168,3 +174,7 @@ if __name__ == "__main__":
     print("  drawtext text_align:", ff.get("drawtext_text_align"), "(False -> set style.text_align:'none')")
     print("  libass di ffmpeg:", ff.get("libass"), "| Python>=3.12 (syarat PyAV):", tl["av_butuh_python_3_12_plus"]["ok"])
     print("laporan ->", path)
+    inti = ("ffmpeg+libx264+aac", "filter drawtext/loudnorm/sidechaincompress/silencedetect/blackdetect")
+    if not a.no_fail:
+        if not all(core[k] for k in inti): print("KELUAR 1: inti render (ffmpeg/filter) hilang"); sys.exit(1)
+        if not rep["core_siap_semua"]: print("KELUAR 3: core lain GAGAL (lihat daftar di atas; Haar GAGAL di cv2 5.x = normal)"); sys.exit(3)

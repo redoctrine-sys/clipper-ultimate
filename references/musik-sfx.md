@@ -1,5 +1,7 @@
 # Musik Latar + Sound FX — DRAF resep clipper-ultimate
 
+> **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
+
 **Status: TIER 1–2 DILIPAT ke SKILL.md 23 Nov 2026** (lock #38–#44; dilipat saat v0.5.0-F6, kini v0.6.0). Ditulis 23 Nov 2026 dari riset sumber gratis/bebas hak cipta (laporan: `f2-run/LAPORAN_MUSIK_SFX.md`). Tier 3 (TikTok CML) + resep SFX sintetis + pustaka lokal Sonniss **DITUNDA** (lihat §10).
 **Tanda:** **[D]** terverifikasi · **[T]** butuh tes/keputusan · **[A]** asumsi.
 **Aturan yang menang bila bertentangan:** lock loudness skill (−18 LUFS / TP −3,5) mengalahkan angka dari skill lain (−14 di `video-sound`, −16 di skill open source). Lisensi dibaca per aset pada hari unduh — lisensi bisa berubah.

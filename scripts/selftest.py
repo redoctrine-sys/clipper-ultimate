@@ -5,7 +5,7 @@ Kasus NEGATIF (cacat sengaja) HARUS tetap FAIL; kasus positif/pengecualian harus
 Ambang tidak boleh dilonggarkan supaya final tertentu lolos: pelonggaran harus lewat alasan teknis + kasus negatif yang tetap FAIL."""
 import argparse, json, os, shutil, subprocess, sys, tempfile, types
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import qc_all, pause_anchor, brief_audit, sub_voice_check
+import qc_all, pause_anchor, brief_audit, sub_voice_check, _testkit
 
 def sh(cmd):
     p = subprocess.run(cmd, capture_output=True, text=True)
@@ -42,7 +42,10 @@ def card(i, s, e, text="dua kata", kind="caption"): return {"id": i, "kind": kin
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--keep", action="store_true"); ap.add_argument("--render", action="store_true"); a = ap.parse_args()
-    w = tempfile.mkdtemp(prefix="clipper_selftest_"); res = []
+    w = tempfile.mkdtemp(prefix="clipper_selftest_"); res = []; skipped = []
+    FONT = _testkit.find_font()
+    if not FONT: print("PERINGATAN: font tebal tidak ditemukan (set CAPTION_FONT) — uji yang butuh font dilewati dan DILAPORKAN sebagai LEWAT, bukan lulus.")
+    def skip(name, why): skipped.append(name); print(f"LEWAT {name}: {why}")
     def expect(name, got, want):
         ok = got == want; res.append(ok); print(("OK    " if ok else "SALAH ") + f"{name}: hasil={got} diharapkan={want}")
     try:
@@ -104,7 +107,7 @@ def main():
         expect("NEGATIF judul 1,2s", L([card(1, 0.0, 1.2, "Judul Film", "title")]), "FAIL")
         expect("NEGATIF melewati akhir video", L([card(1, 9.0, 11.5)], d=10.0), "FAIL")
         # --- lint kartu: lebar baris (F8.2-b, F7-20) + celah min 0,04 (F8.2-c, an)
-        STYLE_V1 = {"font": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "size": 46, "title_size": 54, "wrap": 28, "boxborderw": 20, "y": "h-280"}
+        STYLE_V1 = {"font": FONT, "size": 46, "title_size": 54, "wrap": 28, "boxborderw": 20, "y": "h-280"}
         LB = lambda cs, style=None, d=40.8: qc_all.check_cards(cs, [], d, style=style)["status"]
         LD = lambda cs, style=None, d=40.8: qc_all.check_cards(cs, [], d, style=style)["detail"]
         title_v1 = {"id": 25, "kind": "title", "text": "SUDAH TAYANG AWAL MULA HAMKA 19 November 2026 di Bioskop", "start": 39.3, "end": 40.8}
@@ -309,15 +312,9 @@ def main():
         expect("F7-12 svc: laporan lapis B memuat catatan 'WARN bukan perintah geser'", "bukan perintah geser" in str(_sj.get("B_timing_alignment", {}).get("catatan", "")), True)
         # --- F11: jalur landscape — 16 kasus dari test_qc_landscape.py (F11.2), dilipat ke selftest atas S2 Opus FINAL F11
         _wls = os.path.join(w, "f11ls"); os.makedirs(_wls, exist_ok=True)
-        _FONT_LS = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+        _FONT_LS = FONT or ""
         _SCHEMA_LS = os.path.join(HERE, "..", "templates", "brief.schema.json")
-        _F7_LS = os.path.join(HERE, "..", "..", "f2-run", "f7_k2_hamka")
-        def _mkvid_ls(path, size, dur=3):
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error",
-                            "-f", "lavfi", "-i", f"testsrc2=s={size}:r=30:d={dur}",
-                            "-f", "lavfi", "-i", f"sine=f=440:r=48000:d={dur}",
-                            "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-r", "30",
-                            "-c:a", "aac", "-b:a", "128k", "-shortest", path], check=True)
+        def _mkvid_ls(path, size, dur=3): _testkit.make_av(path, size, dur)
         def _runqc_ls(video, extra, out):
             subprocess.run([sys.executable, os.path.join(HERE, "qc_all.py"), "--video", video, "--out", out] + extra,
                            capture_output=True, text=True)
@@ -327,6 +324,7 @@ def main():
         _v_720 = os.path.join(_wls, "p720.mp4"); _mkvid_ls(_v_720, "1280x720")
         _style_ls = {"font": _FONT_LS, "size": 46, "title_size": 54, "wrap": 28, "boxborderw": 20, "y": "h-280"}
         _pj_ls = os.path.join(_wls, "pj_ls.json"); json.dump({"size": [1920, 1080], "style": _style_ls}, open(_pj_ls, "w"))
+        _pj_pt = os.path.join(_wls, "pj_pt.json"); json.dump({"size": [1080, 1920], "style": _style_ls}, open(_pj_pt, "w"))
         _pj_bad = os.path.join(_wls, "pj_bad.json"); json.dump({"size": [1280, 720], "style": _style_ls}, open(_pj_bad, "w"))
         _br_ls = os.path.join(_wls, "br_ls.json"); json.dump({"orientasi": "landscape", "duration": {"min_s": 1, "max_s": 120}}, open(_br_ls, "w"))
         _br_no = os.path.join(_wls, "br_no.json"); json.dump({"duration": {"min_s": 1, "max_s": 120}}, open(_br_no, "w"))
@@ -343,44 +341,53 @@ def main():
         _c = _runqc_ls(_v_ls, ["--project", _pj_ls, "--brief", _br_no], os.path.join(_wls, "q5.json"))
         expect("F11-LS T5 format brief tanpa orientasi vs landscape", _c["format"]["status"], "FAIL")
         expect("F11-LS T5 detail menyebut orientasi", "orientasi" in _c["format"]["detail"], True)
-        _c = _runqc_ls(os.path.join(_F7_LS, "v6", "final.mp4"),
-                       ["--project", os.path.join(_F7_LS, "project-v6.json"), "--brief", os.path.join(_F7_LS, "brief.json")],
-                       os.path.join(_wls, "q6.json"))
-        expect("F11-LS T6 regresi format v6 vertikal", _c["format"]["status"], "PASS")
-        _w1095, _meth = qc_all.line_width("SUDAH TAYANG AWAL MULA HAMKA", 54, _FONT_LS)
-        expect("F11-LS T7 precondition baris uji = 1095 px (PIL)", (round(_w1095), _meth), (1095, "PIL"))
-        _cf = os.path.join(_wls, "cards_ok.json"); json.dump({"cards": [{"id": 19, "kind": "title", "text": "SUDAH TAYANG AWAL MULA HAMKA",
-                            "start": 0.5, "end": 2.0, "lines": ["SUDAH TAYANG AWAL MULA HAMKA"]}]}, open(_cf, "w"))
-        _c = _runqc_ls(_v_ls, ["--project", _pj_ls, "--cards", _cf], os.path.join(_wls, "q7a.json"))
-        expect("F11-LS T7a kartu_lint baris 1095px di W=1920", _c["kartu_lint"]["status"], "PASS")
-        _long_line = "X" * 60 + " kata"
-        _wl_ls, _ = qc_all.line_width(_long_line, 64, _FONT_LS)
-        expect("F11-LS T7 precondition baris panjang > 1920 px", _wl_ls > 1920, True)
-        _cf2 = os.path.join(_wls, "cards_bad.json"); json.dump({"cards": [{"id": 1, "kind": "caption", "text": _long_line, "size": 64,
-                            "start": 0.5, "end": 2.0, "lines": [_long_line]}]}, open(_cf2, "w"))
-        _c = _runqc_ls(_v_ls, ["--project", _pj_ls, "--cards", _cf2], os.path.join(_wls, "q7b.json"))
-        expect("F11-LS T7b kartu_lint baris >1920px", _c["kartu_lint"]["status"], "FAIL")
-        import jsonschema as _js_ls
-        _schema_ls = json.load(open(_SCHEMA_LS))
-        _old_brief_ls = json.load(open(os.path.join(_F7_LS, "brief.json")))
-        _old_brief_ls["footage"] = dict(_old_brief_ls["footage"])
-        _old_brief_ls["footage"]["allowed_sources"] = [_old_brief_ls["footage"]["allowed_sources"]]  # perbaikan pra-ada tak terkait orientasi (tercatat F11)
-        def _valid_ls(doc):
-            try:
-                _js_ls.validate(doc, _schema_ls); return True
-            except Exception:
-                return False
-        expect("F11-LS S1 brief lama (tanpa orientasi) tetap valid", _valid_ls(_old_brief_ls), True)
-        _ls_brief = dict(_old_brief_ls); _ls_brief["orientasi"] = "landscape"
-        expect("F11-LS S2 brief orientasi=landscape valid", _valid_ls(_ls_brief), True)
-        _bad_brief = dict(_old_brief_ls); _bad_brief["orientasi"] = "diagonal"
-        expect("F11-LS S3 brief orientasi=diagonal TIDAK valid", _valid_ls(_bad_brief), False)
+        # T6 (v0.9.0): regresi format vertikal pada fixture SINTETIS (dulu: final.mp4 produksi di ../../f2-run, tidak ada di repo)
+        _br_pt = os.path.join(_wls, "br_pt.json"); json.dump(_testkit.mini_brief("portrait"), open(_br_pt, "w"))
+        _c = _runqc_ls(_v_pt, ["--project", _pj_pt, "--brief", _br_pt], os.path.join(_wls, "q6.json"))
+        expect("F11-LS T6 regresi format vertikal (fixture sintetis)", _c["format"]["status"], "PASS")
+        if FONT:
+            _w1095, _meth = qc_all.line_width("SUDAH TAYANG AWAL MULA HAMKA", 54, _FONT_LS)
+            expect("F11-LS T7 precondition baris uji: 600 < lebar < 1900 px (diukur font aktif)", (600 < _w1095 < 1900), True)
+            _cf = os.path.join(_wls, "cards_ok.json"); json.dump({"cards": [{"id": 19, "kind": "title", "text": "SUDAH TAYANG AWAL MULA HAMKA",
+                                "start": 0.5, "end": 2.0, "lines": ["SUDAH TAYANG AWAL MULA HAMKA"]}]}, open(_cf, "w"))
+            _c = _runqc_ls(_v_ls, ["--project", _pj_ls, "--cards", _cf], os.path.join(_wls, "q7a.json"))
+            expect("F11-LS T7a kartu_lint baris ~1000px di W=1920", _c["kartu_lint"]["status"], "PASS")
+            _long_line = "X" * 60 + " kata"
+            _wl_ls, _ = qc_all.line_width(_long_line, 64, _FONT_LS)
+            expect("F11-LS T7 precondition baris panjang > 1920 px", _wl_ls > 1920, True)
+            _cf2 = os.path.join(_wls, "cards_bad.json"); json.dump({"cards": [{"id": 1, "kind": "caption", "text": _long_line, "size": 64,
+                                "start": 0.5, "end": 2.0, "lines": [_long_line]}]}, open(_cf2, "w"))
+            _c = _runqc_ls(_v_ls, ["--project", _pj_ls, "--cards", _cf2], os.path.join(_wls, "q7b.json"))
+            expect("F11-LS T7b kartu_lint baris >1920px", _c["kartu_lint"]["status"], "FAIL")
+        else:
+            skip("F11-LS T7/T7a/T7b (lebar baris kartu)", "font tidak ditemukan")
+        try:
+            import jsonschema as _js_ls
+        except ImportError:
+            _js_ls = None
+        if _js_ls is None:
+            skip("F11-LS S1-S3 (skema brief)", "paket jsonschema tidak terpasang (pip install -r requirements.txt)")
+        else:
+            _schema_ls = json.load(open(_SCHEMA_LS))
+            def _valid_ls(doc):
+                try:
+                    _js_ls.validate(doc, _schema_ls); return True
+                except Exception:
+                    return False
+            _old_brief_ls = _testkit.mini_brief()
+            expect("F11-LS S1 brief lama (tanpa orientasi) tetap valid", _valid_ls(_old_brief_ls), True)
+            expect("F11-LS S2 brief orientasi=landscape valid", _valid_ls(_testkit.mini_brief("landscape")), True)
+            _bad_brief = _testkit.mini_brief(); _bad_brief["orientasi"] = "diagonal"
+            expect("F11-LS S3 brief orientasi=diagonal TIDAK valid", _valid_ls(_bad_brief), False)
+        # --- K9 (v0.9.0): adaptor naskah script-forge, ledger/coverage/SRT/chapter, builder project, qc --target-lufs (test_k9.py)
+        import test_k9; test_k9.run(w, expect, render=False)
         # --- (opsional) render
         if a.render:
+            test_k9.run_render(os.path.join(w, "k9"), expect)
             import selftest_render; selftest_render.run(w, cal, expect); selftest_render.run_audio_regression(w, expect); selftest_render.run_color_preflight(w, expect); selftest_render.run_still_xfade_range(w, expect); selftest_render.run_still_mode_preflight(w, expect); selftest_render.run_ass_keywords(w, expect); selftest_render.run_ass_escape(w, expect)
     finally:
         if a.keep: print("berkas uji:", w)
         else: shutil.rmtree(w, ignore_errors=True)
-    bad = res.count(False); print(f"\n{len(res)-bad}/{len(res)} sesuai" + ("" if not bad else f" — {bad} TIDAK SESUAI")); sys.exit(1 if bad else 0)
+    bad = res.count(False); print(f"\n{len(res)-bad}/{len(res)} sesuai" + ("" if not bad else f" — {bad} TIDAK SESUAI") + (f" · {len(skipped)} kelompok LEWAT (bukan lulus): " + "; ".join(skipped) if skipped else "")); sys.exit(1 if bad else 0)
 
 if __name__ == "__main__": main()

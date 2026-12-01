@@ -49,7 +49,11 @@ backslash TIDAK digandakan — build libass VM merender `\\` sebagai dua backsla
 koma TIDAK diescape (legal sebagai medan terakhir Dialogue); baris baru -> \\N. Keyword dicocokkan per kata
 utuh (case-insensitive, tanda baca tepi diabaikan); keyword yang tak ditemukan di teks hanya diperingatkan
 di stderr, kartu tetap dirender satu warna.
-Lihat templates/project.example.json."""
+v0.9.0 (K9, YouTube 16:9 naratif): (1) still: `focus` boleh {"from":[x,y],"to":[x,y]} = pan linear (Ken Burns); butuh zoom > 1.
+(3) kunci proyek `chunk_segments: N` (opt-in): render video per kelompok N segmen + concat stream-copy; wajib untuk video panjang (satu graf besar dibunuh OOM ~52 dtk pada 70+ segmen); batas kelompok = potong keras; tanpa kartu burned-in.
+(2) kunci proyek `still_fast: true` (opt-in; default tidak berubah) = skala 2x sekali + loop (bukan per-frame), keluaran frame identik jalur lama (diuji di test_k9.py: PSNR antar-render ≥ 50 dB, jumlah frame sama).
+Tidak ada perubahan perilaku untuk project lama. BATAS YANG DIKETAHUI: satu perintah ffmpeg dengan semua segmen sebagai masukan — video >~10 menit / >~80 segmen BELUM diukur [T]
+(lihat references/K9-edutainment.md §11). Lihat templates/project.example.json."""
 import argparse, json, os, re, shlex, subprocess, sys
 
 def q(p): return "'" + str(p).replace("\\", "/").replace(":", "\\:") + "'"
@@ -67,6 +71,12 @@ def preflight(cfg):
     for k, s in enumerate(cfg["segments"]):
         if s.get("type") == "still" and s.get("mode") not in (None, "cover"):
             miss.append("still hanya mendukung cover; pre-buat PNG 1080×1920 untuk fit/blurpad")
+        if s.get("type") == "still" and pan_focus(s.get("focus")):   # v0.9.0: Ken Burns pan
+            fo = s["focus"]; zz = s.get("zoom", [1, 1])
+            try: ok = all(0 <= v <= 1 for v in list(fo["from"]) + list(fo["to"])) and len(fo["from"]) == len(fo["to"]) == 2
+            except Exception: ok = False
+            if not ok: miss.append(f"segmen {k}: focus {{from,to}} harus dua pasang [x,y] bernilai 0..1")
+            if zz[0] == zz[1] == 1: miss.append(f"segmen {k}: pan (focus bergerak) butuh zoom > 1 (mis. [1.15,1.15]); zoom 1 tidak punya ruang geser")
         if s.get("type") != "color": need(s.get("src"), f"segmen {k} src")
         elif not s.get("color"): miss.append(f"segmen {k}: type=color butuh kunci 'color'")
     for n, it in enumerate((cfg.get("audio") or {}).get("items") or []): need(it.get("src"), f"audio item {n} src")
@@ -74,6 +84,7 @@ def preflight(cfg):
     if isinstance(c, str): need(c, "cards")
     try: cards = load_cards(cfg) if (not isinstance(c, str) or os.path.exists(c)) else []
     except Exception as e: miss.append(f"cards tidak terbaca: {e}"); cards = []
+    if cards and cfg.get("chunk_segments"): miss.append("chunk_segments tidak mendukung kartu burned-in (cards) [T]; pakai SRT terpisah atau hapus chunk_segments")
     if cards:
         font = (cfg.get("style") or {}).get("font") or os.environ.get("CAPTION_FONT")
         if not font: miss.append("font kartu belum diset (style.font atau env CAPTION_FONT)")
@@ -120,13 +131,29 @@ def mode_chain(s, W, H, D):
                 f"[b]scale={W}:-2[f];[g][f]overlay=(W-w)/2:(H-h)/2,setsar=1")
     sys.exit(f"mode segmen tidak dikenal: {mode}")
 
-def vchain(i, s, tl, W, H, fps):
+def pan_focus(f):
+    """True bila `focus` bergerak ({"from":[x,y],"to":[x,y]}) — Ken Burns pan (v0.9.0)."""
+    return isinstance(f, dict)
+
+def focus_exprs(f, N):
+    """focus -> (ekspresi_x, ekspresi_y) untuk zoompan. Tetap [fx,fy] (lama) ATAU {"from":[fx,fy],"to":[fx,fy]} = pan linear
+    sepanjang segmen (v0.9.0). Nilai 0..1 (0 = tepi kiri/atas jendela, 1 = kanan/bawah). Tetap -> string angka seperti sebelumnya
+    (perintah --print jalur lama tidak berubah kecuali tanda kurung tambahan di x/y)."""
+    if isinstance(f, dict):
+        (a0, b0), (a1, b1) = f["from"], f["to"]; k = max(N - 1, 1)
+        return f"({a0}+({a1}-{a0})*on/{k})", f"({b0}+({b1}-{b0})*on/{k})"
+    return str(f[0]), str(f[1])
+
+def vchain(i, s, tl, W, H, fps, fast=False):
     N, D = tl["N"], tl["N"] / fps; end = f"format=yuv420p,tpad=stop_mode=clone:stop_duration=1,trim=end_frame={N},setpts=PTS-STARTPTS,settb=1/{fps}"
     t = s["type"]
     if t == "color": return f"[{i}:v]fps={fps},setsar=1,{end}[v{i}]"
     if t == "still":
-        z0, z1 = s.get("zoom", [1, 1]); fx, fy = s.get("focus", [0.5, 0.5])
-        if z0 == z1 == 1: body = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={fps}"
+        z0, z1 = s.get("zoom", [1, 1]); fx, fy = focus_exprs(s.get("focus", [0.5, 0.5]), N)
+        if z0 == z1 == 1 and not pan_focus(s.get("focus")): body = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={fps}"
+        elif fast:   # v0.9.0 (K9, opt-in `still_fast`): skala+crop 2x HANYA SEKALI (satu frame), lalu loop N salinan -> zoompan d=1 (semantik lama).
+            body = (f"trim=end_frame=1,scale={2*W}:{2*H}:force_original_aspect_ratio=increase,crop={2*W}:{2*H},loop=loop={N}:size=1:start=0,"
+                    f"zoompan=z='{z0}+({z1}-{z0})*on/{max(N-1,1)}':x='(iw-iw/zoom)*{fx}':y='(ih-ih/zoom)*{fy}':d=1:s={W}x{H}:fps={fps},setsar=1")
         else:
             body = (f"scale={2*W}:{2*H}:force_original_aspect_ratio=increase,crop={2*W}:{2*H},"
                     f"zoompan=z='{z0}+({z1}-{z0})*on/{max(N-1,1)}':x='(iw-iw/zoom)*{fx}':y='(ih-ih/zoom)*{fy}':d=1:s={W}x{H}:fps={fps},setsar=1")
@@ -140,6 +167,24 @@ def vchain(i, s, tl, W, H, fps):
         return (f"[{i}:v]fps={fps},setpts=PTS-STARTPTS,split[a{i}][b{i}];[a{i}]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=30:5[g{i}];"
                 f"[b{i}]scale={W}:-2[f{i}];[g{i}][f{i}]overlay=(W-w)/2:(H-h)/2,setsar=1,{end}[v{i}]")
     return f"[{i}:v]fps={fps},setpts=PTS-STARTPTS,{mc},{end}[v{i}]"
+
+
+def chunk_cfgs(cfg, n):
+    """v0.9.0 (K9, opt-in `chunk_segments: N`): pecah daftar segmen jadi kelompok <= N, tiap kelompok dirender terpisah (video saja) lalu digabung
+    stream-copy. Alasan: satu perintah ffmpeg dengan puluhan masukan -loop menghabiskan RAM (uji 3 menit/70+ segmen: dibunuh OOM di ~52 dtk, VM 7 GB).
+    Jumlah frame TIDAK berubah (dihitung dari timeline global): di batas kelompok xfade diganti POTONG KERAS — shot sebelumnya dipendekkan sebesar
+    durasi transisi dan shot berikutnya mulai pada awalnya yang semula (posisi shot terhadap VO tetap). Tanpa kartu burned-in (cards tidak didukung di mode ini)."""
+    tls = timeline(cfg); fps = cfg.get("fps", 30); segs = cfg["segments"]; out = []
+    for g0 in range(0, len(segs), n):
+        idx = list(range(g0, min(g0 + n, len(segs)))); sub = []
+        for k in idx:
+            sg = dict(segs[k]); N = tls[k]["N"]; sg.pop("at", None)
+            if k == g0: sg.pop("transition_in", None)
+            elif sg.get("transition_in"): sg["transition_in"] = dict(sg["transition_in"], dur=tls[k]["Tf"] / fps)
+            if k == idx[-1] and k + 1 < len(segs): N -= tls[k + 1]["Tf"]      # potong keras di batas kelompok
+            sg["dur"] = N / fps; sub.append(sg)
+        c = {kk: vv for kk, vv in cfg.items() if kk != "cards"}; c["segments"] = sub; out.append(c)
+    return out
 
 def load_cards(cfg):
     c = cfg.get("cards")
@@ -358,7 +403,7 @@ def video_cmd(cfg, work, outv, write):
         elif s["type"] == "still": ins += ["-loop", "1", "-framerate", str(fps), "-t", f3(need), "-i", s["src"]]
         elif s["type"] == "freeze": ins += ["-ss", f3(s["src_in"]), "-t", "0.5", "-i", s["src"]]
         else: ins += ["-ss", f3(s["src_in"]), "-t", f3(need), "-i", s["src"]]
-        fc.append(vchain(i, s, tl, W, H, fps))
+        fc.append(vchain(i, s, tl, W, H, fps, bool(cfg.get("still_fast"))))
     acc = "v0"
     for k in range(1, len(segs)):
         tl, nxt = tls[k], f"x{k}"
@@ -464,7 +509,17 @@ if __name__ == "__main__":
         outdir = os.path.dirname(out)  # berlaku juga untuk --stage mux saja). dirname "" (out tanpa dir) -> lewati.
         if outdir: os.makedirs(outdir, exist_ok=True)
     cmd, total = video_cmd(cfg, work, v, not dry)
-    if a.stage in ("all", "video"): sh(cmd, dry)
+    if a.stage in ("all", "video"):
+        n_ch = cfg.get("chunk_segments")
+        if n_ch:   # v0.9.0: render per kelompok segmen + concat stream-copy (lihat chunk_cfgs)
+            if load_cards(cfg): sys.exit("chunk_segments tidak mendukung kartu burned-in (cards) [T]; pakai SRT terpisah atau hapus chunk_segments")
+            parts = []
+            for gi, sc in enumerate(chunk_cfgs(cfg, int(n_ch))):
+                pv = os.path.join(work, f"vid_{gi:03d}.mp4"); cmd_g, _ = video_cmd(sc, work, pv, not dry); sh(cmd_g, dry); parts.append(os.path.basename(pv))
+            lst = os.path.join(work, "vlist.txt")
+            if not dry: open(lst, "w", encoding="utf-8").write("".join(f"file '{x}'\n" for x in parts))
+            sh(["ffmpeg", "-y", "-hide_banner", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", v], dry)
+        else: sh(cmd, dry)
     if a.stage in ("all", "audio"):
         sh(audio_cmd(cfg, mix, total), dry)
         m = {"input_i": "-99", "input_lra": "0", "input_tp": "0", "input_thresh": "-70", "target_offset": "0"}

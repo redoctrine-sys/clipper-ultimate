@@ -110,6 +110,7 @@ def detect_silences(audio, noise="-50dB", dur=0.1):
     return res, s  # s != None => hening terbuka sampai akhir file
 
 def file_duration(audio):
+    if not os.path.exists(str(audio)): raise InputFormatError(f"berkas audio tidak ada: {audio}")   # v0.9.0: dulu ValueError tanpa pesan
     return float(_run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", audio]).stdout.strip())
 
 def speech_span(audio, noise="-50dB", sil_d=0.1):

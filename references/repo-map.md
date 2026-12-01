@@ -1,5 +1,7 @@
 # Peta 22 repo → tahap pipeline
 
+> **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
+
 Tanda: **[D]** terverifikasi (README/dokumentasi resmi yang dibaca 22 Nov 2026, inventaris, produksi, golden ronde 1; detail di `evidence.md`) · **[T]** butuh tes · **[A]** asumsi · **(via riset)** = temuan riset README oleh tim, belum saya baca sendiri.
 Kolom **A** = VM tanpa GPU. Kolom **B** = PC dengan GPU (semua **[T]**; model GPU belum terverifikasi).
 Hasil `env_check` per lingkungan menggantikan kolom kesiapan ini begitu F0 dijalankan. **Python di VM: venv (PEP 668)** — lihat `lingkungan-dan-routing.md` §3.

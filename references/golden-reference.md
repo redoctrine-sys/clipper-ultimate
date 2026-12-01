@@ -1,5 +1,7 @@
 # Golden reference — protokol + HASIL (v0.4)
 
+> **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
+
 Tujuan: membuktikan skrip skill **mereproduksi** dua produksi yang sudah diterima user, dan cek-cek skill tidak salah-kalibrasi. **GR-1** = klip materi statis 30 dtk (v2 final). **GR-2** = klip trailer film 24,40 dtk (v4 final).
 **Batas bukti:** golden hanya membuktikan reproduksi dua final lama — **bukan** kemampuan pada materi baru (itu F2). **K3 tidak punya final lama → bukan golden; lihat "Validasi K3" di bawah.**
 

@@ -19,7 +19,8 @@ F11 (jalur landscape): check_format menerima UKURAN HARAPAN. Tanpa --project -> 
 Dengan --project -> `size` project; hanya dua ukuran sah (daftar putih 1080x1920 / 1920x1080 — tanpa daftar
 putih, salah ketik `size` lolos karena renderer dan QC membaca angka yang sama). Dengan --brief ->
 orientasi ukuran harus sama dengan brief.orientasi (tidak ada = portrait); beda -> FAIL.
-Pemanggil langsung (selftest) tanpa atribut exp_size/exp_err -> default 1080x1920 seperti lama."""
+Pemanggil langsung (selftest) tanpa atribut exp_size/exp_err -> default 1080x1920 seperti lama.
+v0.9.0 (K9): `--target-lufs` (default -18, tidak berubah), `--duration-range MIN,MAX` (tanpa brief), `--bitrate` sudah ada. TP -tp-max default TETAP -3,0 (tidak diubah)."""
 import argparse, json, os, re, subprocess, sys
 
 try:
@@ -91,7 +92,8 @@ def check_loudness(path, a):
     js = re.findall(r"\{[^{}]*\"input_i\"[^{}]*\}", err, re.S)
     if not js: return chk("loudness", "FAIL", "tidak bisa mengukur loudness")
     m = json.loads(js[-1]); i, tp = float(m["input_i"]), float(m["input_tp"]); bad = []
-    if abs(i - (-18)) > a.tol_lufs: bad.append(f"I={i:.1f} LUFS (target -18±{a.tol_lufs})")
+    tgt = getattr(a, "target_lufs", -18.0)   # v0.9.0: K9 boleh menetapkan target per-proyek (--target-lufs); default tetap -18 (lock #3)
+    if abs(i - tgt) > a.tol_lufs: bad.append(f"I={i:.1f} LUFS (target {tgt:g}±{a.tol_lufs})")
     if tp > a.tp_max: bad.append(f"TP={tp:.1f} dBTP (maks {a.tp_max})")
     return chk("loudness", "FAIL" if bad else "PASS", "; ".join(bad) or f"I={i:.2f} LUFS, TP={tp:.2f} dBTP", I=i, TP=tp, LRA=m.get("input_lra"))
 
@@ -210,10 +212,15 @@ if __name__ == "__main__":
     ap.add_argument("--cuts", default=""); ap.add_argument("--frames-dir"); ap.add_argument("--out", default="qc_report.json"); ap.add_argument("--exceptions")
     ap.add_argument("--zones", help="file JSON list [start,end] zona panel/xfade (satu kartu = satu panel; kartu yang melewatinya = FAIL)")
     ap.add_argument("--project", help="project.json: style (font/wrap/size/boxborderw) + size dipakai kartu_lint untuk cek lebar baris (F8.2-b); tanpa ini cek lebar dilewati")
+    ap.add_argument("--target-lufs", type=float, default=-18.0, help="target loudness (default -18 = lock #3; K9 YouTube: keputusan per-proyek, lihat references/K9-edutainment.md §9)")
+    ap.add_argument("--duration-range", help="MIN,MAX detik — pengganti batas durasi brief bila tanpa --brief (K9)")
     ap.add_argument("--bitrate", type=float, default=3.4); ap.add_argument("--tol-bitrate", type=float, default=0.10)
     ap.add_argument("--tol-lufs", type=float, default=1.0); ap.add_argument("--tp-max", type=float, default=-3.0)
     ap.add_argument("--black-pix-th", type=float, default=0.02); ap.add_argument("--black-ymax", type=float, default=64.0)
     a = ap.parse_args(); brief = json.load(open(a.brief)) if a.brief else None
+    dbrief = brief   # brief yang dipakai HANYA untuk batas durasi (--duration-range tidak memicu cek orientasi brief)
+    if a.duration_range and brief is None:
+        _lo, _hi = (float(x) for x in a.duration_range.split(",")); dbrief = {"duration": {"min_s": _lo, "max_s": _hi}}
     cuts = [float(x) for x in a.cuts.split(",") if x]; exc = load_exceptions(a.exceptions)
     zones = [tuple(map(float, z)) for z in json.load(open(a.zones, encoding="utf-8"))] if a.zones else None
     pj = json.load(open(a.project, encoding="utf-8")) if a.project else None  # F11: project dimuat sekali, dipakai format + kartu_lint
@@ -231,7 +238,7 @@ if __name__ == "__main__":
             experr = f"{experr}; {msg}" if experr else msg
     a.exp_size, a.exp_err = exp, experr
     r, d = check_format(probe(a.video), a)
-    r += [check_duration(d, brief), check_loudness(a.video, a), check_silence(a.video, d, exc), check_black(a.video, exc, a.black_pix_th, a.black_ymax)]
+    r += [check_duration(d, dbrief), check_loudness(a.video, a), check_silence(a.video, d, exc), check_black(a.video, exc, a.black_pix_th, a.black_ymax)]
     if a.cards:
         c = json.load(open(a.cards)); style, Wd = None, 1080
         if pj is not None:

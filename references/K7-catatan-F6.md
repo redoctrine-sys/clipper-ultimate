@@ -1,5 +1,7 @@
 # K7 — Catatan F6 — ARSIP (sudah dilipat, jangan dipakai sebagai resep)
 
+> **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
+
 **ARSIP — 23 Nov 2026:** kesembilan butir patch F6 di bawah ini **sudah dilipat seluruhnya** ke `K7-footage-brand.md` (resep lengkap, BELUM tervalidasi — validasi F4). File ini dipertahankan sebagai arsip patch saja. **Jangan dipakai sebagai resep; resep yang berlaku adalah `K7-footage-brand.md`.** Verifikasi pelipatan: tiap butir terwakili di resep penuh (butir 1→S0, 2→S1, 3→S2, 4→S4, 5→S7, 6→S11, 7→QC khusus, 8→S4, 9→Definisi + S1-UGC; T2 kini TERJAWAB — UGC masuk K7).
 **Asal:** analisis F6-D, 2026-11-22 (laporan lengkap: `f2-run/LAPORAN_F6_K7.md`).
 **Status lama (beku):** USULAN, belum dilipat ke `K7-footage-brand.md` — status ini sudah tidak berlaku sejak pelipatan 23 Nov 2026. Setiap butir bertanda **[D]** (berdasar bukti produksi/riset), **[A]** (asumsi beralasan, wajib divalidasi F4), atau **[T]** (belum jelas polanya — TIDAK ditulis instruksinya, lihat daftar [T] di laporan).

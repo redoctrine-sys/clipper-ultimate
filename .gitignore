@@ -1,1 +1,10 @@
 DAFTAR-PERIKSA.md
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+work/
+qc_frames/
+*.mp4
+*.wav

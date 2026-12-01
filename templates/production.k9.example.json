@@ -1,0 +1,45 @@
+{
+  "_catatan": "CONTOH blok production.json tambahan untuk K9 (YouTube). brief_audit.py TIDAK dipakai K9 (spesifik campaign). Semua nilai placeholder; bukan skema kaku.",
+  "kasus": "K9",
+  "bahasa": "id",
+  "naskah": {
+    "berkas": "naskah-<slug>.md",
+    "sha256": "<sha256>",
+    "status": "TERKUNCI",
+    "tanggal_kunci": "<tanggal>"
+  },
+  "loudness_keputusan": {
+    "I": -16.0,
+    "TP": -1.5,
+    "alasan": "usulan K9 §9; YouTube menormalkan ke ±-14 LUFS dan umumnya hanya menurunkan [A, verifikasi Stats for nerds]",
+    "tanggal": "<tanggal>",
+    "oleh": "user"
+  },
+  "vo": {
+    "suara": "<nama suara/alat>",
+    "alasan_override": "<alasan bila bukan Helio>",
+    "tanggal_override": "<tanggal>",
+    "pace_terukur_kata_dtk": 0.0,
+    "sumber_ukur": "vo/vo_ukur.json (>= 20 unit)"
+  },
+  "youtube": {
+    "altered_synthetic": false,
+    "altered_synthetic_alasan": "<aset AI realistis? lihat k9_tools ledger>",
+    "tanggal_putusan": "<tanggal>",
+    "oleh": "user",
+    "chapter_dari_video_final": true,
+    "thumbnail": {
+      "berkas": "thumbnail.png",
+      "sha256": "<sha256>"
+    }
+  },
+  "ledger": {
+    "berkas": "aset_ledger.json",
+    "sha256": "<sha256>"
+  },
+  "final": {
+    "berkas": "final.mp4",
+    "durasi_dtk": 0.0,
+    "sha256": "<sha256>"
+  }
+}

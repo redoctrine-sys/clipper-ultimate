@@ -1,0 +1,62 @@
+{
+  "_catatan": "CONTOH aset_ledger.json K9 (fiktif; semua nilai placeholder). Diperiksa: python3 -I scripts/k9_tools.py ledger --ledger aset_ledger.json --root aset. Lihat references/K9-edutainment.md §4, §6, §8. Hapus kunci berawalan '_' bila mau.",
+  "proyek": {
+    "judul": "<judul kerja>",
+    "bahasa": "id",
+    "tanggal": "2026-12-01"
+  },
+  "aset": [
+    {
+      "id": "A001",
+      "jenis": "still",
+      "sumber_kelas": "publik_arsip",
+      "sumber_url": "https://commons.wikimedia.org/wiki/File:<nama>.jpg",
+      "halaman_lisensi_url": "https://commons.wikimedia.org/wiki/File:<nama>.jpg",
+      "lisensi": "CC-BY-4.0",
+      "tanggal_baca_lisensi": "2026-12-01",
+      "pembuat": "<nama pembuat>",
+      "atribusi_teks": "Foto: <pembuat>, CC BY 4.0, via Wikimedia Commons",
+      "berkas": "a001.jpg",
+      "sha256": "<sha256 dari disk, 64 heks>",
+      "ai_generated": false
+    },
+    {
+      "id": "A002",
+      "jenis": "clip",
+      "sumber_kelas": "stock_gratis",
+      "sumber_url": "https://www.pexels.com/video/<id>/",
+      "halaman_lisensi_url": "https://www.pexels.com/license/",
+      "lisensi": "Pexels",
+      "tanggal_baca_lisensi": "2026-12-01",
+      "berkas": "a002.mp4",
+      "sha256": "<sha256>",
+      "ai_generated": false
+    },
+    {
+      "id": "A003",
+      "jenis": "still",
+      "sumber_kelas": "ai",
+      "lisensi": "AI-GENERATED",
+      "berkas": "a003.png",
+      "sha256": "<sha256>",
+      "ai_generated": true,
+      "ai": {
+        "tool": "<nama alat gambar AI>",
+        "tanggal": "2026-12-01",
+        "prompt_ref": "production-log.md#A003",
+        "realistis": true,
+        "menggambarkan": "peristiwa_nyata",
+        "label_layar": "REKONSTRUKSI AI"
+      }
+    },
+    {
+      "id": "A004",
+      "jenis": "grafis",
+      "sumber_kelas": "buatan_sendiri",
+      "lisensi": "buatan-sendiri",
+      "berkas": "a004.png",
+      "sha256": "<sha256>",
+      "ai_generated": false
+    }
+  ]
+}

@@ -5,6 +5,8 @@ import json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import qc_all
 import render
+import _testkit
+FONT = _testkit.find_font() or ""   # v0.9.0: tanpa jalur Linux terkunci (env CAPTION_FONT, Windows/macOS/Linux umum)
 
 def sh(cmd):
     p = subprocess.run(cmd, capture_output=True, text=True)
@@ -44,7 +46,7 @@ def run(w, cal, expect):
                {"role": "vo", "src": "vo.wav", "at": 1.0},
                {"role": "music", "src": "bed.wav", "loop": True, "dur": 21.0, "gain_db": -10, "fade_out": 1.0}],
                "duck": {"key": ["vo"], "target": ["music"], "threshold": 0.025, "ratio": 6, "attack": 80, "release": 400, "makeup": 1}},
-           "cards": cards, "style": {"font": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "size": 46, "border": 3, "box": True, "boxborderw": 20, "y": "h-280"},
+           "cards": cards, "style": {"font": FONT, "size": 46, "border": 3, "box": True, "boxborderw": 20, "y": "h-280"},
            "loudness": {"I": -18, "TP": -3.5, "TP_pass1": -3.0, "LRA": 11}}
     json.dump(cfg, open("rt.json", "w"), indent=1)
     p = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", "rt.json"], capture_output=True, text=True)
@@ -80,7 +82,7 @@ def run_audio_regression(w, expect):
            "audio": {"items": [
                {"role": "source", "src": "src_ar.mp4", "src_in": 6.0, "at": 4.0, "dur": 3.0},     # sinyal diharapkan 4,0-7,0
                {"role": "vo", "src": "wavar.wav", "at": 9.0}]},                                  # sinyal diharapkan 9,0-11,0
-           "cards": [], "style": {"font": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"},
+           "cards": [], "style": {"font": FONT},
            "loudness": {"I": -18, "TP": -3.5, "TP_pass1": -3.0, "LRA": 11}}
     json.dump(cfg, open("ar.json", "w"), indent=1)
     p = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", "ar.json"], capture_output=True, text=True)
@@ -114,7 +116,7 @@ def run_color_preflight(w, expect):
            "segments": [{"type": "clip", "src": "gray.mp4", "src_in": 0, "dur": 3.0, "mode": "cover"},
                         {"type": "color", "color": "black", "dur": 2.0}],
            "audio": {"items": [{"role": "vo", "src": "tone4.wav", "at": 0.5}]},
-           "cards": cards, "style": {"font": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"},
+           "cards": cards, "style": {"font": FONT},
            "loudness": {"I": -18, "TP": -3.5, "TP_pass1": -3.0, "LRA": 11}}
     json.dump(cfg, open("cl.json", "w"), indent=1)
     p = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", "cl.json"], capture_output=True, text=True)
@@ -153,7 +155,7 @@ def run_still_xfade_range(w, expect):
            "segments": [{"type": "still", "src": "still_red.jpg", "dur": 2.0, "zoom": [1.0, 1.05]},
                         {"type": "still", "src": "still_blue.jpg", "dur": 2.0, "zoom": [1.0, 1.05], "transition_in": {"type": "fade", "dur": 0.5}}],
            "audio": {"items": [{"role": "vo", "src": "tone_x.wav", "at": 0.0}]},
-           "cards": [], "style": {"font": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"},
+           "cards": [], "style": {"font": FONT},
            "loudness": {"I": -18, "TP": -3.5, "TP_pass1": -3.0, "LRA": 11}}
     json.dump(cfg, open("sx.json", "w"), indent=1)
     p = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", "sx.json"], capture_output=True, text=True)
@@ -180,7 +182,7 @@ def run_still_mode_preflight(w, expect):
         return {"schema": 2, "out": "sm.mp4", "work": "work_sm", "size": [1080, 1920], "fps": 30,
                 "segments": [seg],
                 "audio": {"items": [{"role": "vo", "src": "tone_x.wav", "at": 0.0}]},
-                "cards": [], "style": {"font": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"},
+                "cards": [], "style": {"font": FONT},
                 "loudness": {"I": -18, "TP": -3.5, "TP_pass1": -3.0, "LRA": 11}}
 
     def run_cli(mode):
@@ -235,7 +237,7 @@ def run_ass_keywords(w, expect):
     cfg = {"schema": 2, "out": "ass.mp4", "work": "work_ass", "size": [1080, 1920], "fps": 30,
            "segments": [{"type": "clip", "src": "ass_bg.mp4", "src_in": 0, "dur": 6.0, "mode": "cover"}],
            "audio": {"items": [{"role": "vo", "src": "ass_tone.wav", "at": 0.0}]},
-           "cards": cards, "style": {"font": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "size": 46, "border": 3, "box": True, "boxborderw": 20, "y": "h-280"},
+           "cards": cards, "style": {"font": FONT, "size": 46, "border": 3, "box": True, "boxborderw": 20, "y": "h-280"},
            "loudness": {"I": -18, "TP": -3.5, "TP_pass1": -3.0, "LRA": 11}}
     json.dump(cfg, open("ass.json", "w"), indent=1)
     p = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", "ass.json"], capture_output=True, text=True)
@@ -310,7 +312,7 @@ def run_ass_escape(w, expect):
     cfg = {"schema": 2, "out": "esc.mp4", "work": "work_esc", "size": [1080, 1920], "fps": 30,
            "segments": [{"type": "clip", "src": "esc_bg.mp4", "src_in": 0, "dur": 6.0, "mode": "cover"}],
            "audio": {"items": [{"role": "vo", "src": "esc_tone.wav", "at": 0.0}]},
-           "cards": cards, "style": {"font": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "size": 46, "border": 3, "box": True, "boxborderw": 20, "y": "h-280"},
+           "cards": cards, "style": {"font": FONT, "size": 46, "border": 3, "box": True, "boxborderw": 20, "y": "h-280"},
            "loudness": {"I": -18, "TP": -3.5, "TP_pass1": -3.0, "LRA": 11}}
     json.dump(cfg, open("esc.json", "w"), indent=1)
     p = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", "esc.json"], capture_output=True, text=True)
@@ -383,3 +385,9 @@ def run_ass_escape(w, expect):
     print(f"ASS escape C1: piksel glif perbaikan={f1['white'] + f1['yellow']}, kode-lama={f3['white'] + f3['yellow']}")
     sh(["ffmpeg", "-y", "-v", "error", "-i", "esc_oldesc.mp4", "-vf", "select=eq(n\\,45)",
         "-frames:v", "1", "ass_escape_frame_oldesc.png"])
+
+
+if __name__ == "__main__":
+    # v0.9.0: dulu dijalankan langsung = no-op rc 0 (menyesatkan, dikira lulus). Modul ini hanya dipanggil dari selftest.py --render.
+    print("selftest_render.py bukan skrip mandiri. Jalankan: python3 selftest.py --render", file=sys.stderr)
+    sys.exit(2)

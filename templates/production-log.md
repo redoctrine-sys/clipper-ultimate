@@ -1,5 +1,7 @@
 # Production log — <ID_PRODUKSI>
 
+> **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
+
 Campaign: <nama> · Kasus: <K1/K2/K3/K6/K7…> · Lingkungan: A / B (langkah B dikerjakan user) · Skill versi: <x.y>
 
 ## Keputusan terkunci yang diperiksa

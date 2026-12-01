@@ -1,6 +1,6 @@
 # Clipper Ultimate
 
-Skill produksi klip vertikal TikTok 9:16 untuk campaign clipping — dari intake brief sampai berkas final dan paket posting — dengan gerbang QC otomatis, audit brief terprogram, dan review manusia pada titik-titik yang memang butuh telinga/mata manusia. Skill ini ditulis dan divalidasi lewat produksi nyata per kelas kasus: setiap aturan bertanda **[D]** (terverifikasi di produksi), **[T]** (butuh tes), atau **[A]** (asumsi), dan klaim status per kasus hanya diajukan sejauh bukti produksinya.
+Skill produksi video dengan gerbang QC otomatis dan review manusia. Jalur utama: klip vertikal TikTok 9:16 untuk campaign clipping — dari intake brief sampai berkas final dan paket posting (K1–K8, audit brief terprogram). Sejak v0.9.0 ada jalur kedua, **K9**: video edutainment/dokumenter naratif YouTube 16:9 (3–20 menit) yang dirakit dari naskah skill `script-forge` + aset berlisensi (arsip/CC/stok gratis/AI) — **belum divalidasi produksi**. Skill ini ditulis dan divalidasi lewat produksi nyata per kelas kasus: setiap aturan bertanda **[D]** (terverifikasi di produksi), **[T]** (butuh tes), atau **[A]** (asumsi), dan klaim status per kasus hanya diajukan sejauh bukti produksinya.
 
 Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana.
 
@@ -16,8 +16,9 @@ Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus d
 | K6 | Modul angka (doktrin angka di kartu) | Terpakai nyata, mengikuti kasus asal |
 | K7 — cabang repurpose | Footage brand dipakai ulang sesuai brief | Partially validated |
 | K7 — cabang UGC | Rekam sendiri sesuai brief | **Belum tervalidasi** |
+| **K9** | Edutainment/dokumenter naratif YouTube 16:9, 3–20 mnt (v0.9.0) | **[T] Belum ada produksi nyata** — hanya bukti kode sintetis; bukan production grade |
 
-Rincian bukti, cakupan, dan daftar yang belum teruji untuk tiap klaim ada di blok STATUS `SKILL.md` dan di header tiap berkas resep di `references/`.
+Rincian bukti, cakupan, dan daftar yang belum teruji untuk tiap klaim ada di blok STATUS `SKILL.md` dan di header tiap berkas resep di `references/`. **Catatan:** klaim [D] pada K1–K8 merujuk arsip bukti (`evidence.md`, laporan fase, `f2-run/…`) yang **berada di luar repo ini** dan tidak ikut dikirim — tidak dapat diperiksa dari sini.
 
 **Orientasi:** portrait 9:16 adalah default semua kasus. Jalur landscape 16:9 (1920×1080, 30 fps) **tervalidasi n=1** untuk K2 materi statis dari sumber landscape (F11, v0.8.0) — bukan production grade; landscape untuk kasus/sumber lain belum divalidasi. Lihat `references/K2-statis.md` bagian "Format & orientasi".
 
@@ -28,27 +29,34 @@ Rincian bukti, cakupan, dan daftar yang belum teruji untuk tiap klaim ada di blo
 ├── SKILL.md                # dokumen utama: pipeline S0–S13, lock, gerbang QC
 ├── changelog.md            # riwayat versi dan lipatan per fase
 ├── THIRD_PARTY_LICENSES.md # lisensi perangkat lunak & pustaka pihak ketiga
-├── references/             # resep per kasus (K1–K8) + dokumen pendukung
-├── scripts/                # perkakas Python: render, QC, audit, selftest
-└── templates/              # skema brief + contoh production.json, kartu, dsb.
+├── requirements.txt        # dependensi Python (jsonschema, Pillow; opsional OpenCV)
+├── references/             # resep per kasus (K1–K9) + dokumen pendukung
+├── scripts/                # perkakas Python: render, QC, audit, selftest, adaptor K9
+└── templates/              # skema brief + contoh production.json, kartu, naskah contoh K9
 ```
 
 ## Kebutuhan
 
-- **Python 3** (skrip di `scripts/` — hanya pustaka standar, kecuali pemeriksa lebar teks yang memakai PIL bila tersedia).
-- **ffmpeg** (render, probe, loudnorm, QC audio/video).
-- **whisper.cpp** (biner `whisper-cli` + model, untuk transkripsi dan span ucapan di tahap S3).
-- Untuk produksi penuh: akses ke halaman campaign yang dituju dan, bila brief memakainya, voice-over TTS.
+- **Python 3.12+** (`render.py` memakai backslash di dalam ekspresi f-string, sah hanya di 3.12+; diuji 3.13). Skrip produksi inti memakai **pustaka standar** saja; untuk uji dan fitur opsional: `pip install -r requirements.txt` — **`jsonschema`** (selftest memvalidasi `brief.schema.json`), **`Pillow`** (kartu_lint mengukur lebar teks; tanpa ini jatuh ke estimasi), OpenCV opsional (hanya `env_check`).
+- **ffmpeg + ffprobe** (libx264, aac, drawtext, loudnorm, sidechaincompress, libass, xfade) — render, probe, QC audio/video.
+- **Font tebal** (TTF/OTF) untuk kartu: set `CAPTION_FONT`, atau biarkan selftest mencari (DejaVu/Liberation di Linux, Arial/Verdana/Segoe di Windows, Arial di macOS).
+- **whisper.cpp** (`whisper-cli` + model) — transkripsi dan verifikasi lapis C; **tidak wajib untuk K9**.
+- **TTS** — perintah dapat diatur (`CLIPPER_TTS_CMD_JSON`, atau `project.json` `vo.tts_cmd`); Helio (`/opt/hatch/bin/tts`) hanya default terakhir bila ada. Lihat `references/K9-edutainment.md` §9.
+- **Windows:** bisa dipakai dengan catatan jalur, `setsid`, font, venv di `references/lingkungan-dan-routing.md` §9 (render K9 belum diuji di Windows [T]).
 
 ## Menjalankan selftest
 
 Selftest memeriksa konsistensi internal skill (rujukan, lock, dan perilaku perkakas pada kasus uji bawaan):
 
 ```bash
+pip install -r requirements.txt
 cd scripts
-python3 selftest.py            # pemeriksaan dokumen + logika
+python3 selftest.py            # pemeriksaan dokumen + logika + uji K9 (mandiri: fixture sintetis dibangkitkan saat uji)
 python3 selftest.py --render   # ditambah uji render perkakas
+python3 test_k9.py             # hanya uji K9 (adaptor, ledger, SRT, chapter, TTS dapat diatur)
 ```
+
+Hasil terukur v0.9.0 (Linux, Python 3.13, ffmpeg 6.1.1): `selftest.py` **193/193**, `--render` **265/265**. Uji yang butuh `jsonschema` atau font ditulis **LEWAT** bila tidak ada (bukan lulus). Jalur K9 end-to-end sintetis: `python3 -I k9_smoke.py --out DIR --minutes 3`.
 
 ## Lisensi
 

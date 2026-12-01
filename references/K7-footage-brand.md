@@ -1,5 +1,7 @@
 # K7 — Footage brand / UGC
 
+> **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
+
 Tanda: **[D]** terverifikasi · **[T]** butuh tes · **[A]** asumsi. **Status: resep lengkap; cabang REPURPOSE = "K7-repurpose partially validated" (F4 klip A + F4b klip Shinzui, 25 Nov 2026 — 2 klip dari 2 brief berbeda; V1/V2/V4/V5/V6 LULUS, V3 DILEWATI); cabang UGC rekam-sendiri tetap BELUM tervalidasi ([A]).** Jangan klaim "K7 validated" penuh atau "production grade" K7 — klaim per-cabang + daftar belum-teruji ada di catatan-catatan sesudah §11 (keadaan akhir = catatan penutupan F4b.7: klip Shinzui v2 24,60 dtk, iterasi 2, klaim FINAL; angka 24,00 dtk / 0 iterasi di catatan hasil F4b sudah digantikan) dan di `f2-run/f4/LAPORAN_F4b.md`. Patch F6 (9 butir, dari `K7-catatan-F6.md`, analisis F6-D — `f2-run/LAPORAN_F6_K7.md`) sudah dilipat ke resep ini; `K7-catatan-F6.md` kini ARSIP patch, bukan resep.
 **Orientasi: landscape belum divalidasi [T]** — resep ini portrait 9:16; jalur landscape tervalidasi n=1 hanya untuk K2 materi statis dari sumber landscape (F11, v0.8.0; lihat `K2-statis.md`).
 

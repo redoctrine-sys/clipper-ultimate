@@ -1,5 +1,7 @@
 # K8 — Protokol revisi (proses, bukan sumber)
 
+> **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
+
 Tanda: **[D]** terverifikasi · **[T]** butuh tes. Status: diturunkan dari 4 iterasi GR-2 dan 2 iterasi GR-1 [D]; target kecepatan belum terbukti [T].
 
 ## Kapan

@@ -1,5 +1,7 @@
 # Lingkungan & routing (A = VM tanpa GPU, B = PC dengan GPU)
 
+> **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
+
 Tanda: **[D]** terverifikasi · **[T]** butuh tes · **[A]** asumsi. (Diperbarui untuk DRAF v0.4 + routing K3.)
 
 ## 1. Dua lingkungan
@@ -27,12 +29,12 @@ python3 -m venv ~/venv-clipper
 ~/venv-clipper/bin/pip install pysubs2 norfair                   # opsional, belum dicoba [T]
 python3 scripts/env_check.py --env A --venv ~/venv-clipper --out ./env_out/   # --out = DIREKTORI
 ```
-- **`--out` adalah direktori** (bukan nama berkas); laporan ditulis sebagai `env_report.<ENV>.json` di dalamnya [D ronde 2]. Buat dulu bila belum ada (`mkdir -p`) — `env_check --out DIR` crash bila DIR belum ada (celah ai, PASCA-F6, perbaikan kode tertunda).
+- **`--out` adalah direktori** (bukan nama berkas); laporan ditulis sebagai `env_report.<ENV>.json` di dalamnya [D ronde 2]. **Sejak v0.9.0 `env_check` membuat direktori `--out` sendiri** (dulu crash bila belum ada, celah ai).
 - Mengapa `--venv`: tanpa itu `env_check` berjalan di Python sistem dan melaporkan `cv2 GAGAL` padahal terpasang di venv. Alternatif: `export CLIPPER_VENV=~/venv-clipper`.
 - **Venv utama TIDAK boleh berisi torch** (v0.4): ronde 3 menarik torch CUDA ±5,6 GB tanpa guna. Bila ada, hapus (dikerjakan Richy). Modul berat (Demucs dll.) hanya di venv terpisah (§4a).
 - **Haar: cv2 5.x tidak punya `CascadeClassifier`** [D F2, F6-A3]. Venv utama (cv2 5.1.0) tidak bisa menjalankan Haar; untuk Haar pakai venv terpisah `~/venv-opencv4` (cv2 4.10.0, `CascadeClassifier` tersedia, `.empty()` = False). `env_check` kini menguji Haar **sungguhan** (`CascadeClassifier` + `.empty()`, kunci core `"Haar (CascadeClassifier)"`) — di venv utama `core_siap_semua` jujur false; G0 memakai `~/venv-opencv4` (keputusan di `golden-reference.md`). Tidak ada skrip skill yang memanggil Haar; G-CROP tetap manual; YuNet = detektor saran kandidat [T].
 - `env_check` menguji API YuNet (`yunet_create_ok`) bila file model `face_detection_yunet*.onnx` ada — **model belum ada di VM → belum teruji [T]**.
-- Skrip lain (`render.py`, `qc_all.py`, `pause_anchor.py`, …) hanya memakai pustaka standar + ffmpeg/ffprobe — tidak butuh venv.
+- Skrip lain (`render.py`, `qc_all.py`, `pause_anchor.py`, `naskah_to_clipper.py`, `k9_tools.py`, `tts_batch.py`, …) hanya memakai pustaka standar + ffmpeg/ffprobe — tidak butuh venv. `selftest.py` butuh `jsonschema` untuk 3 uji skema dan Pillow untuk ukur lebar teks (`requirements.txt`).
 
 ## 4. Tahap dan lingkungan default
 | Tahap | Default | Boleh pindah ke B? |
@@ -92,3 +94,23 @@ Pin torch CPU dulu, lalu `pip install --no-deps stable-ts==2.19.1` + dependensi 
 ## 8. Hal yang diperiksa `env_check` per lingkungan
 ffmpeg + encoder libx264/aac + filter (drawtext, loudnorm, sidechaincompress, silencedetect, blackdetect, signalstats, minterpolate, zoompan, tpad, ass/subtitles, concat, amix) · libass/freetype · whisper-cli + model ggml · OpenCV (cv2 versi, `FaceDetectorYN`, Haar — **diuji sungguhan** `CascadeClassifier` + `.empty()`, kunci core; `whisper-cli` di PATH) · modul Python (av, norfair, supervision, pysubs2, torch, stable_whisper, pyannote.audio, faster_whisper) · **Python ≥3.12 untuk PyAV** · font kartu (`CAPTION_FONT`) · info GPU · waktu render 10 dtk 1080×1920 dan whisper per menit audio · `text_align` pada drawtext (bila tidak ada, set `style.text_align:"none"` [T VM]).
 **Catatan v0.4:** render v4 tidak memakai `atrim` (aman di ffmpeg 8.1.2 [D ronde 3]) dan menjalankan `preflight` (berkas hilang → rc 2) sebelum ffmpeg.
+
+## 9. Windows / macOS (v0.9.0) — catatan untuk pemilik yang bekerja di Windows (mis. `D:\Vibecoding`) [T: render belum diuji di Windows]
+Skill ditulis dan diuji di Linux. Yang diketahui perlu disesuaikan (tidak ada uji Windows sama sekali; semua baris di bawah = saran [T]/[A]):
+| Hal | Linux (contoh di skill) | Windows |
+|---|---|---|
+| Python | `python3` | `py -3` atau `python` (Python 3.12+; `render.py` memakai sintaks f-string 3.12). Jalankan dari luar folder produksi dengan `py -3 -I C:\jalur\clipper-ultimate\scripts\render.py --config project.json` |
+| Venv | `python3 -m venv ~/venv-clipper` → `~/venv-clipper/bin/pip` | `py -3 -m venv %USERPROFILE%\venv-clipper` → `%USERPROFILE%\venv-clipper\Scripts\pip.exe`; `env_check --venv` sudah mengenali `Scripts\python.exe` |
+| Pustaka | `pip install -r requirements.txt` | sama (`py -3 -m pip install -r requirements.txt`) |
+| ffmpeg | paket distro | unduh build penuh (mis. gyan.dev/BtbN) yang memuat libx264, libass, drawtext; tambahkan `bin\` ke `PATH`; cek `ffmpeg -filters` memuat `drawtext loudnorm sidechaincompress xfade zoompan` |
+| Jalur di JSON | `/home/…/aset/a1.jpg` | pakai **garis miring maju** `D:/Vibecoding/proyek/aset/a1.jpg` (atau `\\\\` ganda di JSON). `render.py` `q()` sudah mengubah `\` → `/` dan meng-escape `:` untuk `fontfile`; **jalur dengan spasi atau karakter non-ASCII belum diuji** — pakai jalur pendek tanpa spasi |
+| Font kartu/ASS | `/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf` | `C:/Windows/Fonts/arialbd.ttf` (atau `verdanab.ttf`/`segoeuib.ttf`); set `CAPTION_FONT` atau `style.font`. `fc-scan` tidak ada di Windows → `render.py` jatuh ke heuristik nama berkas untuk keluarga font ASS (K9 tanpa kartu burned-in tidak terpengaruh). Selftest mencari font otomatis (`_testkit.find_font`) |
+| Render panjang terlepas dari sesi | `setsid nohup python3 render.py … &` | PowerShell: `Start-Process -NoNewWindow -FilePath py -ArgumentList '-3','scripts\render.py','--config','project.json' -RedirectStandardOutput render.log -RedirectStandardError render.err` (atau jalankan di terminal biasa dan biarkan terbuka). Tidak ada `setsid`/`nohup` |
+| Hak akses bekukan berkas | `chmod a-w manual_audit.json` | `attrib +R manual_audit.json` (atau Properties → Read-only); `icacls` untuk lebih ketat |
+| Variabel lingkungan | `export CAPTION_FONT=…` | PowerShell: `$env:CAPTION_FONT="C:/Windows/Fonts/arialbd.ttf"`; permanen: `setx CAPTION_FONT …` |
+| Perintah TTS | `/opt/hatch/bin/tts` (Helio, hanya di lingkungan penulis) | **Tidak ada.** Atur sendiri: `$env:CLIPPER_TTS_CMD_JSON='["C:/jalur/tts.exe","--out","{out}","--text-file","{text_file}"]'` atau `project.json` `vo.tts_cmd` (`references/K9-edutainment.md` §9, `scripts/tts_batch.py`). Gunakan daftar JSON, bukan string, agar tanda kutip/spasi aman |
+| whisper.cpp | `~/workspace/whisper.cpp/build/bin/whisper-cli` | `whisper-cli.exe` dari rilis whisper.cpp; tambahkan ke `PATH`; model `ggml-small.bin`. Tidak wajib untuk K9 |
+| Akhir baris | LF | tulis berkas teks (naskah.txt, SRT) dengan LF/UTF-8 tanpa BOM; skrip K9 menulis `newline="\n"` |
+| `ffprobe`/`ffmpeg` terlihat? | `which` | `where ffmpeg` |
+**Kode keluar `env_check.py` (v0.9.0):** 0 core siap · 1 inti render hilang · 3 core lain GAGAL (`--no-fail` = selalu 0). **Windows juga bisa memakai WSL2** (Ubuntu): seluruh perintah Linux di skill berlaku apa adanya di dalam WSL, jalur Windows tersedia di `/mnt/d/Vibecoding/…` — lebih aman sampai uji Windows asli ada [A].
+**Memori/CPU:** render K9 per kelompok segmen (`chunk_segments`) menjaga RAM; di PC dengan RAM ≥ 16 GB kelompok boleh lebih besar (`k9_tools project` menulis 8) [T].
