@@ -53,6 +53,19 @@ def run(w, expect, render=False):
     s05 = next(i for i in plan["ids"] if i["id"] == "S05")["shots"]
     expect("K9 shot_plan: ID panjang (>8 dtk) dengan 1 niat visual -> >=2 shot + peringatan 'tambahkan visual'", len(s05) >= 2 and any("S05" in x and "tambahkan visual" in x for x in rep["peringatan"]), True)
     expect("K9 konversi: status TERKUNCI terbaca", rep["status_terkunci"], True)
+    # ---- templat contoh harus lolos lint script-forge (naskah_cek.py) bila alatnya tersedia
+    _nc = None
+    for _cand in (os.environ.get("NASKAH_CEK"),
+                  os.path.join(HERE, "..", "..", "..", "..", "custom-skills", "pembentuk-naskah", "scripts", "naskah_cek.py"),
+                  os.path.expanduser("~/workspace/custom-skills/pembentuk-naskah/scripts/naskah_cek.py")):
+        if _cand and os.path.exists(_cand):
+            _nc = _cand; break
+    if _nc:
+        _p = subprocess.run([sys.executable, "-I", _nc, "lint", FIX, "--bahasa", "id"], capture_output=True, text=True)
+        _m = re.search(r"# temuan: (\d+)", _p.stdout)
+        expect("K9 templat: lint naskah_cek.py pada templat contoh = 0 temuan (sintaks tag v2.1)", _m.group(1) if _m else _p.stdout[-80:], "0")
+    else:
+        expect("K9 templat: uji lint dilewati — naskah_cek.py (script-forge) tidak ditemukan", "SKIP", "SKIP")
     unl = md.replace("Status: TERKUNCI", "Status: BELUM terkunci").replace("Status akhir: TERKUNCI", "Status akhir: BELUM")
     try: n2c.convert(unl, None); got = "lolos"
     except n2c.NaskahError as e: got = "ditolak" if "BELUM TERKUNCI" in str(e) else str(e)

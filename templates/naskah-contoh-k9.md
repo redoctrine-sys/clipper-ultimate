@@ -22,14 +22,14 @@ Status: TERKUNCI (contoh uji; persetujuan user tidak berlaku untuk berkas ini)
 
 | ID | Bab | Narasi / Dialog | Catatan sutradara | Niat visual | Sumber | Kata | Est. dtk |
 |---|---|---|---|---|---|---|---|
-| S01 | 1 | Bayangkan lampu terakhir di tanjung itu padam saat badai. | [jenis=narasi; mode=adegan; jeda=1] dominan: tenang-berat | gambar generate: mercusuar gelap di tebing, tanpa orang; zoom pelan | F1 | 9 | 4,7 |
-| S02 | 1 | Tahun 1890-an, menurut satu catatan, lensa mercusuar itu dibuat di Eropa dan dikirim dengan kapal uap. | [jenis=narasi; mode=penjelas] dominan: informatif | foto arsip lensa mercusuar bila berlisensi; bila tidak, diagram skematik lensa Fresnel | F2 | 16 | 7,3 |
-| S03 | 1 | Kapal di lepas pantai kehilangan pegangan. | [jenis=narasi; mode=adegan; jeda=1] dominan: pelan | kartu teks: TANJUNG ARUS · MALAM BADAI; layar gelap | F3 | 6 | 2,6 |
-| S04 | 1 | Hanya ombak yang terdengar. | [jenis=narasi; mode=adegan] dominan: pelan | layar gelap berlanjut, hanya suara ombak | F3 | 4 | 1,8 |
-| D01 | 2 | "Naik sekarang, atau kapal itu tamat." | [jenis=dialog; penutur=PENJAGA] dominan: mendesak | kartu kutipan atribusi: PENJAGA (catatan harian) | F4 | 7 | 3,0 |
-| S05 | 2 | Penjaga menaiki seratus dua puluh anak tangga memutar sambil membawa minyak untuk lampu. Setiap belasan anak tangga, ia berhenti sejenak untuk menarik napas dan menjaga api kecil di tangannya tetap hidup. | [jenis=narasi; mode=adegan] dominan: tegas · tempo: normal | diagram penampang menara dengan tangga memutar | F4,F5 | 31 | 14,7 |
-| S06 | 3 | Menjelang fajar, lampu itu menyala lagi dan menyapu laut. | [jenis=narasi; mode=adegan] dominan: lega · tempo: lambat | gambar generate: berkas cahaya di atas ombak pagi, tanpa orang; fade out | F6 | 9 | 4,7 |
-| **Total** | | | | | | **82** | **38,8** |
+| S01 | 1 | Bayangkan lampu terakhir di tanjung itu padam saat badai. | [jenis=ADEGAN; kala=PRESEN; kait=—; jeda=1] dominan: tenang-berat | gambar generate: mercusuar gelap di tebing, tanpa orang; zoom pelan | F1 | 9 | 4,7 |
+| S02 | 1 | Tahun 1890-an, menurut satu catatan, lensa mercusuar itu dibuat di Eropa dan dikirim dengan kapal uap. | [jenis=EKSPOSISI; kala=LAMPAU; kait=—; jeda=0] dominan: informatif | foto arsip lensa mercusuar bila berlisensi; bila tidak, diagram skematik lensa Fresnel | F2 | 16 | 7,3 |
+| S03 | 1 | Kapal di lepas pantai kehilangan pegangan. | [jenis=ADEGAN; kala=PRESEN; kait=—; jeda=1] dominan: pelan | kartu teks: TANJUNG ARUS · MALAM BADAI; layar gelap | F3 | 6 | 2,6 |
+| S04 | 1 | Hanya ombak yang terdengar. | [jenis=ADEGAN; kala=PRESEN; kait=—; jeda=0] dominan: pelan | layar gelap berlanjut, hanya suara ombak | F3 | 4 | 1,8 |
+| D01 | 2 | "Naik sekarang, atau kapal itu tamat." | [jenis=ADEGAN; kala=PRESEN; kait=—; jeda=0] penutur: PENJAGA; dominan: mendesak | kartu kutipan atribusi: PENJAGA (catatan harian) | F4 | 7 | 3,0 |
+| S05 | 2 | Penjaga menaiki seratus dua puluh anak tangga memutar sambil membawa minyak. Setiap belasan anak tangga, ia berhenti menarik napas dan menjaga api kecilnya tetap hidup. | [jenis=ADEGAN; kala=PRESEN; kait=—; jeda=0] dominan: tegas · tempo: normal | diagram penampang menara dengan tangga memutar | F4,F5 | 25 | 11,9 |
+| S06 | 3 | Menjelang fajar, lampu itu menyala lagi dan menyapu laut. | [jenis=ADEGAN; kala=PRESEN; kait=—; jeda=0] dominan: lega · tempo: lambat | gambar generate: berkas cahaya di atas ombak pagi, tanpa orang; fade out | F6 | 9 | 4,7 |
+| **Total** | | | | | | **76** | **36,0** |
 
 ## Tabel setup → payoff
 
@@ -50,7 +50,7 @@ S04 | Hanya ombak yang terdengar.
 ### Bab 2
 
 D01 | Naik sekarang, atau kapal itu tamat.
-S05 | Penjaga menaiki seratus dua puluh anak tangga memutar sambil membawa minyak untuk lampu. Setiap belasan anak tangga, ia berhenti sejenak untuk menarik napas dan menjaga api kecil di tangannya tetap hidup.
+S05 | Penjaga menaiki seratus dua puluh anak tangga memutar sambil membawa minyak. Setiap belasan anak tangga, ia berhenti menarik napas dan menjaga api kecilnya tetap hidup.
 
 ### Bab 3
 

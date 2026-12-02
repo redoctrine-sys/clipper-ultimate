@@ -15,7 +15,7 @@ Kasus ini ditambahkan di v0.9.0 untuk kanal YouTube pengguna (faceless, narasi A
 3. Narasi memimpin; narasi TTS tidak wajib berlabel AI di YouTube (TTS bukan "realistic altered content", bagian 6) — tetapi visual AI realistis **wajib**.
 
 ## 3. Input dan folder kerja
-**Masukan wajib:** `naskah-<slug>.md` dari script-forge dengan status **TERKUNCI** (§5.3/§6.7 script-forge). `naskah_to_clipper.py` **menolak** naskah BELUM terkunci (rc 2); `--allow-unlocked` hanya untuk uji. Naskah yang tidak lolos gerbang script-forge diperbaiki di script-forge, bukan di sini.
+**Masukan wajib:** `naskah-<slug>.md` dari script-forge dengan status **TERKUNCI** (§7.4 script-forge). `naskah_to_clipper.py` **menolak** naskah BELUM terkunci (rc 2); `--allow-unlocked` hanya untuk uji. Naskah yang tidak lolos gerbang script-forge diperbaiki di script-forge, bukan di sini.
 
 Folder produksi K9 (tambahan terhadap SKILL.md §7):
 `naskah-<slug>.md · conv/{naskah.txt, naskah_index.json, script_cards.json, shot_plan.json, konversi_laporan.json, cards.json, teks.srt, teks.vtt} · vo/<unit>.wav + vo_ukur.json · aset/ · aset_ledger.json · project.json · production.json · qc_report.json · review-sheet.md · production-log.md · bab.txt · attribusi.txt · thumbnail.*`
