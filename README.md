@@ -4,12 +4,14 @@ Skill produksi video dengan gerbang QC otomatis dan review manusia. Jalur utama:
 
 Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana.
 
+**Modul v0.10.0 ([T], opt-in, tidak mengubah lock maupun klaim validasi):** `scripts/caption_layout.py` (cek tata letak kartu subtitle; lapis L pada `sub_voice_check.py`), `scripts/moment_score.py` (skor + klaster momen VOD; rubrik di `references/rubrik-skor-momen.md`), `scripts/speaker_crop.py` (usulan crop pembicara via deteksi wajah YuNet). Ketiganya saduran konsep AutoClip (repo-map #23), ditulis ulang mandiri.
+
 ## Status validasi per kasus
 
 | Kasus | Isi | Status |
 |---|---|---|
-| K1 | Klip trailer film | Production grade |
-| K2 | Materi statis + voice-over | Production grade |
+| K1 | Klip trailer film | Production grade **dengan batasnya** (bukan submission-valid; K1 hanya bersandar pada F7 K1 v2) |
+| K2 | Materi statis + voice-over | Production grade **dengan batasnya** (bukan submission-valid) |
 | K3 | Video panjang / VOD satu pembicara | Partially validated |
 | K4 | Klip dialog banyak pembicara | Partially validated |
 | K5 | Klip gameplay | Production grade (n=1) |
@@ -57,6 +59,8 @@ python3 test_k9.py             # hanya uji K9 (adaptor, ledger, SRT, chapter, TT
 ```
 
 Hasil terukur v0.9.0 (Linux, Python 3.13, ffmpeg 6.1.1): `selftest.py` **193/193**, `--render` **265/265**. Uji yang butuh `jsonschema` atau font ditulis **LEWAT** bila tidak ada (bukan lulus). Jalur K9 end-to-end sintetis: `python3 -I k9_smoke.py --out DIR --minutes 3`.
+
+Hasil terukur modul v0.10.0 (dijalankan ulang 2 Des 2026): `test_caption_layout.py` **SEMUA PASS** (21/21), `test_moment_score.py` **SEMUA PASS** (23/23), `test_vod_tools.py` **SEMUA PASS** (28 baris PASS), `test_speaker_crop.py` **SEMUA PASS** (23/23, dengan Python venv yang memiliki `cv2` + model YuNet; dengan Python sistem tanpa `cv2`, bagian YuNet ditulis SKIP — bukan lulus).
 
 ## Lisensi
 

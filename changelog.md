@@ -7,6 +7,12 @@
 - **Semua pekerjaan memakai effort SEDANG saja.**
 (Ditetapkan user 22 Nov 2026; diperbarui user 23 Nov 2026 07:40 — review → Sonnet bila Sonnet bisa menangani, Opus hanya bila perlu; dipertajam 23 Nov 2026 09:35 — Opus HANYA review FINAL, per bagian pakai Sonnet; disinkronkan 23 Nov 2026 12:30 — aturan baru user: default Sonnet; Opus hanya bila berat membenarkan — review final, keputusan berisiko tinggi. F7-30 tertutup di F8.6. Draf F0–F2 ini ditulis oleh Sonnet 5.5, effort sedang.)
 
+## v0.10.1 — 2 Des 2026 (Perapian README — PATCH, dokumentasi saja; TIDAK mengubah SKILL.md, lock, maupun klaim validasi)
+Dasar: review independen atas salinan terbit (2 Des 2026). README sebelumnya menulis K1/K2 "Production grade" tanpa batas yang SKILL.md sendiri tetapkan, dan angka tesnya berhenti di v0.9.0.
+- Tabel status: K1/K2 kini "Production grade **dengan batasnya** (bukan submission-valid; K1 hanya bersandar pada F7 K1 v2)" — persis batas di SKILL.md §4.
+- Bagian selftest: ditambah hasil terukur modul v0.10.0 (caption_layout 21/21, moment_score 23/23, speaker_crop 23/23 dengan venv cv2, vod_tools SEMUA PASS) di samping angka v0.9.0.
+- Modul v0.10.0 kini disebut di README (sebelumnya hanya di SKILL.md baris STATUS dan changelog ini).
+
 ## v0.10.0 — 2 Des 2026 (Tiga modul sadur KONSEP AutoClip #23 — MINOR, kompatibel mundur; semua modul OPT-IN, TIDAK mengubah lock SKILL.md maupun klaim validasi K1–K9)
 Status: **ketiga modul [T]** — terbukti oleh uji unit sintetis + regresi korpus nyata (di bawah); belum ada validasi golden/produksi nyata. Dasar: keputusan pemilik "Implement" atas `rencana-sadur-autoclip-20261202.md` (arsip di luar repo). Sadur = **penulisan ulang mandiri** per doktrin repo-map (pola #05): tidak ada kode AutoClip yang disalin, dijalankan, atau diinstal; model YuNet diunduh dari **opencv_zoo** (MIT, © Shiqi Yu), bukan dari AutoClip. Atribusi ditambah di `THIRD_PARTY_LICENSES.md` (#23 + baris model YuNet).
 - **Modul caption layout — `scripts/caption_layout.py` (baru):** pemenggalan baris di dalam kartu: potong klausa di tanda baca, maks 2 baris/layar, larangan baris diawali tanda tutup/diakhiri tanda buka (pola kinsoku), kata fungsi Bahasa Indonesia tidak menggantung di ujung baris, penyeimbangan dua baris, paginasi bila teks butuh >1 layar, dan `allocate_durations` (durasi layar sebanding bobot lebar tampilan). Gerbang terkunci tidak berubah: default maks **42 karakter/baris** dan `pause_anchor.py` tetap pemilik waktu kartu. CLI `--text` / `--cards` (menambah kunci `tata_letak`) / `--check`.
