@@ -37,10 +37,10 @@ def run(w, expect, render=False):
     r = n2c.convert(md, None, gap=0.35, lead=0.5)
     rep, plan, sc, idx = r["konversi_laporan.json"], r["shot_plan.json"], r["script_cards.json"], r["naskah_index.json"]
     lines = r["naskah.txt"].rstrip("\n").split("\n")
-    expect("K9 konversi: 6 ID -> 7 unit suara (S03 dibelah oleh [HENING] di tengah)", (rep["n_id"], rep["n_unit_suara"]), (6, 7))
+    expect("K9 konversi: 7 ID -> 7 unit suara (format v2.1: tanpa [HENING] di teks; jeda sebagai tag)", (rep["n_id"], rep["n_unit_suara"]), (7, 7))
     expect("K9 konversi: naskah.txt = satu baris per unit, tanpa penanda [..] / (jeda)", len(lines) == 7 and not any("[" in x or "jeda" in x.lower() for x in lines), True)
     expect("K9 konversi: baris dialog D01 tanpa tanda kutip pembungkus", lines[4], "Naik sekarang, atau kapal itu tamat.")
-    expect("K9 konversi: unit S03_1/S03_2 + jeda trailing S01 = 1,0 dtk", ([u["unit"] for u in idx], idx[0]["jeda_sesudah_dtk"]), (["S01", "S02", "S03_1", "S03_2", "D01", "S04", "S05"], 1.0))
+    expect("K9 konversi: urutan unit + jeda S01 = 1,0 dtk dari tag jeda= di Catatan sutradara", ([u["unit"] for u in idx], idx[0]["jeda_sesudah_dtk"]), (["S01", "S02", "S03", "S04", "D01", "S05", "S06"], 1.0))
     g = sc["groups"]
     expect("K9 script_cards: offset berikut = offset + durasi + jeda + gap", abs(g[1]["offset"] - (g[0]["offset"] + 4.7 + 1.0 + 0.35)) < 1e-6, True)
     expect("K9 script_cards: semua grup timing=prop + audio vo/<unit>.wav + _estimasi", all(x["timing"] == "prop" and x["audio"] == f"vo/{x['_unit']}.wav" and x.get("_estimasi") for x in g), True)
@@ -50,8 +50,8 @@ def run(w, expect, render=False):
     s01 = next(i for i in plan["ids"] if i["id"] == "S01")["shots"]
     expect("K9 shot_plan: 'zoom pelan' = catatan gerak, bukan shot baru; jenis ai_image", (s01[0]["jenis"], s01[0].get("gerak_catatan")), ("ai_image", ["zoom pelan"]))
     expect("K9 shot_plan: shot menutup seluruh timeline tanpa celah", abs(plan["ids"][-1]["shots"][-1]["mulai_s"] + plan["ids"][-1]["shots"][-1]["durasi_s"] - plan["durasi_estimasi_s"]) < 0.01, True)
-    s04 = next(i for i in plan["ids"] if i["id"] == "S04")["shots"]
-    expect("K9 shot_plan: ID panjang (>8 dtk) dengan 1 niat visual -> >=2 shot + peringatan 'tambahkan visual'", len(s04) >= 2 and any("S04" in x and "tambahkan visual" in x for x in rep["peringatan"]), True)
+    s05 = next(i for i in plan["ids"] if i["id"] == "S05")["shots"]
+    expect("K9 shot_plan: ID panjang (>8 dtk) dengan 1 niat visual -> >=2 shot + peringatan 'tambahkan visual'", len(s05) >= 2 and any("S05" in x and "tambahkan visual" in x for x in rep["peringatan"]), True)
     expect("K9 konversi: status TERKUNCI terbaca", rep["status_terkunci"], True)
     unl = md.replace("Status: TERKUNCI", "Status: BELUM terkunci").replace("Status akhir: TERKUNCI", "Status akhir: BELUM")
     try: n2c.convert(unl, None); got = "lolos"
@@ -171,7 +171,7 @@ def run(w, expect, render=False):
     dsc = copy.deepcopy(full); sh0 = dsc["ids"][0]["shots"][0]; sh0["narasi_menambah"] = sh0["niat_visual"]
     expect("K9 NEGATIF 'narasi_menambah' hanya mengulang niat visual (narasi mendeskripsikan gambar) = FAIL", {x["id"]: x["status"] for x in k9.check_coverage(dsc, led12, "final")}["narasi_menambah_info"], "FAIL")
     sil = copy.deepcopy(full)
-    for it in sil["ids"]: it["vo"] = [v for v in it["vo"] if it["id"] != "S04"]      # buang narasi S04 (14 dtk) -> 14 dtk tanpa narasi
+    for it in sil["ids"]: it["vo"] = [v for v in it["vo"] if it["id"] != "S05"]      # buang narasi S05 (14 dtk) -> 14 dtk tanpa narasi
     expect("K9 NEGATIF visual tanpa narasi beruntun > 8 dtk = FAIL", {x["id"]: x["status"] for x in k9.check_coverage(sil, led12, "final")}["tanpa_narasi_beruntun"], "FAIL")
     mono = copy.deepcopy(full)
     for shot in [s for it in mono["ids"] for s in it["shots"]]: shot["jenis"] = "arsip"

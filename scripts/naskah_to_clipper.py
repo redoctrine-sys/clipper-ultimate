@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""naskah_to_clipper.py v0.9.0 [T: belum divalidasi produksi] — adaptor script-forge -> clipper (K9 Edutainment/dokumenter).
+"""naskah_to_clipper.py [T: belum divalidasi produksi] — adaptor script-forge -> clipper (K9 Edutainment/dokumenter).
 
-Membaca `naskah-<slug>.md` keluaran skill script-forge (§6: tabel `ID | Bab | Narasi/Dialog | Catatan sutradara | Niat visual | Sumber | Kata | Est. dtk`,
+Membaca `naskah-<slug>.md` keluaran skill script-forge (§10: tabel `ID | Bab | Narasi / Dialog | Catatan sutradara | Niat visual | Sumber | Kata | Est. dtk`,
 opsional bagian `## Naskah bersih untuk TTS`) dan menulis ke direktori --out:
-  naskah.txt          teks bersih siap-TTS, SATU BARIS PER UNIT SUARA (unit = ID; ID yang punya `[HENING ...]` di tengah dibelah jadi S10_1, S10_2).
+  naskah.txt          teks bersih siap-TTS, SATU BARIS PER UNIT SUARA (unit = ID; ID yang punya `[HENING ...]` di tengah dibelah jadi S10_1, S10_2 — warisan format v1;
+                      format resmi v2 menulis jeda sebagai tag `jeda=` di blok tag Catatan sutradara, dan tag itu yang mengisi `jeda_sesudah_dtk`).
                       Tanpa penanda, tanpa arahan — sah sebagai `--script` untuk sub_voice_check.py.
   naskah_index.json   baris ke-n naskah.txt = unit apa (ID, berkas VO yang diharapkan, jeda sesudah).
   script_cards.json   masukan `pause_anchor.py --script` (timing prop; satu grup per unit; `audio` = <vo-dir>/<unit>.wav; offset = jam kumulatif).
@@ -12,7 +13,7 @@ opsional bagian `## Naskah bersih untuk TTS`) dan menulis ke direktori --out:
 
 DURASI: bila <vo-dir>/<unit>.wav ada -> diukur (ffprobe); bila belum -> pakai `Est. dtk` dan ditandai `_estimasi: true`.
 Alur benar: (1) jalankan sekali (estimasi) -> (2) TTS per baris naskah.txt -> `vo/<unit>.wav` -> (3) jalankan ULANG dengan --vo-dir (durasi terukur) -> (4) pause_anchor.
-GERBANG MASUK: naskah harus berstatus TERKUNCI (script-forge §5.3/§6.7). Berstatus BELUM -> berhenti (rc 2) kecuali --allow-unlocked (hanya untuk uji).
+GERBANG MASUK: naskah harus berstatus TERKUNCI (gerbang persetujuan script-forge §7.4). Berstatus BELUM -> berhenti (rc 2) kecuali --allow-unlocked (hanya untuk uji).
 Pakai (dari luar repo): python3 -I naskah_to_clipper.py naskah-<slug>.md --out DIR [--vo-dir vo] [--gap 0.35] [--lead 0.5] [--max-shot-s 8] [--allow-unlocked]
 Hanya pustaka standar (+ ffprobe bila --vo-dir berisi wav)."""
 import argparse, hashlib, json, math, os, re, subprocess, sys
@@ -63,8 +64,9 @@ def parse_header(md):
     m = re.search(r"^#\s*Naskah:\s*(.+)$", md, re.M)
     if m: h["judul"] = m.group(1).strip()
     for k, pat in (("format_target", r"^Format target:\s*(.+)$"), ("durasi_target", r"^Durasi target:\s*(.+?)(?:\s+·|$)"),
-                   ("register", r"Register:\s*(\S+)"), ("narator", r"^Narator[^:]*:\s*(.+)$"), ("mode_dokumenter", r"^Mode dokumenter:\s*(.+)$")):
-        m = re.search(pat, md, re.M)
+                   ("register", r"Register:\s*(\S+)"), ("narator", r"^Narator[^:]*:\s*(.+)$"), ("mode_dokumenter", r"^Mode dokumenter:\s*(.+)$"),
+                   ("jenis", r"JENIS:\s*([A-Z\-]+)"), ("mode_tutur", r"MODE TUTUR:\s*([A-Z]+)")):
+        m = re.search(pat, md, re.M | re.I)
         if m: h[k] = m.group(1).strip()
     hits = re.findall(r"(?:^|\n)[^\n]*\b[Ss]tatus[^\n]*", md)
     for ln in hits:
@@ -95,15 +97,28 @@ def clean_cell(text):
 def words(s): return re.findall(r"\w+", s.lower())
 
 def parse_bersih(md):
-    """Bagian '## Naskah bersih untuk TTS' -> daftar kata (urut). None bila tak ada."""
+    """Bagian '## Naskah bersih untuk TTS' -> daftar kata (urut). None bila tak ada.
+    Format resmi script-forge v2: baris `S01 | teks` di bawah judul bab `### Bab n` — awalan ID dan judul bab BUKAN kata ucapan.
+    Format warisan v1 (teks polos + baris `(jeda ...)`) tetap diterima."""
     m = re.search(r"^##\s*Naskah bersih[^\n]*\n(.*?)(?=^##\s|\Z)", md, re.M | re.S)
     if not m: return None
     toks = []
     for ln in m.group(1).splitlines():
         t = ln.strip()
-        if not t or t.lower().startswith("catatan") or re.fullmatch(r"\(jeda[^)]*\)", t, re.I) or re.fullmatch(r"Bab\s+\w+.*", t): continue
+        if not t or t.startswith("#") or t.lower().startswith("catatan"): continue
+        mm = re.match(r"^[SD]\d+\s*\|\s*(.*)$", t)
+        if mm: t = mm.group(1)
+        elif re.fullmatch(r"\(jeda[^)]*\)", t, re.I) or re.fullmatch(r"Bab\s+\w+.*", t): continue
         toks += words(HENING.sub(" ", t))
     return toks
+
+def jeda_dari_catatan(cat):
+    """Tag `jeda=<dtk>` di blok tag Catatan sutradara (format resmi script-forge v2) -> jeda sesudah baris, dtk. None bila tak ada."""
+    if not cat: return None
+    m = re.match(r"\s*\[([^\]]*)\]", cat)
+    scope = m.group(1) if m else cat
+    mm = re.search(r"jeda\s*=\s*([\d.,]+)", scope)
+    return _num(mm.group(1)) if mm else None
 
 # ---------------------------------------------------------------- niat visual -> kerangka shot
 JENIS = [  # (kata kunci, jenis, kelas_sumber_awal) — tebakan awal untuk produser; BUKAN keputusan
@@ -144,12 +159,12 @@ def convert(md_text, vo_dir=None, gap=0.35, lead=0.5, max_shot_s=8.0, allow_unlo
     head = parse_header(md_text); warns = []
     tabs = parse_tables(md_text)
     t_rows = next(((sec, h, r) for sec, h, r in tabs if col_index(h, "narasi") is not None and col_index(h, "id") is not None and col_index(h, "niat") is not None), None)
-    if not t_rows: raise NaskahError("tabel baris per beat (kolom ID, Narasi/Dialog, Niat visual) tidak ditemukan — format script-forge §6.3")
+    if not t_rows: raise NaskahError("tabel baris per beat (kolom ID, Narasi/Dialog, Niat visual) tidak ditemukan — format script-forge §10")
     sec, h, rows = t_rows
     ci = {"id": col_index(h, "id"), "bab": col_index(h, "bab", "segmen"), "narasi": col_index(h, "narasi"), "cat": col_index(h, "catatan"),
           "niat": col_index(h, "niat"), "sumber": col_index(h, "sumber"), "kata": col_index(h, "kata"), "est": col_index(h, "est")}
     if head["status_terkunci"] is not True and not allow_unlocked:
-        raise NaskahError("naskah BELUM TERKUNCI (script-forge §5.3/§6.7: persetujuan user belum ada). K9 hanya menerima naskah TERKUNCI. "
+        raise NaskahError("naskah BELUM TERKUNCI (script-forge §7.4: persetujuan user belum ada). K9 hanya menerima naskah TERKUNCI. "
                           f"Status terbaca: {head['status_teks'] or 'tidak ditemukan'}. (--allow-unlocked hanya untuk uji.)")
     if head["status_terkunci"] is not True: warns.append("naskah BELUM terkunci — keluaran hanya untuk uji, bukan produksi")
     # bab -> judul dari peta beat (kolom pertama tabel yang punya 'peristiwa')
@@ -163,7 +178,7 @@ def convert(md_text, vo_dir=None, gap=0.35, lead=0.5, max_shot_s=8.0, allow_unlo
     for lineno, c in rows:
         if len(c) != len(h):
             if c and re.match(r"\*?\*?Total", c[0], re.I): continue
-            raise NaskahError(f"baris {lineno}: {len(c)} kolom, tajuk {len(h)} (sel berisi '|'? gunakan format §6.3)")
+            raise NaskahError(f"baris {lineno}: {len(c)} kolom, tajuk {len(h)} (sel berisi '|'? gunakan format §10)")
         rid = BOLD.sub("", c[ci["id"]]).strip()
         if not re.fullmatch(r"[SD]\d+", rid):
             if re.match(r"total", rid, re.I): continue
@@ -172,6 +187,8 @@ def convert(md_text, vo_dir=None, gap=0.35, lead=0.5, max_shot_s=8.0, allow_unlo
         seen.add(rid)
         segs, ipauses, trailing = clean_cell(c[ci["narasi"]])
         if not segs: warns.append(f"{rid}: tidak ada teks ucapan setelah pembersihan — dilewati"); continue
+        jt = jeda_dari_catatan(c[ci["cat"]] if ci["cat"] is not None else "")
+        if jt is not None: trailing = jt   # tag jeda= (format resmi v2) mengalahkan [HENING] di ujung baris (warisan v1)
         ids.append({"id": rid, "bab": c[ci["bab"]].strip() if ci["bab"] is not None else "", "segs": segs, "ipauses": ipauses, "trailing": trailing,
                     "cat": c[ci["cat"]] if ci["cat"] is not None else "", "niat": c[ci["niat"]], "sumber": c[ci["sumber"]] if ci["sumber"] is not None else "",
                     "kata": _num(c[ci["kata"]]) if ci["kata"] is not None else None, "est": _num(c[ci["est"]]) if ci["est"] is not None else None,
