@@ -20,7 +20,12 @@ Dengan --project -> `size` project; hanya dua ukuran sah (daftar putih 1080x1920
 putih, salah ketik `size` lolos karena renderer dan QC membaca angka yang sama). Dengan --brief ->
 orientasi ukuran harus sama dengan brief.orientasi (tidak ada = portrait); beda -> FAIL.
 Pemanggil langsung (selftest) tanpa atribut exp_size/exp_err -> default 1080x1920 seperti lama.
-v0.9.0 (K9): `--target-lufs` (default -18, tidak berubah), `--duration-range MIN,MAX` (tanpa brief), `--bitrate` sudah ada. TP -tp-max default TETAP -3,0 (tidak diubah)."""
+v0.9.0 (K9): `--target-lufs` (default -18, tidak berubah), `--duration-range MIN,MAX` (tanpa brief), `--bitrate` sudah ada. TP -tp-max default TETAP -3,0 (tidak diubah).
+Perbaikan bukti 2026-12-03 (review Sonnet penutup T2 + rekomendasi 3): cek `srt_timing` — timing berkas
+subtitle sidecar (.srt/.vtt) kini bagian dari G-AUTO untuk SEMUA lane lewat `--srt <berkas>` (boleh diulang):
+FAIL bila ada pasangan kartu tumpang-tindih, durasi <= 0, atau urutan waktu mundur. Tanpa `--srt`, laporan
+tetap memuat baris srt_timing berstatus WARN "TIDAK DIPERIKSA" — ketiadaan cek terlihat di laporan, tidak
+terlewat diam-diam (kasus Lane B 2026-12-02: SRT 31/45 pasangan tumpang-tindih lolos karena cek ini tidak ada)."""
 import argparse, json, os, re, subprocess, sys
 
 try:
@@ -196,6 +201,39 @@ def check_cards(cards, cuts, d, fps=FPS, zones=None, style=None, W=1080):
     if warns: return chk("kartu_lint", "WARN", "; ".join(warns) + f" — {len(cs)} kartu", peringatan=warns)
     return chk("kartu_lint", "PASS", f"{len(cs)} kartu sesuai aturan terkunci")
 
+_TS_PAT = re.compile(r"(\d{1,2}):(\d{2}):(\d{2})[.,](\d{3})\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{3})")
+
+def parse_subtitle_file(path):
+    """Baca berkas .srt/.vtt -> [(start, end, teks)] urut berkas. Hanya baris timing yang dipakai."""
+    out = []
+    for m in _TS_PAT.finditer(open(path, encoding="utf-8").read()):
+        g = [int(x) for x in m.groups()]
+        out.append((g[0] * 3600 + g[1] * 60 + g[2] + g[3] / 1000, g[4] * 3600 + g[5] * 60 + g[6] + g[7] / 1000))
+    return out
+
+def check_srt_timing(path):
+    """Cek timing subtitle sidecar (G-AUTO semua lane, 2026-12-03): FAIL bila pasangan berurutan
+    tumpang-tindih (>1e-3 dtk), ada durasi <= 0, atau start mundur dari kartu sebelumnya.
+    Aturan isi kartu (jumlah kata, lebar, celah min) tetap wilayah kartu_lint untuk kartu bakar/cards.json."""
+    try:
+        cards = parse_subtitle_file(path)
+    except Exception as e:
+        return chk("srt_timing", "FAIL", f"{os.path.basename(path)}: tidak bisa dibaca ({e})")
+    if not cards:
+        return chk("srt_timing", "FAIL", f"{os.path.basename(path)}: 0 kartu terbaca — berkas kosong/rusak")
+    ov, dur_bad, mundur = [], 0, 0
+    for i, (s, e) in enumerate(cards):
+        if e <= s: dur_bad += 1
+        if i:
+            if s < cards[i - 1][0] - 1e-3: mundur += 1
+            if s < cards[i - 1][1] - 1e-3: ov.append((i, cards[i - 1][1] - s))
+    bad = []
+    if ov: bad.append(f"{len(ov)}/{len(cards) - 1} pasangan tumpang-tindih (maks {max(x[1] for x in ov):.3f} dtk pada kartu #{ov[0][0] + 1})")
+    if dur_bad: bad.append(f"{dur_bad} kartu durasi <= 0")
+    if mundur: bad.append(f"{mundur} kartu start mundur dari kartu sebelumnya")
+    if bad: return chk("srt_timing", "FAIL", f"{os.path.basename(path)}: " + "; ".join(bad), kartu=len(cards), tumpang_tindih=len(ov))
+    return chk("srt_timing", "PASS", f"{os.path.basename(path)}: {len(cards)} kartu, 0 tumpang-tindih, urutan & durasi sah", kartu=len(cards), tumpang_tindih=0)
+
 def frames(path, cuts, d, outdir):
     os.makedirs(outdir, exist_ok=True); ts = [0.0] + [x for t in cuts for x in (t - 0.06, t + 0.06)] + [max(d - 0.1, 0)]; made = []
     for t in ts:
@@ -217,6 +255,7 @@ if __name__ == "__main__":
     ap.add_argument("--bitrate", type=float, default=3.4); ap.add_argument("--tol-bitrate", type=float, default=0.10)
     ap.add_argument("--tol-lufs", type=float, default=1.0); ap.add_argument("--tp-max", type=float, default=-3.0)
     ap.add_argument("--black-pix-th", type=float, default=0.02); ap.add_argument("--black-ymax", type=float, default=64.0)
+    ap.add_argument("--srt", action="append", help="berkas subtitle sidecar .srt/.vtt (boleh diulang): cek srt_timing WAJIB di G-AUTO semua lane; tanpa argumen ini laporan memuat srt_timing WARN 'TIDAK DIPERIKSA'")
     a = ap.parse_args(); brief = json.load(open(a.brief)) if a.brief else None
     dbrief = brief   # brief yang dipakai HANYA untuk batas durasi (--duration-range tidak memicu cek orientasi brief)
     if a.duration_range and brief is None:
@@ -245,6 +284,10 @@ if __name__ == "__main__":
             style = pj.get("style") or {}
             Wd = (pj.get("size") or [1080, 1920])[0]
         r.append(check_cards(c["cards"] if isinstance(c, dict) else c, cuts, d, zones=zones, style=style, W=Wd))
+    if a.srt:
+        for sp in a.srt: r.append(check_srt_timing(sp))
+    else:
+        r.append(chk("srt_timing", "WARN", "TIDAK DIPERIKSA — tidak ada --srt diberikan; timing subtitle sidecar belum terverifikasi (cek ini wajib untuk G-AUTO semua lane)"))
     if a.frames_dir: r.append(frames(a.video, cuts, d, a.frames_dir))
     r.append(chk("G-HUMAN", "MANUAL", "wajib: review manusia (review-sheet.md). Hasil otomatis tidak menggantikan keputusan user."))
     json.dump({"video": os.path.basename(a.video), "durasi": round(d, 3), "pengecualian": exc, "cek": r}, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

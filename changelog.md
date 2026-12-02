@@ -7,6 +7,12 @@
 - **Semua pekerjaan memakai effort SEDANG saja.**
 (Ditetapkan user 22 Nov 2026; diperbarui user 23 Nov 2026 07:40 — review → Sonnet bila Sonnet bisa menangani, Opus hanya bila perlu; dipertajam 23 Nov 2026 09:35 — Opus HANYA review FINAL, per bagian pakai Sonnet; disinkronkan 23 Nov 2026 12:30 — aturan baru user: default Sonnet; Opus hanya bila berat membenarkan — review final, keputusan berisiko tinggi. F7-30 tertutup di F8.6. Draf F0–F2 ini ditulis oleh Sonnet 5.5, effort sedang.)
 
+## v0.11.3 — 3 Des 2026 (Cek timing subtitle sidecar `srt_timing` di qc_all — PATCH; TIDAK mengubah lock maupun klaim validasi K1–K9)
+Dasar: review Sonnet penutup 2026-12-03, temuan T2 + rekomendasi 3 — rakitan Lane B video-creator dinyatakan "0 FAIL" padahal SRT-nya memuat 31/45 pasangan kartu tumpang-tindih, karena QC tidak pernah memeriksa timing sidecar (yang terverifikasi hanya teks kartunya).
+- **`scripts/qc_all.py`:** cek baru `srt_timing` — `--srt <berkas.srt/.vtt>` (boleh diulang) membaca baris timing sidecar dan FAIL bila ada pasangan berurutan tumpang-tindih (>1e-3 dtk), kartu berdurasi ≤ 0, atau start mundur dari kartu sebelumnya; berkas kosong/tidak terbaca = FAIL. Tanpa `--srt`, laporan tetap memuat baris `srt_timing` WARN "TIDAK DIPERIKSA" — ketiadaan cek terlihat di laporan, tidak terlewat diam-diam. Aturan isi kartu (kata/lebar/celah) tetap wilayah `kartu_lint` untuk kartu bakar/cards.json.
+- **`SKILL.md` S9:** G-AUTO dinyatakan mencakup cek timing subtitle sidecar untuk SEMUA lane; baris `srt_timing` wajib ada di `qc_report.json` dan PASS bila ada berkas sidecar; paket tanpa `--srt` tidak boleh dinyatakan lolos G-AUTO penuh.
+- **Uji:** SRT Lane B lama tertangkap FAIL ("31/45 pasangan tumpang-tindih"), SRT perbaikan PASS 0 tumpang-tindih, jalur WARN terverifikasi; `selftest.py` **194/194** tanpa regresi.
+
 ## v0.11.2 — 2 Des 2026 (Nama kanonik script-forge — PATCH; TIDAK mengubah lock maupun klaim validasi K1–K9)
 Dasar: keputusan Owner 3.1 (2 Des 2026) — nama kanonik skill naskah adalah **script-forge**; folder live-nya diganti nama dari `pembentuk-naskah` menjadi `script-forge`.
 - **`scripts/test_k9.py`:** kandidat path `naskah_cek.py` untuk uji lint templat kini mencoba folder `custom-skills/script-forge/` lebih dulu; path lama `pembentuk-naskah` dipertahankan sebagai kandidat cadangan. Suite tetap `test_k9.py` **68/68**.
