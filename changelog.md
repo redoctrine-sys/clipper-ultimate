@@ -7,6 +7,10 @@
 - **Semua pekerjaan memakai effort SEDANG saja.**
 (Ditetapkan user 22 Nov 2026; diperbarui user 23 Nov 2026 07:40 — review → Sonnet bila Sonnet bisa menangani, Opus hanya bila perlu; dipertajam 23 Nov 2026 09:35 — Opus HANYA review FINAL, per bagian pakai Sonnet; disinkronkan 23 Nov 2026 12:30 — aturan baru user: default Sonnet; Opus hanya bila berat membenarkan — review final, keputusan berisiko tinggi. F7-30 tertutup di F8.6. Draf F0–F2 ini ditulis oleh Sonnet 5.5, effort sedang.)
 
+## v0.11.2 — 2 Des 2026 (Nama kanonik script-forge — PATCH; TIDAK mengubah lock maupun klaim validasi K1–K9)
+Dasar: keputusan Owner 3.1 (2 Des 2026) — nama kanonik skill naskah adalah **script-forge**; folder live-nya diganti nama dari `pembentuk-naskah` menjadi `script-forge`.
+- **`scripts/test_k9.py`:** kandidat path `naskah_cek.py` untuk uji lint templat kini mencoba folder `custom-skills/script-forge/` lebih dulu; path lama `pembentuk-naskah` dipertahankan sebagai kandidat cadangan. Suite tetap `test_k9.py` **68/68**.
+
 ## v0.11.1 — 2 Des 2026 (Templat K9 dibetulkan ke sintaks v2.1 sebenarnya — PATCH; TIDAK mengubah lock maupun klaim validasi K1–K9)
 Dasar: re-review independen atas v0.11.0 (2 Des 2026) menemukan templat contoh K9 masih memakai sintaks tag lama (`jenis=narasi; mode=adegan`, `penutur=` di dalam tag) padahal diklaim "format v2.1", dan satu rujukan pasal basi lolos di dokumen resep K9.
 - **`templates/naskah-contoh-k9.md`:** semua blok tag diganti ke tata bahasa script-forge §6.6 yang sebenarnya — `[jenis=ADEGAN|EKSPOSISI; kala=PRESEN|LAMPAU; kait=—; jeda=<dtk>]`, penutur dialog di luar tag (`penutur: PENJAGA;`). Baris S05 dipadatkan 31 → 25 kata agar lolos batas lint; total contoh kini 76 kata / 36,0 dtk. Templat kini **lolos `naskah_cek.py lint` dengan 0 temuan** (sebelumnya 1 temuan).

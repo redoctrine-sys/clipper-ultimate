@@ -56,6 +56,8 @@ def run(w, expect, render=False):
     # ---- templat contoh harus lolos lint script-forge (naskah_cek.py) bila alatnya tersedia
     _nc = None
     for _cand in (os.environ.get("NASKAH_CEK"),
+                  os.path.join(HERE, "..", "..", "..", "..", "custom-skills", "script-forge", "scripts", "naskah_cek.py"),
+                  os.path.expanduser("~/workspace/custom-skills/script-forge/scripts/naskah_cek.py"),
                   os.path.join(HERE, "..", "..", "..", "..", "custom-skills", "pembentuk-naskah", "scripts", "naskah_cek.py"),
                   os.path.expanduser("~/workspace/custom-skills/pembentuk-naskah/scripts/naskah_cek.py")):
         if _cand and os.path.exists(_cand):
