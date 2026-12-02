@@ -11,6 +11,8 @@ timestamp meleset; final asli pun gagal). Karena itu hanya lapis A yang menjadi 
      timing kata whisper tidak bisa dipercaya di tepi awal/akhir grup — cross-check dengan pita ucap (300-3000 Hz).
   C. SANITY (opsional, --video+--model atau --transcript): transkripsi bebas deterministik (-nf), pencocokan fuzzy global.
      Status paling tinggi WARN — tidak pernah FAIL.
+  L. TATA LETAK (opsional, --layout; v0.10.0): pemenggalan baris di dalam kartu (caption_layout.py) di dalam gerbang
+     42 karakter / maks 2 baris per layar. Status paling tinggi WARN — tidak pernah FAIL.
 
 Pakai: python3 sub_voice_check.py --cards cards.json --script naskah.txt [--align aligned_words.json]
          [--video final.mp4 --model ggml-small.bin [--lang en] [--dialog-lang en] [--prompt "Suli, People Pleaser"] | --transcript hyp.json] [--out svc_report.json]
@@ -21,6 +23,7 @@ yang salah dan tidak mengeluarkan WARN-derau."""
 import argparse, difflib, json, os, re, shutil, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pause_anchor import load_words, InputFormatError, fuzzy_align, sim
+import caption_layout
 
 def norm(w): return re.sub(r"[^\w]", "", w.lower())
 def words(text): return [x for x in (norm(w) for w in text.split()) if x]
@@ -74,9 +77,25 @@ def transcribe(video, model, tmp, prompt=None, lang="id"):
     subprocess.run(cmd, check=True, capture_output=True)
     return base + ".json"
 
+def check_layout_layer(cards, max_chars=42, max_lines=2):
+    """Lapis L (v0.10.0, OPT-IN --layout): tata letak baris di dalam kartu (caption_layout.py).
+    Status paling tinggi WARN — tidak pernah FAIL, tidak mengubah gerbang lapis A/B/C.
+    Satu kartu = satu layar: teks yang butuh >1 layar ditandai."""
+    rows = []
+    for c in cards:
+        r = caption_layout.layout_card(c.get("text", ""), max_chars, max_lines)
+        pel = list(r["pelanggaran"])
+        if len(r["layar"]) > 1:
+            pel.append(f"teks butuh {len(r['layar'])} layar (1 kartu = 1 layar)")
+        rows.append({"id": c.get("id"), "teks": c.get("text", ""), "layar": r["layar"],
+                     "pelanggaran": pel, "status": "WARN" if pel else "PASS"})
+    return {"kartu": rows, "total_pelanggaran": sum(len(r["pelanggaran"]) for r in rows)}
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cards", required=True); ap.add_argument("--script"); ap.add_argument("--align"); ap.add_argument("--video"); ap.add_argument("--model")
+    ap.add_argument("--layout", action="store_true", help="lapis L tata letak (opt-in, maks WARN): caption_layout di dalam gerbang 42 karakter / 2 baris")
+    ap.add_argument("--layout-max-chars", type=int, default=42); ap.add_argument("--layout-max-lines", type=int, default=2)
     ap.add_argument("--prompt"); ap.add_argument("--transcript"); ap.add_argument("--out", default="svc_report.json")
     ap.add_argument("--lang", default=None, help="bahasa untuk whisper-cli -l (default: id, atau --dialog-lang bila diberikan)")
     ap.add_argument("--dialog-lang", default=None, help="bahasa dialog yang sebenarnya (mis. en); bila bukan id dan --lang tidak diberikan/dicocokkan, lapis C = PENDING")
@@ -118,5 +137,10 @@ if __name__ == "__main__":
             except InputFormatError as e: sys.exit(f"INPUT TRANSKRIP DITOLAK: {e}")
             rep["C_sanity_whisper"] = C = compare_hyp(cards, hyp, a.warn_offset, a.fail_offset, False)
             for k in C["kartu"]: print(f"C {k['status']:<5} #{k['id']:<3} cocok={k['cocok']:.2f} offset={k['offset_dtk']}  (sanity: maks WARN)")
+    if a.layout:
+        rep["L_tata_letak"] = L = check_layout_layer(cards, a.layout_max_chars, a.layout_max_lines)
+        for k in L["kartu"]:
+            for p in k["pelanggaran"]: print(f"L WARN  #{k['id']:<3} {p}")
+        print(f"L tata letak: {L['total_pelanggaran']} pelanggaran pada {len(L['kartu'])} kartu (maks WARN; gerbang tidak berubah)")
     rep["ada_fail"] = fail; json.dump(rep, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     sys.exit(1 if fail else 0)

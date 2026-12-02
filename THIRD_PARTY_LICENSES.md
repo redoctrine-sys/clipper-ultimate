@@ -27,6 +27,8 @@ Kebijakan: **tidak ada kode atau teks README yang disalin** dari repo di bawah. 
 | 20 | Real-ESRGAN | BSD-3-Clause | opsional (B) | bobot diunduh terpisah; periksa lisensi bobot [T] |
 | 21 | RIFE | MIT | opsional (B) | bobot diunduh terpisah |
 | 22 | PyAV | BSD-3-Clause | pembantu opsional | |
+| 23 | AutoClip (zhouxiaoka/autoclip) | MIT | **konsep saja** (gerbang ambang skor + clustering, tata letak caption, rantai speaker crop) ditulis ulang | atribusi: repo asli zhouxiaoka/autoclip; tidak ada kode disalin/dijalankan (v0.10.0) |
+| — | Model YuNet `face_detection_yunet_2023mar.onnx` | MIT (© 2020 Shiqi Yu) | berkas model di `models/`, dipakai `speaker_crop.py` via `cv2.FaceDetectorYN` | diunduh dari opencv_zoo (bukan dari repo opencv, bukan dari AutoClip); berkas LICENSE model ada di folder model opencv_zoo |
 | — | ffmpeg | LGPL/GPL tergantung build [A] | program eksternal | renderer tunggal; catat opsi build dari `env_check` |
 | — | gdown, instagram-cli | [belum diverifikasi — T] | program eksternal | catat lisensi saat pertama dipakai |
 | — | skill luar "YouTube highlight clipper" (postingan publik di X; identitas sumber dicatat di `_internal/`) | **TIDAK DIKETAHUI** | **metode saja**, ditulis ulang dengan kata sendiri di `references/K3-panjang.md` | **Tidak ada teks, prompt, perintah, atau struktur bagian yang disalin.** Ide yang dipinjam: rubrik momen, verifikasi gambar vs transkrip lewat contact sheet, kata kunci berwarna, laporan per klip. Bagian yang ditolak/diubah (loudness −14, word timestamp, faster-whisper, overlay default) tercatat di `rencana-pelipatan-K3.md`. Karena lisensi tidak diketahui, jangan menyalin dari sumber itu ke berkas skill ini; bila perlu rujukan baru, baca ulang sumbernya dan tulis ulang |
