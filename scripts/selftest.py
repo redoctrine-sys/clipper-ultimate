@@ -138,6 +138,18 @@ def main():
         json.dump([card(1, 0.0, 1.0), card(2, 1.5, 2.5)], open(_zc, "w"))
         _cli = subprocess.run([sys.executable, os.path.join(HERE, "qc_all.py"), "--video", good, "--cards", _zc, "--zones", _zz, "--out", os.path.join(w, "qc_zona.json")], capture_output=True, text=True)
         expect("CLI qc_all --zones: kartu menempel batas zona -> exit 0", _cli.returncode, 0)
+        # --- srt_timing (v0.11.3) + perluasan mutu kartu (v0.11.4, re-skor penutup: angka kartu_lint)
+        def _srt(nama, isi):
+            p = os.path.join(w, nama); open(p, "w", encoding="utf-8").write(isi); return p
+        SRT_OK = "1\n00:00:00,000 --> 00:00:01,500\ndua kata\n\n2\n00:00:02,000 --> 00:00:03,500\ntiga kata lagi\n"
+        expect("srt_timing sidecar sah -> PASS", qc_all.check_srt_timing(_srt("ok.srt", SRT_OK))["status"], "PASS")
+        expect("NEGATIF srt_timing tumpang-tindih -> FAIL", qc_all.check_srt_timing(_srt("ov.srt", "1\n00:00:00,000 --> 00:00:01,500\ndua kata\n\n2\n00:00:01,200 --> 00:00:02,700\ntiga kata lagi\n"))["status"], "FAIL")
+        expect("NEGATIF srt_timing celah 0,02 (< 0,04 lock #9) -> FAIL", qc_all.check_srt_timing(_srt("gap.srt", "1\n00:00:00,000 --> 00:00:01,500\ndua kata\n\n2\n00:00:01,520 --> 00:00:03,000\ntiga kata lagi\n"))["status"], "FAIL")
+        expect("srt_timing celah 0,04 tepat -> PASS", qc_all.check_srt_timing(_srt("gapok.srt", "1\n00:00:00,000 --> 00:00:01,500\ndua kata\n\n2\n00:00:01,540 --> 00:00:03,000\ntiga kata lagi\n"))["status"], "PASS")
+        expect("NEGATIF srt_timing kartu 0,5s (< 1,0s kartu_lint) -> FAIL", qc_all.check_srt_timing(_srt("pendek.srt", "1\n00:00:00,000 --> 00:00:00,500\ndua kata\n\n2\n00:00:02,000 --> 00:00:03,500\ntiga kata lagi\n"))["status"], "FAIL")
+        expect("srt_timing kartu 0,97s lolos (toleransi 1 frame) -> PASS", qc_all.check_srt_timing(_srt("tol.srt", "1\n00:00:00,000 --> 00:00:00,970\ndua kata\n\n2\n00:00:02,000 --> 00:00:03,500\ntiga kata lagi\n"))["status"], "PASS")
+        expect("srt_timing kartu satu kata (timing sah) -> WARN gaya", qc_all.check_srt_timing(_srt("satu.srt", "1\n00:00:00,000 --> 00:00:01,500\nhujan.\n\n2\n00:00:02,000 --> 00:00:03,500\ntiga kata lagi\n"))["status"], "WARN")
+        expect("NEGATIF srt_timing berkas kosong -> FAIL", qc_all.check_srt_timing(_srt("kosong.srt", ""))["status"], "FAIL")
         # --- pause_anchor
         script = {"groups": [{"span": [0.30, 6.14], "cards": ["Cuan saat market merah:", "Bitcoin turun dalam,", "Suli malah cuan", "hampir Rp 1 miliar", "dari short Bitcoin."]}]}
         cards, warn = pause_anchor.build_span_prop(script, "-35dB")

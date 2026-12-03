@@ -25,7 +25,13 @@ Perbaikan bukti 2026-12-03 (review Sonnet penutup T2 + rekomendasi 3): cek `srt_
 subtitle sidecar (.srt/.vtt) kini bagian dari G-AUTO untuk SEMUA lane lewat `--srt <berkas>` (boleh diulang):
 FAIL bila ada pasangan kartu tumpang-tindih, durasi <= 0, atau urutan waktu mundur. Tanpa `--srt`, laporan
 tetap memuat baris srt_timing berstatus WARN "TIDAK DIPERIKSA" — ketiadaan cek terlihat di laporan, tidak
-terlewat diam-diam (kasus Lane B 2026-12-02: SRT 31/45 pasangan tumpang-tindih lolos karena cek ini tidak ada)."""
+terlewat diam-diam (kasus Lane B 2026-12-02: SRT 31/45 pasangan tumpang-tindih lolos karena cek ini tidak ada).
+Perluasan 2026-12-03 (re-skor Sonnet penutup, residu T2): `srt_timing` kini juga menegakkan dua aturan
+KARTU dari kartu_lint pada sidecar — durasi minimum 1,0 dtk (toleransi 1 frame, sama seperti check_cards)
+dan celah antar-kartu minimum 0,04 dtk (GAP_MIN/GAP_TOL lock #9, F8.2-c) — keduanya FAIL; kartu satu kata
+menjadi WARN (gaya baca; kartu_lint menuntut 2–7 kata untuk kartu bakar, sidecar cukup diperingatkan).
+Pemicunya: kartu Lane B hasil perbaikan T2 lolos srt_timing lama tetapi FAIL kartu_lint (30 celah < 0,04,
+8 kartu < 1,0 dtk, 5 kartu satu kata) — PASS timing tidak boleh lagi diam soal mutu kartu."""
 import argparse, json, os, re, subprocess, sys
 
 try:
@@ -204,35 +210,56 @@ def check_cards(cards, cuts, d, fps=FPS, zones=None, style=None, W=1080):
 _TS_PAT = re.compile(r"(\d{1,2}):(\d{2}):(\d{2})[.,](\d{3})\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{3})")
 
 def parse_subtitle_file(path):
-    """Baca berkas .srt/.vtt -> [(start, end, teks)] urut berkas. Hanya baris timing yang dipakai."""
+    """Baca berkas .srt/.vtt -> [(start, end, teks)] urut berkas. Blok dipisah baris kosong;
+    teks = baris-baris sesudah baris timing dalam blok yang sama (nomor urut SRT diabaikan)."""
     out = []
-    for m in _TS_PAT.finditer(open(path, encoding="utf-8").read()):
+    for blok in re.split(r"\n\s*\n", open(path, encoding="utf-8").read()):
+        m = _TS_PAT.search(blok)
+        if not m: continue
         g = [int(x) for x in m.groups()]
-        out.append((g[0] * 3600 + g[1] * 60 + g[2] + g[3] / 1000, g[4] * 3600 + g[5] * 60 + g[6] + g[7] / 1000))
+        teks = " ".join(l.strip() for l in blok[m.end():].splitlines() if l.strip())
+        out.append((g[0] * 3600 + g[1] * 60 + g[2] + g[3] / 1000, g[4] * 3600 + g[5] * 60 + g[6] + g[7] / 1000, teks))
     return out
 
+DUR_MIN_SIDECAR = 1.0   # sama dengan kartu_lint (check_cards): caption minimum 1,0 dtk, toleransi 1 frame
+
 def check_srt_timing(path):
-    """Cek timing subtitle sidecar (G-AUTO semua lane, 2026-12-03): FAIL bila pasangan berurutan
-    tumpang-tindih (>1e-3 dtk), ada durasi <= 0, atau start mundur dari kartu sebelumnya.
-    Aturan isi kartu (jumlah kata, lebar, celah min) tetap wilayah kartu_lint untuk kartu bakar/cards.json."""
+    """Cek timing + mutu kartu dasar subtitle sidecar (G-AUTO semua lane, 2026-12-03; diperluas
+    re-skor penutup 2026-12-03). FAIL bila: pasangan berurutan tumpang-tindih (>1e-3 dtk), durasi <= 0,
+    start mundur dari kartu sebelumnya, durasi < 1,0 dtk (toleransi 1 frame — angka kartu_lint), atau
+    celah antar-kartu < 0,04 dtk (GAP_MIN/GAP_TOL lock #9 — angka kartu_lint F8.2-c). WARN bila ada kartu
+    satu kata (gaya baca; kartu_lint menuntut 2–7 kata untuk kartu bakar/cards.json). Aturan isi lain
+    (batas 7 kata, lebar baris, zona, hard cut) tetap wilayah kartu_lint untuk kartu bakar/cards.json."""
     try:
         cards = parse_subtitle_file(path)
     except Exception as e:
         return chk("srt_timing", "FAIL", f"{os.path.basename(path)}: tidak bisa dibaca ({e})")
     if not cards:
         return chk("srt_timing", "FAIL", f"{os.path.basename(path)}: 0 kartu terbaca — berkas kosong/rusak")
-    ov, dur_bad, mundur = [], 0, 0
-    for i, (s, e) in enumerate(cards):
+    tol = 1.0 / FPS + 1e-6
+    ov, dur_bad, mundur, pendek, sempit, satu = [], 0, 0, [], [], []
+    for i, (s, e, teks) in enumerate(cards):
         if e <= s: dur_bad += 1
+        elif e - s < DUR_MIN_SIDECAR - tol: pendek.append((i, e - s))
+        if len(teks.split()) == 1: satu.append(i)
         if i:
+            gap = s - cards[i - 1][1]
             if s < cards[i - 1][0] - 1e-3: mundur += 1
-            if s < cards[i - 1][1] - 1e-3: ov.append((i, cards[i - 1][1] - s))
+            if gap < -1e-3: ov.append((i, -gap))
+            elif gap < GAP_MIN - GAP_TOL: sempit.append((i, gap))
     bad = []
     if ov: bad.append(f"{len(ov)}/{len(cards) - 1} pasangan tumpang-tindih (maks {max(x[1] for x in ov):.3f} dtk pada kartu #{ov[0][0] + 1})")
     if dur_bad: bad.append(f"{dur_bad} kartu durasi <= 0")
     if mundur: bad.append(f"{mundur} kartu start mundur dari kartu sebelumnya")
-    if bad: return chk("srt_timing", "FAIL", f"{os.path.basename(path)}: " + "; ".join(bad), kartu=len(cards), tumpang_tindih=len(ov))
-    return chk("srt_timing", "PASS", f"{os.path.basename(path)}: {len(cards)} kartu, 0 tumpang-tindih, urutan & durasi sah", kartu=len(cards), tumpang_tindih=0)
+    if pendek: bad.append(f"{len(pendek)} kartu durasi < 1,0s (minimum kartu_lint; terpendek {min(x[1] for x in pendek):.3f}s pada kartu #{pendek[0][0] + 1})")
+    if sempit: bad.append(f"{len(sempit)} celah < 0,04s (minimum lock #9; tersempit {min(x[1] for x in sempit):.3f}s sebelum kartu #{sempit[0][0] + 1})")
+    warns = []
+    if satu: warns.append(f"{len(satu)} kartu satu kata (gaya; kartu_lint menuntut 2–7 kata): " + ", ".join(f"#{i + 1}" for i in satu))
+    ev = dict(kartu=len(cards), tumpang_tindih=len(ov), durasi_pendek=len(pendek), celah_sempit=len(sempit), satu_kata=len(satu))
+    nama = os.path.basename(path)
+    if bad: return chk("srt_timing", "FAIL", f"{nama}: " + "; ".join(bad + warns), **ev)
+    if warns: return chk("srt_timing", "WARN", f"{nama}: {len(cards)} kartu, timing sah; " + "; ".join(warns), **ev)
+    return chk("srt_timing", "PASS", f"{nama}: {len(cards)} kartu, 0 tumpang-tindih, durasi ≥ 1,0s, celah ≥ 0,04s, urutan sah", **ev)
 
 def frames(path, cuts, d, outdir):
     os.makedirs(outdir, exist_ok=True); ts = [0.0] + [x for t in cuts for x in (t - 0.06, t + 0.06)] + [max(d - 0.1, 0)]; made = []
