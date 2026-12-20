@@ -2,7 +2,7 @@
 
 Skill produksi video dengan gerbang QC otomatis dan review manusia. Jalur utama: klip vertikal TikTok 9:16 untuk campaign clipping — dari intake brief sampai berkas final dan paket posting (K1–K8, audit brief terprogram). Sejak v0.9.0 ada jalur kedua, **K9**: video edutainment/dokumenter naratif YouTube 16:9 (3–20 menit) yang dirakit dari naskah skill `script-forge` + aset berlisensi (arsip/CC/stok gratis/AI) — **belum divalidasi produksi**. Skill ini ditulis dan divalidasi lewat produksi nyata per kelas kasus: setiap aturan bertanda **[D]** (terverifikasi di produksi), **[T]** (butuh tes), atau **[A]** (asumsi), dan klaim status per kasus hanya diajukan sejauh bukti produksinya.
 
-Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana.
+Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.12.1** (riwayat: [`changelog.md`](changelog.md)).
 
 **Lapisan campaign berbayar v0.12.0 ([T], belum divalidasi produksi):** `references/campaign-rewards.md` — peta platform campaign (Whop Content Rewards, Clipster, Vyro, Whop Bounties, papan Indonesia), ranking expected $/clip + views-to-pay gate, aturan campaign sebagai hard gate ter-encode, pre-upload check fail-closed, submit + catat earnings; disadur dan ditulis ulang dari skill `clipping-rewards`, tanpa posting/submit otonom.
 

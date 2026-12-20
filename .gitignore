@@ -8,3 +8,4 @@ work/
 qc_frames/
 *.mp4
 *.wav
+*.bak*
