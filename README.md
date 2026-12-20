@@ -4,6 +4,8 @@ Skill produksi video dengan gerbang QC otomatis dan review manusia. Jalur utama:
 
 Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana.
 
+**Lapisan campaign berbayar v0.12.0 ([T], belum divalidasi produksi):** `references/campaign-rewards.md` — peta platform campaign (Whop Content Rewards, Clipster, Vyro, Whop Bounties, papan Indonesia), ranking expected $/clip + views-to-pay gate, aturan campaign sebagai hard gate ter-encode, pre-upload check fail-closed, submit + catat earnings; disadur dan ditulis ulang dari skill `clipping-rewards`, tanpa posting/submit otonom.
+
 **Modul v0.10.0 ([T], opt-in, tidak mengubah lock maupun klaim validasi):** `scripts/caption_layout.py` (cek tata letak kartu subtitle; lapis L pada `sub_voice_check.py`), `scripts/moment_score.py` (skor + klaster momen VOD; rubrik di `references/rubrik-skor-momen.md`), `scripts/speaker_crop.py` (usulan crop pembicara via deteksi wajah YuNet). Ketiganya saduran konsep AutoClip (repo-map #23), ditulis ulang mandiri.
 
 ## Status validasi per kasus
@@ -18,6 +20,7 @@ Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus d
 | K6 | Modul angka (doktrin angka di kartu) | Terpakai nyata, mengikuti kasus asal |
 | K7 — cabang repurpose | Footage brand dipakai ulang sesuai brief | Partially validated |
 | K7 — cabang UGC | Rekam sendiri sesuai brief | **Belum tervalidasi** |
+| Lapisan campaign berbayar | Discovery/ranking campaign, hard gate aturan, submit + earnings (v0.12.0) | **[T] Belum divalidasi produksi** |
 | **K9** | Edutainment/dokumenter naratif YouTube 16:9, 3–20 mnt (v0.9.0) | **[T] Belum ada produksi nyata** — hanya bukti kode sintetis; bukan production grade |
 
 Rincian bukti, cakupan, dan daftar yang belum teruji untuk tiap klaim ada di blok STATUS `SKILL.md` dan di header tiap berkas resep di `references/`. **Catatan:** klaim [D] pada K1–K8 merujuk arsip bukti (`evidence.md`, laporan fase, `f2-run/…`) yang **berada di luar repo ini** dan tidak ikut dikirim — tidak dapat diperiksa dari sini.
