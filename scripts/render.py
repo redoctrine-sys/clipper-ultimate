@@ -53,7 +53,22 @@ v0.9.0 (K9, YouTube 16:9 naratif): (1) still: `focus` boleh {"from":[x,y],"to":[
 (3) kunci proyek `chunk_segments: N` (opt-in): render video per kelompok N segmen + concat stream-copy; wajib untuk video panjang (satu graf besar dibunuh OOM ~52 dtk pada 70+ segmen); batas kelompok = potong keras; tanpa kartu burned-in.
 (2) kunci proyek `still_fast: true` (opt-in; default tidak berubah) = skala 2x sekali + loop (bukan per-frame), keluaran frame identik jalur lama (diuji di test_k9.py: PSNR antar-render ≥ 50 dB, jumlah frame sama).
 Tidak ada perubahan perilaku untuk project lama. BATAS YANG DIKETAHUI: satu perintah ffmpeg dengan semua segmen sebagai masukan — video >~10 menit / >~80 segmen BELUM diukur [T]
-(lihat references/K9-edutainment.md §11). Lihat templates/project.example.json."""
+(lihat references/K9-edutainment.md §11). Lihat templates/project.example.json.
+v5.1-F6 (perbaikan tahap 3 Sonnet B1/B3, 2026-12-03): (1) segmen `type:"parallax"` {layers:[{src,depth}]} —
+lapis belakang->depan, tiap lapis zoompan dengan laju menurut depth (depan bergerak lebih besar), dikomposit
+overlay; masukan ffmpeg kini dihitung dengan penomor berjalan (label keluaran segmen tetap indeks segmen,
+jadi perintah --print project lama tidak berubah). (2) still dengan `reveal: true` (gerak=bangun dari
+k9_tools) = ungkap sapuan kiri->kanan: xfade wipeleft still di atas latar warna `reveal_bg` (bawaan black)
+dengan dua masukan — bangun v1; bangun bertahap sejati tetap milik renderer spec (peta_gerak/skema) yang
+keluarannya klip. (Mekanisme awal crop-lebar-animasi DITOLAK oleh bukti uji: ekspresi `n`/`t` pada crop dan
+drawbox tidak dievaluasi per frame pada build ffmpeg lingkungan ini — frame membeku; xfade internal yang
+dipakai di sini tidak bergantung ekspresi.) (3) kunci proyek
+`hening: [{at,dur}]` kini DIHORMATI: master audio diturunkan ke ~-60 dB (faktor 0,001, bukan digital zero)
+pada rentang terdeklarasi lewat volume eval per frame pada lintasan SESUDAH loudnorm di tahap audio —
+sebelumnya deklarasi hening tidak dirujuk renderer sama sekali (bed tetap berbunyi); penempatan dip di
+mix DITOLAK oleh bukti uji karena loudnorm dinamis menelannya (terukur hanya -33,7 dB dari bed -18 dB
+pada render resmi uji). Rentang hening harus ditempatkan di mana VO memang berhenti (paket suara yang
+memutuskan); lintasan ini menegakkan keadaan akhir terukurnya."""
 import argparse, json, os, re, shlex, subprocess, sys
 
 def q(p): return "'" + str(p).replace("\\", "/").replace(":", "\\:") + "'"
@@ -69,6 +84,10 @@ def preflight(cfg):
     def need(path, what):
         if path and not os.path.exists(str(path)): miss.append(f"{what}: {path}")
     for k, s in enumerate(cfg["segments"]):
+        if s.get("type") == "parallax":
+            if not s.get("layers"): miss.append(f"segmen {k}: parallax tanpa layers")
+            for lay in s.get("layers") or []: need(lay.get("src"), f"segmen {k} lapis parallax")
+            continue
         if s.get("type") == "still" and s.get("mode") not in (None, "cover"):
             miss.append("still hanya mendukung cover; pre-buat PNG 1080×1920 untuk fit/blurpad")
         if s.get("type") == "still" and pan_focus(s.get("focus")):   # v0.9.0: Ken Burns pan
@@ -144,10 +163,24 @@ def focus_exprs(f, N):
         return f"({a0}+({a1}-{a0})*on/{k})", f"({b0}+({b1}-{b0})*on/{k})"
     return str(f[0]), str(f[1])
 
-def vchain(i, s, tl, W, H, fps, fast=False):
+def vchain(k, i, s, tl, W, H, fps, fast=False):
+    """k = indeks segmen (label keluaran [v{k}]); i = indeks masukan ffmpeg (int) atau daftar indeks (parallax).
+    Untuk project lama k == i selalu, sehingga perintah --print tidak berubah (v5.1)."""
     N, D = tl["N"], tl["N"] / fps; end = f"format=yuv420p,tpad=stop_mode=clone:stop_duration=1,trim=end_frame={N},setpts=PTS-STARTPTS,settb=1/{fps}"
     t = s["type"]
-    if t == "color": return f"[{i}:v]fps={fps},setsar=1,{end}[v{i}]"
+    if t == "color": return f"[{i}:v]fps={fps},setsar=1,{end}[v{k}]"
+    if t == "parallax":   # v5.1: lapis belakang->depan; depth 0..1 mengatur laju zoom+geser (depan lebih besar)
+        lays = s["layers"]; parts = []
+        for j, (ij, lay) in enumerate(zip(i, lays)):
+            d = float(lay.get("depth", j / max(len(lays) - 1, 1)))
+            z0 = 1.03 + 0.05 * d; z1 = z0 + 0.03 + 0.07 * d; kk = max(N - 1, 1)
+            fx0, fx1 = 0.5 - 0.04 * d, 0.5 + 0.04 * d
+            parts.append(f"[{ij}:v]trim=end_frame=1,scale={2*W}:{2*H}:force_original_aspect_ratio=increase,crop={2*W}:{2*H},format=rgba,loop=loop={N}:size=1:start=0,"
+                         f"zoompan=z='{z0:.4f}+({z1 - z0:.4f})*on/{kk}':x='(iw-iw/zoom)*({fx0:.4f}+({fx1 - fx0:.4f})*on/{kk})':y='(ih-ih/zoom)*0.5':d=1:s={W}x{H}:fps={fps}[pl{k}_{j}]")
+        acc = f"pl{k}_0"
+        for j in range(1, len(lays)):
+            parts.append(f"[{acc}][pl{k}_{j}]overlay=0:0[pc{k}_{j}]"); acc = f"pc{k}_{j}"
+        return ";".join(parts) + f";[{acc}]setsar=1,{end}[v{k}]"
     if t == "still":
         z0, z1 = s.get("zoom", [1, 1]); fx, fy = focus_exprs(s.get("focus", [0.5, 0.5]), N)
         if z0 == z1 == 1 and not pan_focus(s.get("focus")): body = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={fps}"
@@ -157,16 +190,21 @@ def vchain(i, s, tl, W, H, fps, fast=False):
         else:
             body = (f"scale={2*W}:{2*H}:force_original_aspect_ratio=increase,crop={2*W}:{2*H},"
                     f"zoompan=z='{z0}+({z1}-{z0})*on/{max(N-1,1)}':x='(iw-iw/zoom)*{fx}':y='(ih-ih/zoom)*{fy}':d=1:s={W}x{H}:fps={fps},setsar=1")
-        return f"[{i}:v]{body},{end}[v{i}]"
+        if s.get("reveal") and isinstance(i, list):   # v5.1 (gerak=bangun): ungkap sapuan wipeleft still di atas latar
+            # (mekanisme xfade internal — ekspresi per-frame crop/drawbox terbukti tidak dievaluasi pada build ffmpeg ini, uji 2026-12-03)
+            return (f"[{i[0]}:v]fps={fps},format=yuv420p,setsar=1,settb=1/{fps}[rb{k}];"
+                    f"[{i[1]}:v]{body},format=yuv420p,settb=1/{fps}[rs{k}];"
+                    f"[rb{k}][rs{k}]xfade=transition=wipeleft:duration={D:.4f}:offset=0,setsar=1,{end}[v{k}]")
+        return f"[{i}:v]{body},{end}[v{k}]"
     if t == "freeze":
         mc = mode_chain(s, W, H, D)
         if s.get("mode") == "blurpad": mc = mc.replace("[a]", f"[a{i}]").replace("[b]", f"[b{i}]").replace("[g]", f"[g{i}]").replace("[f]", f"[f{i}]").replace("split[a", f"split[a")
-        return f"[{i}:v]fps={fps},trim=end_frame=1,setpts=PTS-STARTPTS,{mc},loop=loop={N}:size=1:start=0,{end}[v{i}]"
+        return f"[{i}:v]fps={fps},trim=end_frame=1,setpts=PTS-STARTPTS,{mc},loop=loop={N}:size=1:start=0,{end}[v{k}]"
     mc = mode_chain(s, W, H, D)
     if s.get("mode") == "blurpad":
         return (f"[{i}:v]fps={fps},setpts=PTS-STARTPTS,split[a{i}][b{i}];[a{i}]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=30:5[g{i}];"
-                f"[b{i}]scale={W}:-2[f{i}];[g{i}][f{i}]overlay=(W-w)/2:(H-h)/2,setsar=1,{end}[v{i}]")
-    return f"[{i}:v]fps={fps},setpts=PTS-STARTPTS,{mc},{end}[v{i}]"
+                f"[b{i}]scale={W}:-2[f{i}];[g{i}][f{i}]overlay=(W-w)/2:(H-h)/2,setsar=1,{end}[v{k}]")
+    return f"[{i}:v]fps={fps},setpts=PTS-STARTPTS,{mc},{end}[v{k}]"
 
 
 def chunk_cfgs(cfg, n):
@@ -397,13 +435,25 @@ def ass_filter(cfg, work, total_s, write):
 
 def video_cmd(cfg, work, outv, write):
     W, H = cfg.get("size", [1080, 1920]); fps = cfg.get("fps", 30); segs = cfg["segments"]; tls = timeline(cfg); ins, fc = [], []
-    for i, (s, tl) in enumerate(zip(segs, tls)):
+    nxt = 0   # v5.1: penomor masukan berjalan (parallax memakai >1 masukan per segmen); project lama: nxt == indeks segmen
+    for k, (s, tl) in enumerate(zip(segs, tls)):
         need = tl["N"] / fps + 1.0
+        if s["type"] == "parallax":
+            idxs = []
+            for lay in s["layers"]:
+                ins += ["-loop", "1", "-framerate", str(fps), "-t", f3(need), "-i", lay["src"]]; idxs.append(nxt); nxt += 1
+            fc.append(vchain(k, idxs, s, tl, W, H, fps, bool(cfg.get("still_fast")))); continue
+        if s["type"] == "still" and s.get("reveal"):   # v5.1: reveal memakai 2 masukan (latar warna + still)
+            idxs = [nxt, nxt + 1]; nxt += 2
+            ins += ["-f", "lavfi", "-t", f3(need), "-i", f"color=c={s.get('reveal_bg', 'black')}:s={W}x{H}:r={fps}"]
+            ins += ["-loop", "1", "-framerate", str(fps), "-t", f3(need), "-i", s["src"]]
+            fc.append(vchain(k, idxs, s, tl, W, H, fps, bool(cfg.get("still_fast")))); continue
+        i = nxt; nxt += 1
         if s["type"] == "color": ins += ["-f", "lavfi", "-t", f3(need), "-i", f"color=c={s['color']}:s={W}x{H}:r={fps}"]
         elif s["type"] == "still": ins += ["-loop", "1", "-framerate", str(fps), "-t", f3(need), "-i", s["src"]]
         elif s["type"] == "freeze": ins += ["-ss", f3(s["src_in"]), "-t", "0.5", "-i", s["src"]]
         else: ins += ["-ss", f3(s["src_in"]), "-t", f3(need), "-i", s["src"]]
-        fc.append(vchain(i, s, tl, W, H, fps, bool(cfg.get("still_fast"))))
+        fc.append(vchain(k, i, s, tl, W, H, fps, bool(cfg.get("still_fast"))))
     acc = "v0"
     for k in range(1, len(segs)):
         tl, nxt = tls[k], f"x{k}"
@@ -531,6 +581,19 @@ if __name__ == "__main__":
         sh(["ffmpeg", "-y", "-hide_banner", "-i", mix, "-af",
             f"loudnorm={ln_args(cfg)}:measured_I={m['input_i']}:measured_LRA={m['input_lra']}:measured_TP={m['input_tp']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,aresample=48000",
             "-c:a", "pcm_s16le", aud], dry)
+        if cfg.get("hening"):   # v5.1: dip hening diterapkan SESUDAH loudnorm — loudnorm dinamis terbukti menelan
+            # dip yang diterapkan di mix (uji resmi 2026-12-03: bed -18 dB hanya turun ke -33,7 dB di rentang).
+            # Di sini t = waktu linimasa absolut pada master akhir; faktor 0,001 = ~-60 dB, bukan digital zero.
+            exprs = []
+            for hs in cfg["hening"]:
+                # Pita pengaman 0,15 dtk di sisi awal: volume eval=frame menilai t pada AWAL frame,
+                # jadi frame yang mengangkangi batas awal lolos utuh (terukur ~50 md pada uji resmi —
+                # cukup untuk menggagalkan rata-rata rentang pendek). Akhir tetap persis B.
+                A = max(0.0, float(hs["at"]) - 0.15); B = float(hs["at"]) + float(hs["dur"])
+                exprs.append(f"volume='1-0.999*(gte(t,{A:.3f})*lt(t,{B:.3f}))':eval=frame")
+            tmp = os.path.join(work, "aud_hen.wav")
+            sh(["ffmpeg", "-y", "-hide_banner", "-i", aud, "-af", ",".join(exprs), "-c:a", "pcm_s16le", tmp], dry)
+            if not dry: os.replace(tmp, aud)
     if a.stage in ("all", "mux"):
         ab = cfg.get("encode", {}).get("abitrate", "128k")
         sh(["ffmpeg", "-y", "-hide_banner", "-i", v, "-i", aud, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", ab,

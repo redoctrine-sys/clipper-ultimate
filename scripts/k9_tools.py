@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""k9_tools.py v0.9.0 [T: belum divalidasi produksi] — pemeriksa + ekspor untuk K9 Edutainment/dokumenter (YouTube 16:9).
+"""k9_tools.py v0.10.0 [T: belum divalidasi produksi] — pemeriksa + ekspor untuk K9 Edutainment/dokumenter (YouTube 16:9).
 Subperintah (semua hanya pustaka standar; hasil JSON + kode keluar 1 bila ada FAIL):
   ledger   --ledger aset_ledger.json [--root DIR] [--attribusi-out attribusi.txt] [--prev-ledger lama.json]
            Daftar putih/daftar hitam lisensi + sumber, atribusi, sha256 (cocok dengan berkas bila --root), bendera AI (realistis -> pengungkapan YouTube).
@@ -7,8 +7,17 @@ Subperintah (semua hanya pustaka standar; hasil JSON + kode keluar 1 bila ada FA
            Tiap shot punya aset + `narasi_menambah` (bukan sekadar mendeskripsikan gambar); hening-narasi beruntun; variasi dalam video.
   srt      --cards cards.json --out teks.srt [--vtt] [--max-chars 42]       kartu pause_anchor -> SRT/VTT (unggah ke YouTube; bukan burned-in)
   chapters --shot-plan shot_plan.json [--out bab.txt]                      daftar chapter YouTube (mulai 0:00, >=3 bab, >=10 dtk)
-  project  --shot-plan shot_plan.json --ledger aset_ledger.json --root DIR --script-cards script_cards.json --out project.json [--music bed.wav] [--lufs -16] [--tp -1.5] [--xfade 0.5]
+  project  --shot-plan shot_plan.json --ledger aset_ledger.json --root DIR --script-cards script_cards.json --out project.json [--music bed.wav] [--lufs -16] [--tp -1.5] [--xfade 0.5] [--hening hening.json]
            Rakit project.json (skema 2, 1920x1080, 30 fps, still_fast) untuk render.py dari shot plan yang SUDAH berisi `aset` + ledger. Gerak Ken Burns bergantian (zoom masuk/pan kanan/zoom keluar/pan kiri).
+v0.10.0 (perbaikan tahap 3 Sonnet B1, 2026-12-03): DUA kontrak rencana dibaca lewat plan_shots() — kontrak
+story-and-shots `shots[]` (id/durasi/gerak/klaim_narasi) DAN kontrak warisan K9 `ids[].shots[]` (shot/mulai_s).
+Sebelumnya `project`/`coverage` hanya membaca `ids[].shots`, sehingga rencana story-and-shots menghasilkan
+"OK 0 segmen" rc=0 (sukses senyap). Kini: rencana 0 shot = masalah keras (project rc 1; coverage FAIL
+`rencana_kosong`). Nilai `gerak` diteruskan sampai render: kamera/ken_burns -> Ken Burns terukur; bangun ->
+segmen still `reveal` (ungkap sapuan, render.py v5.1); parallax -> segmen `parallax` berlapis (wajib kolom
+`lapis` >= 2 aset, belakang->depan); isi pada still / gerak tak dikenal / gerak kosong pada kontrak shots[]
+= masalah keras — tidak ada lagi still mati yang lolos diam-diam. `hening` (dari --hening / plan["hening"])
+diteruskan ke project.json dan dihormati render.py (bed turun ke ~-60 dB pada rentang terdeklarasi).
 Ambang di sini adalah HEURISTIK kebijakan (K9 §5) yang belum dikalibrasi pada kanal nyata [T] — bukan jaminan lolos tinjauan YouTube."""
 import argparse, hashlib, json, os, re, sys
 from urllib.parse import urlparse
@@ -108,16 +117,51 @@ def check_ledger(led, root=None, prev=None):
     summary = {"n_aset": len(items), "perlu_pengungkapan_ai": perlu, "atribusi": sorted(set(attr))}
     return res, summary
 
+# ---------------------------------------------------------------- rencana: dua kontrak -> satu bentuk
+VIDEO_EXT = (".mp4", ".mov", ".webm", ".ogv", ".mkv")
+GERAK_SAH = ("diam", "kamera", "ken_burns", "isi", "bangun", "parallax")
+
+def plan_shots(plan):
+    """Normalisasi DUA kontrak rencana menjadi daftar shot seragam (perbaikan B1, 2026-12-03).
+    Kontrak story-and-shots: plan["shots"][] {id, durasi, aset, gerak, kelas/jenis_beat, klaim_narasi, bukti_visual, lapis}.
+    Kontrak warisan K9:      plan["ids"][].shots[] {shot, mulai_s, aset, gerak, jenis, narasi_menambah, niat_visual}.
+    -> [{shot, durasi_s, mulai_s, aset, gerak, jenis, narasi_menambah, niat_visual, lapis, src_in, format}]
+    Durasi shots[] dari kolom `durasi` (mulai kumulatif); warisan dari selisih `mulai_s` (+ durasi_estimasi_s)."""
+    out = []
+    if isinstance(plan.get("shots"), list):
+        t = 0.0
+        for sh in plan["shots"]:
+            d = float(sh.get("durasi") or sh.get("durasi_s") or 0.0)
+            out.append({"shot": sh.get("id") or sh.get("shot"), "durasi_s": round(d, 3), "mulai_s": round(t, 3),
+                        "aset": sh.get("aset"), "gerak": sh.get("gerak"),
+                        "jenis": sh.get("jenis") or sh.get("kelas") or sh.get("jenis_beat"),
+                        "narasi_menambah": sh.get("narasi_menambah") or sh.get("klaim_narasi"),
+                        "niat_visual": sh.get("niat_visual") or sh.get("bukti_visual"),
+                        "lapis": sh.get("lapis"), "src_in": sh.get("src_in", 0.0), "format": "shots"})
+            t += d
+        return out
+    shots = [sh for it in plan.get("ids", []) for sh in it.get("shots", [])]
+    tot = float(plan.get("durasi_estimasi_s") or 0.0)
+    starts = [float(x.get("mulai_s") or 0.0) for x in shots] + [tot]
+    for si, sh in enumerate(shots):
+        out.append({"shot": sh.get("shot") or sh.get("id"), "durasi_s": round(starts[si + 1] - starts[si], 3),
+                    "mulai_s": starts[si], "aset": sh.get("aset"), "gerak": sh.get("gerak"), "jenis": sh.get("jenis"),
+                    "narasi_menambah": sh.get("narasi_menambah"), "niat_visual": sh.get("niat_visual"),
+                    "lapis": sh.get("lapis"), "src_in": sh.get("src_in", 0.0), "format": "ids"})
+    return out
+
 # ---------------------------------------------------------------- coverage
 def words(s): return set(re.findall(r"\w+", str(s or "").lower()))
 
 def check_coverage(plan, ledger=None, tahap="skeleton", max_gap=8.0, max_run_jenis=5):
     lvl = "FAIL" if tahap == "final" else "WARN"
+    ushots = plan_shots(plan)
+    if not ushots:
+        return [chk("rencana_kosong", "FAIL", "0 shot terbaca dari rencana (kontrak shots[] maupun ids[].shots kosong) — cakupan tidak dapat dinilai; PASS hampa dilarang (perbaikan B1, 2026-12-03)")]
     miss_aset, miss_add, desc, bad_ref = [], [], [], []
     ledger_ids = {a.get("id") for a in (ledger or {}).get("aset", [])}
     use, seq = {}, []
-    for it in plan.get("ids", []):
-        for sh in it.get("shots", []):
+    for sh in ushots:
             sid = sh.get("shot"); ref = sh.get("aset"); refs = ref if isinstance(ref, list) else ([ref] if ref else [])
             if not refs and sh.get("jenis") != "belum_ditentukan": miss_aset.append(sid)
             elif not refs: miss_aset.append(sid)
@@ -220,29 +264,67 @@ KB = [  # siklus gerak Ken Burns (deterministik per indeks shot) — zoom dan pa
     {"zoom": [1.12, 1.12], "focus": {"from": [0.85, 0.5], "to": [0.15, 0.5]}},
 ]
 
-def build_project(plan, ledger, root, script_cards, music=None, lufs=-16.0, tp=-1.5, xfade=0.5, final="final.mp4", vbitrate="8000k"):
-    """-> (project dict, daftar masalah). Masalah non-kosong = shot belum punya aset/berkas; project tetap dikembalikan sebagian."""
+def build_project(plan, ledger, root, script_cards, music=None, lufs=-16.0, tp=-1.5, xfade=0.5, final="final.mp4", vbitrate="8000k", hening=None):
+    """-> (project dict, daftar masalah). Masalah non-kosong = rakit GAGAL (pemanggil keluar 1).
+    v0.10.0 (B1): membaca plan_shots() (dua kontrak); nilai `gerak` diterjemahkan ke segmen render yang
+    BENAR-BENAR bergerak (kamera/ken_burns -> Ken Burns; bangun -> still `reveal`; parallax -> segmen
+    `parallax` berlapis dari kolom `lapis`); gerak tak dikenal / isi pada still / gerak kosong pada
+    kontrak shots[] / rencana 0 shot = masalah keras, bukan still mati senyap."""
     led = {a["id"]: a for a in ledger.get("aset", [])}; segs, probs, k = [], [], 0
-    shots = [sh for it in plan.get("ids", []) for sh in it.get("shots", [])]
-    tot = float(plan.get("durasi_estimasi_s") or 0.0)
-    starts = [float(x["mulai_s"]) for x in shots] + [tot]   # durasi dari SELISIH batas (bukan penjumlahan durasi_s bulat) -> tanpa drift
-    for si, sh in enumerate(shots):
-        sh = dict(sh, durasi_s=round(starts[si + 1] - starts[si], 3))
+    ushots = plan_shots(plan)
+    if not ushots:
+        probs.append("rencana kosong: 0 shot terbaca (kontrak shots[] maupun ids[].shots) — 0 segmen BUKAN sukses; rakit dibatalkan")
+    # Total linimasa = JUMLAH durasi shot (kebenaran linimasa video), BUKAN target_durasi/durasi_estimasi_s:
+    # keduanya boleh basi terhadap shot-nya sendiri (contoh resmi story-and-shots: target 72,0 vs jumlah
+    # shot 73,1 — memakai target membuat bed berhenti 1,1 dtk sebelum video usai = ekor hening digital
+    # tak terencana, temuan uji resmi tahap 3). Untuk format warisan jumlah ini sama dengan total lama
+    # menurut konstruksi (selisih mulai_s meneleskop). Selisih terhadap total terdeklarasi dicatat, bukan fatal.
+    tot = round(sum(s["durasi_s"] for s in ushots), 3)
+    diny = plan.get("durasi_estimasi_s") or plan.get("target_durasi")
+    for sh in ushots:
         ref = sh.get("aset"); ref = ref[0] if isinstance(ref, list) and ref else ref
         a = led.get(ref)
         if not a or not a.get("berkas"): probs.append(f"{sh.get('shot')}: aset '{ref}' tidak ada di ledger / tanpa berkas"); continue
+        gerak = sh.get("gerak")
+        if gerak is not None and gerak not in GERAK_SAH:
+            probs.append(f"{sh.get('shot')}: gerak '{gerak}' tidak dikenal (sah: { '/'.join(GERAK_SAH) }) — ditolak, bukan dirender diam senyap"); continue
+        if gerak is None and sh.get("format") == "shots":
+            probs.append(f"{sh.get('shot')}: kolom gerak kosong pada kontrak shots[] — rencana wajib menyebut gerak tiap shot"); continue
+        is_clip = a.get("jenis") == "clip" or str(a.get("berkas") or "").lower().endswith(VIDEO_EXT)
         td = xfade if (segs and xfade > 0) else 0.0
-        seg = {"src": os.path.join(root, a["berkas"]), "dur": round(sh["durasi_s"] + td, 3), "_shot": sh["shot"]}
+        seg = {"src": os.path.join(root, a["berkas"]), "dur": round(sh["durasi_s"] + td, 3), "_shot": sh["shot"], "_gerak": gerak}
         if td: seg["transition_in"] = {"type": "fade", "dur": td}
-        if a.get("jenis") == "clip":
-            seg.update({"type": "clip", "src_in": float(sh.get("src_in", 0.0)), "mode": "cover"})
+        if is_clip:
+            if gerak == "diam":   # klip yang direncanakan diam = bekukan frame-nya (freeze), bukan putar
+                seg.update({"type": "freeze", "src_in": float(sh.get("src_in", 0.0)), "mode": "cover"})
+            else:                 # klip sudah bergerak dari dalam (isi/kamera/bangun oleh renderer spec-nya)
+                seg.update({"type": "clip", "src_in": float(sh.get("src_in", 0.0)), "mode": "cover"})
+        elif gerak == "parallax":
+            lapis = sh.get("lapis")
+            if not lapis or len(lapis) < 2:
+                probs.append(f"{sh.get('shot')}: gerak=parallax butuh kolom lapis (>= 2 id aset lapis, belakang->depan) — tanpa lapis, parallax tidak dapat dirender jujur"); continue
+            layers, gagal_lapis = [], False
+            for li, lp in enumerate(lapis):
+                lid = lp.get("aset") if isinstance(lp, dict) else lp
+                la = led.get(lid)
+                if not la or not la.get("berkas"): probs.append(f"{sh.get('shot')}: lapis '{lid}' tidak ada di ledger / tanpa berkas"); gagal_lapis = True; break
+                depth = lp.get("kedalaman") if isinstance(lp, dict) else None
+                layers.append({"src": os.path.join(root, la["berkas"]),
+                               "depth": float(depth) if depth is not None else (li / (len(lapis) - 1) if len(lapis) > 1 else 0.0)})
+            if gagal_lapis: continue
+            seg.pop("src"); seg.update({"type": "parallax", "layers": layers})
+        elif gerak == "isi":
+            probs.append(f"{sh.get('shot')}: gerak=isi pada aset still '{ref}' — isi bergerak butuh aset klip; still tidak bergerak dari dalam"); continue
         else:
             seg["type"] = "still"
-            if sh.get("gerak") == "ken_burns":
+            if gerak in ("kamera", "ken_burns"):
                 seg.update(KB[k % len(KB)]); k += 1
+            elif gerak == "bangun":
+                seg["reveal"] = True
+            # gerak diam / None (warisan) -> still diam, memang itu maknanya
         segs.append(seg)
     items = [{"role": "vo", "src": g["audio"], "at": g["offset"]} for g in script_cards.get("groups", [])]
-    total = plan.get("durasi_estimasi_s") or 0.0
+    total = tot
     audio = {"items": items, "master": {"fade_out": {"start": round(max(total - 1.5, 0), 3), "dur": 1.5}}}
     if music:
         items.append({"role": "music", "src": music, "loop": True, "dur": round(total, 3), "gain_db": -20.0})
@@ -251,6 +333,11 @@ def build_project(plan, ledger, root, script_cards, music=None, lufs=-16.0, tp=-
             "schema": 2, "out": final, "work": "work", "size": [1920, 1080], "fps": 30, "still_fast": True, "chunk_segments": 8, "segments": segs, "audio": audio,
             "encode": {"preset": "veryfast", "vbitrate": vbitrate, "maxrate": "10000k", "bufsize": "16000k", "abitrate": "192k"},
             "loudness": {"I": lufs, "TP": tp, "TP_pass1": tp, "LRA": 11}}
+    hen = hening if hening is not None else plan.get("hening")
+    if hen: proj["hening"] = hen
+    if diny and abs(float(diny) - tot) > 0.5:
+        proj["_peringatan_total"] = (f"total terdeklarasi di rencana ({diny} dtk) berbeda dari jumlah durasi shot "
+                                     f"({tot} dtk); yang dipakai = jumlah shot (kebenaran linimasa). Periksa rencana.")
     return proj, probs
 
 def report(res, out=None):
@@ -265,7 +352,7 @@ def main():
     b.add_argument("--max-tanpa-narasi", type=float, default=8.0); b.add_argument("--out")
     c = sp.add_parser("srt"); c.add_argument("--cards", required=True); c.add_argument("--out", required=True); c.add_argument("--vtt", action="store_true"); c.add_argument("--max-chars", type=int, default=42)
     e = sp.add_parser("project"); e.add_argument("--shot-plan", required=True); e.add_argument("--ledger", required=True); e.add_argument("--root", required=True)
-    e.add_argument("--script-cards", required=True); e.add_argument("--out", required=True); e.add_argument("--music"); e.add_argument("--lufs", type=float, default=-16.0)
+    e.add_argument("--script-cards", required=True); e.add_argument("--out", required=True); e.add_argument("--music"); e.add_argument("--hening"); e.add_argument("--lufs", type=float, default=-16.0)
     e.add_argument("--tp", type=float, default=-1.5); e.add_argument("--xfade", type=float, default=0.5); e.add_argument("--final", default="final.mp4")
     d = sp.add_parser("chapters"); d.add_argument("--shot-plan", required=True); d.add_argument("--out"); d.add_argument("--min-s", type=float, default=10)
     x = ap.parse_args(); L = lambda p: json.load(open(p, encoding="utf-8"))
@@ -279,9 +366,11 @@ def main():
         cj = L(x.cards); cards = cj["cards"] if isinstance(cj, dict) else cj
         open(x.out, "w", encoding="utf-8", newline="\n").write(make_srt(cards, x.vtt, x.max_chars)); print(f"OK {len(cards_to_cues(cards))} cue -> {x.out}"); return
     if x.cmd == "project":
-        proj, probs = build_project(L(x.shot_plan), L(x.ledger), x.root, L(x.script_cards), x.music, x.lufs, x.tp, x.xfade, x.final)
+        proj, probs = build_project(L(x.shot_plan), L(x.ledger), x.root, L(x.script_cards), x.music, x.lufs, x.tp, x.xfade, x.final,
+                                    hening=(L(x.hening) if x.hening else None))
         for p in probs: print("MASALAH:", p, file=sys.stderr)
         if probs: sys.exit(1)
+        if not proj["segments"]: print("MASALAH: project 0 segmen — ditolak (0 segmen bukan sukses)", file=sys.stderr); sys.exit(1)
         json.dump(proj, open(x.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1); print(f"OK {len(proj['segments'])} segmen -> {x.out}"); return
     if x.cmd == "chapters":
         txt, probs = make_chapters(L(x.shot_plan), x.min_s); print(txt)

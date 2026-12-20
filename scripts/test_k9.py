@@ -204,6 +204,37 @@ def run(w, expect, render=False):
     expect("K9 chunk_cfgs: jumlah frame semua kelompok = frame timeline global (potong keras tidak menggeser VO)", (len(ch_) > 1, n_fr), (True, tl_[-1]["E"]))
     bro = copy.deepcopy(full); bro["ids"][0]["shots"][0]["aset"] = "ZZZ"
     expect("K9 NEGATIF build_project: aset tak ada di ledger -> masalah dilaporkan", len(k9.build_project(bro, led12, "aset", sc2)[1]), 1)
+    # ---------------- B1/B3 (perbaikan tahap 3 Sonnet, 2026-12-03): kontrak shots[] + gerak + hening
+    sas = {"shots": [
+        {"id": "SH01", "durasi": 4.0, "aset": "A1", "gerak": "kamera", "kelas": "ARSIP-STILL", "klaim_narasi": "klaim satu dua tiga"},
+        {"id": "SH02", "durasi": 3.0, "aset": "A2", "gerak": "bangun", "kelas": "SKEMA", "klaim_narasi": "klaim empat lima enam"},
+        {"id": "SH03", "durasi": 3.0, "aset": "A3", "gerak": "diam", "kelas": "PETA", "klaim_narasi": "klaim tujuh delapan sembilan"}],
+        "target_durasi": 10.0}
+    pj2, pb2 = k9.build_project(sas, led12, "aset", {"groups": []})
+    expect("K9 B1 project membaca kontrak shots[] story-and-shots: 3 segmen (bukan 'OK 0 segmen')", (len(pj2["segments"]), pb2), (3, []))
+    expect("K9 B1 gerak diteruskan ke segmen: kamera -> zoom Ken Burns; bangun -> reveal; diam -> still polos",
+           ("zoom" in pj2["segments"][0], pj2["segments"][1].get("reveal"), ("zoom" in pj2["segments"][2] or "reveal" in pj2["segments"][2])), (True, True, False))
+    expect("K9 B1 NEGATIF rencana kosong (shots: []): masalah keras, bukan sukses senyap",
+           len(k9.build_project({"shots": []}, led12, "aset", {"groups": []})[1]) >= 1, True)
+    expect("K9 B1 NEGATIF gerak tak dikenal ditolak (bukan dirender diam senyap)",
+           len(k9.build_project({"shots": [dict(sas["shots"][0], gerak="terbang")]}, led12, "aset", {"groups": []})[1]), 1)
+    expect("K9 B1 NEGATIF gerak kosong pada kontrak shots[] = masalah (kolom gerak wajib)",
+           len(k9.build_project({"shots": [{kk: vv for kk, vv in sas["shots"][0].items() if kk != "gerak"}]}, led12, "aset", {"groups": []})[1]), 1)
+    expect("K9 B1 NEGATIF gerak=isi pada aset still = masalah (isi bergerak butuh klip)",
+           len(k9.build_project({"shots": [dict(sas["shots"][0], gerak="isi")]}, led12, "aset", {"groups": []})[1]), 1)
+    _par = k9.build_project({"shots": [dict(sas["shots"][0], gerak="parallax", lapis=["A1", "A2"])]}, led12, "aset", {"groups": []})
+    expect("K9 B1 parallax: tanpa lapis = masalah; dengan lapis -> segmen type parallax 2 lapis",
+           (len(k9.build_project({"shots": [dict(sas["shots"][0], gerak="parallax")]}, led12, "aset", {"groups": []})[1]), _par[0]["segments"][0]["type"], len(_par[0]["segments"][0]["layers"]), _par[1]), (1, "parallax", 2, []))
+    expect("K9 B1 coverage membaca kontrak shots[] (shot nyata, bukan PASS hampa); rencana kosong = FAIL rencana_kosong",
+           ({x["id"]: x["status"] for x in k9.check_coverage(sas, led12, "skeleton")}["shot_punya_aset"],
+            [(x["id"], x["status"]) for x in k9.check_coverage({"shots": []}, led12, "final")]), ("PASS", [("rencana_kosong", "FAIL")]))
+    pj3, _ = k9.build_project(sas, led12, "aset", {"groups": []}, hening=[{"at": 2.0, "dur": 1.5}])
+    expect("K9 B3 hening diteruskan build_project -> project.json (render.py menurunkannya pada master sesudah loudnorm)", pj3.get("hening"), [{"at": 2.0, "dur": 1.5}])
+    _sas999 = json.loads(json.dumps(sas)); _sas999["target_durasi"] = 999.0
+    pj4, _ = k9.build_project(_sas999, led12, "aset", {"groups": []}, music="m.wav")
+    _mus4 = [i for i in pj4["audio"]["items"] if i["role"] == "music"][0]; _fo4 = pj4["audio"]["master"]["fade_out"]
+    expect("K9 B1 total linimasa = jumlah durasi shot (target_durasi basi tidak dipakai; selisih dicatat; fade berakhir di ujung linimasa)",
+           (abs(_mus4["dur"] - 10.0) < 1e-9, "_peringatan_total" in pj4, abs(_fo4["start"] + _fo4["dur"] - 10.0) < 1e-9), (True, True, True))
     # ---------------- qc_all --target-lufs / --duration-range (v0.9.0)
     wav = os.path.join(d, "t.wav"); sh(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=f=440:r=48000:d=6", "-af", "volume=-3dB", "-c:a", "pcm_s16le", wav])
     vid = os.path.join(d, "t.mp4")
