@@ -8,6 +8,11 @@
 > **[T]**: belum ada satu pun campaign berbayar yang dijalankan lewat jalur ini di
 > produksi kita — angka platform di bawah adalah catatan sumber per Nov–Des 2026,
 > **wajib diverifikasi ulang di halaman platform pada hari dipakai**.
+>
+> **v0.12.2 (21 Des 2026):** ditambah tujuh fakta operasional dari review sintesis
+> (§1, §2, §3, §5, §6, §8a, §9 — semuanya **[T]**, ditulis ulang dengan kata kita,
+> bukan lock dan bukan klaim validasi) + tiga script lokal (§11). Tetap belum ada
+> campaign berbayar nyata yang dijalankan lewat jalur ini.
 
 Clipper-ultimate adalah lapisan **produksi + QC** (K1–K9, gate, G-HUMAN).
 Dokumen ini lapisan **bisnisnya**: campaign mana yang layak dikerjakan, berapa
@@ -48,9 +53,9 @@ minimum payout, dan dukungan payout Indonesia bisa berubah.
 | Platform | Peran | Catatan sumber |
 |---|---|---|
 | **Whop Content Rewards** (contentrewards.com) | Papan utama, volume terbesar | ±690 campaign aktif sekali pindai; median ±$1,25/1k views; fee clipper ±10%; payout dari ±$1 sesudah masa earn + hold |
-| **Clipster** (clipster.com) | Papan kedua | ±144 campaign aktif, sebagian menerima YouTube; median ±$1/1k; fee ±5% saat withdraw; minimum payout ±$50; ada transfer bank IDR (menurut sumber — verifikasi) |
+| **Clipster** (clipster.com) | Papan kedua | ±144 campaign aktif, sebagian menerima YouTube; median ±$1/1k; fee ±5% saat withdraw; minimum payout ±$50; ada transfer bank IDR (menurut sumber — verifikasi). Batas submit harian dihitung **per akun yang terhubung** dalam jendela bergulir 24 jam; submit berstatus *Eligible* yang dihapus membebaskan jatah itu [T]. Sekitar dua pertiga campaign berupa musik (butuh sound resmi) dan campaign ber-logo tampaknya semuanya gambling/CS2 → praktis tersaring §3.5 [T]. Syarat minimum followers dan wilayah ada di `geo_rules`/field minimum followers — baca sebelum menghubungkan akun |
 | **Vyro** | Pantau saja | Minimum ±5.000 views/post di semua campaign — akun kecil hampir tidak pernah cair; payout lewat Whop |
-| **Whop Bounties** | Bayaran tetap per klip diterima | Listing sangat berisik (±97% noise menurut sumber): saring status open, slot tersisa, negara yang diizinkan |
+| **Whop Bounties** | Bayaran tetap per klip diterima | Listing sangat berisik (±97% noise menurut sumber): saring lokal: status open, slot tersisa > 0, negara yang diizinkan. Peluang disetujui terlihat di halaman post (contoh sumber: penerima hanya puluhan berbanding penolakan ribuan) dan sebagian besar bounty menuntut bukti livestream — cek kedua hal itu sebelum menaruh waktu produksi [T] |
 | **Papan Indonesia**: konten.com, TernakKlip, Lynk | Campaign lokal | konten.com sudah jadi jalur produksi kita (brief → K1/K2/K7, submit ≤24 jam, `templates/posting-checklist.md`); papan lain belum teruji di sini [T] |
 
 Prinsip memilih papan: mulai dari yang volumenya besar dan ambang bayarnya
@@ -69,7 +74,9 @@ Endpoint publik dari sumber — **tandai perlu verifikasi ulang saat dipakai**
   bisa tanpa `rateCents` — baca dengan `.get()`), sisa budget =
   `budgetCents - metrics.budgetSpentCents`, `requiresApplication`, `payoutType`
   (`cpm`/`perPost`/`pool`), `description`, metrik `totalViews` +
-  `approvedSubmissionCount`. Detail: `GET /api/campaign/campaigns/<id>` (model
+  `approvedSubmissionCount`; juga `budgetProgressBps` (persentase budget terpakai
+  dalam basis poin — lihat §6) dan `configuration.requirement.preApproval` (campaign
+  draft-first — lihat §5/§6) bila ada [T]. Detail: `GET /api/campaign/campaigns/<id>` (model
   payout + fee, **bukan** teks brief). Halaman campaign:
   `https://contentrewards.com/c/campaigns/<id>`.
 - **Clipster — daftar publik:** `GET https://api.clipster.com/campaigns/public?page=N&limit=50`
@@ -100,6 +107,10 @@ submit adalah tindakan akun = butuh persetujuan Skipper (§0).
    ditandai khusus (sound tidak bisa ditempel lewat API/Buffer menurut sumber,
    dan lagu komersial berisiko Content ID — lock #38–#44 tetap menang).
 6. `requiresApplication` / aplikasi / interview → label "butuh keputusan Skipper".
+   Tambahan v0.12.2 [T]: di Content Rewards jatah submission yang **belum disetujui**
+   dibatasi per kelompok campaign (lihat §6, "batas pending-clip"). Tuasnya bukan
+   mengejar volume: pilih campaign dengan ambang views minimum rendah dan organisasi
+   brand yang terverifikasi, supaya klip cepat berpindah dari pending ke keputusan.
 7. Baru sesudah lolos 1–6: urutkan dengan §4.
 
 ## 4. Ranking: expected $/clip + views-to-pay gate (wajib)
@@ -160,6 +171,12 @@ Ini memperluas G-BRIEF (S0), bukan menggantikannya:
    caption) sebelum klip berikutnya dari campaign itu dibuat. Tulis pola sebagai
    kata polos di JSON; escape regex yang rusak diam-diam adalah kegagalan nyata
    di sumber.
+8. **Draft-first [T].** Sebagian campaign meminta klip disetujui sebagai draft
+   sebelum dipublikasikan. Tandanya ada di data publik campaign
+   (`configuration.requirement.preApproval`). `submit_mode` mengikuti data API itu,
+   **bukan** tebakan dari teks brief. Submit live untuk klip yang drafnya sudah
+   disetujui butuh `submissionDraftId`; tanpa itu submit live bisa ditolak. Catat
+   id draf di log klip. Klip draft-first tidak diposting publik dulu "supaya cepat".
 
 ## 6. Pre-upload check fail-closed
 
@@ -173,6 +190,14 @@ yang sudah ada:
 - durasi, teks wajib/terlarang, spec (logo/watermark/end card) sesuai
   `campaign-rules.json`; semua butir `manual` sudah di-ack terverifikasi;
 - kuota submit hari itu (per akun, per campaign) belum terlampaui;
+- **batas pending-clip** kelompok campaign belum tercapai [T]: di Content Rewards,
+  submission yang belum disetujui — pending, ditolak, bahkan yang sudah dihapus —
+  semuanya ikut dihitung; menghapus **tidak** membebaskan jatah. Tanda batas tercapai:
+  tombol "Clip limit reached" menggantikan "Submit clip", atau HTTP 409 saat submit.
+  Angka batasnya tidak kita tetapkan (baca di platform, simpan lewat
+  `campaign_tracker.py pending --cap`); batas tak diketahui = anggap penuh;
+- campaign hampir tutup: `budgetProgressBps` ≥ 9800 (≥98% budget) = tahan, jangan
+  produksi klip baru untuknya; cek ulang status lewat data publik sebelum upload [T];
 - file yang akan diunggah = file final yang disetujui G-HUMAN (nama + sha256).
 
 Hasil cek dicatat per klip (lolos/ditahan + alasan). Klip ditahan tidak
@@ -219,6 +244,23 @@ campaign, di atas doktrin hook kita (lock #34–#37, `naskah-hook.md`):
 - QA sebelum antre: tonton sebagai penonton dingin — "ada detik yang membuat
   saya swipe?" Ada = potong.
 
+## 8a. Bukti operator, BUKAN bukti kita [T]
+
+Angka berikut berasal dari catatan operator skill sumber, tidak bisa kita audit, dan
+**bukan lock maupun klaim validasi**. Dipakai sebagai hipotesis untuk diuji di klip
+kita sendiri (K3/K5), dan brief campaign selalu menang atas semuanya:
+
+- Klip > ±35 dtk ditonton sampai habis ±51–54%, klip < ±25 dtk ±64–75% [A]. Untuk
+  campaign yang durasinya fleksibel, condong ke yang pendek; durasi min brief tetap
+  batasnya.
+- Hook berupa narator beku/TTS di awal malah menurunkan views di sumber (narasi
+  dimatikan → views naik beberapa kali lipat pada sampel kecil mereka) [T]. Selaras
+  dengan arah lock kita (#42 + doktrin hook), tidak mengubahnya.
+- Teks caption pertama muncul ≤ ±2 dtk dari awal klip [A].
+- Upscale AI hanya untuk sumber beresolusi rendah (< ±700 px); pada sumber 1080p
+  wajah jadi seperti plastik [T]. Cocok dengan prinsip kita: jangan upscale sumber
+  yang sudah cukup.
+
 ## 9. Sesudah tayang: submit + catat earnings
 
 1. Posting hanya sesudah persetujuan Skipper (§0.1); verifikasi tayang publik
@@ -226,10 +268,20 @@ campaign, di atas doktrin hook kita (lock #34–#37, `naskah-hook.md`):
 2. **Submit link ke campaign** sesudah tayang, dalam jendela yang brief tetapkan
    (konten.com ≤24 jam [D]; platform lain ikuti brief-nya — sumber mencatat
    sebagian platform meminta submit cepat sesudah posting). Views sebelum submit
-   bisa tidak dihitung; jangan menunda tanpa alasan.
+   bisa tidak dihitung; jangan menunda tanpa alasan. Untuk **Content Rewards** jendela
+   submit tercatat ±**30 menit** setelah posting [T] — jauh lebih sempit dari "jendela
+   brief", jadi siapkan klip dan persetujuan Skipper **sebelum** menekan posting.
+   `campaign_tracker.py remind` menghitung sisa jendela dari waktu tayang.
 3. Catat per klip di log produksi: campaign, platform, channel, URL, waktu
    submit, status (pending/approved/rejected + alasan), views, earnings.
    Status awal "pending" bukan "disetujui" — jangan klaim sebelum ada bukti.
+   Arti dua status antara [T]: `tracking` = views klip belum melewati views minimum
+   campaign; `review_required` = sudah melewatinya dan kini menunggu persetujuan
+   brand. Earnings tetap **$0** sampai kedua syarat terpenuhi (minimum terlewati +
+   disetujui) — jangan mencatat earnings sebelum itu.
+   Jadwal cair menurut sumber [T]: masa earn ±7 hari setelah disetujui, lalu hold
+   ±3 hari, jadi cair sekitar hari ke-10; angkanya bisa berubah, `campaign_tracker.py
+   payout` memakainya sebagai pengaturan yang bisa diganti.
 4. Penolakan → §5.7 (jadi aturan) + banding hanya bila alasannya bisa dibetulkan
    dan deadline-nya masih jalan; keputusan banding yang butuh aksi akun =
    Skipper.
@@ -246,7 +298,22 @@ campaign, di atas doktrin hook kita (lock #34–#37, `naskah-hook.md`):
   dashboard pemantau, stok/kuota sebagai kewajiban, aturan bertanggal yang
   saling menimpa (mis. TikTok/IG dihapus lalu dihidupkan lagi di aturan lain).
 - Script operasional sumber (235 script dirujuk, hanya 1 disertakan di zip) —
-  tidak ada yang disalin; bila nanti butuh alat discovery/ranking, tulis sendiri
-  di `scripts/` dengan uji, jangan impor kode tak dikenal.
+  tidak ada yang disalin. Alat kita ditulis sendiri dari metode (§11); jangan impor
+  kode tak dikenal.
 - Jalur affiliate/Linktree dan otomasi browser dashboard sumber — di luar
   lingkup; butuh keputusan Skipper tersendiri bila suatu saat diinginkan.
+
+## 11. Alat lokal (v0.12.2 [T] — ditulis sendiri, diuji sintetis, belum teruji campaign nyata)
+
+Ketiganya tanpa jaringan, tanpa login/token/cookie, tanpa posting/submit; suite uji
+terpisah per berkas (`SKILL.md` §8).
+
+| Script | Fungsi | Catatan |
+|---|---|---|
+| `scripts/campaign_rules_check.py` | Menegakkan §5/§6 secara mesin: berkas aturan hilang/rusak/masih templat, status/deadline/budget/umur cek, durasi, `text_must`+`must_text`, `text_must_case_sensitive`, `text_banned`, `must_spoken` (dari transkrip), platform, hook %, kuota harian, ack butir `manual` dan `spec_must`. Exit 0 hanya bila lolos. | **Fail-closed**: data yang tidak diberikan = ditahan. Ack hanya sah berbentuk `{diverifikasi:true, bukti:"≥10 karakter"}` — kunci `spec_logo`/`spec_watermark`/`spec_end_card`/`spec_larangan_ai_voice` ditambahkan v0.12.2 untuk `spec_must` aktif (tercatat di templat). Tahap `produksi` hanya cek berkas+status campaign. |
+| `scripts/campaign_tracker.py` | Buku catatan lokal (JSON): waktu tayang, jendela submit (bawaan 30 mnt), status, views, earnings, batas pending-clip per kelompok, jadwal cair, pengingat, ringkasan, impor JSON. | Angka bawaan [T] bisa diganti; waktu tanpa zona = WIB. Tidak mengambil data dari platform; semua dicatat manual/impor. |
+| `scripts/campaign_rank.py` | Fungsi murni saring + ranking §3–§4 dari JSON yang kita simpan (format `cr`/`clipster`/`normal`): expected $/clip, views-to-pay vs `--views-realistis` (wajib), filter budget/bps/gambling, flag aplikasi/draft-first/sampel kecil. | **Tidak mengambil data**: endpoint di §2 tetap [T], pengambilan manual atau dengan alat yang Skipper setujui. Nama field mentah dari catatan §2 — bila platform mengubah bentuk, entri dilaporkan sebagai ditolak, bukan ditebak. |
+
+**Belum dibuat (sengaja):** state antrean/stok per channel (menunggu operasi
+multi-channel nyata) dan analitik retention via API akun (menunggu keputusan + akses
+resmi Skipper). Posting/submit/upload terjadwal otomatis tetap tidak dibuat (§0.1).

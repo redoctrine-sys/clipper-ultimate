@@ -2,7 +2,7 @@
 
 Skill produksi video dengan gerbang QC otomatis dan review manusia. Jalur utama: klip vertikal TikTok 9:16 untuk campaign clipping — dari intake brief sampai berkas final dan paket posting (K1–K8, audit brief terprogram). Sejak v0.9.0 ada jalur kedua, **K9**: video edutainment/dokumenter naratif YouTube 16:9 (3–20 menit) yang dirakit dari naskah skill `script-forge` + aset berlisensi (arsip/CC/stok gratis/AI) — **belum divalidasi produksi**. Skill ini ditulis dan divalidasi lewat produksi nyata per kelas kasus: setiap aturan bertanda **[D]** (terverifikasi di produksi), **[T]** (butuh tes), atau **[A]** (asumsi), dan klaim status per kasus hanya diajukan sejauh bukti produksinya.
 
-Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.12.1** (riwayat: [`changelog.md`](changelog.md)).
+Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.12.2** (riwayat: [`changelog.md`](changelog.md)).
 
 **Lapisan campaign berbayar v0.12.0 ([T], belum divalidasi produksi):** `references/campaign-rewards.md` — peta platform campaign (Whop Content Rewards, Clipster, Vyro, Whop Bounties, papan Indonesia), ranking expected $/clip + views-to-pay gate, aturan campaign sebagai hard gate ter-encode, pre-upload check fail-closed, submit + catat earnings; disadur dan ditulis ulang dari skill `clipping-rewards`, tanpa posting/submit otonom.
 
@@ -62,6 +62,8 @@ python3 test_k9.py             # hanya uji K9 (adaptor, ledger, SRT, chapter, TT
 ```
 
 Hasil terukur v0.9.0 (Linux, Python 3.13, ffmpeg 6.1.1): `selftest.py` **193/193**, `--render` **265/265**. Uji yang butuh `jsonschema` atau font ditulis **LEWAT** bila tidak ada (bukan lulus). Jalur K9 end-to-end sintetis: `python3 -I k9_smoke.py --out DIR --minutes 3`.
+
+Hasil terukur ulang 21 Des 2026 (Linux, Python 3.12.3, ffmpeg sistem, `jsonschema` ada): `selftest.py` **212/212**, `--render` **284/284**, `test_k9.py` **78/78** (`--render` 87/87) — menggantikan angka v0.9.0 di atas (193/193, 265/265). Lapisan campaign v0.12.2 ([T], tanpa jaringan/akun, suite terpisah): `python3 test_campaign_rules_check.py`, `python3 test_campaign_tracker.py`, `python3 test_campaign_rank.py` (angka terukur di `changelog.md` v0.12.2).
 
 Hasil terukur modul v0.10.0 (dijalankan ulang 2 Des 2026): `test_caption_layout.py` **SEMUA PASS** (21/21), `test_moment_score.py` **SEMUA PASS** (23/23), `test_vod_tools.py` **SEMUA PASS** (28 baris PASS), `test_speaker_crop.py` **SEMUA PASS** (23/23, dengan Python venv yang memiliki `cv2` + model YuNet; dengan Python sistem tanpa `cv2`, bagian YuNet ditulis SKIP — bukan lulus).
 
