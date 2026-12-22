@@ -108,6 +108,82 @@ def main():
         except ValueError:
             expect("NEGATIF impor " + nama, True, True)
 
+    # loop retensi pasca-posting: catat + validasi
+    L3 = ct.new_ledger()
+    r1 = ct.add_clip(L3, "c1", "clipster", "ch1", "ur1", "2026-12-20T10:00")
+    expect("klip baru: field retensi bawaan", (L3["klip"][0]["completion_pct"], L3["klip"][0]["diagnosis_bocor"], L3["klip"][0]["variabel_hook"]), (None, "", ""))
+    ct.set_retensi(L3, r1, completion_pct=62.5, diagnosis_bocor="cliff", variabel_hook="hook: pertanyaan di detik 0")
+    expect("retensi tercatat", (L3["klip"][0]["completion_pct"], L3["klip"][0]["diagnosis_bocor"], L3["klip"][0]["variabel_hook"]),
+           (62.5, "cliff", "hook: pertanyaan di detik 0"))
+    ct.set_retensi(L3, r1, diagnosis_bocor="bleed")
+    expect("retensi sebagian: field lain tidak berubah", (L3["klip"][0]["completion_pct"], L3["klip"][0]["diagnosis_bocor"]), (62.5, "bleed"))
+    for nama, kw in [("completion -1", {"completion_pct": -1}), ("completion 101", {"completion_pct": 101}),
+                     ("diagnosis di luar enum", {"diagnosis_bocor": "jatuh"}), ("tanpa field", {})]:
+        try:
+            ct.set_retensi(L3, r1, **kw); expect("NEGATIF retensi " + nama, False, True)
+        except ValueError:
+            expect("NEGATIF retensi " + nama, True, True)
+    try:
+        ct.set_retensi(L3, r1, completion_pct=10, diagnosis_bocor="jatuh"); expect("NEGATIF retensi campuran invalid", False, True)
+    except ValueError:
+        expect("NEGATIF retensi campuran invalid tidak mengubah apa pun", L3["klip"][0]["completion_pct"], 62.5)
+    try:
+        ct.set_retensi(L3, 99, completion_pct=10); expect("NEGATIF retensi id tak ada", False, True)
+    except KeyError:
+        expect("NEGATIF retensi id tak ada", True, True)
+    ct.set_retensi(L3, r1, completion_pct=0); ct.set_retensi(L3, r1, completion_pct=100)
+    expect("retensi batas 0 dan 100 diterima", L3["klip"][0]["completion_pct"], 100)
+
+    # median views klip sendiri: n terakhir urut posted_at (bukan urut id), views 0 = belum tercatat
+    L4 = ct.new_ledger()
+    for i in range(12, 0, -1):  # id terbalik terhadap posted_at; views 100..1200 mengikuti tanggal
+        k = ct.add_clip(L4, "c1", "clipster", "ch1", f"um{i}", f"2026-12-{i:02d}T10:00")
+        ct._get(L4, k)["views"] = i * 100
+    k = ct.add_clip(L4, "c1", "clipster", "ch1", "um0", "2026-12-13T10:00")  # terbaru tapi views belum tercatat
+    h = ct.median_views(L4)
+    expect("median 10 terakhir views>0 (300..1200)", (h["median"], h["n"]), (750, 10))
+    expect("median urut posted_at lama->baru", [x["views"] for x in h["klip"]], [i * 100 for i in range(3, 13)])
+    expect("median n=3", (ct.median_views(L4, 3)["median"], ct.median_views(L4, 3)["n"]), (1100, 3))
+    expect("median n melebihi data: n aktual", (ct.median_views(L4, 99)["median"], ct.median_views(L4, 99)["n"]), (650, 12))
+    expect("median ledger kosong", (ct.median_views(ct.new_ledger())["median"], ct.median_views(ct.new_ledger())["n"]), (None, 0))
+    try:
+        ct.median_views(L4, 0); expect("NEGATIF median n=0 ditolak", False, True)
+    except ValueError:
+        expect("NEGATIF median n=0 ditolak", True, True)
+
+    # ledger lama tanpa field retensi tetap terbaca (load + median + retensi)
+    w0 = tempfile.mkdtemp(prefix="ct_lama_")
+    try:
+        lp0 = os.path.join(w0, "lama.json")
+        json.dump({"versi": 1, "klip": [{"id": 7, "campaign": "c1", "grup": "c1", "platform": "clipster", "channel": "ch1",
+                                         "url": "u7", "posted_at": "2026-12-19T10:00", "window_min": 30, "submitted_at": None,
+                                         "status": "approved", "views": 500, "earn_usd": 1.0, "approved_at": "2026-12-20T10:00",
+                                         "alasan": "", "catatan": ""}]}, open(lp0, "w"))
+        lama = ct.load(lp0)
+        expect("ledger lama: field retensi diisi bawaan saat load",
+               (lama["klip"][0]["completion_pct"], lama["klip"][0]["diagnosis_bocor"], lama["klip"][0]["variabel_hook"]), (None, "", ""))
+        expect("ledger lama: median jalan", (ct.median_views(lama)["median"], ct.median_views(lama)["n"]), (500, 1))
+        ct.set_retensi(lama, 7, diagnosis_bocor="late-cliff")
+        expect("ledger lama: retensi bisa dicatat", lama["klip"][0]["diagnosis_bocor"], "late-cliff")
+    finally:
+        shutil.rmtree(w0, ignore_errors=True)
+
+    # impor membawa field retensi + validasinya
+    L5 = ct.new_ledger()
+    ct.import_json(L5, [{"campaign": "c1", "platform": "clipster", "channel": "ch1", "url": "ui1", "posted_at": "2026-12-20T10:00",
+                         "views": 800, "completion_pct": 41.0, "diagnosis_bocor": "bleed", "variabel_hook": "hook: angka besar"},
+                        {"campaign": "c1", "platform": "clipster", "channel": "ch1", "url": "ui2", "posted_at": "2026-12-20T11:00",
+                         "completion_pct": None, "diagnosis_bocor": "", "variabel_hook": ""}])
+    expect("impor field retensi terbawa", (L5["klip"][0]["completion_pct"], L5["klip"][0]["diagnosis_bocor"], L5["klip"][0]["variabel_hook"]),
+           (41.0, "bleed", "hook: angka besar"))
+    expect("impor retensi kosong/null = belum dicatat", (L5["klip"][1]["completion_pct"], L5["klip"][1]["diagnosis_bocor"]), (None, ""))
+    for nama, bad in [("diagnosis impor tak dikenal", {"diagnosis_bocor": "jatuh"}), ("completion impor > 100", {"completion_pct": 150})]:
+        try:
+            ct.import_json(ct.new_ledger(), [dict(campaign="c", platform="p", channel="ch", url="u", posted_at="2026-12-20T10:00", **bad)])
+            expect("NEGATIF impor " + nama, False, True)
+        except ValueError:
+            expect("NEGATIF impor " + nama, True, True)
+
     # CLI end-to-end + simpan atomik
     w = tempfile.mkdtemp(prefix="ct_test_")
     try:
@@ -130,9 +206,26 @@ def main():
         expect("CLI payout: approve 21 Des + 7 + 3 hari = 31 Des", "±2026-12-31" in p.stdout, True)
         p = run("views", "--id", "1", "--views", "1200"); p = run("earn", "--id", "1", "--usd", "1.4"); p = run("summary")
         expect("CLI summary", ("1200 views" in p.stdout, "$1.4" in p.stdout, "PERIKSA" in p.stdout), (True, True, False))
+        p = run("retensi", "--id", "1", "--completion-pct", "55", "--diagnosis", "cliff", "--variabel-hook", "hook A")
+        expect("CLI retensi tercatat", (p.returncode, "diagnosis_bocor=cliff" in p.stdout, "variabel_hook=hook A" in p.stdout), (0, True, True))
+        p = run("median")
+        expect("CLI median n=1 + diagnosis/variabel_hook per klip",
+               (p.returncode, "n=1" in p.stdout, ": 1200" in p.stdout, "diagnosis cliff" in p.stdout, "variabel_hook hook A" in p.stdout),
+               (0, True, True, True, True))
+        p = subprocess.run([sys.executable, os.path.join(HERE, "campaign_tracker.py"), "--ledger", os.path.join(w, "kosong.json"), "median"],
+                           capture_output=True, text=True)
+        expect("CLI median ledger kosong: pesan jelas, rc 0", (p.returncode, "belum ada klip" in p.stdout), (0, True))
+        p = run("retensi", "--id", "1", "--completion-pct", "101")
+        expect("NEGATIF CLI retensi completion 101 -> rc 1", (p.returncode, "GAGAL" in p.stderr), (1, True))
+        p = run("retensi", "--id", "1", "--diagnosis", "jatuh")
+        expect("NEGATIF CLI retensi diagnosis invalid -> rc != 0", p.returncode != 0, True)
+        p = run("retensi", "--id", "99", "--diagnosis", "cliff")
+        expect("NEGATIF CLI retensi id tak ada -> rc 1", (p.returncode, "GAGAL" in p.stderr), (1, True))
+        p = run("median", "--n", "0")
+        expect("NEGATIF CLI median n=0 -> rc 1", (p.returncode, "GAGAL" in p.stderr), (1, True))
         p = run("status", "--id", "9", "--set", "paid")
         expect("NEGATIF CLI id tak ada -> rc 1", (p.returncode, "GAGAL" in p.stderr), (1, True))
-        sebelum = open(lp).read(); run("remind"); run("list")
+        sebelum = open(lp).read(); run("remind"); run("list"); run("median")
         expect("perintah baca-saja tidak mengubah berkas", open(lp).read(), sebelum)
         open(lp, "w").write("{rusak")
         p = run("list")

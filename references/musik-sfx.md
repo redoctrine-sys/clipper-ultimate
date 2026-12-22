@@ -136,10 +136,27 @@ Taksonomi (dipinjam dari skill `video-sound`, disesuaikan ke clipper):
 - **nsudy-code/cappus** — MIT. Editor CapCut; musik/SFX-nya digenerate programatik (music.py/sfx.py) — dicatat sebagai metode (audio generate = tanpa masalah hak cipta), bukan dilipat (tergantung CapCut).
 - **Pustaka §2** — lisensi masing-masing dibaca Nov 2026 (lihat laporan). Cek ulang pada hari unduh.
 
-## 10. [T] terbuka
+## 10. Sound bridge, beat accent, radio edit [T] (v0.12.3)
+
+Dari review taste 22 Des 2026 (`taste-sambungan-qc.md` §3). Cara bunyi
+mengunci edit; tier/lisensi/kuota SFX (lock #38–#44) tidak berubah:
+
+- **Sound bridge**: suara beat berikut masuk sedikit lebih dulu, atau
+  ambience/bed kontinu melewati cut. Bukan alasan menambah whoosh —
+  kuota lock #41 tetap (whoosh maks 2/klip).
+- **Beat accent**: kata kunci/payoff mendarat di ketukan bila musik ada;
+  jangan potong kamera di tiap ketukan.
+- **Radio edit K3/K4**: struktur bunyi (ucapan, jeda, reaksi) disusun
+  dulu, gambar mengikuti.
+- **What-breaks bed**: bed menjawab beat apa yang dibawanya; kosong =
+  sunyi/ambience sumber. Tier 2 tetap [T] (T-M2) — bridge tidak
+  menaikkan status tier.
+
+## 11. [T] terbuka
 
 - T-M1: Jenis akun TikTok yang dipakai (Personal vs Business) — menentukan tier 3.
 - T-M2: Uji dengar pertama: satu bed Pixabay + satu bed Mixkit di klip K2 berikutnya; nilai mood + klaim.
 - T-M3: Resep SFX sintetis ffmpeg (whoosh/pop) — uji dengar + ukur sebelum jadi default.
 - T-M4: Butir audit SFX — **TERJAWAB saat lipat 23 Nov 2026: C21** (tiap SFX punya sumber + lisensi tercatat; SKILL.md lock #43).
 - T-M5: Pustaka lokal SFX (Sonniss bundle 7,47 GB) — unduh sekali di VM atau tidak (ruang disk)?
+- T-M6: Sound bridge + beat accent + radio edit (§10) — uji di satu produksi K3/K4, nilai di G-HUMAN + QC tonton audio-only.

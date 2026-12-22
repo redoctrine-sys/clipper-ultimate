@@ -53,3 +53,23 @@ repo-map #05. Duplikat rentang yang sama selalu tergabung oleh aturan ini.
 - Status modul: **[T]** — gerbang + clustering terbukti oleh uji unit sintetis
   (`test_moment_score.py`); validasi golden pada materi K3 (recall terhadap klip
   yang disetujui F9.8) belum dijalankan.
+
+## 5. Integritas kandidat + yield jujur [T] (v0.12.3)
+
+Dari review taste 22 Des 2026 (`taste-sambungan-qc.md` §9). Per kandidat
+yang lolos gerbang, sebelum G-STORY catat di `moments.json`/production-log:
+
+- **Klaim satu kalimat**: momen ini mengklaim apa, persisnya.
+- **Konteks minimum ≤1 kalimat**: yang harus diketahui penonton agar klaim
+  tidak salah tafsir; bila konteksnya lebih panjang dari klipnya, momen
+  ini bukan klip.
+- **Risiko salah tafsir**: bacaan keliru paling mungkin bila klip dibagikan
+  sendiri tanpa sumber; risiko tinggi = turunkan/tolak walau skor tinggi.
+- **Tes transkrip telanjang**: baca transkrip kandidat tanpa gambar —
+  gagasan tetap utuh dan adil? Tidak = bergantung konteks yang tidak ikut.
+- **Yield jujur anti-padding**: kuota diminta vs momen layak dilaporkan
+  apa adanya; mengisi kuota campaign dengan kandidat `di_bawah_ambang`
+  tanpa catatan alasan manusia (§4) dilarang — jumlah bukan kualitas,
+  apalagi pada campaign berbayar.
+- **Hold reaksi** 0,5–1,5 dtk [usulan uji] sesudah kalimat besar dicatat
+  di beat map, bukan dipotong demi durasi (taste §2.5).

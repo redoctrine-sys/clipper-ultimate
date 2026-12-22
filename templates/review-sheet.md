@@ -46,6 +46,20 @@ Bila tidak ada kata [T]: hapus tabel, tulis "Tidak ada pertanyaan dengar — ked
 |---|---|---|---|---|---|---|
 | 1 | | | | | | TERBUKA |
 
+## 2c. QC tonton [T] (v0.12.3, `references/taste-sambungan-qc.md` §4) — diisi sebelum §5
+
+Checklist cara menonton, bukan ambang mesin: `brief_audit.py` tidak membaca bagian ini.
+Butir gagal = bahan K8; butir tidak berlaku = tulis N/A + alasan, jangan dikosongkan.
+
+| # | Uji | Cara | Hasil (lulus/gagal/N/A + bukti detik) |
+|---|---|---|---|
+| T1 | Mute test | Tonton tanpa suara: hook + premis terbaca dari gambar/kartu? | |
+| T2 | Audio-only | Dengar tanpa gambar: cerita utuh, ucapan tidak terpotong, sambungan bunyi tidak melompat? | |
+| T3 | Small-screen | Tonton ±360 px: kartu terbaca (terutama 6–7 kata), objek kunci tidak hilang? | |
+| T4 | Hold payoff | Payoff mendarat sebelum ajakan/end card? Pilihan ending tercatat (`brief.json` `ending`)? | |
+| T5 | What-breaks | Tiap SFX/zoom/kartu aksen/cut tambahan: apa yang rusak bila dibuang? Kosong = buang | |
+| T6 | Sambungan | Tidak ada lompatan mata/gerak tak tercatat di decision log (production-log)? | |
+
 ## 3. Butir keluhan (K8) — satu baris per keluhan
 | ID | Kata-kata user | Berkas data yang diubah | Perubahan (detik, bukti) | Status |
 |---|---|---|---|---|

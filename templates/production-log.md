@@ -16,6 +16,22 @@ Dialog dengan metode selain `manual` wajib kolom terakhir = ya + koreksi tercata
 ## Batas beat (`--cuts`)
 <t1, t2, … dari beat map; BUKAN tiap ganti shot>
 
+## Beat map + decision log taste [T] (v0.12.3, `references/taste-sambungan-qc.md` §1/§7)
+| Beat | Detik | Perubahan tahu/rasa (1 kalimat) | What-breaks bila dibuang |
+|---|---|---|---|
+| | | | |
+
+- Sambungan ragu: <detik; kandidat titik cut yang dicoba; yang dipilih + kenapa; faktor dikorbankan (gerak/ritme/cerita/emosi)>
+- Varian hook yang kalah: <2 pembuka lain (lock #34) + kenapa kalah>
+- Pilihan ending: <loop_visual/loop_audio/loop_pertanyaan/cliff/payoff_guillotine/end_card_brief + alasan/rujukan brief; sama dengan `brief.json` `ending`>
+- Sound bridge / beat accent [T]: <di mana, beat apa yang dibawa; kosong = alasan sunyi/ambience>
+- QC tonton (review-sheet §2c): <ringkasan hasil T1–T6>
+
+## Loop pasca-posting [T] (v0.12.3, taste §8 — hanya sesudah posting nyata + persetujuan Skipper)
+| Tanggal cek | Views | Completion/retensi (bila tersedia; tidak tersedia = tulis begitu) | Diagnosis bocor (cliff/bleed/late-cliff/terpenuhi/tidak-tahu) | Median 10 klip sendiri | Satu variabel diubah klip berikutnya |
+|---|---|---|---|---|---|
+Pencatatan: `campaign_tracker.py retensi` + `median` (lokal, manual). Diagnosis = hipotesis iterasi, bukan bukti kausal.
+
 ## Hanya K3 — sumber panjang → banyak klip (hapus bila bukan K3)
 Sumber: <id sumber> · dasar izin: <materi campaign / lisensi terbuka / milik sendiri> · estimasi & waktu transkripsi aktual: <x> menit
 | Klip | Judul | Durasi (dtk) | Timestamp sumber (in–out) | Momen (`moments.json` id) | Bukti contact sheet | Hal yang tidak ditemukan / diubah | Saran caption TikTok (berkas) |

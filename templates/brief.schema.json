@@ -180,6 +180,27 @@
         }
       }
     },
+    "ending": {
+      "type": "object",
+      "description": "[T] v0.12.3 (references/taste-sambungan-qc.md §5): pilihan ending dicatat sadar, bukan default tak disadari. Tidak dibaca skrip; lock #27/#37 tidak berubah. Brief mewajibkan end card -> end_card_brief + rujukan butir brief di alasan.",
+      "properties": {
+        "pilihan": {
+          "type": "string",
+          "enum": [
+            "loop_visual",
+            "loop_audio",
+            "loop_pertanyaan",
+            "cliff",
+            "payoff_guillotine",
+            "end_card_brief"
+          ]
+        },
+        "alasan": {
+          "type": "string",
+          "description": "kenapa pilihan ini; untuk end_card_brief sebut butir brief yang mewajibkan"
+        }
+      }
+    },
     "submit": {
       "type": "object",
       "properties": {
