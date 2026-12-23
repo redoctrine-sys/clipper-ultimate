@@ -174,5 +174,20 @@ def main():
         raise AssertionError("harusnya PapanTidakTerbaca")
     except ch.PapanTidakTerbaca as e:
         assert "tidak terbaca" in e.bukti and "halaman login" in e.bukti, e.bukti
+
+    # ranking per niche: klasifikasi, urutan potensi, top per niche, diff
+    assert ch.klasifikasi_niche({"kategori":["Entertainment"],"niche":[],"teks":"Cloud Girl Movie Clipping trailer"})[0]=="film/entertainment"
+    assert ch.klasifikasi_niche({"kategori":["Music"],"niche":[],"teks":"song"})==("musik","kategori papan")
+    assert ch.klasifikasi_niche({"kategori":["Kategori-1"],"niche":[],"teks":"klip trading xauusd"})[0]=="keuangan/trading"
+    assert ch.klasifikasi_niche({"kategori":["Other"],"niche":[],"teks":"xyz qqq"})[0]=="umum/tidak diketahui"
+    rn=r["ranking_niche"]; assert rn and rn[0]["peringkat"]==1 and "skor_potensi" in rn[0]
+    assert all("niche_utama" in h for h in r["semua"])
+    film=[g for g in rn if g["niche"]=="podcast/dialog"]
+    assert film and film[0]["top"][0]["nama"]=="Podcast Clips", rn
+    r2["ranking_niche"]=ch.ranking_per_niche(r2["semua"])
+    dn=ch.diff_snapshots(r,r2)
+    assert dn["ranking_niche"] and "peringkat" in dn["ranking_niche"][0] and "skor_potensi" in dn["ranking_niche"][0]
+    mdn=ch.markdown_tracking(r2,{"tanggal":"2026-12-24"},dn,"2026-12-23")
+    assert "Ranking per niche" in mdn and "Ranking niche (sebelum" in mdn
     print("SEMUA PASS")
 if __name__=="__main__": main()

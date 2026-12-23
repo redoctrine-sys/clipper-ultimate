@@ -47,12 +47,43 @@ def trim_campaign(c):
     keys = ("papan", "id", "nama", "url", "status", "platforms", "cpm_usd",
             "min_payout_usd", "max_payout_usd", "sisa_budget_usd",
             "approved_count", "creator_count", "total_views",
-            "format_media", "kategori_utama", "bahasa_terdeteksi",
+            "format_media", "kategori_utama", "niche_utama", "niche_sumber", "bahasa_terdeteksi",
             "payment_score", "views_to_pay", "expected_usd_per_clip",
             "mata_uang_asli", "cpm_asli_rp", "min_payout_asli_rp", "sisa_budget_asli_rp", "cpm_asli", "bayaran_asli", "sumber_partner",
             "label", "lolos", "delta")
     return {k: c.get(k) for k in keys if k in c}
 
+
+
+# Keterbatasan data per papan [T]: ditampilkan apa adanya di dashboard supaya
+# angka yang tidak tampil di papan tidak terbaca sebagai nol/aman.
+KETERBATASAN_PAPAN = {
+    "content-rewards": "budget/approved/creator tampil; brief lengkap di balik join",
+    "clipster": "sisa budget tidak tampil di API publik (label budget tidak diketahui)",
+    "cliperclip": "creator tidak tampil; budget rupiah tampil, kurs [T] hanya ranking",
+    "clippo": "budget rupiah + approved + views tidak tampil (hanya budgetPercentage); lolos = gerbang CPM/views-to-pay saja",
+    "ssemble": "approved tidak tampil (expected tidak diketahui); campaign partner didedupe antar-papan",
+    "trybuzzer": "approved/creator/views tidak tampil; potongan papan 20% belum dikurangkan",
+    "ayoklip": "model per video + bonus views, bukan CPM; slot/status kartu apa adanya",
+    "viral-app": "UGC job per video/bulanan, bukan CPM clipping; brand tampil sesudah daftar",
+    "clipping-net": "fetch script kena checkpoint; terbaca lewat cloud browser manual, bukan snapshot otomatis",
+}
+
+def papan_info(d):
+    """Status tiap papan run ini: terambil, total/lolos, keterbatasan, bukti
+    papan tidak terbaca."""
+    meta_papan = ((d.get("meta") or {}).get("papan") or {})
+    per_papan = d.get("per_papan") or {}
+    rows = []
+    for nama in sorted(set(meta_papan) | set(per_papan) | set(KETERBATASAN_PAPAN)):
+        info = meta_papan.get(nama) or {}
+        pp = per_papan.get(nama) or {}
+        rows.append({"papan": nama, "status": info.get("status") or ("ok" if pp else "tidak ada di run ini"),
+                     "terambil": info.get("mentah"), "total": pp.get("total", 0),
+                     "lolos": pp.get("lolos", 0),
+                     "keterbatasan": KETERBATASAN_PAPAN.get(nama, "inventaris di balik akun/app; hunter mencoba fetch publik tiap run"),
+                     "bukti": info.get("bukti") or info.get("catatan")})
+    return rows
 
 def dashboard_payload(data_dir, tanggal):
     d = load_snapshot(data_dir, tanggal)
@@ -70,6 +101,9 @@ def dashboard_payload(data_dir, tanggal):
         "shortlist": [trim_campaign(c) for c in d.get("shortlist", [])],
         "celah_bahasa": d.get("celah_bahasa", []),
         "celah_media": d.get("celah_media", {}),
+        "ranking_niche": d.get("ranking_niche", []),
+        "per_papan": d.get("per_papan", {}),
+        "papan_info": papan_info(d),
         "tracking": {
             "dibandingkan_dengan": (d.get("tracking") or {}).get("dibandingkan_dengan"),
             "ringkasan_angka": diff.get("ringkasan_angka"),
@@ -77,6 +111,7 @@ def dashboard_payload(data_dir, tanggal):
             "hilang": [trim_campaign(c) for c in diff.get("hilang", [])],
             "berubah": [trim_campaign(c) for c in diff.get("berubah", [])],
             "budget_menipis": [trim_campaign(c) for c in diff.get("budget_menipis", [])],
+            "ranking_niche": diff.get("ranking_niche", []),
             "celah_mulai_terisi": [trim_campaign(c) for c in diff.get("celah_mulai_terisi", [])],
         },
     }
@@ -507,12 +542,51 @@ function render(){
     <div class="card"><b>${fmt(ra.budget_menipis,0)}</b><span>budget menipis</span></div></div>
     <div id="earnings"><section><h2>Earnings</h2><p class="mut">memuat…</p></section></div>
     <div id="akun"><section><h2>Akun</h2><p class="mut">memuat…</p></section></div>`;
+  const uniq=(f)=>[...new Set((d.shortlist||[]).flatMap(f).filter(Boolean))].sort();
+  const opsi=(id,label,vals)=>`<label class="mut">${label} <select id="${id}"><option value="">semua</option>${vals.map(v=>`<option>${esc(v)}</option>`).join("")}</select></label>`;
   h+=`<section><h2>Shortlist payment teratas</h2><div class="row">
-    <input id="q" placeholder="saring nama/bahasa/format/kategori…">
+    <input id="q" placeholder="cari nama campaign…">
+    ${opsi("f-papan","papan",uniq(r=>[r.papan]))}
+    ${opsi("f-niche","niche",uniq(r=>[r.niche_utama]))}
+    ${opsi("f-bahasa","bahasa",uniq(r=>[r.bahasa_terdeteksi]))}
+    ${opsi("f-media","media",uniq(r=>r.platforms||[]))}
     <label class="mut">urut <select id="sort">
       ${[["payment_score","payment score"],["expected_usd_per_clip","expected $/clip"],["cpm_usd","CPM"],["views_to_pay","views-to-pay"],["sisa_budget_usd","sisa budget"],["approved_count","approved"]]
         .map(([v,l])=>`<option value="${v}"${v===sortKey?" selected":""}>${l}</option>`).join("")}
     </select></label><span class="mut" id="count"></span></div><div id="shortlist"></div></section>`;
+  const rn=d.ranking_niche||[];
+  const top3=(rows,nama)=>rows.slice(0,3).map(g=>`${esc(nama(g))} (skor ${fmt(g.skor_celah??g.skor_potensi,2)}, ${fmt(g.lolos,0)} lolos)`).join(" · ")||"—";
+  h+=`<section><h2>Ringkasan celah</h2>
+    <p><b>Bahasa:</b> ${top3(d.celah_bahasa||[],g=>g.bahasa)}</p>
+    <p><b>Media (platform):</b> ${top3((d.celah_media||{}).platform||[],g=>g.kelompok)}</p>
+    <p><b>Format:</b> ${top3((d.celah_media||{}).format||[],g=>g.kelompok)}</p>
+    <p><b>Niche:</b> ${top3(rn,g=>g.niche)}</p>
+    <p class="mut">Skor = expected median didiskon kepadatan approved/campaign [T]. Sepi + berbayar = celah; sampel kecil tetap tidak andal.</p></section>`;
+  h+=`<section><h2>Ranking per niche</h2><p class="mut">Urutan niche menurut skor potensi; klik niche untuk menyaring shortlist. Niche dari kategori/niche papan, sisanya heuristik teks [T].</p>`+
+    table([["peringkat","#",r=>fmt(r.peringkat,0)],
+      ["niche","Niche",r=>`<a href="#" data-niche="${esc(r.niche)}">${esc(r.niche)}</a>`],
+      ["campaign","Campaign",r=>fmt(r.campaign,0)],["lolos","Lolos",r=>fmt(r.lolos,0)],
+      ["approved_per_campaign_lolos","Approved/camp",r=>fmt(r.approved_per_campaign_lolos,1)],
+      ["creator_per_campaign_lolos","Creator/camp",r=>fmt(r.creator_per_campaign_lolos,1)],
+      ["cpm_median_lolos","CPM median $",r=>fmt(r.cpm_median_lolos)],
+      ["expected_median_lolos","Expected median $",r=>fmt(r.expected_median_lolos)],
+      ["views_to_pay_median_lolos","Views-to-pay median",r=>fmt(r.views_to_pay_median_lolos,0)],
+      ["sisa_budget_usd","Sisa budget $",r=>fmt(r.sisa_budget_usd,0)],
+      ["skor_potensi","Skor potensi",r=>fmt(r.skor_potensi,3)],
+      ["top","Teratas di niche",r=>(r.top||[]).slice(0,3).map(x=>esc(x.nama)).join(" · ")||"—"]],rn)+
+    rn.filter(g=>(g.top||[]).length).slice(0,8).map(g=>`<h3>${fmt(g.peringkat,0)}. ${esc(g.niche)} — teratas</h3>`+
+      table([["nama","Campaign",r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.nama)}</a>`],
+        ["papan","Papan",r=>esc(r.papan)],["cpm_usd","CPM $",r=>fmt(r.cpm_usd)],
+        ["views_to_pay","Views-to-pay",r=>fmt(r.views_to_pay,0)],
+        ["expected_usd_per_clip","Expected $/clip",r=>fmt(r.expected_usd_per_clip)],
+        ["sisa_budget_usd","Sisa budget $",r=>fmt(r.sisa_budget_usd,0)],
+        ["approved_count","Approved",r=>fmt(r.approved_count,0)]],g.top.slice(0,5))).join("")+"</section>";
+  h+=`<section><h2>Papan: status &amp; keterbatasan data</h2>`+
+    table([["papan","Papan",r=>esc(r.papan)],["status","Status",r=>esc(r.status)],
+      ["terambil","Terambil",r=>fmt(r.terambil,0)],["total","Total",r=>fmt(r.total,0)],
+      ["lolos","Lolos",r=>fmt(r.lolos,0)],
+      ["keterbatasan","Keterbatasan",r=>esc(r.keterbatasan)],
+      ["bukti","Bukti/catatan",r=>esc(r.bukti||"—")]],d.papan_info||[])+"</section>";
   h+=`<section><h2>Celah bahasa</h2>${table(celahCols,d.celah_bahasa||[])}</section>`;
   const cm=d.celah_media||{};
   h+=`<section><h2>Celah media</h2>`;
@@ -541,8 +615,10 @@ function render(){
   loadEarnings(); loadAkun();
   const draw=()=>{
     const q=($("#q").value||"").toLowerCase();
-    let rows=(d.shortlist||[]).filter(r=>!q||[r.nama,r.bahasa_terdeteksi,r.format_media,r.kategori_utama,r.papan]
-      .join(" ").toLowerCase().includes(q));
+    const fp=$("#f-papan").value,fn=$("#f-niche").value,fb=$("#f-bahasa").value,fm=$("#f-media").value;
+    let rows=(d.shortlist||[]).filter(r=>(!q||[r.nama,r.bahasa_terdeteksi,r.format_media,r.kategori_utama,r.niche_utama,r.papan]
+      .join(" ").toLowerCase().includes(q))&&(!fp||r.papan===fp)&&(!fn||r.niche_utama===fn)
+      &&(!fb||r.bahasa_terdeteksi===fb)&&(!fm||(r.platforms||[]).includes(fm)));
     rows.sort((a,b)=>sortDir*((a[sortKey]??-1)-(b[sortKey]??-1)));
     $("#count").textContent=rows.length+" campaign";
     $("#shortlist").innerHTML=table([
@@ -556,9 +632,18 @@ function render(){
       ["sisa_budget_usd","Sisa budget $",r=>fmt(r.sisa_budget_usd,0)],
       ["approved_count","Approved",r=>fmt(r.approved_count,0)],
       ["bahasa_terdeteksi","Bahasa",r=>esc(r.bahasa_terdeteksi)],
+      ["niche_utama","Niche",r=>esc(r.niche_utama||"—")],
       ["format_media","Format",r=>esc(r.format_media)]],rows.slice(0,100));
+    document.querySelectorAll("#shortlist th").forEach((th,i)=>{
+      const keys=["nama","papan","cpm_usd","cpm_asli_rp","min_payout_usd","views_to_pay","expected_usd_per_clip","sisa_budget_usd","approved_count","bahasa_terdeteksi","niche_utama","format_media"];
+      th.style.cursor="pointer"; th.title="klik untuk urut";
+      th.onclick=()=>{const k=keys[i]; if(sortKey===k)sortDir=-sortDir; else{sortKey=k;sortDir=(k==="views_to_pay"||k==="nama")?1:-1} draw()};
+    });
   };
-  $("#q").oninput=draw; $("#sort").onchange=e=>{sortKey=e.target.value;sortDir=sortKey==="views_to_pay"?1:-1;draw()}; draw();
+  $("#q").oninput=draw; $("#sort").onchange=e=>{sortKey=e.target.value;sortDir=sortKey==="views_to_pay"?1:-1;draw()};
+  for(const id of ["f-papan","f-niche","f-bahasa","f-media"]) $("#"+id).onchange=draw;
+  document.querySelectorAll("[data-niche]").forEach(a=>a.onclick=e=>{e.preventDefault();$("#f-niche").value=a.dataset.niche;draw();$("#shortlist").scrollIntoView()});
+  draw();
   api("/api/tren").then(rows=>{
     $("#tren").innerHTML=rows.length>1?table([["tanggal","Tanggal",r=>esc(r.tanggal)],
       ["total_unik","Total",r=>fmt(r.total_unik,0)],["lolos","Lolos",r=>fmt(r.lolos,0)],

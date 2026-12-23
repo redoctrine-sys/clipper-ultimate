@@ -122,3 +122,20 @@ Pola algoritme tiap media (sinyal ranking, tes audiens akun kecil, penekan distr
 - X 10 akun/Original Content Rewards [S]: https://sideaccounthandbook.com/guides/how-many-twitter-accounts-can-you-have · https://fastclips.app/learn/x-for-clippers
 - Content Rewards [S]: https://hookbounty.com/guides/how-to-join-a-content-rewards-campaign · https://spikecut.com/blog/content-rewards-guide · https://www.onmediamarket.com/terms
 - Clipster niche/limit [S]: https://fastclips.app/learn/multiple-accounts · https://www.clyper.io/guides/clipster-clipping
+
+## Setup akun agar audiens pas (dikunci Skipper, 23 Des 2026)
+
+Satu akun satu niche dan satu bahasa. Akun sejak lahir harus terlihat dan
+berperilaku seperti penonton niche/bahasa targetnya:
+
+- Bahasa akun penuh bahasa target: username, bio, caption, hashtag, teks klip.
+- Jangan follow/like/interaksi konten di luar niche/bahasa target; sinyal
+  awal akun menentukan audiens tes algoritme.
+- Pemanasan akun: beberapa hari pertama hanya menonton dan berinteraksi
+  dengan konten niche target sampai feed penuh niche itu, baru posting pertama.
+- Caption/hashtag spesifik niche dan bahasa target (judul/momen disebut jelas),
+  bukan hashtag umum.
+- Jam posting mengikuti jam aktif audiens target, bukan jam lokal kita.
+- Konsisten satu niche; niche/bahasa kedua = akun kedua, tidak dicampur.
+- Email khusus clipper terpisah dari email pribadi, satu identitas per niche;
+  pendaftaran dan verifikasi di tangan Skipper, password tidak lewat chat.

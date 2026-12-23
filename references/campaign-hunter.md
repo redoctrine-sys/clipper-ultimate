@@ -311,6 +311,22 @@ menyediakan); Clipster: 44 campaign <15 dtk (18 lolos, approved 0 —
 expected belum terbukti), 2 campaign 15–30 dtk (0 lolos). Belum bisa
 disimpulkan; tracking mengumpulkan datanya.
 
+### 3.2 Ranking per niche (dikunci Skipper, 23 Des 2026)
+
+Perangkingan campaign **dikelompokkan by niche** (satu akun satu niche).
+Tiap campaign punya `niche_utama` + `niche_sumber`: niche papan bila
+spesifik → kategori papan → heuristik kata kunci nama+deskripsi+kategori
+[T] untuk kategori generik/kosong (Other, Kategori-N, tidak diketahui,
+Clipping); yang tetap tidak terbaca = `umum/tidak diketahui`, tidak
+ditebak. Entertainment generik dengan kata film/trailer di teks masuk
+film/entertainment. `ranking_niche` di snapshot: urutan niche menurut
+skor potensi (expected median didiskon kepadatan approved/campaign,
+gaya skor celah), tiap niche memuat jumlah campaign, lolos, median
+CPM/expected/views-to-pay, sisa budget, approved/creator per campaign
+(kepadatan), dan campaign teratasnya urut payment score. Ringkasan
+harian memuat tabel ranking niche + teratas per niche; diff harian
+memuat perubahan peringkat/potensi niche sebelum → sekarang.
+
 ## 4. Protokol tracking harian
 
 Tujuan: sekali sehari, potret pasar yang sama dengan cara yang sama,
@@ -364,6 +380,9 @@ Kunci campaign = (`papan`, `id`). Laporan hari itu memuat:
 - **Celah media**: per dimensi (platform/format/kategori/durasi
   minimum), campaign/lolos/skor celah/approved per campaign/creator
   per campaign/sisa budget, sebelum → sekarang.
+- **Ranking niche**: peringkat, campaign, lolos, skor potensi,
+  expected median, approved per campaign, sisa budget per niche,
+  sebelum → sekarang.
 - **Earnings berubah**: total berubah berapa, cair baru, menunggu
   cair sebelum → sekarang, submission baru/approved baru/rejected
   baru, earnings per papan sebelum → sekarang.
@@ -373,7 +392,8 @@ Kunci campaign = (`papan`, `id`). Laporan hari itu memuat:
 ### 4.3 Laporan ringkas harian
 
 Satu `ringkasan.md` per hari berisi: total/lolos/gugur + gugur per
-sebab, distribusi bahasa, shortlist teratas, lalu bagian
+sebab, distribusi bahasa, shortlist teratas, ranking per niche
+beserta teratas tiap niche, lalu bagian
 `## Tracking: diff vs <tanggal sebelumnya>` dengan tabel baru/hilang/
 budget menipis/celah terisi, daftar berubah, tabel celah bahasa, tabel
 celah media per dimensi, lalu bagian `## Earnings` dan `## Akun`
@@ -398,7 +418,11 @@ otomatis sesudah laporan.
 `dashboard/server.py` [T] menyajikan snapshot tracking mesin ini sebagai
 dashboard lokal (`python3 dashboard/server.py` → http://127.0.0.1:8765,
 pustaka standar saja, tanpa CDN/kredensial): ringkasan, shortlist
-payment, celah bahasa, celah media, diff hari terakhir, tren
+payment (filter per papan/niche/bahasa/media + pencarian + urut
+kolom dengan klik judul), ringkasan celah bahasa/media/niche,
+ranking per niche (klik niche menyaring shortlist), status papan
+beserta keterbatasan data per papan dan bukti papan tidak terbaca,
+celah bahasa, celah media, diff hari terakhir, tren
 antar-snapshot (termasuk tren earnings dan jumlah akun per snapshot),
 bagian **Earnings** dari ledger lokal
 `campaign_tracker.py` (bawaan `campaign-hunter/ledger.json`, opsi
@@ -420,4 +444,15 @@ mendapat kode dashboard + hunter, lalu datanya dibuat Hunter di mesin
 mereka sendiri (keadaan kosong di dashboard menawarkan menjalankan
 Hunter pertama kali). Cara jalan dan API lokal: `dashboard/README.md`.
 
-Aturan akun per media (jumlah akun, niche, monetisasi, batas submit papan, rekomendasi struktur akun): `references/aturan-akun-clipper.md` [T]. Pola algoritme tiap media (sinyal ranking, tes audiens akun kecil, penekan distribusi, implikasi klip campaign): `references/pola-algoritme-media.md` [T]. Platform/open source/sumber web lain di luar papan §1 (kandidat tambah/pantau/tolak, dataset pasar CC-BY, library bahasa, floor RPM per bahasa): `references/hunter-sumber-lain.md` [T].
+Aturan akun per media (jumlah akun, niche, monetisasi, batas submit papan, rekomendasi struktur akun): `references/aturan-akun-clipper.md` [T]. Setup akun agar audiens pas (satu akun satu niche satu bahasa, email khusus, pemanasan, caption/jam posting target): `references/setup-akun-clipper.md` [T]. Pola algoritme tiap media (sinyal ranking, tes audiens akun kecil, penekan distribusi, implikasi klip campaign): `references/pola-algoritme-media.md` [T]. Platform/open source/sumber web lain di luar papan §1 (kandidat tambah/pantau/tolak, dataset pasar CC-BY, library bahasa, floor RPM per bahasa): `references/hunter-sumber-lain.md` [T].
+
+## Campaign pertama terpilih (23 Des 2026)
+
+Skipper memilih **Cloud Girl Movie Clipping** (Content Rewards) sebagai
+campaign pertama yang dijalankan: CPM $3,50, views-to-pay ±714, sisa budget
+±$18.152, approved 153, tanpa aplikasi, bukan draft-first, payout Whop
+(Indonesia termasuk). Paket jalan pertamanya — brief publik, audit, kebutuhan
+akun/payout, rencana produksi — di `references/campaign-pertama-cloud-girl.md`.
+Brief lengkap terkunci di balik join; join/posting/submit di tangan Skipper,
+klip pertama diperlakukan sebagai uji kecil karena organisasi belum
+terverifikasi dan paid-out tercatat $0.

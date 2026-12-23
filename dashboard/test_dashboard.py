@@ -17,11 +17,20 @@ snap = {"parameter": {"platform": "tiktok", "views_realistis": 1000},
                        "min_payout_usd": 2.0, "views_to_pay": 1000,
                        "expected_usd_per_clip": 10.0, "sisa_budget_usd": 900,
                        "approved_count": 30, "bahasa_terdeteksi": "belanda",
-                       "format_media": "UGC", "label": [], "semua_field_mentah": 1}],
+                       "format_media": "UGC", "niche_utama": "film/entertainment",
+                       "platforms": ["tiktok"], "label": [], "semua_field_mentah": 1}],
+        "ranking_niche": [{"peringkat": 1, "niche": "film/entertainment", "campaign": 3,
+                           "lolos": 1, "skor_potensi": 2.5,
+                           "top": [{"nama": "Uji", "papan": "content-rewards"}]}],
+        "per_papan": {"content-rewards": {"total": 3, "lolos": 1},
+                      "clippo": {"total": 2, "lolos": 1}},
         "celah_bahasa": [{"bahasa": "belanda", "campaign": 4, "lolos": 3, "skor_celah": 3.192}],
         "celah_media": {"platform": [{"kelompok": "facebook", "campaign": 59, "lolos": 16}],
                         "format": [], "kategori": [], "durasi_min": [], "catatan": "[T]"},
-        "meta": {"tanggal": "2026-01-02"},
+        "meta": {"tanggal": "2026-01-02", "papan": {
+            "content-rewards": {"status": "ok", "mentah": 3},
+            "clipping-net": {"status": "tidak terbaca publik", "mentah": 0,
+                             "bukti": "HTTP 429 checkpoint"}}},
         "tracking": {"dibandingkan_dengan": "2026-01-01",
                      "diff": {"ringkasan_angka": {"baru": 1, "hilang": 0},
                               "baru": [], "hilang": [], "berubah": [],
@@ -48,6 +57,13 @@ with tempfile.TemporaryDirectory() as td:
     check("shortlist dipangkas field mentah", "semua_field_mentah" not in p["shortlist"][0])
     check("celah bahasa+media ikut", p["celah_bahasa"][0]["bahasa"] == "belanda"
           and p["celah_media"]["platform"][0]["kelompok"] == "facebook")
+
+    check("ranking niche ikut", p["ranking_niche"][0]["niche"] == "film/entertainment")
+    check("niche di shortlist", p["shortlist"][0]["niche_utama"] == "film/entertainment")
+    pi = {r["papan"]: r for r in p["papan_info"]}
+    check("papan info keterbatasan clippo", "budget rupiah" in pi["clippo"]["keterbatasan"])
+    check("papan tidak terbaca + bukti", pi["clipping-net"]["status"] == "tidak terbaca publik"
+          and "429" in pi["clipping-net"]["bukti"])
     check("diff ikut", p["tracking"]["ringkasan_angka"]["baru"] == 1)
     check("tren dua snapshot", [r["total_unik"] for r in dash.tren_payload(td)] == [2, 3])
     check("tren earnings+akun antar-snapshot",
@@ -64,6 +80,9 @@ with tempfile.TemporaryDirectory() as td:
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{srv.server_address[1]}"
     page = urllib.request.urlopen(base + "/").read().decode()
+    check("halaman filter+niche+papan", all(x in page for x in
+          ("f-papan", "f-niche", "f-bahasa", "f-media", "Ranking per niche",
+           "keterbatasan data", "Ringkasan celah", "data-niche")))
     check("halaman tanpa CDN eksternal", "Campaign Hunter" in page
           and "http://" not in page.replace("http://127.0.0.1", "")
           and "https://" not in page)

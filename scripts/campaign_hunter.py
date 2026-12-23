@@ -290,6 +290,105 @@ def kategori_utama(c):
     for k in c.get("kategori") or []:
         if k: return str(k).replace("CAMPAIGN_CATEGORY_","").replace("CAMPAIGN_TYPE_","").strip().title()
     return "tidak diketahui"
+
+# --- Klasifikasi niche [T]: satu akun satu niche, jadi ranking dikelompokkan
+# per niche. Urutan bukti: niche papan (bila spesifik) -> kategori papan ->
+# heuristik kata kunci nama+deskripsi+kategori. Sumbernya dicatat per campaign
+# (niche_sumber) supaya tebakan tidak terbaca sebagai data papan.
+NICHE_DARI_NICHE_PAPAN = {
+ "MOVIES_AND_TV":"film/entertainment","MUSIC":"musik","GAMING":"gaming",
+ "SPORTS":"olahraga","SOCCER":"olahraga","COMBAT_SPORTS":"olahraga",
+ "FITNESS":"kesehatan/fitness","STREAMER":"streamer/live",
+ "ANIME_AND_MANGA":"anime/kartun","CARTOON_EDITS":"anime/kartun",
+ "MEMES":"komedi/meme","MOTIVATION":"motivasi","CARS_RACING":"otomotif",
+ "CELEBS_FANCAMS":"film/entertainment","AI_EDITS":"teknologi/AI"}
+NICHE_DARI_KATEGORI = {
+ "music":"musik","sound campaign":"musik","entertainment":"film/entertainment",
+ "gaming":"gaming","roblox":"gaming","mobile gaming":"gaming","sports":"olahraga",
+ "technology":"teknologi/AI","ai tools":"teknologi/AI","finance":"keuangan/trading",
+ "trading":"keuangan/trading","crypto":"keuangan/trading","beauty":"kecantikan/fashion",
+ "fashion":"kecantikan/fashion","health & wellness":"kesehatan/fitness",
+ "business":"bisnis","education":"edukasi","podcasts":"podcast/dialog",
+ "podcast":"podcast/dialog","streamer":"streamer/live","products":"aplikasi/produk",
+ "consumer brand":"aplikasi/produk","mobile app":"aplikasi/produk",
+ "ios app":"aplikasi/produk","lifestyle":"lifestyle","personal brand":"personal brand",
+ "ugc job":"UGC job","relationships & dating":"lifestyle","politics":"berita/politik",
+ "comedy":"komedi/meme","anime":"anime/kartun","food":"makanan","pets":"hewan",
+ "automotive":"otomotif","cars":"otomotif"}
+NICHE_KATA = (
+ ("film/entertainment", ("movie","film","trailer","cinema","series","episode","actor","actress","tv show","dokumenter","documentary")),
+ ("anime/kartun", ("anime","manga","cartoon","kartun","animation","animasi")),
+ ("musik", ("song","music","musik","lagu","album","singer","penyanyi","official sound","sound campaign")),
+ ("gaming", ("gameplay","gaming","roblox","minecraft","fortnite","gta","esports","game ")),
+ ("streamer/live", ("streamer","live stream","livestream","twitch","kick stream","live trading")),
+ ("podcast/dialog", ("podcast","interview","talk show","wawancara")),
+ ("olahraga", ("football","soccer","basketball","boxing","ufc","sepak bola","olahraga","sport")),
+ ("keuangan/trading", ("trading","crypto","forex","stock","invest","saham","keuangan","finance","xauusd")),
+ ("kecantikan/fashion", ("skincare","makeup","beauty","fashion","outfit","hair","rambut","kecantikan","cornrow")),
+ ("kesehatan/fitness", ("fitness","gym","health","weight loss","kesehatan","workout")),
+ ("teknologi/AI", ("ai tools","artificial intelligence","software","gadget","smartphone","teknologi"," ai ","app ")),
+ ("bisnis", ("business","marketing","entrepreneur","bisnis","brand campaign")),
+ ("edukasi", ("education","course","learn","edukasi","belajar","tutorial")),
+ ("komedi/meme", ("comedy","funny","meme","komedi","lucu")),
+ ("motivasi", ("motivation","motivasi","mindset","inspirasi")),
+ ("otomotif", ("racing","otomotif","mobil","motorcycle")),
+ ("makanan", ("food","recipe","restaurant","makanan","kuliner","masak")),
+ ("hewan", ("pet","dog","cat","hewan","kucing","anjing")),
+ ("berita/politik", ("news","politics","berita","politik","election")),
+ ("aplikasi/produk", ("application","aplikasi","product","produk")),
+)
+def klasifikasi_niche(c):
+    """(niche_utama, sumber). Kategori generik/kosong (Other, Kategori-N,
+    tidak diketahui, Clipping) jatuh ke heuristik teks [T]."""
+    mentah=[str(n).upper() for n in (c.get("niche") or [])]
+    spesifik=[NICHE_DARI_NICHE_PAPAN[n] for n in mentah if n in NICHE_DARI_NICHE_PAPAN]
+    if spesifik and len(set(spesifik))<=2:
+        return spesifik[0], "niche papan"
+    for k in c.get("kategori") or []:
+        if not k: continue
+        kunci=str(k).replace("CAMPAIGN_CATEGORY_","").replace("CAMPAIGN_TYPE_","").strip().casefold()
+        if kunci in NICHE_DARI_KATEGORI:
+            # Entertainment generik: nama film/trailer menang agar niche akun jelas
+            if kunci=="entertainment":
+                txt=" "+c["teks"].casefold()+" "
+                for niche,katas in NICHE_KATA[:4]:
+                    if any(w in txt for w in katas): return niche, "heuristik teks [T]"
+            return NICHE_DARI_KATEGORI[kunci], "kategori papan"
+    txt=" "+c["teks"].casefold()+" "
+    for niche,katas in NICHE_KATA:
+        if any(w in txt for w in katas): return niche, "heuristik teks [T]"
+    if spesifik: return spesifik[0], "niche papan (banyak, diambil pertama) [T]"
+    return "umum/tidak diketahui", "tidak diketahui [T]"
+
+def ranking_per_niche(hasil, top_per_niche=10):
+    """Ranking campaign dikelompokkan per niche [T]: urutan niche menurut
+    potensi (expected median didiskon kepadatan approved/campaign, gaya skor
+    celah), campaign di dalam niche urut payment score."""
+    grup={}
+    for h in hasil:
+        _tambah(grup,h.get("niche_utama") or "umum/tidak diketahui",h,h["lolos"],
+                h.get("cpm_usd"),h.get("views_to_pay"),h.get("expected_usd_per_clip"))
+    stats={g["kelompok"]:g for g in _grup_stats(grup)}
+    urut=sorted(stats.values(),key=lambda g:(g["skor_celah"] is None,-(g["skor_celah"] or 0),-g["lolos"]))
+    out=[]
+    for i,g in enumerate(urut,1):
+        top=sorted([h for h in hasil if h["lolos"] and (h.get("niche_utama") or "umum/tidak diketahui")==g["kelompok"]],
+                   key=lambda r:(r["payment_score"] is None,-(r["payment_score"] or 0)))
+        out.append({"peringkat":i,"niche":g["kelompok"],"campaign":g["campaign"],"lolos":g["lolos"],
+          "approved_per_campaign_lolos":g["approved_per_campaign_lolos"],
+          "creator_per_campaign_lolos":g["creator_per_campaign_lolos"],
+          "cpm_median_lolos":g["cpm_median_lolos"],"expected_median_lolos":g["expected_median_lolos"],
+          "views_to_pay_median_lolos":g["views_to_pay_median_lolos"],
+          "sisa_budget_usd":round(g["sisa_budget_usd"],2),"skor_potensi":g["skor_celah"],
+          "top":[{"papan":h["papan"],"id":h["id"],"nama":h["nama"],"url":h["url"],
+                  "cpm_usd":h["cpm_usd"],"views_to_pay":h["views_to_pay"],
+                  "expected_usd_per_clip":h["expected_usd_per_clip"],
+                  "sisa_budget_usd":h["sisa_budget_usd"],"approved_count":h["approved_count"],
+                  "creator_count":h["creator_count"],"payment_score":h["payment_score"],
+                  "bahasa_terdeteksi":h["bahasa_terdeteksi"],"label":h["label"]}
+                 for h in top[:top_per_niche]]})
+    return out
+
 def evaluate(c, platform, views_realistis, min_budget_usd=300):
     alasan, label = [], []
     if not c["aktif"]: alasan.append("tidak aktif")
@@ -329,7 +428,8 @@ def evaluate(c, platform, views_realistis, min_budget_usd=300):
                 "kurs_idr_per_usd":c.get("kurs_idr_per_usd"),"cpm_asli":c.get("cpm_asli"),
                 "bayaran_asli":c.get("bayaran_asli"),"sumber_partner":c.get("sumber_partner"),
                 "payout_per_platform":c.get("payout_per_platform") or {},"format_media":klasifikasi_format(c),
-                "kategori_utama":kategori_utama(c),"durasi_min_detik":c.get("durasi_min_detik"),"niche":c.get("niche") or []})
+                "kategori_utama":kategori_utama(c),"durasi_min_detik":c.get("durasi_min_detik"),"niche":c.get("niche") or [],
+                "niche_utama":klasifikasi_niche(c)[0],"niche_sumber":klasifikasi_niche(c)[1]})
     # Skor payment: expected diutamakan, didiskon sampel kecil, dibonus sisa budget sehat & views-to-pay rendah.
     score=None
     if exp is not None:
@@ -690,7 +790,7 @@ def hunt(cr_items, clipster_items, platform="tiktok", views_realistis=1000, min_
             "per_papan":{p:{"total":sum(1 for h in hasil if h["papan"]==p),
                             "lolos":sum(1 for h in hasil if h["papan"]==p and h["lolos"])}
                          for p in URUTAN_PAPAN if any(h["papan"]==p for h in hasil)},
-            "duplikat_antar_papan":duplikat,"bahasa_total":dict(Counter(h["bahasa_terdeteksi"] for h in hasil).most_common()),"bahasa_lolos":dict(Counter(h["bahasa_terdeteksi"] for h in shortlist).most_common()),"celah_bahasa":analisis_celah(hasil),"celah_media":analisis_celah_media(hasil,views_realistis),"shortlist":shortlist,"semua":hasil}
+            "duplikat_antar_papan":duplikat,"bahasa_total":dict(Counter(h["bahasa_terdeteksi"] for h in hasil).most_common()),"bahasa_lolos":dict(Counter(h["bahasa_terdeteksi"] for h in shortlist).most_common()),"celah_bahasa":analisis_celah(hasil),"celah_media":analisis_celah_media(hasil,views_realistis),"ranking_niche":ranking_per_niche(hasil),"shortlist":shortlist,"semua":hasil}
 
 search = hunt  # alias lama
 
@@ -706,6 +806,15 @@ def markdown(res, meta):
       "|---|---|---|---|---:|---:|---:|---:|---:|---:|---|"]
     for i,r in enumerate(res["shortlist"][:50],1):
         lines.append(f"| {i} | [{r['nama'][:60]}]({r['url']}) | {r['papan']} | {r.get('bahasa_terdeteksi','')} | {r['cpm_usd']} | {r['min_payout_usd']} | {r['views_to_pay']} | {r['expected_usd_per_clip']} | {r['sisa_budget_usd']} | {r['approved_count']} | {'; '.join(r['label'])} |")
+    rn=res.get("ranking_niche") or []
+    lines+=["","## Ranking per niche","[T] niche dari kategori/niche papan, sisanya heuristik teks; urutan niche menurut skor potensi (expected median didiskon kepadatan approved/campaign). Campaign di dalam niche urut payment score.","","| # | Niche | Campaign | Lolos | Approved/campaign | Creator/campaign | CPM median $ | Expected median $ | Views-to-pay median | Sisa budget $ | Skor potensi |","|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for g in rn:
+        lines.append(f"| {g['peringkat']} | {g['niche']} | {g['campaign']} | {g['lolos']} | {g['approved_per_campaign_lolos']} | {g['creator_per_campaign_lolos']} | {g['cpm_median_lolos']} | {g['expected_median_lolos']} | {g['views_to_pay_median_lolos']} | {round(g['sisa_budget_usd'],2)} | {g['skor_potensi']} |")
+    for g in rn[:12]:
+        if not g["top"]: continue
+        lines+=["",f"### Niche {g['peringkat']}. {g['niche']} — teratas ({g['lolos']} lolos)","","| # | Campaign | Papan | Bahasa | CPM $ | Views-to-pay | Expected $/clip | Sisa budget $ | Approved | Label |","|---:|---|---|---|---:|---:|---:|---:|---:|---|"]
+        for i,r in enumerate(g["top"][:5],1):
+            lines.append(f"| {i} | [{r['nama'][:55]}]({r['url']}) | {r['papan']} | {r['bahasa_terdeteksi']} | {r['cpm_usd']} | {r['views_to_pay']} | {r['expected_usd_per_clip']} | {r['sisa_budget_usd']} | {r['approved_count']} | {'; '.join(r['label'])} |")
     for dimensi,judul in (("platform","Platform"),("format","Format"),("kategori","Kategori"),("durasi_min","Durasi minimum")):
         rows=(res.get("celah_media") or {}).get(dimensi) or []
         lines+=["",f"## Celah media: {judul}","[T] approved/creator level campaign.","","| Kelompok | Campaign | Lolos | Approved/campaign | Creator/campaign | CPM median $ | Expected median $ | Views-to-pay median | Sisa budget $ | Skor celah |","|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
@@ -943,11 +1052,21 @@ def diff_snapshots(prev, curr):
             "approved_per_campaign_lolos":[lama_m.get(k,{}).get("approved_per_campaign_lolos"),baru_m.get(k,{}).get("approved_per_campaign_lolos")],
             "creator_per_campaign_lolos":[lama_m.get(k,{}).get("creator_per_campaign_lolos"),baru_m.get(k,{}).get("creator_per_campaign_lolos")],
             "sisa_budget_usd":[lama_m.get(k,{}).get("sisa_budget_usd"),baru_m.get(k,{}).get("sisa_budget_usd")]} for k in sorted(set(lama_m)|set(baru_m))]
+    niche_lama={g["niche"]:g for g in prev.get("ranking_niche",[])}
+    niche_baru={g["niche"]:g for g in curr.get("ranking_niche",[])}
+    niche_diff=[{"niche":k,"peringkat":[niche_lama.get(k,{}).get("peringkat"),niche_baru.get(k,{}).get("peringkat")],
+        "campaign":[niche_lama.get(k,{}).get("campaign"),niche_baru.get(k,{}).get("campaign")],
+        "lolos":[niche_lama.get(k,{}).get("lolos"),niche_baru.get(k,{}).get("lolos")],
+        "skor_potensi":[niche_lama.get(k,{}).get("skor_potensi"),niche_baru.get(k,{}).get("skor_potensi")],
+        "expected_median_lolos":[niche_lama.get(k,{}).get("expected_median_lolos"),niche_baru.get(k,{}).get("expected_median_lolos")],
+        "approved_per_campaign_lolos":[niche_lama.get(k,{}).get("approved_per_campaign_lolos"),niche_baru.get(k,{}).get("approved_per_campaign_lolos")],
+        "sisa_budget_usd":[niche_lama.get(k,{}).get("sisa_budget_usd"),niche_baru.get(k,{}).get("sisa_budget_usd")]}
+        for k in sorted(set(niche_lama)|set(niche_baru),key=lambda k:(niche_baru.get(k,{}).get("peringkat") or 999))]
     urut = lambda xs: sorted(xs, key=lambda x: -(x.get("expected_usd_per_clip") or 0))
     return {"baru": urut(baru), "hilang": urut(hilang), "berubah": berubah,
             "budget_menipis": sorted(budget_menipis, key=lambda x: -x["turun_persen"]),
             "celah_mulai_terisi": sorted(celah_terisi, key=lambda x: -(x["approved_naik"]+x["creator_naik"])),
-            "celah_bahasa": celah_diff, "celah_media": media_diff,
+            "celah_bahasa": celah_diff, "celah_media": media_diff, "ranking_niche": niche_diff,
             "earnings": diff_earnings(prev.get("earnings"), curr.get("earnings")),
             "akun": diff_akun(prev.get("akun"), curr.get("akun")),
             "ringkasan_angka": {"total": [prev.get("total_unik"), curr.get("total_unik")],
@@ -983,6 +1102,12 @@ def markdown_tracking(res, meta, diff, tanggal_sebelumnya):
     for r in diff["berubah"][:30]:
         delta = "; ".join(f"{f}: {v[0]} → {v[1]}" for f, v in r["delta"].items())
         lines.append(f"- [{str(r.get('nama',''))[:50]}]({r.get('url','')}) ({r.get('papan')}, {r.get('bahasa_terdeteksi','')}): {delta}")
+    lines += ["", "### Ranking niche (sebelum → sekarang)", "",
+              "| Niche | Peringkat | Campaign | Lolos | Skor potensi | Expected median $ | Approved/campaign | Sisa budget $ |",
+              "|---|---|---|---|---|---|---|---|"]
+    for g in diff.get("ranking_niche",[]):
+        f = lambda v: " → ".join(str(round(x,2)) if isinstance(x,float) else str(x) for x in v)
+        lines.append(f"| {g['niche']} | {f(g['peringkat'])} | {f(g['campaign'])} | {f(g['lolos'])} | {f(g['skor_potensi'])} | {f(g['expected_median_lolos'])} | {f(g['approved_per_campaign_lolos'])} | {f(g['sisa_budget_usd'])} |")
     lines += ["", "### Celah bahasa (sebelum → sekarang)", "",
               "| Bahasa | Lolos | Skor celah | Approved/campaign | Creator/campaign | Sisa budget $ |",
               "|---|---|---|---|---|---|"]
