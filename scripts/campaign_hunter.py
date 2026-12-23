@@ -333,7 +333,7 @@ NICHE_KATA = (
  ("motivasi", ("motivation","motivasi","mindset","inspirasi")),
  ("otomotif", ("racing","otomotif","mobil","motorcycle")),
  ("makanan", ("food","recipe","restaurant","makanan","kuliner","masak")),
- ("hewan", ("pet","dog","cat","hewan","kucing","anjing")),
+ ("hewan", (" pet "," pets"," dog "," dogs"," cat "," cats","hewan","kucing","anjing")),
  ("berita/politik", ("news","politics","berita","politik","election")),
  ("aplikasi/produk", ("application","aplikasi","product","produk")),
 )

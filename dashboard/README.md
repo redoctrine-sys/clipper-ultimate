@@ -60,9 +60,18 @@ sebanding (`references/campaign-hunter.md` §4).
 
 - Ringkasan total/lolos/gugur dan diff vs snapshot sebelumnya.
 - Shortlist payment teratas: papan, CPM, min payout, views-to-pay,
-  expected $/clip, sisa budget, approved, bahasa, format, label
+  expected $/clip, sisa budget, approved, bahasa, niche, format, label
   (termasuk "butuh keputusan Skipper" — di mesinmu: keputusanmu).
-  Bisa disaring teks dan diurutkan.
+  Filter per papan/niche/bahasa/media, pencarian teks, urut lewat
+  pilihan atau klik judul kolom.
+- Ringkasan celah bahasa/media/niche (tiga teratas tiap dimensi) dan
+  ranking per niche: urutan niche menurut skor potensi, kepadatan
+  approved/creator per campaign, campaign teratas tiap niche; klik
+  nama niche menyaring shortlist ke niche itu.
+- Papan: status tiap papan run ini, terambil/total/lolos,
+  keterbatasan data per papan (budget/approved tidak tampil, potongan
+  belum dikurangkan, model per-video), dan bukti papan yang
+  inventarisnya tidak terbaca publik.
 - Celah bahasa dan celah media (platform/format/kategori/durasi).
 - Diff hari terakhir: baru, hilang, budget menipis, celah mulai
   terisi, berubah payment/budget.
