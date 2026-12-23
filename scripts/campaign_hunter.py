@@ -2,12 +2,12 @@
 """campaign_hunter.py — Campaign Hunter: discovery publik + validitas + shortlist + tracking harian ([T]).
 
 Hanya membaca endpoint publik tanpa login/kredensial (references/campaign-rewards.md §2):
-Content Rewards (pagination nextCursor sampai null, dedupe per id) dan Clipster
-(page=N sampai habis). Tidak join/posting/submit. Saring §3, ranking §4:
+Content Rewards (pagination nextCursor sampai null, dedupe per id), Clipster
+(page=N sampai habis), dan CliperClip (HTML publik /campaign + detail, tanpa login). Tidak join/posting/submit. Saring §3, ranking §4:
 expected $/clip = (totalViews/approved/1000)*CPM; views-to-pay = min_payout/CPM*1000.
 Status [T]: belum divalidasi produksi; keputusan mengambil campaign = Skipper.
 """
-import argparse, datetime, json, math, os, re, sys, urllib.request, urllib.error
+import argparse, datetime, json, math, os, re, sys, time, urllib.request, urllib.error
 from urllib.parse import urlparse
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -15,6 +15,25 @@ from datetime import datetime, timedelta, timezone
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
 CR_URL = "https://contentrewards.com/api/campaign/campaigns/discover?collapseGroups=false&limit=50&view=summary"
 CLIPSTER_URL = "https://api.clipster.com/campaigns/public?page={page}&limit=50"
+CLIPERCLIP_URL = "https://cliperclip.com/campaign"
+CLIPPO_URL = "https://api.clippo.id/v1/campaigns?page={page}&limit=20"
+AYOKLIP_URL = "https://ayoklip.com/misi"
+CLIPPINGNET_URL = "https://clipping.net/c/discover"
+SSEMBLE_URL = "https://www.ssemble.com/clip-rewards"
+TRYBUZZER_URL = "https://www.trybuzzer.com/bounty"
+VIRAL_URL = "https://viral.app/creators/ugc-jobs"
+# Papan pantau: inventaris di balik akun/app menurut riset; hunter tetap mencoba
+# fetch publiknya tiap run dan mencatat buktinya, tanpa akun dan tanpa endpoint karangan.
+PAPAN_PANTAU = {
+ "wefluence": "https://wefluence.id/kreator",
+ "vues": "https://vues.app/",
+ "game-of-creators": "https://www.gameofcreators.com/creators",
+ "clipeamos": "https://www.clipeamos.com",
+ "clippers-flow": "https://clippersflow.com/",
+ "partipost": "https://partipost.com/",
+ "cliphub": "https://cliphub.nl/clipping",
+}
+KURS_IDR_DEFAULT = 16000  # [T] kurs kasar untuk ranking lintas papan; mata uang asli tetap dicatat
 BANNED = ("gambling","casino","betting","judi","togel","slot gacor","adult","porn","propaganda")
 UGC_WORDS = ("facecam","face cam","show your face","your face","film yourself","record yourself","speaking to camera","talking head","wajahmu","rekam dirimu")
 SAMPEL_KECIL = 20; BPS_TUTUP = 9800
@@ -93,6 +112,108 @@ def fetch_clipster(fetch=fetch_json, max_pages=100):
         total = (data.get("data") or {}).get("total_campaigns_count")
         if not batch or (isinstance(total, int) and len(items) >= total): break
     return items, {"http_status": statuses, "halaman": len(pages), "mentah": len(items)}, pages
+
+def fetch_text(url, timeout=30, percobaan=3):
+    galat = None
+    for i in range(percobaan):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.status, r.read().decode("utf-8", "ignore")
+        except Exception as e:  # server bisa memutus koneksi beruntun; coba lagi berjeda
+            galat = e; time.sleep(1.5 * (i + 1))
+    raise galat
+
+def _teks_html(h):
+    import html as _h
+    t = re.sub(r"<script.*?</script>", " ", h, flags=re.S)
+    t = re.sub(r"<style.*?</style>", " ", t, flags=re.S)
+    t = _h.unescape(re.sub(r"<[^>]+>", "\n", t))
+    return [l.strip() for l in t.splitlines() if l.strip()]
+
+def _rp(x):
+    """'Rp5.000'/'Rp500 rb'/'Rp5 jt'/'Rp26 juta+' -> rupiah angka, None bila gagal."""
+    if x is None: return None
+    t = str(x).casefold().replace("rp", "").strip()
+    mult = 1
+    for kata, m in (("juta", 1_000_000), ("jt", 1_000_000), ("ribu", 1_000), ("rb", 1_000)):
+        if kata in t: mult = m; t = t.replace(kata, ""); break
+    t = t.replace("+", "").strip().replace(".", "").replace(",", ".")
+    try: return float(t) * mult
+    except ValueError: return None
+
+IKON_PLATFORM = (("M16.6 5.8", "tiktok"), ('<rect x="3" y="3" width="18"', "instagram"),
+                 ("M21.6 7.2", "youtube"), ("M17.8 3h3.1", "x"))
+def parse_cliperclip_detail(html_text, cid):
+    """Detail publik /campaign/<id>: tarif, budget, platform (ikon), approved/views."""
+    lines = _teks_html(html_text)
+    est = re.search(r'data-est data-cpm="(\d+)" data-min="(\d+)" data-maks="(\d+)" data-bs="(\d+)"', html_text)
+    cpm = float(est.group(1)) if est else None
+    min_views = float(est.group(2)) if est else None
+    maks_views = float(est.group(3)) if est else None
+    sisa_rp = float(est.group(4)) if est else None
+    def sesudah(label):
+        return lines[lines.index(label) + 1] if label in lines and lines.index(label) + 1 < len(lines) else None
+    brand = sesudah("/") or (lines[lines.index("Dibuka sejak") - 2] if "Dibuka sejak" in lines else "")
+    nama = ""
+    m = re.search(r"<title>(.*?): Rp[\d.]+/1\.000 Views", html_text)
+    if m: nama = m.group(1)
+    jenis = sesudah("Jenis") or ""
+    akses = sesudah("Akses") or ""
+    kategori = ""
+    for i, l in enumerate(lines):
+        if l == "Per 1.000 views" and i + 1 < len(lines): kategori = lines[i + 1]
+    approved = views = None
+    klip = sesudah("Klip disetujui")
+    if klip:
+        mm = re.match(r"([\d.]+)\s*·\s*([\d.]+) views", klip)
+        if mm: approved, views = float(mm.group(1).replace(".", "")), float(mm.group(2).replace(".", ""))
+    plat_bagian = html_text.split("<dt>Platform</dt>", 1)[-1].split("</dd>", 1)[0]
+    platforms = [nama_p for tanda, nama_p in IKON_PLATFORM if tanda in plat_bagian]
+    total_rp = None
+    mb = re.search(r"dari (Rp[^<]+)</span>", html_text)
+    if mb: total_rp = _rp(mb.group(1))
+    return {"id": str(cid), "nama": nama, "brand": brand, "jenis": jenis, "akses": akses,
+            "kategori": kategori, "cpm_rp": cpm, "min_views": min_views, "maks_views": maks_views,
+            "sisa_budget_rp": sisa_rp, "total_budget_rp": total_rp, "platforms": platforms,
+            "approved_count": approved, "total_views": views, "creator_count": None}
+
+def fetch_cliperclip(fetch=fetch_text):
+    """Daftar publik /campaign -> id unik -> detail tiap campaign. Tanpa login."""
+    status, daftar = fetch(CLIPERCLIP_URL)
+    ids = sorted({int(x) for x in re.findall(r'href="/campaign/(\d+)"', daftar)})
+    items, statuses, mentah = [], [status], {"daftar": daftar, "detail": {}}
+    for cid in ids:
+        time.sleep(0.4)
+        st, detail = fetch(f"https://cliperclip.com/campaign/{cid}")
+        statuses.append(st); mentah["detail"][str(cid)] = detail
+        items.append(parse_cliperclip_detail(detail, cid))
+    return items, {"http_status": statuses, "halaman": 1 + len(ids), "mentah": len(items)}, mentah
+
+def norm_cliperclip(it, platform, kurs_idr=KURS_IDR_DEFAULT):
+    cpm_rp, min_views = it.get("cpm_rp"), it.get("min_views")
+    sisa_rp = it.get("sisa_budget_rp")
+    return {"papan":"cliperclip","id":it.get("id"),"nama":it.get("nama") or "","url":f"https://cliperclip.com/campaign/{it.get('id')}",
+      "status":"active","aktif":True,"private":False,
+      "platforms":it.get("platforms") or [],"platform_diterima":platform in (it.get("platforms") or []),
+      "tipe_payout":"cpm",
+      "mata_uang_asli":"IDR","kurs_idr_per_usd":kurs_idr,
+      "cpm_asli_rp":cpm_rp,"min_payout_asli_rp":(cpm_rp*min_views/1000 if cpm_rp and min_views else None),
+      "sisa_budget_asli_rp":sisa_rp,
+      "cpm_usd":(cpm_rp/kurs_idr if cpm_rp else None),
+      "min_payout_usd":(cpm_rp*min_views/1000/kurs_idr if cpm_rp and min_views else None),
+      "max_payout_usd":(cpm_rp*it["maks_views"]/1000/kurs_idr if cpm_rp and it.get("maks_views") else None),
+      "sisa_budget_usd":(sisa_rp/kurs_idr if sisa_rp is not None else None),
+      "budget_progress_bps":(round((1-sisa_rp/it["total_budget_rp"])*10000) if sisa_rp is not None and it.get("total_budget_rp") else None),
+      "total_views":it.get("total_views"),"approved_count":it.get("approved_count"),"creator_count":None,
+      "butuh_aplikasi":str(it.get("akses","")).casefold() not in ("terbuka",""),
+      "draft_first":False,"musik_sound_resmi":False,
+      "kategori":[it.get("kategori"),it.get("jenis")],"min_followers":0,"geo":None,
+      "payout_per_platform":{pl:{"cpm_usd":(cpm_rp/kurs_idr if cpm_rp else None),
+        "min_payout_usd":(cpm_rp*min_views/1000/kurs_idr if cpm_rp and min_views else None)} for pl in (it.get("platforms") or [])},
+      "durasi_min_detik":None,"tipe_mentah":it.get("jenis"),"niche":[],
+      "teks":" ".join([str(it.get("nama") or ""),str(it.get("brand") or ""),str(it.get("kategori") or ""),
+                       str(it.get("jenis") or ""),"indonesia bahasa indonesia"])}
 
 def _num(x):
     try: return float(x) if x is not None and x != "" else None
@@ -200,7 +321,14 @@ def evaluate(c, platform, views_realistis, min_budget_usd=300):
     if c["geo"]: label.append("geo audience: "+geo_summary(c["geo"])+" (info, bukan saring negara asal)")
     if isinstance(c["min_followers"],(int,float)) and c["min_followers"]>0: label.append(f"min followers {int(c['min_followers'])}")
     out = {k:c[k] for k in ("papan","id","nama","url","status","platforms","kategori","cpm_usd","min_payout_usd","max_payout_usd","sisa_budget_usd","approved_count","total_views","creator_count")}
-    out.update({"payout_per_platform":c.get("payout_per_platform") or {},"format_media":klasifikasi_format(c),
+    if c.get("mata_uang_asli")=="IDR" and c.get("cpm_asli_rp") is not None: label.append(f"mata uang asli IDR (CPM Rp{c.get('cpm_asli_rp'):,.0f}; kurs [T] Rp{c.get('kurs_idr_per_usd'):,.0f}/USD)".replace(",","."))
+    elif c.get("mata_uang_asli") and c.get("cpm_asli") is not None: label.append(f"mata uang asli {c['mata_uang_asli']} (CPM {c.get('cpm_asli')})")
+    label.extend(c.get("label_tambahan") or [])
+    out.update({"mata_uang_asli":c.get("mata_uang_asli"),"cpm_asli_rp":c.get("cpm_asli_rp"),
+                "min_payout_asli_rp":c.get("min_payout_asli_rp"),"sisa_budget_asli_rp":c.get("sisa_budget_asli_rp"),
+                "kurs_idr_per_usd":c.get("kurs_idr_per_usd"),"cpm_asli":c.get("cpm_asli"),
+                "bayaran_asli":c.get("bayaran_asli"),"sumber_partner":c.get("sumber_partner"),
+                "payout_per_platform":c.get("payout_per_platform") or {},"format_media":klasifikasi_format(c),
                 "kategori_utama":kategori_utama(c),"durasi_min_detik":c.get("durasi_min_detik"),"niche":c.get("niche") or []})
     # Skor payment: expected diutamakan, didiskon sampel kecil, dibonus sisa budget sehat & views-to-pay rendah.
     score=None
@@ -289,21 +417,280 @@ def analisis_celah_media(hasil, views_realistis=1000):
     return {"platform":_grup_stats(plat),"format":_grup_stats(fmt),"kategori":_grup_stats(kat),"durasi_min":_grup_stats(dur),
             "catatan":"[T] approved/creator level campaign, bukan per platform; durasi hanya Clipster yang menyediakan, CR tidak diketahui"}
 
-def hunt(cr_items, clipster_items, platform="tiktok", views_realistis=1000, min_budget_usd=300):
-    hasil, seen = [], set()
-    for norm, items in ((norm_cr,cr_items),(norm_clipster,clipster_items)):
-        for it in items:
-            if not isinstance(it,dict) or it.get("id") in seen: continue
-            seen.add(it.get("id")); hasil.append(evaluate(norm(it,platform),platform,views_realistis,min_budget_usd))
+# --- Papan tambahan (riset hunter-sumber-lain.md, terpasang 23 Des 2026 [T]) ---
+# Semua fetch publik tanpa login. Papan yang inventarisnya tidak terbaca publik
+# dicatat buktinya di meta (HTTP/isi), bukan diisi angka karangan.
+
+def _flight_text(html_text):
+    """Gabung string flight Next.js (self.__next_f.push) menjadi teks JSON utuh."""
+    out=[]
+    for m in re.finditer(r'self\.__next_f\.push\(\[1,', html_text):
+        try:
+            s,_=json.JSONDecoder().raw_decode(html_text[m.end():]); out.append(s)
+        except Exception: pass
+    return "".join(out)
+
+def _flight_array(html_text, kunci):
+    f=_flight_text(html_text)
+    i=f.find(f'"{kunci}":')
+    if i<0: return None
+    arr,_=json.JSONDecoder().raw_decode(f[i+len(kunci)+3:])
+    return arr
+
+def _dasar(papan,it,platform,nama,url,platforms,teks):
+    return {"papan":papan,"id":it.get("id"),"nama":nama or "","url":url,
+      "status":it.get("status"),"aktif":True,"private":False,
+      "platforms":platforms,"platform_diterima":platform in platforms,
+      "tipe_payout":"cpm","cpm_usd":None,"min_payout_usd":None,"max_payout_usd":None,
+      "sisa_budget_usd":None,"budget_progress_bps":None,"total_views":None,
+      "approved_count":None,"creator_count":None,"butuh_aplikasi":False,
+      "draft_first":False,"musik_sound_resmi":False,"kategori":[],"min_followers":None,
+      "geo":None,"payout_per_platform":{},"durasi_min_detik":None,"tipe_mentah":None,
+      "niche":[],"teks":teks,"label_tambahan":[]}
+
+def _rupiah(c,cpm_rp,min_views,sisa_rp,kurs_idr):
+    c.update({"mata_uang_asli":"IDR","kurs_idr_per_usd":kurs_idr,"cpm_asli_rp":cpm_rp,
+      "min_payout_asli_rp":(cpm_rp*min_views/1000 if cpm_rp and min_views else None),
+      "sisa_budget_asli_rp":sisa_rp,
+      "cpm_usd":(cpm_rp/kurs_idr if cpm_rp else None),
+      "min_payout_usd":(cpm_rp*min_views/1000/kurs_idr if cpm_rp and min_views else None),
+      "sisa_budget_usd":(sisa_rp/kurs_idr if sisa_rp is not None else None)})
+    c["payout_per_platform"]={pl:{"cpm_usd":c["cpm_usd"],"min_payout_usd":c["min_payout_usd"]} for pl in c["platforms"]}
+    return c
+
+# Clippo (ID): API publik yang dipakai app.clippo.id/campaigns sendiri.
+CLIPPO_PLATFORM={0:"tiktok",1:"instagram",2:"facebook",3:"threads",4:"youtube"}
+def fetch_clippo(fetch=fetch_json, max_pages=50):
+    items,statuses,pages=[],[],[]
+    for page in range(1,max_pages+1):
+        status,data=fetch(CLIPPO_URL.format(page=page)); statuses.append(status); pages.append(data)
+        d=data.get("data") or {}; batch=d.get("data") or []
+        items.extend(batch)
+        if not batch or len(items)>=(d.get("total") or 0): break
+    return items,{"http_status":statuses,"halaman":len(pages),"mentah":len(items)},pages
+
+def norm_clippo(it,platform,kurs_idr=KURS_IDR_DEFAULT):
+    plats=[CLIPPO_PLATFORM[p] for p in (it.get("platformSupported") or []) if p in CLIPPO_PLATFORM]
+    rates={CLIPPO_PLATFORM[r["platform"]]:r.get("ratePerKView") for r in (it.get("campaignRates") or [])
+           if r.get("platform") in CLIPPO_PLATFORM}
+    cpm_rp=rates.get(platform) or it.get("ratePerKView")
+    req=re.sub(r"<[^>]+>"," ",it.get("requirementsV2") or "")
+    c=_dasar("clippo",it,platform,it.get("title"),f"https://app.clippo.id/campaigns/{it.get('id')}",plats,
+             " ".join([str(it.get("title") or ""),req,"indonesia bahasa indonesia"]))
+    c["private"]=bool(it.get("isPrivate")); c["creator_count"]=it.get("clippersJoinedCount")
+    c["kategori"]=[f"kategori-{it.get('category')}"] if it.get("category") is not None else []
+    if it.get("rewardPerVideo"): c["bayaran_asli"]=f"Rp{it['rewardPerVideo']:,}/video".replace(",",".")
+    # API hanya memberi budgetPercentage, bukan budget rupiah/approved/views.
+    c["label_tambahan"].append(f"sisa budget rupiah tidak tampil di API publik (budgetPercentage {it.get('budgetPercentage')}); approved/views tidak diketahui")
+    _rupiah(c,cpm_rp,it.get("minSubmissionViews") or 1000,None,kurs_idr)
+    c["payout_per_platform"]={pl:{"cpm_usd":(rp/kurs_idr if rp else None),
+        "min_payout_usd":(rp*(it.get("minSubmissionViews") or 1000)/1000/kurs_idr if rp else None)}
+        for pl,rp in rates.items()}
+    return c
+
+# Ssemble (global): liveCampaigns tertanam di halaman publik /clip-rewards.
+def fetch_ssemble(fetch=fetch_text):
+    status,body=fetch(SSEMBLE_URL)
+    arr=_flight_array(body,"liveCampaigns") or []
+    return arr,{"http_status":[status],"halaman":1,"mentah":len(arr),
+                "catatan":"liveCampaigns dari halaman publik; source whop/promotefun = campaign partner, dedupe antar-papan berlaku"},body
+
+def norm_ssemble(it,platform):
+    plats=[str(p).casefold() for p in (it.get("socialPlatforms") or [])]
+    # pricePerViewCents terbukti = sen per 1.000 views (judul "$1 CPM" -> 100).
+    cpm=(it.get("pricePerViewCents") or 0)/100 or None
+    sisa=None
+    if it.get("totalBudgetCents") is not None:
+        sisa=((it["totalBudgetCents"] or 0)-(it.get("budgetSpentCents") or 0))/100
+    c=_dasar("ssemble",{**it,"id":it.get("externalId")},platform,it.get("title"),
+             "https://www.ssemble.com/clip-rewards",plats,
+             " ".join([str(it.get("title") or ""),str(it.get("creatorName") or ""),str(it.get("category") or "")]))
+    c["aktif"]=str(it.get("status","")).casefold()=="active"
+    c["cpm_usd"]=cpm; c["min_payout_usd"]=cpm  # klip wajib >=1.000 views (FAQ papan)
+    c["sisa_budget_usd"]=sisa; c["creator_count"]=it.get("creatorsCount")
+    c["total_views"]=(it.get("stats") or {}).get("viewCount")
+    c["kategori"]=[it.get("category")]; c["sumber_partner"]=it.get("source")
+    c["payout_per_platform"]={pl:{"cpm_usd":cpm,"min_payout_usd":cpm} for pl in plats}
+    c["label_tambahan"].append("approved tidak tampil (expected tidak diketahui); min views 1.000, min tarik $10 akumulasi via Stripe")
+    if it.get("source") not in (None,"ssemble"):
+        c["label_tambahan"].append(f"campaign partner via {it.get('source')}; payout mengikuti papan asal")
+    return c
+
+# TryBuzzer (ID): initialCampaigns tertanam di halaman publik /bounty.
+def fetch_trybuzzer(fetch=fetch_text):
+    status,body=fetch(TRYBUZZER_URL)
+    arr=_flight_array(body,"initialCampaigns") or []
+    return arr,{"http_status":[status],"halaman":1,"mentah":len(arr),
+                "catatan":"initialCampaigns dari halaman publik /bounty"},body
+
+def norm_trybuzzer(it,platform,kurs_idr=KURS_IDR_DEFAULT):
+    plats=[str(p).casefold() for p in (it.get("allowed_platforms") or [])]
+    c=_dasar("trybuzzer",it,platform,it.get("title"),"https://www.trybuzzer.com/bounty",plats,
+             " ".join([str(it.get("title") or ""),str(it.get("category") or "")," ".join(it.get("hashtags") or []),
+                       "indonesia bahasa indonesia"]))
+    c["aktif"]=str(it.get("status","")).casefold()=="active" and bool(it.get("accepting_submissions",True))
+    c["private"]=bool(it.get("is_private")); c["butuh_aplikasi"]=bool(it.get("requires_application"))
+    c["kategori"]=[it.get("category")]; c["min_followers"]=it.get("minimum_followers")
+    sisa=it.get("total_budget")
+    if sisa is not None and it.get("claimed_amount") is not None: sisa=sisa-it["claimed_amount"]
+    if it.get("payout_type")=="pay_per_video" or not it.get("payment_per_1k_views"):
+        c["tipe_payout"]="per_video"; c["bayaran_asli"]=f"Rp{(it.get('reward_amount') or 0):,}/video".replace(",",".")
+        c["mata_uang_asli"]="IDR"; c["kurs_idr_per_usd"]=kurs_idr
+        c["label_tambahan"].append("bayaran per video, bukan CPM; views-to-pay tidak terdefinisi")
+    else:
+        _rupiah(c,it.get("payment_per_1k_views"),it.get("min_views_for_payment") or it.get("minimum_views"),sisa,kurs_idr)
+    c["label_tambahan"].append("approved/creator/views tidak tampil di daftar publik; potongan papan 20% [R riset] belum dikurangkan")
+    return c
+
+# AyoKlip (ID): kartu misi di halaman publik /misi (per video + bonus views).
+AYOKLIP_STATUS_AKTIF=("terbuka",)
+def parse_ayoklip(html_text):
+    lines=_teks_html(html_text)
+    slugs=re.findall(r'href="(/misi/[^"]+)"',html_text)
+    items=[]; i=0
+    while i < len(lines):
+        if lines[i] in ("Bounty","Pesanan UGC","Kontes") and i+3 < len(lines) and any(
+                k in lines[i+1].casefold() for k in ("terbuka","lewat","penuh","tidak aktif")):
+            jenis,status,brand,judul=lines[i],lines[i+1],lines[i+2],lines[i+3]
+            blok=lines[i:i+16]
+            bayaran=None; bonus=None; sisa_slot=None; total_slot=None; plats=[]
+            for j,l in enumerate(blok):
+                if l in ("Bayaran","Hadiah juara 1") and j+1<len(blok): bayaran=_rp(blok[j+1])
+                if l.startswith("Bonus views") and j+1<len(blok): bonus=_rp(blok[j+1])
+                if l=="Sisa" and j+3<len(blok):
+                    try: sisa_slot,total_slot=int(blok[j+1]),int(blok[j+3])
+                    except ValueError: pass
+                for nama_p,kunci in (("TikTok","tiktok"),("Instagram","instagram"),("YouTube","youtube")):
+                    if nama_p in l and kunci not in plats: plats.append(kunci)
+            slug=next((s for s in slugs if s.rsplit("/",1)[-1][:12] in re.sub(r"[^a-z0-9]+","-",judul.casefold())),None)
+            items.append({"id":(slug or judul),"nama":judul,"brand":brand,"jenis":jenis,"status_teks":status,
+                          "bayaran_rp":bayaran,"bonus_views_rp":bonus,"sisa_slot":sisa_slot,
+                          "total_slot":total_slot,"platforms":plats,
+                          "url":"https://ayoklip.com"+slug if slug else AYOKLIP_URL})
+            i+=4; continue
+        i+=1
+    # dedupe per id/nama (kartu bisa muncul di dua bagian)
+    unik={}
+    for it in items: unik.setdefault(it["id"],it)
+    return list(unik.values())
+
+def fetch_ayoklip(fetch=fetch_text):
+    status,body=fetch(AYOKLIP_URL)
+    items=parse_ayoklip(body)
+    return items,{"http_status":[status],"halaman":1,"mentah":len(items),
+                  "catatan":"kartu misi halaman publik /misi; model per video + bonus views"},body
+
+def norm_ayoklip(it,platform,kurs_idr=KURS_IDR_DEFAULT):
+    aktif=str(it.get("status_teks","")).casefold() in AYOKLIP_STATUS_AKTIF or (it.get("sisa_slot") or 0)>0 and "lewat" not in str(it.get("status_teks","")).casefold() and "penuh" not in str(it.get("status_teks","")).casefold() and "tidak aktif" not in str(it.get("status_teks","")).casefold()
+    c=_dasar("ayoklip",it,platform,it.get("nama"),it.get("url"),it.get("platforms") or [],
+             " ".join([str(it.get("nama") or ""),str(it.get("brand") or ""),str(it.get("jenis") or ""),"indonesia bahasa indonesia"]))
+    c["aktif"]=bool(aktif); c["status"]=it.get("status_teks")
+    c["tipe_payout"]="per_video"; c["mata_uang_asli"]="IDR"; c["kurs_idr_per_usd"]=kurs_idr
+    c["bayaran_asli"]=f"Rp{(it.get('bayaran_rp') or 0):,.0f}/video".replace(",",".")
+    c["kategori"]=[it.get("jenis")]
+    c["label_tambahan"].append(f"per video (bonus views s.d. Rp{(it.get('bonus_views_rp') or 0):,.0f}); slot {it.get('sisa_slot')}/{it.get('total_slot')}; status kartu: {it.get('status_teks')}".replace(",","."))
+    return c
+
+# viral.app (UGC job board): kartu job publik /creators/ugc-jobs.
+VIRAL_PLATFORM=("tiktok","instagram","youtube","facebook","snapchat")
+def parse_viral(html_text):
+    lines=_teks_html(html_text)
+    tautan={}
+    for slug,judul in re.findall(r'href="(/creators/ugc-jobs/job/[^"]+)"[^>]*>([^<]+)</a>',html_text):
+        tautan[judul.strip()]="https://viral.app"+slug
+    items=[]
+    for idx,l in enumerate(lines):
+        if l not in tautan: continue
+        sebelum=lines[max(0,idx-6):idx]; sesudah=lines[idx+1:idx+10]
+        bayaran=" ".join(x for x in sebelum if re.search(r"[$€£]|per video|a month|Bonus",x))
+        plats=[p for p in VIRAL_PLATFORM if p.title() in sesudah or p in [x.casefold() for x in sesudah]]
+        lokasi=next((x for x in sesudah if "·" in x),"")
+        items.append({"id":tautan[l].rsplit("/",1)[-1],"nama":l,"url":tautan[l],
+                      "bayaran_teks":bayaran,"platforms":plats,"lokasi_bahasa":lokasi,
+                      "jenis":sebelum[0] if sebelum else ""})
+    unik={}
+    for it in items: unik.setdefault(it["id"],it)
+    return list(unik.values())
+
+def fetch_viral(fetch=fetch_text):
+    status,body=fetch(VIRAL_URL)
+    items=parse_viral(body)
+    return items,{"http_status":[status],"halaman":1,"mentah":len(items),
+                  "catatan":"kartu job publik; model per video/bulanan UGC, bukan CPM clipping"},body
+
+def norm_viral(it,platform):
+    c=_dasar("viral-app",it,platform,it.get("nama"),it.get("url"),it.get("platforms") or [],
+             " ".join([str(it.get("nama") or ""),str(it.get("lokasi_bahasa") or ""),"ugc"]))
+    c["tipe_payout"]="per_video"; c["bayaran_asli"]=it.get("bayaran_teks") or "tidak tampil"
+    c["kategori"]=["UGC job"]
+    c["label_tambahan"].append(f"UGC job per video/bulanan ({it.get('bayaran_teks') or 'bayaran tidak terbaca'}); {it.get('lokasi_bahasa')}; brand tampil sesudah daftar")
+    return c
+
+# Clipping.net + papan pantau: coba fetch publik, catat bukti bila tidak terbaca.
+class PapanTidakTerbaca(Exception):
+    def __init__(self,bukti): super().__init__(bukti); self.bukti=bukti
+
+def fetch_publik_saja(url,nama,fetch=fetch_text):
+    """Fetch halaman publik papan pantau; tanpa kartu campaign terbaca = bukti, 0 item."""
+    try:
+        status,body=fetch(url,percobaan=1)
+    except urllib.error.HTTPError as e:
+        raise PapanTidakTerbaca(f"HTTP {e.code} di {url}")
+    except Exception as e:
+        raise PapanTidakTerbaca(f"{type(e).__name__}: {e} di {url}")
+    if status!=200:
+        raise PapanTidakTerbaca(f"HTTP {status} di {url}")
+    teks=" ".join(_teks_html(body))[:220]
+    raise PapanTidakTerbaca(f"HTTP 200 tapi inventaris campaign tidak terbaca tanpa login di {url}; isi awal: {teks!r}")
+
+def fetch_clippingnet(fetch=fetch_text):
+    return fetch_publik_saja(CLIPPINGNET_URL,"clipping-net",fetch)
+
+NORM_PAPAN={"content-rewards":lambda it,pl: norm_cr(it,pl),
+            "clipster":lambda it,pl: norm_clipster(it,pl),
+            "cliperclip":norm_cliperclip,"clippo":norm_clippo,"ssemble":norm_ssemble,
+            "trybuzzer":norm_trybuzzer,"ayoklip":norm_ayoklip,"viral-app":norm_viral}
+PAPAN_RUPIAH={"cliperclip","clippo","trybuzzer","ayoklip"}
+
+URUTAN_PAPAN = ("content-rewards","clipster","cliperclip","clippo","ssemble","trybuzzer",
+                "ayoklip","viral-app","clipping-net","wefluence","vues","game-of-creators",
+                "clipeamos","clippers-flow","partipost","cliphub")
+def _nama_norm(nama):
+    t=re.sub(r"\|\s*\$?[\d.,]+\s*cpm.*$","",str(nama or "").casefold())
+    return re.sub(r"[^a-z0-9]+","",t)
+def hunt(cr_items, clipster_items, platform="tiktok", views_realistis=1000, min_budget_usd=300, cliperclip_items=None, kurs_idr=KURS_IDR_DEFAULT, papan_items=None):
+    hasil, seen, nama_seen, duplikat = [], set(), {}, []
+    sumber = {"content-rewards":cr_items,"clipster":clipster_items,"cliperclip":cliperclip_items or []}
+    sumber.update(papan_items or {})
+    for papan in URUTAN_PAPAN:
+        norm = NORM_PAPAN.get(papan)
+        if norm is None or papan not in sumber: continue
+        for it in sumber[papan] or []:
+            kunci_id=(papan,it.get("id") or it.get("externalId") or it.get("nama") or it.get("title"))
+            if not isinstance(it,dict) or kunci_id in seen: continue
+            seen.add(kunci_id)
+            c = norm(it,platform,kurs_idr) if papan in PAPAN_RUPIAH else norm(it,platform)
+            kunci_nama = _nama_norm(c.get("nama"))
+            # dedupe antar-papan: campaign partner yang sama (mis. Ssemble/Whop vs
+            # Content Rewards) hanya dihitung sekali, papan lebih awal menang.
+            if kunci_nama and kunci_nama in nama_seen and nama_seen[kunci_nama] != papan:
+                duplikat.append({"nama":c.get("nama"),"papan_dibuang":papan,"papan_dipakai":nama_seen[kunci_nama]})
+                continue
+            if kunci_nama: nama_seen.setdefault(kunci_nama,papan)
+            hasil.append(evaluate(c,platform,views_realistis,min_budget_usd))
     shortlist = sorted([h for h in hasil if h["lolos"]],
         key=lambda r:(r["payment_score"] is None, -(r["payment_score"] or 0), r["views_to_pay"] or 0, -(r["sisa_budget_usd"] or 0)))
     sebab = Counter()
     for h in hasil:
         for a in h["alasan_gugur"]: sebab[a.split(" (")[0].split(":")[0]] += 1
     return {"parameter":{"platform":platform,"views_realistis":views_realistis,"min_budget_usd":min_budget_usd,
-             "catatan":"ambang [T]; keputusan mengambil campaign = Skipper; tanpa join/posting/submit"},
+             "kurs_idr_per_usd":kurs_idr,"catatan":"ambang [T]; kurs IDR/USD kasar [T] hanya untuk ranking lintas papan, mata uang asli dicatat; keputusan mengambil campaign = Skipper; tanpa join/posting/submit"},
             "total_unik":len(hasil),"lolos":len(shortlist),"gugur":len(hasil)-len(shortlist),
-            "gugur_per_sebab":dict(sebab.most_common()),"bahasa_total":dict(Counter(h["bahasa_terdeteksi"] for h in hasil).most_common()),"bahasa_lolos":dict(Counter(h["bahasa_terdeteksi"] for h in shortlist).most_common()),"celah_bahasa":analisis_celah(hasil),"celah_media":analisis_celah_media(hasil,views_realistis),"shortlist":shortlist,"semua":hasil}
+            "gugur_per_sebab":dict(sebab.most_common()),
+            "per_papan":{p:{"total":sum(1 for h in hasil if h["papan"]==p),
+                            "lolos":sum(1 for h in hasil if h["papan"]==p and h["lolos"])}
+                         for p in URUTAN_PAPAN if any(h["papan"]==p for h in hasil)},
+            "duplikat_antar_papan":duplikat,"bahasa_total":dict(Counter(h["bahasa_terdeteksi"] for h in hasil).most_common()),"bahasa_lolos":dict(Counter(h["bahasa_terdeteksi"] for h in shortlist).most_common()),"celah_bahasa":analisis_celah(hasil),"celah_media":analisis_celah_media(hasil,views_realistis),"shortlist":shortlist,"semua":hasil}
 
 search = hunt  # alias lama
 
@@ -311,6 +698,8 @@ def markdown(res, meta):
     p=res["parameter"]; lines=[f"# Campaign Hunter — {meta['tanggal']}","[T] belum divalidasi produksi. Discovery publik tanpa login; tidak ada join/posting/submit.",
       f"Platform tujuan: {p['platform']} · views realistis: {p['views_realistis']:.0f} · ambang sisa budget: ${p['min_budget_usd']:.0f}","",
       f"Total unik: {res['total_unik']} · lolos: {res['lolos']} · gugur: {res['gugur']}","Bahasa tidak disaring; bahasa_terdeteksi heuristik dari nama+deskripsi+guidelines [T].","",
+      "## Per papan (total / lolos)",""]+[f"- {pp}: {v['total']} / {v['lolos']}" for pp,v in res.get("per_papan",{}).items()]+(
+      [f"- duplikat antar-papan dibuang: {len(res['duplikat_antar_papan'])}"] if res.get("duplikat_antar_papan") else [])+["",
       "## Bahasa (total / lolos)",""]+[f"- {b}: {n} / {res.get('bahasa_lolos',{}).get(b,0)}" for b,n in res.get("bahasa_total",{}).items()]+["",
       "## Gugur per sebab",""]+[f"- {k}: {v}" for k,v in res["gugur_per_sebab"].items()]+["","## Shortlist teratas","",
       "| # | Campaign | Papan | Bahasa | CPM $ | Min $ | Views-to-pay | Expected $/clip | Sisa budget $ | Approved | Label |",
@@ -629,6 +1018,7 @@ def main(argv=None):
     ap=argparse.ArgumentParser(description="Campaign Hunter: discovery publik + shortlist + tracking harian [T].")
     ap.add_argument("--platform",default="tiktok"); ap.add_argument("--views-realistis",type=float,default=1000)
     ap.add_argument("--min-budget-usd",type=float,default=300)
+    ap.add_argument("--kurs-idr",type=float,default=KURS_IDR_DEFAULT,help="kurs kasar IDR/USD [T] untuk papan rupiah (CliperClip)")
     ap.add_argument("--out-dir",help="folder keluaran sekali jalan (tanpa tracking)")
     ap.add_argument("--tracking",action="store_true",help="simpan ke <base-dir>/<tanggal>/ + diff vs snapshot sebelumnya")
     ap.add_argument("--base-dir",default="campaign-hunter"); ap.add_argument("--tanggal",help="YYYY-MM-DD, default hari ini UTC")
@@ -644,12 +1034,37 @@ def main(argv=None):
         base=os.path.join(a.base_dir,tanggal,"hasil-normalisasi.json")
         if os.path.isfile(base): t_prev, prev = tanggal+" (baseline)", json.load(open(base,encoding="utf-8"))
     os.makedirs(out_dir,exist_ok=True); a.out_dir=out_dir
-    meta={"tanggal":tanggal,"diambil_pada":datetime.now(timezone.utc).isoformat()}
-    try:
-        cr,meta["content_rewards"],cr_pages=fetch_cr(); cl,meta["clipster"],cl_pages=fetch_clipster()
-    except (urllib.error.URLError,ValueError) as e:
-        print(f"GAGAL fetch: {e}",file=sys.stderr); return 1
-    res=hunt(cr,cl,a.platform,a.views_realistis,a.min_budget_usd); res["meta"]=meta
+    meta={"tanggal":tanggal,"diambil_pada":datetime.now(timezone.utc).isoformat(),"papan":{}}
+    # Semua papan kandidat diambil; kegagalan satu papan dicatat buktinya dan
+    # tidak menggagalkan papan lain. Papan pantau yang inventarisnya di balik
+    # akun menghasilkan 0 item + bukti, bukan angka karangan.
+    pengambil=[("content-rewards",fetch_cr),("clipster",fetch_clipster),
+               ("cliperclip",fetch_cliperclip),("clippo",fetch_clippo),
+               ("ssemble",fetch_ssemble),("trybuzzer",fetch_trybuzzer),
+               ("ayoklip",fetch_ayoklip),("viral-app",fetch_viral),
+               ("clipping-net",fetch_clippingnet)]
+    pengambil+=[(nama,(lambda url,nama: lambda: fetch_publik_saja(url,nama))(url,nama))
+                for nama,url in PAPAN_PANTAU.items()]
+    papan_items, mentah = {}, {}
+    for nama,ambil in pengambil:
+        try:
+            items,info,raw=ambil()
+            papan_items[nama]=items; mentah[nama]=raw
+            meta["papan"][nama]={"status":"ok",**info}
+        except PapanTidakTerbaca as e:
+            papan_items[nama]=[]; mentah[nama]=None
+            meta["papan"][nama]={"status":"tidak terbaca publik","mentah":0,"bukti":e.bukti}
+        except Exception as e:
+            papan_items[nama]=[]; mentah[nama]=None
+            meta["papan"][nama]={"status":"gagal","mentah":0,"bukti":f"{type(e).__name__}: {e}"}
+    meta["content_rewards"]=meta["papan"].get("content-rewards")
+    meta["clipster"]=meta["papan"].get("clipster"); meta["cliperclip"]=meta["papan"].get("cliperclip")
+    res=hunt(papan_items.get("content-rewards",[]),papan_items.get("clipster",[]),
+             a.platform,a.views_realistis,a.min_budget_usd,
+             cliperclip_items=papan_items.get("cliperclip",[]),kurs_idr=a.kurs_idr,
+             papan_items={k:v for k,v in papan_items.items()
+                          if k not in ("content-rewards","clipster","cliperclip")})
+    res["meta"]=meta
     # snapshot campaign + earnings + akun hari itu (data lokal, tidak ikut repo)
     try:
         res["earnings"]=earnings_snapshot(a.ledger or os.path.join(a.base_dir,"ledger.json"))
@@ -658,12 +1073,14 @@ def main(argv=None):
         print(f"GAGAL membaca ledger/akun lokal: {e}",file=sys.stderr); return 1
     diff=diff_snapshots(prev,res) if prev is not None else None
     if diff is not None: res["tracking"]={"dibandingkan_dengan":t_prev,"diff":diff}
-    json.dump({"content_rewards_pages":cr_pages,"clipster_pages":cl_pages},open(os.path.join(a.out_dir,"snapshot-mentah.json"),"w",encoding="utf-8"),ensure_ascii=False)
+    json.dump({"papan":mentah,"content_rewards_pages":mentah.get("content-rewards"),
+               "clipster_pages":mentah.get("clipster"),"cliperclip":mentah.get("cliperclip")},
+              open(os.path.join(a.out_dir,"snapshot-mentah.json"),"w",encoding="utf-8"),ensure_ascii=False)
     json.dump(res,open(os.path.join(a.out_dir,"hasil-normalisasi.json"),"w",encoding="utf-8"),ensure_ascii=False,indent=1)
     json.dump(res["earnings"],open(os.path.join(a.out_dir,"earnings.json"),"w",encoding="utf-8"),ensure_ascii=False,indent=1)
     json.dump(res["akun"],open(os.path.join(a.out_dir,"akun.json"),"w",encoding="utf-8"),ensure_ascii=False,indent=1)
     open(os.path.join(a.out_dir,"ringkasan.md"),"w",encoding="utf-8").write(markdown_tracking(res,meta,diff,t_prev) if a.tracking else markdown(res,meta))
-    print(json.dumps({"meta":meta,"total_unik":res["total_unik"],"lolos":res["lolos"],"gugur_per_sebab":res["gugur_per_sebab"],"earnings_total_usd":res["earnings"]["total_earnings_usd"],"akun_total":res["akun"]["total_akun"],"tracking_diff":diff["ringkasan_angka"] if diff else None,"earnings_diff":diff["earnings"] if diff else None,"akun_diff":diff["akun"] if diff else None,"dibandingkan_dengan":t_prev},ensure_ascii=False,indent=1))
+    print(json.dumps({"meta":meta,"per_papan":res.get("per_papan"),"duplikat_antar_papan":len(res.get("duplikat_antar_papan",[])),"total_unik":res["total_unik"],"lolos":res["lolos"],"gugur_per_sebab":res["gugur_per_sebab"],"earnings_total_usd":res["earnings"]["total_earnings_usd"],"akun_total":res["akun"]["total_akun"],"tracking_diff":diff["ringkasan_angka"] if diff else None,"earnings_diff":diff["earnings"] if diff else None,"akun_diff":diff["akun"] if diff else None,"dibandingkan_dengan":t_prev},ensure_ascii=False,indent=1))
     for i,r in enumerate(res["shortlist"][:10],1):
         print(i,r["nama"][:50],r["papan"],"CPM",r["cpm_usd"],"min",r["min_payout_usd"],"v2p",r["views_to_pay"],"exp",r["expected_usd_per_clip"],"sisa",r["sisa_budget_usd"],"approved",r["approved_count"],r["label"])
     return 0

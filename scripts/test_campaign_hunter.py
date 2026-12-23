@@ -97,5 +97,82 @@ def main():
         assert d3["earnings"]["total_berubah_usd"]==47.5 and d3["akun"]["total"]==[0,2]
         md3=ch.markdown_tracking(r3,{"tanggal":"2026-01-05"},d3,"2026-01-04")
         assert "## Earnings" in md3 and "## Akun" in md3 and "@klip.es" in md3 and "Earnings berubah" in md3
+    # CliperClip: parse detail HTML publik + normalisasi rupiah, tanpa jaringan
+    detail_html = """<title>Klip Uji: Rp3.000/1.000 Views | CliperClip</title>
+    <div data-est data-cpm="3000" data-min="1000" data-maks="100000" data-bs="6000000"></div>
+    <small><span>Sisa budget <b>100%</b></span><span>dari Rp6 jt</span></small>
+    <dl><div><dt>Jenis</dt><dd>Clipping</dd></div><div><dt>Akses</dt><dd>Terbuka</dd></div>
+    <div><dt>Platform</dt><dd><svg><path d="M16.6 5.8"/></svg><svg><rect x="3" y="3" width="18"/></svg></dd></div>
+    <div><dt>Klip disetujui</dt><dd>52 · 66.580 views</dd></div></dl>
+    <p>Campaign</p><p>/</p><p>Brand Uji</p><p>Per 1.000 views</p><p>Kecantikan</p>"""
+    it = ch.parse_cliperclip_detail(detail_html, 14)
+    assert it["cpm_rp"]==3000 and it["sisa_budget_rp"]==6000000 and it["total_budget_rp"]==6000000, it
+    assert it["platforms"]==["tiktok","instagram"] and it["approved_count"]==52 and it["total_views"]==66580, it
+    assert it["creator_count"] is None  # tidak ada di papan, tidak dikarang
+    rc = ch.hunt([], [], "tiktok", 1000, 300, cliperclip_items=[it])
+    assert rc["total_unik"]==1 and rc["lolos"]==1, rc["gugur_per_sebab"]
+    top = rc["shortlist"][0]
+    assert top["papan"]=="cliperclip" and top["mata_uang_asli"]=="IDR" and top["cpm_asli_rp"]==3000, top
+    assert abs(top["cpm_usd"]-3000/16000)<1e-9 and top["views_to_pay"]==1000, top
+    assert top["bahasa_terdeteksi"]=="indonesia" and any("IDR" in l for l in top["label"]), top
+    assert any(g["bahasa"]=="indonesia" and g["lolos"]==1 for g in rc["celah_bahasa"])
+    assert any(g["kelompok"]=="instagram" and g["campaign"]==1 for g in rc["celah_media"]["platform"])
+    # budget rupiah kecil gugur ambang $300 apa adanya
+    kecil = dict(it, id="99", sisa_budget_rp=500000, total_budget_rp=500000)
+    rk = ch.hunt([], [], "tiktok", 1000, 300, cliperclip_items=[kecil])
+    assert rk["lolos"]==0 and "sisa budget < $300" in rk["gugur_per_sebab"], rk["gugur_per_sebab"]
+
+    # Papan tambahan: Clippo/Ssemble/TryBuzzer/AyoKlip/viral + dedupe antar-papan
+    clippo=[{"id":"cp1","title":"Klip Clippo Uji","platformSupported":[0,1],"ratePerKView":5000,
+             "campaignRates":[{"platform":0,"ratePerKView":5000},{"platform":1,"ratePerKView":4000}],
+             "minSubmissionViews":1000,"budgetPercentage":90,"clippersJoinedCount":7,
+             "isPrivate":False,"category":1,"requirementsV2":"<p>Platform TikTok Language Indonesia</p>"}]
+    ssemble=[{"externalId":"ss1","source":"whop","status":"active","title":"Podcast Clips | $2 CPM",
+              "creatorName":"Uji","category":"other","pricePerViewCents":200,"totalBudgetCents":100000,
+              "budgetSpentCents":10000,"socialPlatforms":["tiktok","instagram"],"creatorsCount":3,
+              "stats":{"viewCount":5000}},
+             {"externalId":"ss2","source":"ssemble","status":"active","title":"Ssemble Asli",
+              "creatorName":"Uji","category":"other","pricePerViewCents":100,"totalBudgetCents":100000,
+              "budgetSpentCents":0,"socialPlatforms":["tiktok"],"creatorsCount":0,"stats":{"viewCount":0}}]
+    trybuzzer=[{"id":"tb1","title":"TryBuzzer Uji","status":"active","accepting_submissions":True,
+                "is_private":False,"requires_application":False,"allowed_platforms":["tiktok"],
+                "payout_type":"fixed_per_views","payment_per_1k_views":3000,"min_views_for_payment":1000,
+                "minimum_views":1000,"total_budget":16000000,"claimed_amount":0,"category":"products",
+                "hashtags":["#uji"],"minimum_followers":0},
+               {"id":"tb2","title":"TryBuzzer Per Video","status":"active","accepting_submissions":True,
+                "allowed_platforms":["tiktok"],"payout_type":"pay_per_video","reward_amount":10000,
+                "payment_per_1k_views":None,"category":"products","hashtags":[]}]
+    ayoklip_html="""<a href="/misi/misi-uji-ayoklip">x</a><div>Bounty</div><div>Terbuka</div>
+      <div>Brand Uji</div><div>Misi Uji AyoKlip</div><div>Bayaran</div><div>Rp 15.000</div>
+      <div>/ video</div><div>Sisa</div><div>5</div><div>dari</div><div>10</div><div>slot</div>
+      <div>TikTok, Instagram Reels</div>"""
+    ayo=ch.parse_ayoklip(ayoklip_html)
+    assert len(ayo)==1 and ayo[0]["bayaran_rp"]==15000 and ayo[0]["platforms"]==["tiktok","instagram"], ayo
+    viral_html="""<div>Canvas UGC</div><div>$30 per video</div>
+      <a href="/creators/ugc-jobs/job/uji-abc">Canvas UGC creator uji</a>
+      <div>App uji</div><div>TikTok</div><div>Instagram</div><div>United States · English</div>"""
+    vir=ch.parse_viral(viral_html)
+    assert len(vir)==1 and vir[0]["platforms"]==["tiktok","instagram"], vir
+    rb=ch.hunt(CR,CL,"tiktok",1000,300,papan_items={"clippo":clippo,"ssemble":ssemble,
+               "trybuzzer":trybuzzer,"ayoklip":ayo,"viral-app":vir})
+    # ss1 judul sama dengan CR "Podcast Clips" -> duplikat antar-papan dibuang
+    assert rb["duplikat_antar_papan"] and rb["duplikat_antar_papan"][0]["papan_dibuang"]=="ssemble", rb["duplikat_antar_papan"]
+    assert rb["per_papan"]["clippo"]=={"total":1,"lolos":1}, rb["per_papan"]
+    assert rb["per_papan"]["ssemble"]=={"total":1,"lolos":1}, rb["per_papan"]
+    assert rb["per_papan"]["trybuzzer"]["total"]==2 and rb["per_papan"]["ayoklip"]["total"]==1
+    assert rb["per_papan"]["viral-app"]["total"]==1
+    cp=[x for x in rb["shortlist"] if x["papan"]=="clippo"][0]
+    assert cp["cpm_asli_rp"]==5000 and cp["mata_uang_asli"]=="IDR" and cp["views_to_pay"]==1000, cp
+    assert any("budgetPercentage" in l for l in cp["label"]), cp
+    tb=[x for x in rb["semua"] if x["id"]=="tb2"][0]
+    assert not tb["lolos"] and any("per video" in l for l in tb["label"]), tb
+    # flight array + papan tidak terbaca: bukti, bukan angka karangan
+    import json as _json; flight='<script>self.__next_f.push([1,'+_json.dumps('x:{"liveCampaigns":[{"a":1}]}')+'])</script>'
+    assert ch._flight_array(flight,"liveCampaigns")==[{"a":1}]
+    try:
+        ch.fetch_publik_saja("https://contoh.invalid/","uji",fetch=lambda u,percobaan=1:(200,"<p>halaman login</p>"))
+        raise AssertionError("harusnya PapanTidakTerbaca")
+    except ch.PapanTidakTerbaca as e:
+        assert "tidak terbaca" in e.bukti and "halaman login" in e.bukti, e.bukti
     print("SEMUA PASS")
 if __name__=="__main__": main()

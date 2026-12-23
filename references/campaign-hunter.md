@@ -83,7 +83,83 @@ penggantinya. Angka platform wajib diverifikasi ulang pada hari dipakai.
   CPM/per-item, reward per platform, total/current prize,
   `min_threshold_views`, participants.
 
-### 1.6 Lynk ([T] — belum bisa)
+### 1.6 CliperClip (papan Indonesia, terotomatisasi [T])
+
+- Terpasang 23 Des 2026 dari riset `hunter-sumber-lain.md`: daftar publik
+  `GET https://cliperclip.com/campaign` (SSR, tanpa login) → id unik →
+  detail publik `GET https://cliperclip.com/campaign/<id>` per campaign,
+  berjeda + retry (server pernah memutus koneksi beruntun). Terverifikasi
+  hari pemasangan: 13 campaign, semua HTTP 200.
+- Field terbaca dari detail: nama, brand, jenis (Clipping/UGC/Logo),
+  akses (Terbuka/Lewat lamaran → lamaran dilabeli butuh keputusan
+  Skipper), kategori, tarif CPM rupiah (`data-cpm`), minimal/maksimal
+  views per klip (`data-min`/`data-maks`), sisa budget rupiah persis
+  (`data-bs`) dan total budget, platform dari ikon (TikTok/Instagram/
+  YouTube/X), klip disetujui + total views. **Creator count tidak ada**
+  di papan — dilabeli tidak diketahui, tidak dikarang. Bahasa dicatat
+  indonesia (papan Indonesia).
+- Mata uang asli IDR dicatat (`cpm_asli_rp`, `min_payout_asli_rp`,
+  `sisa_budget_asli_rp`); konversi ke USD hanya untuk ranking lintas
+  papan dengan kurs kasar [T] bawaan Rp16.000/USD (`--kurs-idr`).
+  Min payout per klip = CPM × minimal views/1.000 (views-to-pay =
+  minimal views, umumnya 1.000). Payout papan: bank/e-wallet ID, min
+  tarik Rp10rb pertama lalu Rp50rb, tahan 5 hari [R riset] — belum
+  divalidasi cair [T].
+- Konsekuensi ambang: budget campaign CliperClip kecil (Rp500rb–Rp10jt);
+  dengan ambang sisa budget bawaan $300, yang lolos hanya campaign
+  berbudget besar. Itu dibaca apa adanya di laporan gugur per sebab,
+  bukan ambangnya yang dilonggarkan diam-diam.
+
+### 1.7 Papan tambahan dari hunter-sumber-lain.md (terpasang 23 Des 2026 [T])
+
+Semua papan kandidat layak dicoba fetch publiknya tiap run; kegagalan satu
+papan dicatat buktinya di `meta.papan` snapshot dan tidak menggagalkan papan
+lain. Dedupe antar-papan per nama campaign ternormalisasi (papan lebih awal
+menang) — campaign partner yang sama hanya dihitung sekali.
+
+- **Clippo** (ID): API publik yang dipakai `app.clippo.id/campaigns` sendiri,
+  `GET https://api.clippo.id/v1/campaigns?page=N&limit=20` tanpa login.
+  Terverifikasi 23 Des 2026: 56 campaign, HTTP 200. Field: `ratePerKView`
+  rupiah + `campaignRates` per platform (enum 0 TikTok, 1 Instagram,
+  2 Facebook, 3 Threads, 4 YouTube — dipetakan dari teks requirements),
+  `minSubmissionViews`, `clippersJoinedCount`, `budgetPercentage`.
+  Budget rupiah/approved/views tidak tampil — dilabeli tidak diketahui.
+- **Ssemble** (global): `liveCampaigns` tertanam di halaman publik
+  `https://www.ssemble.com/clip-rewards`. Terverifikasi: 156 campaign
+  (5 ssemble, 150 whop, 1 promotefun). `pricePerViewCents` = sen per
+  1.000 views; sisa budget = total − spent; min views 1.000, min tarik
+  $10 akumulasi via Stripe (Indonesia termasuk). Approved tidak tampil.
+  130 dari 156 adalah duplikat nama persis campaign Content Rewards
+  (partner) dan dibuang dedupe antar-papan.
+- **TryBuzzer** (ID): `initialCampaigns` tertanam di halaman publik
+  `https://www.trybuzzer.com/bounty`. Terverifikasi: 184 campaign aktif
+  (168 fixed_per_views CPM rupiah, 16 pay_per_video), `allowed_platforms`,
+  `min_views_for_payment`, `total_budget`/`claimed_amount` (sering null).
+  Approved/creator/views tidak tampil; potongan papan 20% [R] belum
+  dikurangkan dari CPM.
+- **AyoKlip** (ID): kartu misi halaman publik `https://ayoklip.com/misi`,
+  model per video + bonus views. Terverifikasi: 5 misi, semuanya
+  selesai/penuh/tidak aktif hari itu. Per-video bukan CPM, jadi gugur
+  gerbang CPM hunter apa adanya dengan label bayarannya.
+- **viral.app** (UGC job board): kartu job publik
+  `https://viral.app/creators/ugc-jobs`. Terverifikasi: 107 job terbaca
+  (bayaran per video/bulanan, platform, negara·bahasa; brand sesudah
+  daftar). Bukan CPM clipping — masuk snapshot dengan labelnya, gugur
+  gerbang CPM.
+- **Clipping.net**: direktori publik `https://clipping.net/c/discover`
+  membalas **HTTP 429 Vercel Security Checkpoint** 23 Des 2026 — tidak
+  terbaca tanpa browser/login, 0 item, bukti dicatat tiap run. Tetap pantau.
+- **Papan pantau** (Wefluence, Vues, Game of Creators, Clipeamos,
+  Clippers Flow, Partipost, ClipHub): halaman publiknya HTTP 200 tapi
+  inventaris campaign tidak terbaca tanpa login/app (Partipost zendesk
+  403 Cloudflare; ClipHub `/campaigns` 404; marketplace viral.app
+  redirect sign-in). Hunter mencoba fetch publiknya tiap run dan
+  mencatat buktinya; 0 item sampai ada jalur publik. ClipHub tetap
+  pantau via relay Payoneer (hunter-sumber-lain.md).
+- **Ditolak tetap ditolak**: contentmarkt, Noise/Kale/Infinite, Ombrie,
+  Clipping.io — tidak diambil, alasannya di hunter-sumber-lain.md.
+
+### 1.8 Lynk ([T] — belum bisa)
 
 - 23 Des 2026: 403 Cloudflare, campaign berada di dashboard login.
   Tidak diekstrak, tidak di-login-kan atas nama Skipper (§0.3).
@@ -344,4 +420,4 @@ mendapat kode dashboard + hunter, lalu datanya dibuat Hunter di mesin
 mereka sendiri (keadaan kosong di dashboard menawarkan menjalankan
 Hunter pertama kali). Cara jalan dan API lokal: `dashboard/README.md`.
 
-Aturan akun per media (jumlah akun, niche, monetisasi, batas submit papan, rekomendasi struktur akun): `references/aturan-akun-clipper.md` [T]. Pola algoritme tiap media (sinyal ranking, tes audiens akun kecil, penekan distribusi, implikasi klip campaign): `references/pola-algoritme-media.md` [T].
+Aturan akun per media (jumlah akun, niche, monetisasi, batas submit papan, rekomendasi struktur akun): `references/aturan-akun-clipper.md` [T]. Pola algoritme tiap media (sinyal ranking, tes audiens akun kecil, penekan distribusi, implikasi klip campaign): `references/pola-algoritme-media.md` [T]. Platform/open source/sumber web lain di luar papan §1 (kandidat tambah/pantau/tolak, dataset pasar CC-BY, library bahasa, floor RPM per bahasa): `references/hunter-sumber-lain.md` [T].

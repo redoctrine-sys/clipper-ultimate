@@ -49,6 +49,7 @@ def trim_campaign(c):
             "approved_count", "creator_count", "total_views",
             "format_media", "kategori_utama", "bahasa_terdeteksi",
             "payment_score", "views_to_pay", "expected_usd_per_clip",
+            "mata_uang_asli", "cpm_asli_rp", "min_payout_asli_rp", "sisa_budget_asli_rp", "cpm_asli", "bayaran_asli", "sumber_partner",
             "label", "lolos", "delta")
     return {k: c.get(k) for k in keys if k in c}
 
@@ -548,6 +549,7 @@ function render(){
       ["nama","Campaign",r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.nama)}</a>`+
         ((r.label||[]).length?` <span class="label">${esc(r.label.join("; "))}</span>`:"")],
       ["papan","Papan",r=>esc(r.papan)],["cpm_usd","CPM $",r=>fmt(r.cpm_usd)],
+      ["cpm_asli_rp","CPM asli",r=>r.mata_uang_asli?esc(r.mata_uang_asli)+" "+fmt(r.cpm_asli_rp??r.cpm_asli,0):(r.bayaran_asli?esc(r.bayaran_asli):"—")],
       ["min_payout_usd","Min $",r=>fmt(r.min_payout_usd)],
       ["views_to_pay","Views-to-pay",r=>fmt(r.views_to_pay,0)],
       ["expected_usd_per_clip","Expected $/clip",r=>fmt(r.expected_usd_per_clip)],
