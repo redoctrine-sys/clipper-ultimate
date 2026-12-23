@@ -1,0 +1,347 @@
+# Campaign Hunter — mencari, menilai, dan men-tracking campaign harian ([T])
+
+> Status **[T] belum divalidasi produksi**: belum ada campaign berbayar nyata
+> yang dijalankan lewat jalur ini. Hunter hanya membaca data publik tanpa
+> login; tidak join, tidak posting, tidak submit. Keputusan mengambil
+> campaign = Skipper. Tata kelola `campaign-rewards.md` §0 menang atas
+> semua aturan di dokumen ini.
+>
+> Alat: `scripts/campaign_hunter.py` (uji fixture lokal:
+> `scripts/test_campaign_hunter.py`). Dokumen ini adalah cara kerja
+> hunter; aturan bisnis lengkapnya di `campaign-rewards.md` §0–§11.
+
+## 1. Cara mencari campaign per papan
+
+Prinsip umum: discovery hanya data publik, tanpa kredensial/cookie.
+Fetch pakai Python `urllib` + User-Agent browser. Endpoint bisa
+berubah/ditutup — bila gagal, laporkan apa adanya, jangan mengarang
+penggantinya. Angka platform wajib diverifikasi ulang pada hari dipakai.
+
+### 1.1 Content Rewards (papan utama, terotomatisasi)
+
+- Daftar: `GET https://contentrewards.com/api/campaign/campaigns/discover?collapseGroups=false&limit=50&view=summary[&cursor=<pagination.nextCursor>]`
+- Pagination: ikuti `pagination.nextCursor` sampai `null`; respons memuat
+  duplikat antarhalaman, dedupe per `id`. Terverifikasi 23 Des 2026:
+  16 halaman, 806 campaign, semua HTTP 200.
+- Field penting: `platforms`, `payouts[{platform, rateCents,
+  minPayoutCents, maxPayoutCents}]` (ambil entri platform tujuan; entri
+  `perPost` bisa tanpa `rateCents` — baca dengan `.get()`),
+  `budgetCents - metrics.budgetSpentCents` = sisa budget,
+  `metrics.budgetProgressBps` (ada di dalam `metrics`, bukan level atas),
+  `metrics.totalViews`, `metrics.approvedSubmissionCount`,
+  `metrics.creatorCount`, `requiresApplication`, `payoutType`
+  (`cpm`/`perPost`/`pool`), `status`, `private`, `categories`,
+  `description`.
+- Detail: `GET /api/campaign/campaigns/<id>` — model payout + fee dan
+  `configuration.requirement.preApproval` (draft-first). Kegagalan yang
+  diketahui: `configuration` **tidak muncul** di respons summary, jadi
+  draft-first tidak bisa dideteksi dari daftar; hanya dari detail.
+  Cek detail 30 teratas 23 Des 2026: payout daftar = detail 30/30,
+  draft-first terdeteksi 1.
+- Halaman campaign: `https://contentrewards.com/c/campaigns/<id>`.
+
+### 1.2 Clipster (papan kedua, terotomatisasi)
+
+- Daftar publik: `GET https://api.clipster.com/campaigns/public?page=N&limit=50`
+  tanpa auth; berhenti saat batch kosong atau `total_campaigns_count`
+  tercapai. Terverifikasi 23 Des 2026: 3 halaman, 117 campaign, HTTP 200.
+- Field penting: `allowed_platforms` (enum `SOCIAL_MEDIA_PLATFORM_*`),
+  `rate_per_one_thousand_views` (**string**, bukan angka),
+  `minimum_views_for_earnings`, `minimum_followers`, `geo_rules`,
+  `is_application_only`, `require_sound_usage`, `guidelines` (daftar
+  objek `{kind, content}`), `statistics` (approved/views/creator).
+- Kegagalan yang diketahui: **tidak ada field budget** — sisa budget
+  Clipster tidak diketahui dan dilabeli begitu, bukan ditebak.
+  `geo_rules` = ambang audiens per negara (info validitas), bukan
+  larangan peserta; negara asal campaign tidak disaring.
+- Detail: `GET https://api.clipster.com/campaigns/<id>` (brief/tautan
+  footage ada di teks guideline).
+
+### 1.3 Vyro (ekstraksi HTML, belum terotomatisasi di hunter)
+
+- Tidak ada API publik; data campaign tertanam di halaman
+  `https://vyro.com/campaigns`. Terverifikasi 23 Des 2026: 12 dari 17
+  campaign terekstrak dari HTML publik (HTTP 200), CPM $0,75–2,10,
+  `minViewsPerClip` 5.000, 7 berstatus locked.
+- Ambang minimum ±5.000 views/post membuat akun kecil hampir tidak
+  pernah cair — papan pantau saja (`campaign-rewards.md` §1).
+
+### 1.4 konten.com (papan Indonesia, ekstraksi publik)
+
+- Terverifikasi 23 Des 2026: 78 campaign terbaca publik, CPM
+  Rp1.500–15.000 per 1K views, 1 campaign CPP Rp10.000/post.
+  Field terbaca: brand, kategori, CPM per platform, `minViews`,
+  jumlah clipper, deadline, status.
+- Ini jalur produksi kita yang sudah ada (brief → K1/K2/K7, submit
+  ≤24 jam); hunter hanya mencatat pasarnya, tidak mengubah jalur itu.
+
+### 1.5 TernakKlip (papan Indonesia, ekstraksi publik)
+
+- Terverifikasi 23 Des 2026: 42 campaign unik dari halaman awal
+  (`totalPages` 12, belum diambil semua), CPM Rp2.000–15.000 per 1K,
+  9 campaign per-item Rp3.500. Field terbaca: client, model
+  CPM/per-item, reward per platform, total/current prize,
+  `min_threshold_views`, participants.
+
+### 1.6 Lynk ([T] — belum bisa)
+
+- 23 Des 2026: 403 Cloudflare, campaign berada di dashboard login.
+  Tidak diekstrak, tidak di-login-kan atas nama Skipper (§0.3).
+  Tetap [T] sampai ada jalur publik resmi atau keputusan Skipper.
+
+## 2. Aturan-aturan
+
+### 2.1 Tata kelola (menang atas semuanya, `campaign-rewards.md` §0)
+
+1. Tidak ada posting/submit otonom; hanya sesudah persetujuan eksplisit
+   Skipper per batch/campaign (G-HUMAN lock #11).
+2. Tidak menyimpan API key/kredensial dari chat ke file mana pun.
+3. Tidak membuat akun/channel diam-diam, tidak login/OAuth/CAPTCHA
+   atas nama Skipper.
+4. Campaign yang mensyaratkan aksi Skipper (link bio, join komunitas,
+   aplikasi/interview, facecam/suara sendiri/UGC rekam HP) dilabeli
+   **"butuh keputusan Skipper"** — bukan dijalankan, bukan ditolak
+   diam-diam. Faceless UGC boleh masuk shortlist dengan labelnya.
+5. Tidak ada botting/naikkan views, tidak posting klip yang sama di dua
+   channel untuk campaign yang sama, tidak memalsukan earnings.
+6. Volume mengikuti keputusan Skipper dan kapasitas produksi nyata.
+
+### 2.2 Saring shortlist (urutan tetap, §3)
+
+1. Status aktif, platform tujuan diterima, tidak private.
+2. Sisa budget cukup berarti (ambang hunter bawaan $300; budget hampir
+   habis `budgetProgressBps ≥ 9800` gugur).
+3. Jenis clipping atau faceless UGC; UGC wajah/suara → label butuh
+   keputusan Skipper.
+4. Negara/bahasa asal **tidak disaring** (keputusan Skipper 23 Des
+   2026); `geo_rules` dicatat sebagai info validitas saja.
+5. Bukan gambling/adult/propaganda (kata kunci terlarang di hunter);
+   musik wajib sound resmi dilabeli khusus (lock #38–#44 tetap menang).
+6. `requiresApplication`/aplikasi/interview → label butuh keputusan
+   Skipper.
+7. Baru sesudah lolos 1–6: ranking §2.3.
+
+Gugur dihitung per sebab di setiap laporan, supaya saringan yang
+terlalu ketat kelihatan angkanya.
+
+### 2.3 Ranking payment (§4, wajib dua angka ini)
+
+- **Expected $/clip** = (`totalViews / approvedSubmissionCount` ÷ 1.000)
+  × CPM. Sampel kecil (approved < 20) dilabeli tidak andal dan
+  didiskon di `payment_score`.
+- **Views-to-pay** = `min_payout ÷ CPM × 1.000`. Gate: harus ≤ views
+  realistis per klip (bawaan hunter 1.000; sesuaikan dengan riwayat
+  channel tujuan dan nyatakan asumsinya).
+- `payment_score`: expected diutamakan, didiskon sampel kecil, dibonus
+  sisa budget sehat dan views-to-pay rendah. CPM tinggi sendirian
+  bukan alasan memilih.
+- Shortlist per campaign memuat: papan, bahasa terdeteksi, CPM, min
+  payout, views-to-pay, expected $/clip, sisa budget, approved, label.
+  Keputusan mengambil campaign = Skipper.
+
+### 2.4 Bahasa
+
+CR dan Clipster tidak punya field bahasa (CR hanya `geoPriced`,
+Clipster hanya `geo_rules`). Hunter mendeteksi `bahasa_terdeteksi`
+secara heuristik dari nama+deskripsi+guidelines (kata kunci eksplisit,
+aksara, kata fungsi) — [T], bisa salah, dan **bukan saringan**: semua
+bahasa tetap masuk ranking payment.
+
+## 3. Analisa potensi pasar: celah bahasa/negara dan celah media
+
+Celah = payment oke tapi kepadatan persaingan rendah. Per bahasa
+dihitung dari campaign yang lolos: jumlah campaign/lolos, approved dan
+creator per campaign lolos, CPM median, expected median, views-to-pay
+median, total sisa budget, dan `skor_celah` = expected median didiskon
+approved/campaign. Bahasa sepi dengan expected belum terbukti
+(approved = 0) ditandai terpisah — kosong bukan berarti menguntungkan.
+
+### Baseline 23 Des 2026 (918 campaign unik, 290 lolos)
+
+Distribusi bahasa total/lolos: inggris 720/224, tidak diketahui 90/31,
+non-inggris eksplisit 19/4, prancis 18/4, spanyol 17/6, jerman 13/5,
+portugis 12/4, arab 7/1, korea 6/3, italia 6/2, belanda 4/3,
+indonesia 2/0, rusia 2/1, jepang 1/1, turki 1/1.
+
+| Bahasa | Lolos | Approved/lolos | Creator/lolos | CPM median $ | Expected median $ | Skor celah | Bacaan |
+|---|---:|---:|---:|---:|---:|---:|---|
+| spanyol | 6 | 120,7 | 18,2 | 1,25 | 24,69 | 7,232 | celah terkuat |
+| jerman | 5 | 131,0 | 31,2 | 2,0 | 18,65 | 5,151 | celah kuat |
+| belanda | 3 | 3,3 | 2,7 | 4,7 | 3,40 | 3,192 | paling sepi relatif payment; views-to-pay median 213 |
+| prancis | 4 | 61,5 | 9,2 | 1,4 | 4,85 | 2,176 | sepi, payment sedang |
+| inggris | 224 | 317,3 | 53,4 | 1,5 | 5,21 | 0,709 | paling padat |
+| italia/jepang/turki | 2/1/1 | 0 | 0 | 4,0/5,0/0,25 | belum terbukti | — | paling kosong, payment belum terbukti |
+| indonesia | 0 | — | — | 1,0 | — | — | sepi tapi ambang tinggi: views-to-pay 2.000 dan 10.000 |
+
+Bacaan baseline: Belanda, Spanyol, dan Jerman adalah celah potensial
+(pembayaran oke, clipper masih sedikit); Inggris jenuh; Indonesia sepi
+tapi ambang bayarnya tinggi untuk akun kecil. Ini potret satu hari
+[T] — tracking harian (§4) yang membuktikan celah mana yang bertahan
+dan mana yang mulai terisi.
+
+### 3.1 Celah media (platform, format, kategori, durasi) — baseline 23 Des 2026
+
+Selain bahasa, hunter mengelompokkan campaign yang sama per dimensi
+media dengan skor celah yang sama gayanya (expected median didiskon
+approved/campaign). Batasan data [T]: approved/creator adalah angka
+level campaign — papan tidak memecahnya per platform, jadi kepadatan
+platform dibaca sebagai kepadatan campaign yang menerima platform itu.
+Format diklasifikasi heuristik dari kategori/niche/guidelines (musik >
+UGC > gameplay > trailer/film > podcast/dialog > statis/slideshow >
+clipping umum). Durasi minimum hanya Clipster yang menyediakan
+(46/918 campaign; CR tidak diketahui [T]).
+
+**Platform** (campaign menerima platform itu; lolos = gerbang payment
+platform itu sendiri):
+
+| Platform | Campaign | Lolos | Approved/campaign | Creator/campaign | CPM median $ | Expected median $ | Skor celah |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| facebook | 59 | 16 | 48,6 | 15,4 | 2,0 | 10,62 | 5,386 |
+| x | 173 | 50 | 246,8 | 38,6 | 2,0 | 6,70 | 1,129 |
+| youtube | 492 | 149 | 208,9 | 41,6 | 1,65 | 4,63 | 0,894 |
+| instagram | 704 | 246 | 318,0 | 49,6 | 1,5 | 6,13 | 0,833 |
+| tiktok | 853 | 290 | 302,1 | 50,0 | 1,5 | 5,04 | 0,716 |
+
+Facebook celah platform terkuat: campaign-nya sedikit yang menerima,
+kepadatan jauh di bawah TikTok/Instagram, expected median tertinggi.
+X berikutnya. TikTok paling padat.
+
+**Format:**
+
+| Format | Campaign | Lolos | Approved/campaign | Creator/campaign | CPM median $ | Expected median $ | Skor celah |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| musik/sound resmi | 260 | 72 | 38,4 | 21,8 | 1,0 | 8,98 | 5,079 |
+| UGC | 78 | 33 | 188,4 | 40,5 | 2,5 | 10,50 | 2,203 |
+| clipping umum | 353 | 106 | 205,8 | 32,0 | 2,0 | 6,99 | 1,367 |
+| trailer/film | 54 | 16 | 160,8 | 19,2 | 1,5 | 3,60 | 0,854 |
+| statis/slideshow | 41 | 23 | 274,5 | 29,0 | 1,0 | 2,92 | 0,450 |
+| podcast/dialog | 35 | 7 | 406,4 | 124,9 | 1,5 | 3,43 | 0,375 |
+| gameplay | 97 | 33 | 1.366,1 | 192,7 | 1,5 | 2,86 | 0,101 |
+
+Musik/sound resmi celah format terkuat (sepi relatif payment), tapi
+sound resmi tidak bisa ditempel lewat API dan lagu komersial berisiko
+Content ID — lock #38–#44 tetap menang, labelnya wajib. Gameplay
+paling jenuh. Podcast/dialog padat creator.
+
+**Kategori:** skor tertinggi kategori kecil (Crypto 4 campaign/2
+lolos skor 55,8; Politics 2/2 skor 39,5; Relationships & Dating 4/2
+skor 34,7; Education 6/2 skor 29,2; Sound Campaign 11/7 skor 23,1) —
+sampel sangat kecil, expected belum andal, dibaca sebagai sinyal
+untuk dipantau tracking, bukan kesimpulan. Kategori besar (Music,
+Entertainment, Technology, Gaming) jauh lebih padat.
+
+**Durasi minimum:** 872/918 tidak diketahui [T] (CR tidak
+menyediakan); Clipster: 44 campaign <15 dtk (18 lolos, approved 0 —
+expected belum terbukti), 2 campaign 15–30 dtk (0 lolos). Belum bisa
+disimpulkan; tracking mengumpulkan datanya.
+
+## 4. Protokol tracking harian
+
+Tujuan: sekali sehari, potret pasar yang sama dengan cara yang sama,
+lalu diff-nya dibaca sebagai sinyal — bukan sekadar daftar baru.
+
+### 4.1 Menjalankan
+
+```bash
+python3 scripts/campaign_hunter.py --tracking --base-dir campaign-hunter \
+  --platform tiktok --views-realistis 1000
+```
+
+- Snapshot hari itu disimpan ke `campaign-hunter/<YYYY-MM-DD>/`:
+  `snapshot-mentah.json` (respons papan apa adanya),
+  `hasil-normalisasi.json` (normalisasi + shortlist + celah bahasa + celah media +
+  earnings + akun + blok `tracking.diff`), `earnings.json` (ringkasan
+  earnings hari itu), `akun.json` (ringkasan akun hari itu),
+  `ringkasan.md` (laporan hari itu, memuat bagian Earnings dan Akun).
+- Snapshot mencakup **campaign + earnings + akun**: earnings diringkas
+  dari ledger lokal `campaign-hunter/ledger.json` (opsi `--ledger`;
+  total, cair, menunggu + jadwal, per papan/campaign/media, submission
+  per status, klip/views) dan akun dari `campaign-hunter/akun.json`
+  (opsi `--akun`; nama, media, niche, bahasa, followers/subs, status,
+  tanggal dibuat, catatan). Belum ada ledger/file akun = snapshot nol/
+  kosong yang jujur dengan catatan cara mencatatnya, bukan angka
+  karangan. Keduanya data lokal mesin ini, tidak ikut repo
+  (`.gitignore`).
+- Parameter (platform, views realistis, ambang budget) dijaga sama
+  antarhari; mengubahnya membuat diff tidak sebanding — bila diubah,
+  catat di laporan hari itu.
+- Baseline hari pertama = hasil 23 Des 2026 di
+  `campaign-hunter/2026-12-23/` (ditanam dari run discovery hari itu,
+  tanpa fetch ulang untuk baseline-nya).
+
+### 4.2 Diff vs snapshot sebelumnya
+
+Kunci campaign = (`papan`, `id`). Laporan hari itu memuat:
+
+- **Campaign baru** dan **hilang** sejak snapshot sebelumnya.
+- **Berubah payment/budget/status**: CPM, min/max payout, sisa budget,
+  approved, creator, total views, views-to-pay, expected, lolos/gugur.
+  Field yang baru muncul (None → nilai) bukan perubahan; selisih angka
+  ≤0,1% dianggap derau.
+- **Budget menipis**: sisa budget turun ≥20% dalam sehari — campaign
+  yang mau habis, jangan mulai produksi di situ.
+- **Celah mulai terisi**: approved naik ≥10 atau creator naik ≥5 dalam
+  sehari — persaingan masuk; celah bahasa yang kemarin sepi bisa
+  tertutup.
+- **Celah bahasa**: per bahasa, lolos/skor celah/approved per
+  campaign/creator per campaign/sisa budget, sebelum → sekarang.
+- **Celah media**: per dimensi (platform/format/kategori/durasi
+  minimum), campaign/lolos/skor celah/approved per campaign/creator
+  per campaign/sisa budget, sebelum → sekarang.
+- **Earnings berubah**: total berubah berapa, cair baru, menunggu
+  cair sebelum → sekarang, submission baru/approved baru/rejected
+  baru, earnings per papan sebelum → sekarang.
+- **Akun berubah**: jumlah akun per media sebelum → sekarang, akun
+  baru/hilang, followers berubah per akun dan per media.
+
+### 4.3 Laporan ringkas harian
+
+Satu `ringkasan.md` per hari berisi: total/lolos/gugur + gugur per
+sebab, distribusi bahasa, shortlist teratas, lalu bagian
+`## Tracking: diff vs <tanggal sebelumnya>` dengan tabel baru/hilang/
+budget menipis/celah terisi, daftar berubah, tabel celah bahasa, tabel
+celah media per dimensi, lalu bagian `## Earnings` dan `## Akun`
+beserta perubahan keduanya vs snapshot sebelumnya.
+Yang dilaporkan ke Skipper cukup: angka total/lolos, campaign baru
+yang payment-nya oke, budget menipis di shortlist, dan celah bahasa
+yang bergerak — keputusan tetap di Skipper, tidak ada join/submit
+otomatis sesudah laporan.
+
+### 4.4 Kejujuran data
+
+- Snapshot mentah disimpan supaya angka laporan bisa diperiksa ulang.
+- Papan yang gagal diambil hari itu dilaporkan gagal, bukan diisi
+  angka kemarin.
+- Expected $/clip dari sampel kecil tetap dilabeli tidak andal di
+  semua laporan.
+- Status seluruh hunter tetap [T] sampai ada campaign nyata yang
+  dijalankan dan cair; tracking tidak mengubah klaim validasi.
+
+### 4.5 Dashboard portabel
+
+`dashboard/server.py` [T] menyajikan snapshot tracking mesin ini sebagai
+dashboard lokal (`python3 dashboard/server.py` → http://127.0.0.1:8765,
+pustaka standar saja, tanpa CDN/kredensial): ringkasan, shortlist
+payment, celah bahasa, celah media, diff hari terakhir, tren
+antar-snapshot (termasuk tren earnings dan jumlah akun per snapshot),
+bagian **Earnings** dari ledger lokal
+`campaign_tracker.py` (bawaan `campaign-hunter/ledger.json`, opsi
+`--ledger`; endpoint `GET /api/earnings`): total, cair vs menunggu
+cair + jadwalnya, per papan/campaign/media (media diturunkan dari
+domain URL klip), status submission, tren per tanggal approve, dan tren earnings
+antar-snapshot harian dari `earnings.json` tiap snapshot. Bagian
+**Akun** dari file lokal `campaign-hunter/akun.json` (opsi `--akun`;
+endpoint `GET /api/akun`): daftar akun per media (TikTok, YouTube,
+Instagram, Facebook Page, X) dengan niche/bahasa/followers/status,
+aturan ringkas per media dan rekomendasi struktur akun dari
+`references/aturan-akun-clipper.md`, tren jumlah akun antar-snapshot.
+Belum ada ledger/file akun = nol/kosong jujur + cara mencatatnya,
+bukan angka karangan dan bukan akun sungguhan yang dibuatkan. Repo
+tidak membawa data: `campaign-hunter/`, `campaign-search-*/`,
+`ledger.json`, `*-ledger.json`, dan `akun.json` ada di
+`.gitignore`, jadi orang yang men-clone
+mendapat kode dashboard + hunter, lalu datanya dibuat Hunter di mesin
+mereka sendiri (keadaan kosong di dashboard menawarkan menjalankan
+Hunter pertama kali). Cara jalan dan API lokal: `dashboard/README.md`.
+
+Aturan akun per media (jumlah akun, niche, monetisasi, batas submit papan, rekomendasi struktur akun): `references/aturan-akun-clipper.md` [T]. Pola algoritme tiap media (sinyal ranking, tes audiens akun kecil, penekan distribusi, implikasi klip campaign): `references/pola-algoritme-media.md` [T].

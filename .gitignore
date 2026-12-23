@@ -9,3 +9,16 @@ qc_frames/
 *.mp4
 *.wav
 *.bak*
+
+# Data Campaign Hunter: snapshot tracking milik mesin masing-masing,
+# tidak ikut repo (dashboard portabel membaca data lokal peng-clone)
+campaign-hunter/
+campaign-search-*/
+
+# Ledger earnings lokal campaign_tracker: catatan mesin masing-masing,
+# tidak ikut repo (dashboard membaca ledger lokal peng-clone)
+ledger.json
+*-ledger.json
+
+# Akun clipper lokal: catatan mesin masing-masing, tidak ikut repo
+akun.json
