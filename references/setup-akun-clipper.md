@@ -48,3 +48,47 @@ Cloud Girl Movie Clipping (23 Des 2026): akun TikTok niche film/
 entertainment bahasa Inggris penuh, pemanasan dengan klip film Inggris,
 posting mengikuti jam penonton Inggris. Paketnya di
 `campaign-pertama-cloud-girl.md`.
+
+## Dasar literatur: satu niche/satu bahasa bukan kewajiban algoritme (23 Des 2026)
+
+Riset literatur via cloud browser: tidak ada sumber resmi TikTok, YouTube,
+atau Meta yang mewajibkan satu akun satu niche/satu bahasa. Model resminya
+per klip per penonton: sinyal klip (caption, hashtag, sound, teks layar)
+dan performa awal (watch time, swipe, share/send) dicocokkan ke riwayat dan
+preferensi bahasa penonton. Riwayat niche akun berpengaruh tidak langsung
+lewat audiens awal yang tidak cocok; besarnya tidak terkuantifikasi, tidak
+ada studi kausal yang mengacak riwayat akun kreator.
+
+- TikTok: ranking For You dari interaksi penonton, info video, dan setelan
+  bahasa/negara penonton; follower bukan faktor langsung.
+  https://newsroom.tiktok.com/how-tiktok-recommends-videos-for-you?lang=en
+- YouTube: data performa segar dikumpulkan per video; performa channel lama
+  tidak menentukan video baru; channel baru dites ke audiens kecil.
+  https://support.google.com/youtube/answer/16533387?hl=en
+- Instagram: Reels dites ke non-follower; Trial Reels resmi untuk mencoba
+  genre baru ke non-follower dulu.
+  https://creators.instagram.com/blog/instagram-trial-reels
+
+Kesimpulan aturan kita: satu akun satu klaster audiens adalah strategi agar
+tes awal tepat sasaran dan data bersih, bukan hukum platform. Klaster
+berdekatan (film + musik Inggris) boleh satu akun; bahasa yang jauh berbeda
+(Spanyol) sebaiknya akun sendiri.
+
+Struktur akun hasil temuan ini (dikunci Skipper, 23 Des 2026): menutup
+potensi niche/bahasa teratas cukup 3 akun klaster — hiburan Inggris
+(film + musik), keuangan/edukasi Inggris, dan Spanyol — dibuat bertahap,
+satu dulu sampai terbukti dibayar, baru tambah. Bukan 5 apalagi 15 akun.
+
+Keputusan Skipper 23 Des 2026: Skipper bisa menyiapkan **5 akun** klaster —
+hiburan Inggris, keuangan/edukasi Inggris, Spanyol, Jerman, Belanda —
+dibuat bertahap dengan urutan prioritas itu; Belanda terakhir karena payout
+relay Payoneer dan inventaris papan Belandanya belum terbaca Hunter.
+Pendaftaran dan verifikasi di tangan Skipper; private mencatat akunnya ke
+dashboard Hunter sesudah jadi.
+
+Keputusan Skipper 23 Des 2026 malam: pantau dulu 3 hari data tracking
+harian sebelum membuat akun bahasa Spanyol/Jerman/Belanda, karena sampel
+lolosnya kecil (Spanyol 6, Jerman 5, Belanda 3 pada 23 Des 2026) dan
+peluangnya belum bisa dihitung dari satu hari. Akun hiburan Inggris
+(224 lolos, sisa $452.269) keyakinan tinggi dan jalan pertama.
+
