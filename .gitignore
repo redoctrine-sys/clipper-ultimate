@@ -22,3 +22,5 @@ ledger.json
 
 # Akun clipper lokal: catatan mesin masing-masing, tidak ikut repo
 akun.json
+__pycache__/
+*.pyc
