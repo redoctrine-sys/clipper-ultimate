@@ -143,3 +143,240 @@ umum $30–150/100rb ($0,30–1,50/1rb), tertinggi Brandon Joe Williams $150/100
 beberapa model pool (Kick Hispano $75.000 pool, Sketch $5.000 pool). Sisa budget
 tidak tampil di kartu. Karena jalurnya browser, bukan endpoint script, papan ini
 dicek manual/berkala lewat browser, bukan snapshot harian otomatis [T].
+
+## Platform lokal per bahasa (pencarian bahasa negara sendiri, 24 Des 2026)
+
+Dicari dengan frasa bahasa tiap negara, bukan Inggris, atas perintah Skipper.
+Pola umum: platform lokal ada di semua bahasa yang dicek, tarif umumnya di
+bawah median global $1,25/1K, inventaris 0-6 campaign, payout lokal.
+Daftar campaign terbaca publik tanpa login hanya Belanda, Brasil, Korea
+(dan Jerman publik tapi kosong; Arab Saudi/Mesir publik tapi tipis).
+
+### Terbaca publik tanpa login
+- Belanda: ClipStation https://clipstation.nl/ CPM €0,50-2,00/1K, payout
+  IBAN min €15, 4 campaign live. Juga Clippers.nl, ClipHub.nl, ClipArmy.nl.
+- Korea: Clipers https://clipers.site/discover CPM ₩1.000/1K clipping,
+  ₩400/1K musik, payout mingguan min ₩3.000, 5 campaign terlihat.
+- Brasil: Klypex https://klypex.com.br/ CPM R$0,30/1K, payout PIX,
+  3 campaign terbuka. Juga Clipei.
+- Jerman: PYYA https://pyya.de/ contoh CPM €2,00/1K, fee contoh 8%,
+  payout min €10, daftar publik, 0 campaign saat dicek.
+- Arab Saudi: Saudi Viral https://saudiviral.com/ flat 3 SAR/1K (~$0,80),
+  komisi 0% klaim, payout bank mingguan, 0 campaign terbuka, 7 lama
+  budget kebanyakan utuh (bendera kuning). MenaFly https://menafly.com/
+  1-3 SAR/1K, 6 campaign, min withdraw 400 SAR + langganan kreator
+  (bendera kuning). Nashr https://nashrapp.com/discover bayaran per klip
+  bertingkat views (10.000 views = 40 SAR contoh), min 100 SAR, 4 aktif
+  (3 promo sendiri).
+- Mesir: GoKlips https://goklips.com/marketplace 7-20 EGP/1K, min 50 EGP,
+  campaign Dr Elie budget 52.000 EGP terpakai 41.158 EGP (paling nyata).
+  Masar https://www.masar.help/campaigns 20 EGP/1K, 2 campaign.
+
+### Tidak bisa diakses / daftar terkunci login / belum rilis
+- Spanyol: Tikful https://tikful.com/es/ daftar tidak terlihat tanpa
+  login, tarif tidak diterbitkan, payout USD tanpa rincian. Juga Clipeamos,
+  ClipBoom, Clyper.
+- Prancis: Jellyclip https://jellyclip.fr/ contoh CPM €0,80-1,60/1K,
+  payout SEPA min €5 fee 5%, platform baru buka 8 Jan 2027, 0 campaign
+  nyata. Juga RushClipping.fr, PostRoyalty.
+- Italia: Klip Flix https://klipflix.com/ CPM mulai €0,50/1K contoh,
+  min payout €50, 0 campaign nyata. Juga CashCut.it.
+- Turki: Klibim https://klibim.com/ CPM min ₺15/1K, waitlist pra-rilis,
+  0 campaign. Juga Klipper, ClipyDrop.
+- Jepang: KIRIBUZZ https://www.nicoichii.co.jp/kiribuzz contoh ¥100/1K,
+  daftar terkunci kreator terverifikasi, 0 campaign terbuka. osikiri
+  https://osikiri.jp/ model izin/bagi hasil iklan, bukan CPM.
+- Rusia: Kliply https://kliply.ru/ CPM 100-300 ₽/1K, katalog terkunci
+  login. Juga narezal.
+- Polandia: Clipzzy https://clipzzy.pl/ CPM 0,50 zł/1K, payout BLIK
+  min 20 zł, daftar tidak terlihat. Juga clipping.pl.
+- Rumania: FARMOS https://farmos.ro/ klaim 396 juta views, tarif hanya
+  di dalam akun. Juga easyclipping.ro, clipaapp.ro, CutPays /ro.
+- Arab: Arabic Clipping https://arabicclipping.com/ agensi GCC, klaim
+  90.000+ clipper, tidak ada daftar publik/tarif. KLIBBR https://klibbr.com/
+  launching soon, waitlist. Clipz.global https://clipz.global/ar global
+  lokalisasi Arab, contoh $0,50/1K, brand tidak ditampilkan sebelum join.
+- Maroko/UEA/Kuwait/Qatar: tidak ditemukan platform clipping lokal dari
+  pencarian bahasa Arab 24 Des 2026.
+- India (loop 24 Des 2026): 9 platform lokal ditemukan. Terbaca publik:
+  Musubiclip https://musubiclip.com/content/campaign/discover/ 4 live
+  CPM ₹30-100/1K, payout UPI 48 jam min ₹10; IndClip https://indclip.com/discover
+  1 live CPM ₹100/1K pool ₹25.000, payout UPI/bank manual. Pra-rilis/sampel:
+  ClipAdda 0 campaign coming soon contoh ₹20/1K; Dashrize 8 sampel waitlist
+  CPM ₹1-3/1K. Terkunci login: ClipConnect CPM ₹10-100/1K fee 10% min ₹500;
+  INDclipping sampel ₹15-120/1K min ₹500; PK Media CPM ₹40-200/1K model
+  network; Klipp.in dan Clipadi tarif tidak diterbitkan. Payout UPI/bank
+  India, dari Indonesia perlu relay; CPM ₹30-100 kira-kira $0,35-1,17.
+- Filipina (loop 24 Des 2026): 3 platform lokal, 0 campaign live terbaca
+  publik. Bump https://bump.ph/ closed beta/waitlist, campaign selesai
+  contoh CPM ₱50/1K (~$0,78), payout GCash/Maya/bank min ₱100 fee 8%+
+  ₱11,20 per withdraw. Vouched https://www.vouched.ph/campaigns pra-rilis
+  waitlist, tarif tidak diterbitkan. PHClipper https://phclipper.com/
+  terkunci login, bayaran diatur pemilik campaign via GCash/PayPal/bank.
+- Vietnam (loop 24 Des 2026): 1 platform lokal Clipping.vn
+  https://clipping.vn/ mengklaim marketplace clipping pertama Vietnam,
+  rilis 2026, daftar campaign tidak terlihat publik (0), CPM diatur
+  pembuat campaign fee 8%, payout MoMo min 100.000 ₫, tahan 10% 14 hari.
+- Thailand (loop 24 Des 2026): 2 platform lokal terbaca publik. Lemostand
+  https://lemostand.com/campaigns 1 campaign CPM ฿30/1K budget ฿5.000,
+  payout bank Thailand sesudah KYC, minimum tidak diterbitkan. THclipper
+  https://www.thclipper.com/campaigns 0 campaign terbuka, payout
+  PromptPay/bank tiap 2 minggu min ฿100.
+- Malaysia (loop 24 Des 2026): 4 platform lokal. Clippers Farm
+  https://clippersfarm.com/campaigns 6 live CPM RM0,50-10,00/1K, payout
+  bank Malaysia min RM50, fee 10%. TapForTasks https://tapfortasks.com/campaigns
+  1 live CPM RM3,50/1K, payout bank min RM50 (catatan fee tidak konsisten).
+  Funnava 0 terbuka, contoh RM5/1K min RM50. ZASS terkunci, fee 8%.
+  CPM RM0,50-10 kira-kira $0,12-2,45; bank Malaysia perlu relay.
+- Amerika Latin Spanyol (loop 24 Des 2026): cuma 1 platform lokal jelas,
+  Clipazos Peru https://clipazos.app/campanas daftar publik tapi 0
+  campaign, tarif tidak diterbitkan, payout Yape/Plin/Binance/PayPal.
+  Meksiko/Kolombia/Argentina/Chili tidak ditemukan platform lokal.
+  Melayani LatAm tapi bukan lokal: Clippers Flow terkunci persetujuan akun,
+  klaim $700rb+ dibayar, payout min $20 crypto/wallet; Clipeamos Spanyol
+  terkunci, CPM contoh $0,50-1,50/1K, payout min $50 bank/PayPal/USDC.
+- Nigeria/Kenya/Afrika Selatan (loop 24 Des 2026): semua punya platform
+  lokal. Nigeria: KudiClip 5 kartu terlihat CPM ₦80-400/1K payout bank
+  Nigeria mingguan; ClipperFC terkunci klaim 250+ campaign contoh ₦500/1K;
+  Cloutbase domain mati. Kenya: Katafy 1 live CPM KES100/1K cap 5.000 views
+  payout M-Pesa; ClipGanji 1 terbuka CPM $1,15/1K ambang 10.000 views
+  payout M-Pesa/crypto. Afrika Selatan: Clippify ZA 0 terbuka CPM
+  R5-7,50/1K min R50; Clip Central 1 aktif brief terkunci; ClipperZ
+  terkunci min R7/1K. Afrika luas: ClipToCash waitlist CPM $0,50-2,00;
+  CAMp domain mati.
+- Ukraina (loop 24 Des 2026): 1 platform lokal ShowYourBanner
+  https://creators.showyourbanner.com/ua/live-campaigns terbaca publik,
+  1 campaign terbuka tipe UGC CPM $2/1K, 0 campaign tipe Clip live,
+  payout USDT TRC20 min $20. VibeVO lokalisasi Ukraina tapi operator
+  Hong Kong, katalog terkunci CPM $0,10-1,00.
+- Yunani (loop 24 Des 2026): tidak ditemukan platform lokal. Terdekat:
+  Clipz.global halaman Yunani 2 campaign terlihat contoh $0,50/1K payout
+  min $1 PayPal/Wise/bank; 1 campaign Yunani di Content Rewards CPM
+  $2,00/1K tapi paused budget habis.
+- Ceko (loop 24 Des 2026): 3 platform lokal. Klipni.eu https://www.klipni.eu/
+  3 campaign live terbaca publik CPM 24-40 Kč/1K, payout bank CZ/SK
+  min 300 Kč. Kliply.cz terkunci CPM 15-100 Kč/1K min 200 Kč bank/PayPal.
+  klipni.to demo/coming soon via Whop.
+- Hungaria (loop 24 Des 2026): tidak ditemukan platform lokal untuk
+  clipper. Clipping.hu agensi layanan untuk brand, bukan marketplace
+  campaign, 0 campaign bisa di-join, tarif clipper tidak diterbitkan.
+- Skandinavia (loop 24 Des 2026): Swedia Qlippr https://www.qlippr.se/campaigns
+  5 campaign aktif terbaca publik CPM 30-40 kr/1K budget tersisa
+  50.000-120.000 kr, payout gaji via Shoutly min 100 kr. Denmark Klipfarm
+  waitlist 0 campaign. Norwegia dan Finlandia tidak ditemukan platform lokal.
+- Aljazair/Tunisia (loop 24 Des 2026): Aljazair RoYa https://roya.dz/
+  terkunci login, bayaran per campaign hanya views Aljazair, payout
+  BaridiMob/tunai min [1000] DA (placeholder). Tunisia tidak ada platform
+  lokal live; ClipTN prototipe. Clip2Earn Prancis menjalankan campaign
+  Tunisia terbaca publik 36 rewards contoh 0,50-2,00 TND/1K.
+- Pakistan (loop 24 Des 2026): 1 platform lokal Sunaami
+  https://www.sunaami.com/ pratinjau 3 kartu, daftar penuh terkunci,
+  CPM terlihat Rs10-2.000/1K tapi budget tersisa cuma Rs10-1.000,
+  payout JazzCash/Easypaisa/bank ambang Rs2.000, total dibayar sepanjang
+  waktu Rs3.566 (sangat kecil).
+- Bangladesh (loop 24 Des 2026): 2 platform lokal. ClipCart
+  https://clipcart.bd/ 3 campaign terbaca publik CPM ৳50/1K pool
+  ৳770-2.018, payout bKash/Nagad/bank min ৳50, biaya daftar sekali ৳50.
+  Clipping BD terkunci login CPM ৳100-150/1K min ৳150.
+- Sri Lanka/Nepal/Kamboja/Myanmar (loop 24 Des 2026): cuma Nepal punya
+  platform lokal. Ekta Studios https://ektastudios.com/ 2 campaign lampau
+  CPM Rs100/1K, payout eSewa/Khalti/bank min Rs100 tapi halaman payout
+  masih draft. ClipNepal waitlist. Sri Lanka, Kamboja, Myanmar tidak
+  ditemukan platform lokal.
+- Tiongkok/Taiwan/Hong Kong (loop 24 Des 2026): tidak ada marketplace
+  clipping CPM lokal gaya Whop/Content Rewards. Tiongkok lewat program
+  resmi dalam aplikasi Douyin/Bilibili terkunci login, estimasi pihak
+  ketiga CNY0,1-3/1K, dan sistem otorisasi klip MCN komisi penjualan
+  10-20%. Taiwan/Hong Kong tidak ada platform clipping lokal; terdekat
+  Clipy AI tugas UGC tarif contoh $50-100/1K.
+
+## Sintesis loop semua negara (24 Des 2026)
+Checklist selesai semua. Pola: platform lokal ada di mayoritas negara,
+tapi inventaris live terbaca publik umumnya 0-6 campaign, tarif di bawah
+median global $1,25/1K, payout lokal (UPI, GCash, MoMo, PromptPay, bank
+lokal, M-Pesa, IBAN, PIX, BLIK) sehingga dari Indonesia perlu relay.
+Inventaris publik terkuat: Malaysia Clippers Farm 6 live, Swedia Qlippr
+5 aktif budget besar, India Musubiclip 4 live, Belanda ClipStation 4,
+Korea Clipers 5, Ceko Klipni.eu 3, Bangladesh ClipCart 3. Negara kosong
+tanpa platform lokal: Yunani, Hungaria, Norwegia, Finlandia, Tunisia,
+Sri Lanka, Kamboja, Myanmar, Taiwan, Hong Kong, Meksiko/Kolombia/
+Argentina/Chili. Terkunci login terbanyak di Spanyol, Italia, Jepang,
+Rusia, Polandia, Rumania, Arab, LatAm, Aljazair, Pakistan.
+- Inggris/Irlandia (loop lanjutan 24 Des 2026): Inggris Clip Mansion via
+  Try Shoot 4 live CPM $0,30-3,00/1K payout 72 jam min $10 Wise/USDT;
+  ClipSmart 8 aktif CPM $1/1K payout tidak diterbitkan; KIPZO paused.
+  Irlandia tidak ditemukan platform lokal.
+- Belgia/Austria/Swiss (loop lanjutan 24 Des 2026): Belgia Humm Clipping
+  agensi 0 campaign publik; Austria tidak ada platform lokal; Swiss
+  ClippCrew terindeks tapi situs gagal dimuat SSL.
+- Portugal (loop lanjutan 24 Des 2026): CLIPPING.pt 4 campaign terlihat
+  CPM €0,30-0,50/1K, payout MB Way/IBAN, beta metrik ilustratif.
+- Kroasia/Serbia/Bulgaria/Slovakia/Slovenia (loop lanjutan 24 Des 2026):
+  Slovakia CreatorHub 10 campaign clipping terbaca CPM €0,07-2,10/1K
+  min €5. Kroasia+Serbia regional Klipujme 5 di beranda/0 di browse
+  CPM €0,10-0,50 payout PayPal min €50; Serbia Clips Whop terkunci.
+  Bulgaria dan Slovenia tidak ada platform clipping lokal.
+- Lithuania/Latvia/Estonia (loop lanjutan 24 Des 2026): Lithuania Klipas
+  terkunci Discord contoh CPM €0,80-1,00 payout IBAN fee 5%; Latvia
+  OFFSCRIPT publik tapi 0 aktif CPM contoh €1; Estonia Sweep Clipping
+  Whop terkunci, campaign lampau €3-5/1K.
+- Israel/Iran/Irak/Yordania/Lebanon (loop lanjutan 24 Des 2026): Israel
+  CliPrism terkunci contoh ₪8/1K. Iran ReachUp 2 campaign terbaca
+  100.000-500.000 toman/1K min 500.000; Clipchi 0 aktif min 200.000.
+  Irak, Yordania, Lebanon tidak ada platform lokal; regional MENA Rewards
+  1 campaign clipping $0,60/1K fee withdraw 10%.
+- Ghana/Senegal/Pantai Gading/Kamerun (loop lanjutan 24 Des 2026): Ghana
+  ClippersCut 1 campaign terbaca CPM GH₵5/1K payout MoMo; KlippingKash
+  terkunci. Senegal Sen Clip terkunci payout Wave/Orange. Pantai Gading
+  Clipa 0 terbuka. Kamerun tidak ada lokal, pan-Afrika TamTam CPM
+  400-1.200 FCFA/1K.
+- Angola/Mozambik/Tanzania/Uganda/Ethiopia (loop lanjutan 24 Des 2026):
+  Ethiopia 3 platform terjangkau terbaca publik PostBirr 3 campaign
+  Br100/1K, Kef 1 campaign ETB50/1K, Clipper.et flat ETB1.000/klip;
+  2 domain mati. Tanzania Vumio terkunci min TZS5.000. Angola, Mozambik,
+  Uganda tidak ada platform lokal.
+- Australia/Selandia Baru/Singapura (loop lanjutan 24 Des 2026): Australia
+  ClipGenie 4 kartu contoh, daftar live terkunci Whop/Discord CPM brand
+  $0,50-2,00. Selandia Baru dan Singapura tidak ada platform lokal.
+- Venezuela/Ekuador/Bolivia/Paraguay/Uruguay (loop lanjutan 24 Des 2026):
+  kelimanya tidak ada platform lokal, dilayani regional Clipeamos
+  (Venezuela dikecualikan), ClipBoom, ClippersFlow, Clipearte, Tikful
+  4 campaign terbaca tanpa tarif.
+- Guatemala/Kosta Rika/Panama/Republik Dominika/Kuba/Puerto Riko (loop
+  lanjutan 24 Des 2026): cuma Republik Dominika punya lokal Adquiere
+  RD$150/klip terverifikasi >5.000 views, board tidak publik. Lima lain
+  kosong lokal, dilayani regional; Clipea 2 campaign terbaca
+  $0,45-1,00/1K. Kuba dikecualikan Clipeamos.
+
+## Sintesis lanjutan (24 Des 2026)
+Checklist lanjutan selesai. Tambahan inventaris publik kuat: Inggris
+Clip Mansion 4 live + ClipSmart 8 aktif, Slovakia CreatorHub 10,
+Ethiopia PostBirr/Kef, Portugal CLIPPING.pt 4. Pola sama: mayoritas
+negara inventaris lokal 0-6, tarif di bawah median global, payout lokal.
+Negara tetap belum dicek di luar checklist ini masih ada (mis. negara
+kecil dan sebagian Afrika/Asia Tengah); klaim "semua negara" hanya
+untuk checklist yang dibuat.
+- Asia Tengah (loop negara kecil 24 Des 2026): Uzbekistan Klipchi 5
+  campaign bernama terbaca CPM 4.500-18.000 so'm/1K payout Humo/Uzcard
+  fee 10%. Kazakhstan tidak ada lokal murni, regional Klipuy contoh
+  80-150 ₽ payout Kaspi. Kirgistan, Tajikistan, Turkmenistan, Mongolia,
+  Afganistan kosong lokal.
+- Georgia/Armenia/Azerbaijan/Siprus/Malta/Luksemburg/Islandia (loop negara
+  kecil 24 Des 2026): ketujuhnya tidak ditemukan platform lokal.
+- Eropa kecil/Balkan sisa (loop negara kecil 24 Des 2026): 11 negara
+  tidak ada platform lokal terkonfirmasi; regional Klip Radionica
+  terkunci 0 campaign publik.
+- Afrika sisa (loop negara kecil 24 Des 2026): 38 negara bagian pertama
+  dan kedua tidak ada platform lokal; cuma regional pan-Afrika waitlist.
+- Asia sisa (loop negara kecil 24 Des 2026): 10 negara tidak ada
+  platform lokal.
+- Amerika sisa (loop negara kecil 24 Des 2026): 11 negara tidak ada
+  platform lokal.
+- Oseania (loop negara kecil 24 Des 2026): 12 negara tidak ada platform
+  lokal.
+
+## Sintesis negara kecil dan sisa (24 Des 2026)
+Checklist selesai semua. Satu-satunya temuan lokal nyata: Uzbekistan
+Klipchi 5 campaign terbaca. Sisanya kosong lokal atau regional terkunci.
+Dengan ini negara yang dicek mencakup hampir semua negara berdaulat;
+yang tidak dicek tinggal wilayah non-negara dan Korea Utara.

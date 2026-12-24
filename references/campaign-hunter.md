@@ -456,3 +456,37 @@ akun/payout, rencana produksi — di `references/campaign-pertama-cloud-girl.md`
 Brief lengkap terkunci di balik join; join/posting/submit di tangan Skipper,
 klip pertama diperlakukan sebagai uji kecil karena organisasi belum
 terverifikasi dan paid-out tercatat $0.
+
+### 3.3 Loop negara/bahasa harian (dikunci Skipper, 24 Des 2026)
+
+Selain papan otomatis §1, Hunter menjalankan **loop negara/bahasa**
+setiap pagi, satu loop = satu negara/kawasan:
+
+1. Buat/perbarui checklist semua negara (hampir semua negara berdaulat,
+   termasuk negara kecil; wilayah non-negara dan Korea Utara di luar
+   lingkup).
+2. Kerjakan 1 negara: cari platform dan campaign clipping berbayar
+   lokal dengan frasa pencarian **dalam bahasa negara itu sendiri**,
+   bukan Inggris (metode Skipper, 24 Des 2026).
+3. Buat report per negara: platform ditemukan (nama, URL), daftar
+   campaign terlihat tanpa login atau terkunci, tarif CPM per 1.000
+   views, payout dan minimum withdraw, jumlah campaign terlihat.
+   Negara tanpa platform lokal ditandai apa adanya.
+4. Simpan dan sintesis ke `references/hunter-sumber-lain.md`,
+   dipisah yang terbaca publik dan yang tidak bisa diakses/terkunci
+   login/belum rilis, lalu perbarui checklist, ganti negara berikutnya.
+
+Checklist pertama selesai 24 Des 2026 (loop pertama, lanjutan, dan
+negara kecil): pola umumnya platform lokal ada di mayoritas negara
+besar, inventaris live terbaca publik 0-6 campaign, tarif di bawah
+median global $1,25/1K, payout lokal sehingga dari Indonesia perlu
+relay. Negara kecil hampir semua kosong lokal.
+
+**Ranking loop negara:** sesudah loop pagi itu, campaign lokal yang
+terbaca publik ikut diranking bersama shortlist papan otomatis:
+dikelompokkan by niche (§3.2) dan by bahasa/negara, dengan angka
+yang sama (CPM, views-to-pay bila terbaca, sisa budget bila terbaca,
+jumlah campaign live, akses publik/terkunci, payout lokal/relay).
+Yang terkunci login masuk daftar pantau, bukan ranking payment,
+sampai inventarisnya terbaca. Diff harian memuat negara/platform
+baru, campaign lokal baru/hilang, dan perubahan ranking negara.
