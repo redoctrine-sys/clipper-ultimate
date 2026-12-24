@@ -527,3 +527,20 @@ akun = Skipper, sesudah pantauan bahasa 3 hari.
 mengikuti data hari itu — kalau angkanya mendukung 10 akun, sarankan
 10; kalau cuma mendukung lebih sedikit, sarankan lebih sedikit. Angka
 6 di atas adalah bacaan snapshot 24 Des 2026, bukan kuota tetap.
+
+### 3.5 Review traffic (dikunci Skipper, 24 Des 2026)
+
+Traffic klip di-review, bukan hanya diatur. Dua tahap:
+
+1. **Sebelum posting** — checklist QC tonton `taste-sambungan-qc.md`:
+   hook 3 detik pertama berisi taruhan/pertanyaan, retensi satu
+   gagasan per klip, caption menempel ke ucapan, payoff dan re-hook,
+   kecocokan bahasa/niche audiens, sound resmi campaign, jam posting
+   zona audiens. Penekan distribusi dicek: watermark, reupload
+   mentah, caption bahasa lain, klip sama di dua akun.
+2. **Sesudah posting** — loop pasca-posting `campaign_tracker.py`
+   mencatat views, retensi, dan median per klip/akun/bahasa/niche.
+   Format yang menang diulang, hook yang kalah diganti; kesimpulan
+   review traffic masuk summary pagi bersama ranking bahasa dan
+   niche, supaya pilihan campaign berikutnya menumpang demand yang
+   terbukti, bukan tebakan.
