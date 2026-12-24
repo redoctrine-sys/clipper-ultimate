@@ -227,3 +227,20 @@ yang bisa kita kendalikan adalah hook, completion, dan originality.
 - Facebook orisinal vs unoriginal [R]: https://about.fb.com/news/tag/spam/feed/ (arsip newsroom Meta, termasuk "Rewarding Original Creators on Facebook" Mar 2026)
 - Facebook ranking/Reels system card [S]: https://www.trackmedia.app/blog/how-does-the-facebook-algorithm-work · https://kreatix.cc/learn/facebook-reels-views-dropped/ · https://postease.co/blog/how-the-facebook-algorithm-actually-works
 - X kode publik [R kode/S bobot]: https://github.com/xai-org/x-algorithm · bacaan bobot [S]: https://quilko.com/blog/x-algorithm-explained · https://dev.to/abhishek_br/i-read-xs-open-source-ranking-code-2026-heres-what-actually-decides-your-reach-40h9
+
+### 3.5 Review traffic (dikunci Skipper, 24 Des 2026)
+
+Traffic klip di-review, bukan hanya diatur. Dua tahap:
+
+1. **Sebelum posting** — checklist QC tonton `taste-sambungan-qc.md`:
+   hook 3 detik pertama berisi taruhan/pertanyaan, retensi satu
+   gagasan per klip, caption menempel ke ucapan, payoff dan re-hook,
+   kecocokan bahasa/niche audiens, sound resmi campaign, jam posting
+   zona audiens. Penekan distribusi dicek: watermark, reupload
+   mentah, caption bahasa lain, klip sama di dua akun.
+2. **Sesudah posting** — loop pasca-posting `campaign_tracker.py`
+   mencatat views, retensi, dan median per klip/akun/bahasa/niche.
+   Format yang menang diulang, hook yang kalah diganti; kesimpulan
+   review traffic masuk summary pagi bersama ranking bahasa dan
+   niche, supaya pilihan campaign berikutnya menumpang demand yang
+   terbukti, bukan tebakan.
