@@ -490,3 +490,40 @@ jumlah campaign live, akses publik/terkunci, payout lokal/relay).
 Yang terkunci login masuk daftar pantau, bukan ranking payment,
 sampai inventarisnya terbaca. Diff harian memuat negara/platform
 baru, campaign lokal baru/hilang, dan perubahan ranking negara.
+
+**Shortlist ranking dua sumbu (dikunci Skipper, 24 Des 2026):**
+ranking bisa di-shortlist menurut **jenis bahasa** dan juga **niche**.
+Tiap laporan harian memuat shortlist teratas per bahasa dan shortlist
+teratas per niche, dan kombinasi bahasa × niche bila datanya cukup —
+campaign yang sama boleh muncul di kedua sumbu. Filter bahasa dan
+niche juga tersedia di dashboard portabel (§4.5).
+
+### 3.4 Summary saran struktur akun (24 Des 2026)
+
+Dari sebaran bahasa dan potensi cuan snapshot 24 Des 2026 (1.302
+campaign unik, 359 lolos, sisa budget terbaca $1,91 juta, lolos
+$588 ribu), struktur yang disarankan hari itu = **6 akun**, niche campur di
+dalam klaster audiens berdekatan (satu akun satu bahasa, multi-niche
+seklaster; strategi literatur, bukan hukum algoritme):
+
+1. Inggris hiburan — film, musik, trailer. Pasar terbesar, paling padat.
+2. Inggris keuangan/edukasi — edukasi niche teratas, keuangan CPM tinggi.
+3. Spanyol — musik dan hiburan. Celah bahasa terkuat.
+4. Jerman — aplikasi/produk dan edukasi.
+5. Belanda — produk dan teknologi. Paling sepi, CPM tinggi,
+   views-to-pay rendah.
+6. Prancis — hiburan dan aplikasi.
+
+Arab cadangan ketujuh bila pasokan bertahan. Indonesia bukan 5 besar
+cuan, tapi berguna sebagai papan payout lokal tanpa relay. Platform
+login yang perlu dikejar 5-7 saja (Content Rewards utama, Clipster,
+Ssemble, satu papan Indonesia, satu papan bahasa target; Vyro dan
+TryBuzzer opsional); platform lokal negara lain dipantau loop pagi,
+login hanya bila campaign-nya menang angka. Keputusan akhir struktur
+akun = Skipper, sesudah pantauan bahasa 3 hari.
+
+
+**Jumlah saran tidak dibatasi (Skipper, 24 Des 2026):** summary saran
+mengikuti data hari itu — kalau angkanya mendukung 10 akun, sarankan
+10; kalau cuma mendukung lebih sedikit, sarankan lebih sedikit. Angka
+6 di atas adalah bacaan snapshot 24 Des 2026, bukan kuota tetap.
