@@ -601,3 +601,30 @@ sampai Indonesia, verifikasi identitas/dokumen, atau join komunitas
 Discord/Whop. Hunter tetap tidak join, tidak posting, tidak submit
 tanpa keputusan Skipper; onboarding papan baru hanya atas perintah
 Skipper. Kredensial tidak pernah ditulis ke file/repo/chat.
+
+### 3.7 Loop warming & nurturing akun (Skipper, 26 Des 2026)
+
+Selain loop Hunter §3.6, ada **task loop tambahan harian**: account
+warming dan account nurturing untuk semua akun media sosial klaster
+aktif. Tujuannya sinyal awal akun bersih dan feed penuh niche/bahasa
+target sebelum dan selama posting klip campaign.
+
+Aturan mainnya:
+
+1. Satu platform satu sesi, bergiliran semua akun klaster aktif
+   (awal: TikTok, Instagram, Facebook, YouTube klaster Inggris
+   hiburan; akun bahasa berikutnya menyusul saat dibuat).
+2. Hanya konten niche dan bahasa target akun itu. Tonton sampai
+   selesai atau mayoritas, like seperlunya, simpan dan follow akun
+   niche yang relevan, komentar singkat wajar sesekali dalam bahasa
+   target.
+3. Tanpa bot, tanpa follow massal, tanpa interaksi di luar
+   niche/bahasa, tanpa posting klip campaign di loop ini.
+4. Login selalu Continue with Google dulu, baru vault bila Google
+   tidak ada atau gagal.
+5. Setiap sesi dicatat di log warming lokal (tanggal, platform,
+   aktivitas, catatan feed) dan diringkas di laporan harian: akun
+   mana yang di-warming, feed sudah seberapa penuh niche target,
+   followers berubah berapa.
+6. Warming berhenti jadi fokus saat akun sudah posting rutin;
+   nurturing lanjut ringan untuk menjaga sinyal niche.
