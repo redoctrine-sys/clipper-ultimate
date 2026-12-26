@@ -528,3 +528,29 @@ mengikuti data hari itu — kalau angkanya mendukung 10 akun, sarankan
 10; kalau cuma mendukung lebih sedikit, sarankan lebih sedikit. Angka
 6 di atas adalah bacaan snapshot 24 Des 2026, bukan kuota tetap.
 
+### 3.5 Summary kumulatif (Skipper, 26 Des 2026)
+
+Setiap laporan harian Hunter wajib ditutup dengan **summary
+kumulatif** sejak snapshot pertama, bukan hanya bacaan hari itu.
+Isinya:
+
+1. Tren total campaign unik, yang lolos, dan sisa budget (total dan
+   yang lolos) dari snapshot pertama sampai hari ini, dengan selisih
+   dan persen perubahannya.
+2. Akumulasi diff antarhari: total campaign baru, hilang, berubah,
+   budget menipis, dan celah mulai terisi.
+3. Lintasan skor celah bahasa, ranking niche, dan celah media
+   (platform dan format) hari demi hari — tandai mana yang **stabil**
+   (bertahan di atas beberapa hari berturut-turut) dan mana yang
+   **volatil** (naik-turun tajam, sampel kecil, pool cepat habis).
+4. Earnings dan akun kumulatif: total cair, menunggu cair, submission
+   approved/rejected, dan jumlah akun tercatat sejak awal.
+5. Kesimpulan kumulatif: celah bahasa/niche/media mana yang terbukti
+   persisten (layak jadi akun), mana yang hanya lonjakan sesaat, dan
+   bagaimana itu mengubah summary saran struktur akun (§3.4).
+
+Summary kumulatif dibaca dari snapshot tersimpan di
+`campaign-hunter/<tanggal>/`, bukan dari ingatan. Angka hari pertama
+adalah baseline; jangan menyebut tren sebelum ada minimal dua
+snapshot.
+

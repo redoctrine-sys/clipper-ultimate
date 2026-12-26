@@ -380,3 +380,65 @@ Checklist selesai semua. Satu-satunya temuan lokal nyata: Uzbekistan
 Klipchi 5 campaign terbaca. Sisanya kosong lokal atau regional terkunci.
 Dengan ini negara yang dicek mencakup hampir semua negara berdaulat;
 yang tidak dicek tinggal wilayah non-negara dan Korea Utara.
+
+## Loop negara/bahasa 25 Des 2026 (cek ulang papan lokal terkuat)
+Checklist semua negara selesai 24 Des 2026; loop pagi ini cek ulang
+inventaris publik terkuat dengan frasa bahasa negara sendiri + halaman
+publiknya langsung:
+- Malaysia: Clippers Farm https://clippersfarm.com/campaigns 5 live
+  terbaca (kemarin 6), CPM RM1-3/1K di daftar live (halaman brand
+  menyebut tipikal RM10-15 — daftar live yang dipakai), payout bank
+  Malaysia min RM50, fee clipper 10%; relay perlu dari Indonesia.
+- Swedia: Qlippr https://www.qlippr.se/campaigns 5 aktif (sama),
+  CPM 30-40 kr/1K, sisa budget 50.000-120.000 kr; 1 campaign casino
+  (gambling, di luar saringan), 4 layak: keluarga/hiburan, interior,
+  berita/opini, podcast/dialog. Payout gaji via Shoutly min 100 kr.
+- Belanda: ClipStation https://clipstation.nl/ bagian live campaign
+  kosong terbaca publik hari ini (kemarin 4 live) — inventaris 0
+  terbaca, payout IBAN min €15 tetap; celah Belanda hari ini dari
+  papan otomatis, bukan lokal.
+- Korea: Clipers https://clipers.site/discover 4 kartu mendatang
+  (D-14, rilis 8 Jan): 2 clipping ₩1.000-1.500/1K + 2 key-play
+  ₩2.000/1K, pool ₩1.000.000 per kartu; belum live.
+- Slovakia (CreatorHub) dan Uzbekistan (Klipchi): pencarian bahasa
+  sendiri hari ini tidak mengembalikan halaman inventarisnya —
+  tidak terverifikasi ulang, angka kemarin (10 dan 5) tetap pantau,
+  bukan ranking hari ini.
+Ranking negara hari ini (publik terbaca): Swedia terkuat (budget
+besar, CPM tinggi), Malaysia berikutnya (5 live tapi CPM rendah +
+relay), Korea menunggu rilis, Belanda lokal kosong.
+
+## Loop negara/bahasa 26 Des 2026 (cek ulang papan lokal terkuat)
+Checklist semua negara selesai 24 Des 2026; loop pagi ini cek ulang
+inventaris publik terkuat dengan frasa bahasa negara sendiri + halaman
+publiknya langsung:
+- Malaysia: Clippers Farm https://clippersfarm.com/campaigns 5 live
+  terbaca (sama dengan 25 Des), CPM RM1-3/1K di daftar live, payout
+  bank Malaysia min RM50, fee clipper 10%; relay perlu dari Indonesia.
+  Temuan baru: PekanClip (PekanGame, https://clippers.pekangame.com)
+  menerima peserta Malaysia atau Indonesia, tarif per campaign per
+  1.000 views, payout bulanan transfer bank RM, minimum berbeda untuk
+  bank Malaysia vs luar Malaysia — inventaris campaign tidak terbaca
+  publik hari ini, masuk pantau.
+- Swedia: Qlippr https://www.qlippr.se/campaigns 5 aktif (sama),
+  CPM 30-40 kr/1K, sisa budget 50.000-120.000 kr; 1 campaign casino
+  (gambling, di luar saringan), 4 layak: keluarga/hiburan, interior,
+  berita/opini (budget kvar 71.265 kr, 2 clipper, 75,3rb views
+  terbaca), podcast/dialog. Payout gaji via Shoutly min 100 kr.
+- Belanda: ClipStation https://clipstation.nl/ bagian live campaign
+  kosong terbaca publik lagi hari ini (hanya campaign selesai) —
+  inventaris 0 terbaca, payout IBAN min €15 tetap; celah Belanda
+  hari ini dari papan otomatis, bukan lokal.
+- Korea: Clipers https://clipers.site/discover 4 kartu mendatang
+  (D-13, rilis 8 Jan): 2 clipping ₩1.000-1.500/1K + 2 key-play
+  ₩2.000/1K, pool ₩1.000.000 per kartu; belum live.
+- Slovakia (CreatorHub) dan Uzbekistan (Klipchi): pencarian bahasa
+  sendiri hari ini lagi-lagi tidak mengembalikan halaman
+  inventarisnya — tidak terverifikasi ulang, angka 24 Des (10 dan 5)
+  tetap pantau, bukan ranking hari ini. Uzbekistan temuan sampingan:
+  OQIM (UGC Reels, bukan papan clipping) base + CPM mulai 15.000
+  so'm/1K — pantau UGC saja.
+Ranking negara hari ini (publik terbaca): Swedia terkuat (budget
+besar, CPM tinggi), Malaysia berikutnya (5 live tapi CPM rendah +
+relay; PekanClip pantau karena menerima Indonesia), Korea menunggu
+rilis 8 Jan, Belanda lokal kosong.
