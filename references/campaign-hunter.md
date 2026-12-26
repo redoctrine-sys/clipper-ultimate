@@ -554,3 +554,50 @@ Summary kumulatif dibaca dari snapshot tersimpan di
 adalah baseline; jangan menyebut tren sebelum ada minimal dua
 snapshot.
 
+
+### 3.6 Loop harian penuh termasuk papan perlu login (Skipper, 26 Des 2026)
+
+Mulai 26 Des 2026 loop harian Hunter mencakup **semua flow**, bukan
+hanya papan otomatis publik. Urutan harian tetap:
+
+1. **Papan otomatis publik** (§1): snapshot, diff, ranking bahasa,
+   niche, bahasa x niche, celah media.
+2. **Loop negara/bahasa** (§3.3): satu negara satu loop, bahasa negara
+   itu sendiri, checklist diperbarui.
+3. **Papan perlu login yang sudah ter-onboarding**: inventarisnya
+   dibaca ulang tiap hari dari sesi login yang sudah ada dan ikut
+   diranking bersama papan otomatis, dengan label aksesnya. Daftar
+   awal hasil onboarding 26 Des 2026: Content Rewards, Vyro,
+   Clipster, Clipeamos, Game of Creators, Ssemble (cermin Content
+   Rewards, jangan dobel hitung), ClipHub, Kliply.cz, Clipz.global,
+   Tikful, Klip Flix, Kliply RU, PHClipper, Sunaami, INDclipping.
+   Per papan dicatat: campaign hidup, CPM, sisa budget bila terbaca,
+   platform, bahasa, syarat negara/audiens, payout dan apakah relnya
+   sampai Indonesia, perubahan sejak kemarin.
+4. **Papan terkunci yang belum bisa dimasuki** masuk daftar pantau
+   dengan alasan mentoknya (nomor lokal, payout lokal, Discord,
+   agensi/aplikasi, pre-launch, app down): Clipping.net, Arabic
+   Clipping, Clipping.vn, RoYa, Clipping BD, ClipGenie, Klipp.in,
+   ClipConnect, PK Media, Clipadi, Clippers Flow, FARMOS, Clipzzy.
+   Dicoba lagi hanya bila ada perubahan nyata atau perintah Skipper,
+   bukan diulang membabi buta tiap hari.
+5. **Perangkingan ulang papan**: papan teranking menurut akses nyata
+   dari Indonesia (inventaris hidup, CPM, payout sampai, syarat
+   audiens), bukan hanya angka publik. Papan yang inventarisnya
+   kering atau relnya mentok turun ke bawah garis eksekusi.
+6. **Split pekerjaan** diperbarui dari ranking itu: setting akun
+   utama media sosial, lengkapi profil papan, eksekusi campaign
+   terpilih, akun bahasa berikutnya, dan pantauan. Split hari itu
+   dilaporkan ringkas, bukan hanya daftar campaign.
+7. **Summary saran struktur akun** (§3.4, tanpa kuota) dan
+   **summary kumulatif** (§3.5) menutup laporan.
+
+Aturan login loop ini (Skipper, 26 Des 2026): selalu coba
+**Continue with Google dulu**, baru vault/email-password bila Google
+tidak ada atau gagal; jangan tampilkan kartu aman sebelum jalur
+Google dicoba. Satu papan satu waktu. Berhenti dan laporkan bila
+diminta nomor telepon negara setempat, payout lokal yang tidak
+sampai Indonesia, verifikasi identitas/dokumen, atau join komunitas
+Discord/Whop. Hunter tetap tidak join, tidak posting, tidak submit
+tanpa keputusan Skipper; onboarding papan baru hanya atas perintah
+Skipper. Kredensial tidak pernah ditulis ke file/repo/chat.
