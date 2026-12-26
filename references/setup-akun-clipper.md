@@ -6,9 +6,11 @@ audiens tes algoritme tepat sasaran sejak klip pertama.
 
 ## Prinsip
 
-Satu akun = satu niche = satu bahasa = satu identitas. Akun sejak lahir
-harus terlihat dan berperilaku seperti penonton niche/bahasa targetnya.
-Niche atau bahasa kedua berarti akun kedua, tidak dicampur.
+Satu akun = satu bahasa = satu klaster audiens = satu identitas
+(multi-niche seklaster boleh, mis. film + musik Inggris satu akun; strategi
+literatur, bukan hukum algoritme — lihat Dasar literatur di bawah). Akun
+sejak lahir harus terlihat dan berperilaku seperti penonton klaster/bahasa
+targetnya. Bahasa atau klaster kedua berarti akun kedua, tidak dicampur.
 
 ## Langkah setup
 
@@ -31,15 +33,18 @@ Niche atau bahasa kedua berarti akun kedua, tidak dicampur.
 
 - Jangan follow, like, atau berinteraksi dengan konten di luar niche dan
   bahasa target; sinyal awal akun menentukan audiens tes algoritme.
-- **Pemanasan akun**: beberapa hari pertama hanya menonton dan berinteraksi
-  dengan konten niche target sampai feed penuh niche itu, baru posting
-  klip pertama.
+- **Pemanasan akun**: loop warming/nurturing 4×/hari (perintah Skipper
+  26 Des 2026, `campaign-hunter.md` §3.7) hanya konten klaster/bahasa
+  target; berhenti jadi fokus berdasar indikator feed penuh niche +
+  distribusi non-follower, bukan kalender (playbook: tidak ada protokol
+  warming resmi).
 - Caption dan hashtag spesifik niche dalam bahasa target: judul dan momen
   disebut jelas, bukan hashtag umum.
 - Jam posting mengikuti jam aktif audiens target, bukan jam lokal kita.
-- Konsisten satu niche; originality adalah gerbang distribusi di
-  TikTok/Instagram/Facebook (lihat pola-algoritme-media.md): caption cards
-  dan hook pilihan sendiri adalah lapisan orisinalnya, tanpa watermark
+- Konsisten satu klaster/bahasa; originality adalah gerbang distribusi di
+  TikTok/Instagram/Facebook (lihat pola-algoritme-media.md): caption
+  transkrip/filter/border BUKAN transformasi — yang dihitung pilihan momen,
+  struktur, hook, pacing, konteks (playbook v0.12.4), tanpa watermark
   platform lain.
 
 ## Contoh pertama

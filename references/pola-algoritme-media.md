@@ -49,8 +49,9 @@ yang bisa kita kendalikan adalah hook, completion, dan originality.
   bisa dibuat tidak layak For You secara keseluruhan [S].
 - Implikasi klip [K]: hook harus menahan swipe di detik pertama dan
   payoff sebelum penonton pergi, karena completion adalah sinyal
-  terkuat yang diakui. Kartu caption kita adalah edit kreatif yang
-  terlihat, tapi jangan sampai ada watermark platform lain. Sound
+  terkuat yang diakui. Kartu caption transkrip BUKAN transformasi originality (playbook
+  v0.12.4); edit nyata = momen, struktur, hook, pacing, konteks. Jangan
+  ada watermark platform lain. Sound
   resmi campaign adalah informasi video yang dibaca sistem; sound
   yang sedang naik membantu penemuan, tapi lock #38–#44 tetap menang.
   Durasi: tidak ada durasi ideal resmi; yang dinilai selesai ditonton,
@@ -185,8 +186,9 @@ yang bisa kita kendalikan adalah hook, completion, dan originality.
 1. **Originality adalah gerbang, bukan hiasan.** Di TikTok, Instagram,
    dan Facebook, klip potong-tempel tanpa lapisan kreatif berarti
    bisa tidak layak rekomendasi sama sekali — views-to-pay tidak akan
-   tercapai berapa pun CPM-nya. Kartu caption, struktur beat, dan
-   narasi kita adalah lapisan itu; campaign yang melarang modifikasi
+   tercapai berapa pun CPM-nya. Lapisan itu adalah pilihan momen, struktur
+   beat, hook, pacing, dan konteks (caption transkrip saja bukan
+   transformasi); campaign yang melarang modifikasi
    ditandai risiko distribusi di shortlist Hunter.
 2. **Hook detik pertama + completion** adalah sinyal bersama terkuat.
    Momen terkuat di depan, payoff dibayar, loop rapi. Ini sejalan
@@ -196,8 +198,8 @@ yang bisa kita kendalikan adalah hook, completion, dan originality.
    tanpa engagement bait (bait menekan distribusi di semua media).
 4. **Akun kecil tidak dihukum follower-nya** di TikTok/YouTube/
    Instagram; yang menentukan adalah respons tes audiens awal.
-   Konsistensi niche/bahasa membuat tes itu tepat sasaran — alasan
-   tambahan satu akun satu niche (`aturan-akun-clipper.md`).
+   Konsistensi klaster/bahasa membuat tes itu tepat sasaran — alasan
+   tambahan satu akun satu bahasa multi-niche seklaster (`aturan-akun-clipper.md`).
 5. **Watermark platform lain dan border tebal** menekan di Instagram
    dan TikTok; ekspor bersih per media dari file master yang sama,
    jangan unduh dari platform lain.
@@ -208,8 +210,10 @@ yang bisa kita kendalikan adalah hook, completion, dan originality.
 7. **Durasi/frekuensi/jam**: tidak ada angka resmi platform [T].
    Durasi mengikuti completion (pendek yang selesai > panjang yang
    ditinggal), frekuensi mengikuti kapasitas dan batas submit papan,
-   jam posting hanya benar-benar menentukan di X (48 jam). Klaim
-   "jam emas" dari sumber sekunder tidak dipakai sebagai aturan.
+   jam posting tidak punya angka resmi platform; blok ET playbook
+   (TikTok 21.00–24.00 ET, Instagram 18.00–21.00 ET) adalah hipotesis uji
+   berefek kecil (+3% s.d. tak jelas dalam-kreator), bukan jam emas — hook
+   jauh lebih besar. Di X jendela 48 jam tetap menentukan.
 8. **Views realistis Hunter** (bawaan 1.000) harus dibaca per media:
    Facebook tanpa lapisan orisinal dan X sesudah 48 jam adalah dua
    tempat views-to-pay paling mungkin meleset; TikTok/Shorts/Reels

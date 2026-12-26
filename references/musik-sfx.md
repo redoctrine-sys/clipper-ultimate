@@ -1,8 +1,8 @@
-# Musik Latar + Sound FX — DRAF resep clipper-ultimate
+# Musik Latar + Sound FX — resep clipper-ultimate
 
 > **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
 
-**Status: TIER 1–2 DILIPAT ke SKILL.md 23 Nov 2026** (lock #38–#44; dilipat saat v0.5.0-F6, kini v0.6.0). Ditulis 23 Nov 2026 dari riset sumber gratis/bebas hak cipta (laporan: `f2-run/LAPORAN_MUSIK_SFX.md`). Tier 3 (TikTok CML) + resep SFX sintetis + pustaka lokal Sonniss **DITUNDA** (lihat §10).
+**Status: TIER 1–2 DILIPAT ke SKILL.md 23 Nov 2026** (lock #38–#44; dilipat saat v0.5.0-F6; skill kini v0.12.5, lock #38–#44 berlaku). Ditulis 23 Nov 2026 dari riset sumber gratis/bebas hak cipta (laporan: `f2-run/LAPORAN_MUSIK_SFX.md`). Tier 3 (TikTok CML) + resep SFX sintetis + pustaka lokal Sonniss **DITUNDA** (lihat §10).
 **Tanda:** **[D]** terverifikasi · **[T]** butuh tes/keputusan · **[A]** asumsi.
 **Aturan yang menang bila bertentangan:** lock loudness skill (−18 LUFS / TP −3,5) mengalahkan angka dari skill lain (−14 di `video-sound`, −16 di skill open source). Lisensi dibaca per aset pada hari unduh — lisensi bisa berubah.
 
@@ -60,7 +60,7 @@
 
 ### 2f. Jalur ambil otomatis (opsional, bila perlu banyak aset)
 
-- **Openverse API** (`api.openverse.org`, tanpa API key) — 5,2 juta audio gratis. Filter lisensi WAJIB: `license=cc0,by,pdm` + `source=freesound,jamendo`. Tulis `credits.txt` dari field `attribution` tiap berkas (wajib untuk CC-BY). Metode ini dari skill `openverse-sfx` (MIT, lihat §9).
+- **Openverse API** (`api.openverse.org`, tanpa API key) — hanya alat ambil untuk sumber §2d/§2e yang diizinkan lock #39, bukan sumber baru di luar tabel lock. 5,2 juta audio gratis. Filter lisensi WAJIB: `license=cc0,by,pdm` + `source=freesound,jamendo`. Tulis `credits.txt` dari field `attribution` tiap berkas (wajib untuk CC-BY). Metode ini dari skill `openverse-sfx` (MIT, lihat §9).
 - **Aturan unduh:** unduh manual per aset (tangan), bukan scraping massal — banyak situs melarang bot/scraper di ketentuannya (Mixkit eksplisit). Agen mencatat provenance; manusia mengunduh.
 
 ## 3. Sumber yang TIDAK boleh dipakai untuk klip

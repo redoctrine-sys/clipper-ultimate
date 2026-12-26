@@ -1,7 +1,13 @@
 # Paket jalan pertama — Cloud Girl Movie Clipping [T]
 
-> Disiapkan 23 Des 2026 malam. Status **[T] belum divalidasi produksi**.
-> Tidak ada join, daftar akun, posting, atau submit yang dilakukan.
+> Disiapkan 23 Des 2026 malam. Status **[T] belum terbukti cair**.
+> **Pembaruan 26 Des 2026 (mengalahkan angka snapshot di bawah):** campaign
+> sudah di-join atas perintah Skipper; CPM naik jadi **$5,00/1k**, min payout
+> **$5** (views-to-pay **1.000 views**), maks **$750/klip** (cap di 150.000
+> views), sisa budget ±$14.957 saat join, gerbang brief: **40%+ views dari AS**
+> dan **engagement ≥0,20%**, caption wajib #CloudGirl, hanya footage Drive
+> resmi, end card utuh. Angka $3,50/714 views/$18.152 di bawah adalah snapshot
+> 23 Des 2026, bukan gerbang aktif.
 > Join campaign, membuat/menghubungkan akun, dan posting/submit adalah
 > keputusan dan tangan Skipper (`references/campaign-rewards.md` §0).
 

@@ -8,8 +8,9 @@ Indonesia. Tidak ada kode AutoClip yang disalin.
 
 Peran di pipeline: `pause_anchor.py` tetap pemilik WAKTU kartu (jangkar jeda
 ucapan). Modul ini hanya mengatur PEMENGGALAN BARIS di dalam kartu, di dalam
-gerbang yang sudah terkunci (default maks 42 karakter per baris, maks 2 baris
-per layar). Sifatnya tambahan/opt-in: tidak ada perilaku lama yang berubah
+default modul [T] opt-in (maks 42 karakter per baris, maks 2 baris per
+layar; konteks VOD, BUKAN gerbang terkunci — lock #4 hanya mengunci kartu
+2–7 kata). Sifatnya tambahan/opt-in: tidak ada perilaku lama yang berubah
 tanpa modul ini dipanggil.
 
 API:

@@ -24,3 +24,7 @@ ledger.json
 akun.json
 __pycache__/
 *.pyc
+
+# Produksi/riset lokal: materi campaign, paket posting, riset mentah
+produksi/
+riset/

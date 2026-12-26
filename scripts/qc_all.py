@@ -20,7 +20,7 @@ Dengan --project -> `size` project; hanya dua ukuran sah (daftar putih 1080x1920
 putih, salah ketik `size` lolos karena renderer dan QC membaca angka yang sama). Dengan --brief ->
 orientasi ukuran harus sama dengan brief.orientasi (tidak ada = portrait); beda -> FAIL.
 Pemanggil langsung (selftest) tanpa atribut exp_size/exp_err -> default 1080x1920 seperti lama.
-v0.9.0 (K9): `--target-lufs` (default -18, tidak berubah), `--duration-range MIN,MAX` (tanpa brief), `--bitrate` sudah ada. TP -tp-max default TETAP -3,0 (tidak diubah).
+v0.9.0 (K9): `--target-lufs` (default -18, tidak berubah), `--duration-range MIN,MAX` (tanpa brief), `--bitrate` sudah ada. TP --tp-max default -3,5 sejak v0.12.5, disamakan ke lock #3/#42 (sebelumnya -3,0, lebih longgar dari lock). K9 memakai --tp-max eksplisit per proyek.
 Perbaikan bukti 2026-12-03 (review Sonnet penutup T2 + rekomendasi 3): cek `srt_timing` — timing berkas
 subtitle sidecar (.srt/.vtt) kini bagian dari G-AUTO untuk SEMUA lane lewat `--srt <berkas>` (boleh diulang):
 FAIL bila ada pasangan kartu tumpang-tindih, durasi <= 0, atau urutan waktu mundur. Tanpa `--srt`, laporan
@@ -280,7 +280,7 @@ if __name__ == "__main__":
     ap.add_argument("--target-lufs", type=float, default=-18.0, help="target loudness (default -18 = lock #3; K9 YouTube: keputusan per-proyek, lihat references/K9-edutainment.md §9)")
     ap.add_argument("--duration-range", help="MIN,MAX detik — pengganti batas durasi brief bila tanpa --brief (K9)")
     ap.add_argument("--bitrate", type=float, default=3.4); ap.add_argument("--tol-bitrate", type=float, default=0.10)
-    ap.add_argument("--tol-lufs", type=float, default=1.0); ap.add_argument("--tp-max", type=float, default=-3.0)
+    ap.add_argument("--tol-lufs", type=float, default=1.0); ap.add_argument("--tp-max", type=float, default=-3.5)
     ap.add_argument("--black-pix-th", type=float, default=0.02); ap.add_argument("--black-ymax", type=float, default=64.0)
     ap.add_argument("--srt", action="append", help="berkas subtitle sidecar .srt/.vtt (boleh diulang): cek srt_timing WAJIB di G-AUTO semua lane; tanpa argumen ini laporan memuat srt_timing WARN 'TIDAK DIPERIKSA'")
     a = ap.parse_args(); brief = json.load(open(a.brief)) if a.brief else None

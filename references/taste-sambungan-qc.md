@@ -40,7 +40,7 @@ Aturan uji [T] untuk tiap sambungan antar-beat/shot yang bukan xfade panel:
    arah gerak tidak berbalik diam-diam.
 2. **Cut di tengah gerakan** lebih disukai daripada cut di diam, bila
    gerakan memang ada di sumber; jangan mengarang gerakan (zoom/pan
-   dekoratif tanpa beat baru = anti-pattern, §8).
+   dekoratif tanpa beat baru = anti-pattern, §10).
 3. **Sambungan ragu**: buat 2–3 kandidat titik cut, tonton ketiganya,
    catat yang dipilih + kenapa di decision log (§7). Satu variabel per
    revisi tetap berlaku (K8).
@@ -159,7 +159,7 @@ otomatis — tata kelola campaign tidak berubah):
    hook/premis), `bleed` (turun merata — beat tengah lemah),
    `late-cliff` (jatuh sebelum payoff — payoff terlalu lama/tertebak),
    `terpenuhi` (bertahan sampai payoff), `tidak-tahu` (data kurang).
-3. **Pembanding diri sendiri**: median views 10 klip terakhir milik
+3. **Pembanding diri sendiri**: median views 10 klip terakhir (diagnostik taste awal; keputusan ekonomi playbook sesudah 20–30 klip, review mingguan ±30 klip) milik
    sendiri (alat: `campaign_tracker.py median`), bukan benchmark
    kreator lain.
 4. **Satu variabel hook per iterasi**: klip berikutnya mengubah satu

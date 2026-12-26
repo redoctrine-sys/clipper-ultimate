@@ -1,8 +1,10 @@
 # Campaign Hunter — mencari, menilai, dan men-tracking campaign harian ([T])
 
-> Status **[T] belum divalidasi produksi**: belum ada campaign berbayar nyata
-> yang dijalankan lewat jalur ini. Hunter hanya membaca data publik tanpa
-> login; tidak join, tidak posting, tidak submit. Keputusan mengambil
+> Status **[T] belum terbukti cair**: campaign pertama sudah di-join
+> 26 Des 2026 atas perintah Skipper; yang belum terbukti adalah payoutnya.
+> Hunter membaca papan publik otomatis plus papan ter-onboarding dari sesi
+> login yang sudah ada (§3.6); Hunter sendiri tidak join, tidak posting,
+> tidak submit. Keputusan mengambil
 > campaign = Skipper. Tata kelola `campaign-rewards.md` §0 menang atas
 > semua aturan di dokumen ini.
 >
@@ -135,8 +137,8 @@ menang) — campaign partner yang sama hanya dihitung sekali.
   `https://www.trybuzzer.com/bounty`. Terverifikasi: 184 campaign aktif
   (168 fixed_per_views CPM rupiah, 16 pay_per_video), `allowed_platforms`,
   `min_views_for_payment`, `total_budget`/`claimed_amount` (sering null).
-  Approved/creator/views tidak tampil; potongan papan 20% [R] belum
-  dikurangkan dari CPM.
+  Approved/creator/views tidak tampil; potongan papan 20% [R] wajib
+  dikurangkan dari CPM sebelum ranking (EV selalu bersih per papan).
 - **AyoKlip** (ID): kartu misi halaman publik `https://ayoklip.com/misi`,
   model per video + bonus views. Terverifikasi: 5 misi, semuanya
   selesai/penuh/tidak aktif hari itu. Per-video bukan CPM, jadi gugur
@@ -189,8 +191,10 @@ menang) — campaign partner yang sama hanya dihitung sekali.
    habis `budgetProgressBps ≥ 9800` gugur).
 3. Jenis clipping atau faceless UGC; UGC wajah/suara → label butuh
    keputusan Skipper.
-4. Negara/bahasa asal **tidak disaring** (keputusan Skipper 23 Des
-   2026); `geo_rules` dicatat sebagai info validitas saja.
+4. Negara asal peserta **tidak disaring** (keputusan Skipper 23 Des
+   2026). Tetapi **geo audiens wajib di brief** (mis. share views AS/Tier-1
+   40–70%) adalah gerbang bayar: dicatat sebagai field terpisah dari negara
+   peserta, masuk filter/penalti expected value, dan dilabeli di shortlist.
 5. Bukan gambling/adult/propaganda (kata kunci terlarang di hunter);
    musik wajib sound resmi dilabeli khusus (lock #38–#44 tetap menang).
 6. `requiresApplication`/aplikasi/interview → label butuh keputusan
@@ -202,9 +206,14 @@ terlalu ketat kelihatan angkanya.
 
 ### 2.3 Ranking payment (§4, wajib dua angka ini)
 
-- **Expected $/clip** = (`totalViews / approvedSubmissionCount` ÷ 1.000)
-  × CPM. Sampel kecil (approved < 20) dilabeli tidak andal dan
-  didiskon di `payment_score`.
+- **Gross conditional $/approved clip** = (`totalViews /
+  approvedSubmissionCount` ÷ 1.000) × CPM — bruto kondisional bila approved,
+  BUKAN expected value. Gerbang ranking = EV playbook (peluang floor ×
+  approval × min(views/1k×CPM, cap) × (1−fee) × peluang budget ada);
+  approval pemula 2–4%, fee per papan dikurangkan, geo audiens wajib
+  dipenalti. Sampel kecil (approved < 20) dilabeli tidak andal dan
+  didiskon di `payment_score`. Celah media (terutama Facebook) membawa
+  faktor probabilitas distribusi/originality, bukan expected mentah.
 - **Views-to-pay** = `min_payout ÷ CPM × 1.000`. Gate: harus ≤ views
   realistis per klip (bawaan hunter 1.000; sesuaikan dengan riwayat
   channel tujuan dan nyatakan asumsinya).
@@ -313,7 +322,7 @@ disimpulkan; tracking mengumpulkan datanya.
 
 ### 3.2 Ranking per niche (dikunci Skipper, 23 Des 2026)
 
-Perangkingan campaign **dikelompokkan by niche** (satu akun satu niche).
+Perangkingan campaign **dikelompokkan by niche** (dimensi analisis; akun = satu bahasa, multi-niche seklaster audiens).
 Tiap campaign punya `niche_utama` + `niche_sumber`: niche papan bila
 spesifik → kategori papan → heuristik kata kunci nama+deskripsi+kategori
 [T] untuk kategori generik/kosong (Other, Kategori-N, tidak diketahui,
@@ -444,14 +453,15 @@ mendapat kode dashboard + hunter, lalu datanya dibuat Hunter di mesin
 mereka sendiri (keadaan kosong di dashboard menawarkan menjalankan
 Hunter pertama kali). Cara jalan dan API lokal: `dashboard/README.md`.
 
-Aturan akun per media (jumlah akun, niche, monetisasi, batas submit papan, rekomendasi struktur akun): `references/aturan-akun-clipper.md` [T]. Setup akun agar audiens pas (satu akun satu niche satu bahasa, email khusus, pemanasan, caption/jam posting target): `references/setup-akun-clipper.md` [T]. Pola algoritme tiap media (sinyal ranking, tes audiens akun kecil, penekan distribusi, implikasi klip campaign): `references/pola-algoritme-media.md` [T]. Platform/open source/sumber web lain di luar papan §1 (kandidat tambah/pantau/tolak, dataset pasar CC-BY, library bahasa, floor RPM per bahasa): `references/hunter-sumber-lain.md` [T].
+Aturan akun per media (jumlah akun, niche, monetisasi, batas submit papan, rekomendasi struktur akun): `references/aturan-akun-clipper.md` [T]. Setup akun agar audiens pas (satu akun satu bahasa multi-niche seklaster, email khusus, pemanasan, caption/jam posting target): `references/setup-akun-clipper.md` [T]. Pola algoritme tiap media (sinyal ranking, tes audiens akun kecil, penekan distribusi, implikasi klip campaign): `references/pola-algoritme-media.md` [T]. Platform/open source/sumber web lain di luar papan §1 (kandidat tambah/pantau/tolak, dataset pasar CC-BY, library bahasa, floor RPM per bahasa): `references/hunter-sumber-lain.md` [T].
 
 ## Campaign pertama terpilih (23 Des 2026)
 
 Skipper memilih **Cloud Girl Movie Clipping** (Content Rewards) sebagai
-campaign pertama yang dijalankan: CPM $3,50, views-to-pay ±714, sisa budget
-±$18.152, approved 153, tanpa aplikasi, bukan draft-first, payout Whop
-(Indonesia termasuk). Paket jalan pertamanya — brief publik, audit, kebutuhan
+campaign pertama yang dijalankan. Snapshot pilihan 23 Des 2026: CPM $3,50,
+views-to-pay ±714, sisa ±$18.152. **Pembaruan 26 Des 2026:** sudah join,
+CPM $5,00, min payout $5 (views-to-pay 1.000), maks $750, sisa ±$14.957,
+gerbang 40%+ views AS + engagement ≥0,20%. Paket jalan pertamanya — brief publik, audit, kebutuhan
 akun/payout, rencana produksi — di `references/campaign-pertama-cloud-girl.md`.
 Brief lengkap terkunci di balik join; join/posting/submit di tangan Skipper,
 klip pertama diperlakukan sebagai uji kecil karena organisasi belum
@@ -479,7 +489,7 @@ setiap pagi, satu loop = satu negara/kawasan:
 Checklist pertama selesai 24 Des 2026 (loop pertama, lanjutan, dan
 negara kecil): pola umumnya platform lokal ada di mayoritas negara
 besar, inventaris live terbaca publik 0-6 campaign, tarif di bawah
-median global $1,25/1K, payout lokal sehingga dari Indonesia perlu
+median clipping murni $1,00–1,10/1K (playbook v0.12.4), payout lokal sehingga dari Indonesia perlu
 relay. Negara kecil hampir semua kosong lokal.
 
 **Ranking loop negara:** sesudah loop pagi itu, campaign lokal yang
@@ -604,9 +614,10 @@ Skipper. Kredensial tidak pernah ditulis ke file/repo/chat.
 
 ### 3.7 Loop warming & nurturing akun (Skipper, 26 Des 2026)
 
-Selain loop Hunter §3.6, ada **task loop tambahan harian**: account
-warming dan account nurturing untuk semua akun media sosial klaster
-aktif. Tujuannya sinyal awal akun bersih dan feed penuh niche/bahasa
+Selain loop Hunter §3.6, ada **task loop tambahan 4×/hari** (perintah
+Skipper 26 Des 2026; pilihan operasi, bukan protokol terbukti — playbook:
+tidak ada protokol warming resmi): account warming dan account nurturing
+untuk semua akun media sosial klaster aktif. Tujuannya sinyal awal akun bersih dan feed penuh niche/bahasa
 target sebelum dan selama posting klip campaign.
 
 Aturan mainnya:
@@ -626,5 +637,6 @@ Aturan mainnya:
    aktivitas, catatan feed) dan diringkas di laporan harian: akun
    mana yang di-warming, feed sudah seberapa penuh niche target,
    followers berubah berapa.
-6. Warming berhenti jadi fokus saat akun sudah posting rutin;
-   nurturing lanjut ringan untuk menjaga sinyal niche.
+6. Warming berhenti jadi fokus berdasar indikator (feed penuh niche/bahasa
+   target, distribusi non-follower jalan, akun posting rutin), bukan
+   kalender; nurturing lanjut ringan untuk menjaga sinyal niche.

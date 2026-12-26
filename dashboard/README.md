@@ -106,7 +106,7 @@ sebanding (`references/campaign-hunter.md` §4).
   `--akun`; tidak ikut repo): daftar akun clipper per media — TikTok,
   YouTube, Instagram, Facebook Page, X — berisi nama akun, niche,
   bahasa, followers/subs, status, tanggal dibuat, catatan; aturan
-  ringkas per media (batas akun, satu niche per akun, Facebook Page
+  ringkas per media (batas akun, satu bahasa multi-niche seklaster per akun, Facebook Page
   per niche) dan rekomendasi struktur akun dari
   `references/aturan-akun-clipper.md`; tren jumlah akun antar-snapshot.
   Belum ada file akun = bagian Akun tampil kosong dengan cara

@@ -34,7 +34,7 @@ python3 -m venv ~/venv-clipper && ~/venv-clipper/bin/pip install opencv-python-h
 export WHISPER_MODEL=/path/ke/ggml-small.bin
 export CAPTION_FONT=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
 python3 scripts/env_check.py --env A --bench --venv ~/venv-opencv4 --out ./env_out/ --sample <audio_uji.wav> --model "$WHISPER_MODEL"   # --out = DIREKTORI; --venv = venv-opencv4 (Haar; lihat "Keputusan F6 — G0 dan Haar" di bawah)
-python3 scripts/selftest.py --render        # HARUS 100% sesuai (173/173 di sandbox v0.6.0)
+python3 scripts/selftest.py --render        # HARUS 100% sesuai (173/173 di sandbox v0.6.0 (historis; angka kini 212/212, 21 Des 2026))
 ```
 
 ## Keputusan F6 — G0 dan Haar (22 Nov 2026) [D]

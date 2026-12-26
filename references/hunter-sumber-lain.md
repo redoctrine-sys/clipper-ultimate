@@ -148,7 +148,7 @@ dicek manual/berkala lewat browser, bukan snapshot harian otomatis [T].
 
 Dicari dengan frasa bahasa tiap negara, bukan Inggris, atas perintah Skipper.
 Pola umum: platform lokal ada di semua bahasa yang dicek, tarif umumnya di
-bawah median global $1,25/1K, inventaris 0-6 campaign, payout lokal.
+bawah median clipping murni $1,00–1,10/1K (playbook v0.12.4), inventaris 0-6 campaign, payout lokal.
 Daftar campaign terbaca publik tanpa login hanya Belanda, Brasil, Korea
 (dan Jerman publik tapi kosong; Arab Saudi/Mesir publik tapi tipis).
 
@@ -293,7 +293,7 @@ Daftar campaign terbaca publik tanpa login hanya Belanda, Brasil, Korea
 ## Sintesis loop semua negara (24 Des 2026)
 Checklist selesai semua. Pola: platform lokal ada di mayoritas negara,
 tapi inventaris live terbaca publik umumnya 0-6 campaign, tarif di bawah
-median global $1,25/1K, payout lokal (UPI, GCash, MoMo, PromptPay, bank
+median clipping murni $1,00–1,10/1K (playbook v0.12.4), payout lokal (UPI, GCash, MoMo, PromptPay, bank
 lokal, M-Pesa, IBAN, PIX, BLIK) sehingga dari Indonesia perlu relay.
 Inventaris publik terkuat: Malaysia Clippers Farm 6 live, Swedia Qlippr
 5 aktif budget besar, India Musubiclip 4 live, Belanda ClipStation 4,

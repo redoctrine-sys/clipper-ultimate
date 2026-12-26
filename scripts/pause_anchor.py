@@ -478,8 +478,8 @@ if __name__ == "__main__":
     p.add_argument("--cuts", default="", help="batas BEAT (bukan tiap ganti shot), detik, dipisah koma"); p.add_argument("--cuts-file")
     p.add_argument("--zones-file", help="file JSON list [start,end] zona panel/xfade; digabung ke script['zones']")
     p.add_argument("--min-words", type=int, default=2); p.add_argument("--max-words", type=int, default=7)
-    p.add_argument("--min-dur", type=float, default=1.0); p.add_argument("--gap", type=float, default=0.0)
-    p.add_argument("--hold", type=float, default=0.25); p.add_argument("--pause", type=float, default=0.25)
+    p.add_argument("--min-dur", type=float, default=1.0); p.add_argument("--gap", type=float, default=0.04)
+    p.add_argument("--hold", type=float, default=0.0); p.add_argument("--pause", type=float, default=0.25)
     p.add_argument("--noise", default=None, help="default -50dB (atau kunci noise di script)")
     a = p.parse_args()
     try:
@@ -509,7 +509,7 @@ if __name__ == "__main__":
         else:
             if not a.words: sys.exit("mode word-pause butuh --words")
             a.cuts = [float(x) for x in a.cuts.split(",") if x] + (json.load(open(a.cuts_file)) if a.cuts_file else [])
-            a.sil = [tuple(x) for x in json.load(open(a.silences))] if a.silences else (detect_silences(a.audio, a.noise or "-35dB")[0] if a.audio else [])
+            a.sil = [tuple(x) for x in json.load(open(a.silences))] if a.silences else (detect_silences(a.audio, a.noise or "-50dB")[0] if a.audio else [])
             cards, warn = build_word_pause(load_words(a.words), a)
             params = {k: v for k, v in vars(a).items() if k not in ("sil",)}; params["mode"] = "word-pause"
     except InputFormatError as e:

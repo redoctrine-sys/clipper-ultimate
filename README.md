@@ -2,9 +2,9 @@
 
 Skill produksi video dengan gerbang QC otomatis dan review manusia. Jalur utama: klip vertikal TikTok 9:16 untuk campaign clipping — dari intake brief sampai berkas final dan paket posting (K1–K8, audit brief terprogram). Sejak v0.9.0 ada jalur kedua, **K9**: video edutainment/dokumenter naratif YouTube 16:9 (3–20 menit) yang dirakit dari naskah skill `script-forge` + aset berlisensi (arsip/CC/stok gratis/AI) — **belum divalidasi produksi**. Skill ini ditulis dan divalidasi lewat produksi nyata per kelas kasus: setiap aturan bertanda **[D]** (terverifikasi di produksi), **[T]** (butuh tes), atau **[A]** (asumsi), dan klaim status per kasus hanya diajukan sejauh bukti produksinya.
 
-Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.12.4** (riwayat: [`changelog.md`](changelog.md)).
+Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.12.5** (riwayat: [`changelog.md`](changelog.md)).
 
-**Lapisan campaign berbayar v0.12.0 ([T], belum divalidasi produksi):** `references/campaign-rewards.md` — peta platform campaign (Whop Content Rewards, Clipster, Vyro, Whop Bounties, papan Indonesia), ranking expected $/clip + views-to-pay gate, aturan campaign sebagai hard gate ter-encode, pre-upload check fail-closed, submit + catat earnings; disadur dan ditulis ulang dari skill `clipping-rewards`, tanpa posting/submit otonom. **Campaign Hunter ([T]):** `references/campaign-hunter.md` + `scripts/campaign_hunter.py` — discovery publik, shortlist payment, celah bahasa/negara + celah media (platform/format/kategori), tracking harian snapshot/diff. **Dashboard portabel ([T]):** `dashboard/server.py` — clone repo lalu `python3 dashboard/server.py`, dashboard hidup di server lokal peng-clone (http://127.0.0.1:8765) membaca snapshot tracking mesin itu sendiri; data tidak ikut repo (`campaign-hunter/` di `.gitignore`). Cara jalan: `dashboard/README.md`.
+**Lapisan campaign berbayar v0.12.0 ([T], belum divalidasi produksi):** `references/campaign-rewards.md` — peta platform campaign (Whop Content Rewards, Clipster, Vyro, Whop Bounties, papan Indonesia), ranking expected value (playbook) + views-to-pay gate, aturan campaign sebagai hard gate ter-encode, pre-upload check fail-closed, submit + catat earnings; disadur dan ditulis ulang dari skill `clipping-rewards`, tanpa posting/submit otonom. **Campaign Hunter ([T]):** `references/campaign-hunter.md` + `scripts/campaign_hunter.py` — discovery publik, shortlist payment, celah bahasa/negara + celah media (platform/format/kategori), tracking harian snapshot/diff. **Dashboard portabel ([T]):** `dashboard/server.py` — clone repo lalu `python3 dashboard/server.py`, dashboard hidup di server lokal peng-clone (http://127.0.0.1:8765) membaca snapshot tracking mesin itu sendiri; data tidak ikut repo (`campaign-hunter/`, `produksi/`, `riset/` di `.gitignore`). Cara jalan: `dashboard/README.md`. **Playbook clipper sukses v0.12.4 ([T]):** `references/playbook-clipper-sukses.md` — ekonomi median, EV campaign, hook detik-0, geo audiens, unoriginal, volume, warming, retainer, metrik mingguan dari riset 127 sumber.
 
 **Perbaikan taste v0.12.3 ([T], belum teruji produksi):** `references/taste-sambungan-qc.md` — beat map tertulis, aturan sambungan/aliran mata, sound bridge/beat accent, checklist QC tonton (mute/audio-only/small-screen), pilihan ending tercatat, decision log, loop pasca-posting; dari review lensa `beegnyc-editing-taste` (7/10), tanpa mengubah lock.
 
@@ -22,7 +22,8 @@ Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus d
 | K6 | Modul angka (doktrin angka di kartu) | Terpakai nyata, mengikuti kasus asal |
 | K7 — cabang repurpose | Footage brand dipakai ulang sesuai brief | Partially validated |
 | K7 — cabang UGC | Rekam sendiri sesuai brief | **Belum tervalidasi** |
-| Lapisan campaign berbayar | Discovery/ranking campaign, hard gate aturan, submit + earnings (v0.12.0) | **[T] Belum divalidasi produksi** |
+| K8 | Revisi klip ditolak | Proses; status mengikuti kasus asal |
+| Lapisan campaign berbayar | Discovery/ranking campaign, hard gate aturan, submit + earnings (v0.12.0) + Hunter/dashboard/playbook | **[T] Beroperasi (join pertama 26 Des 2026), belum terbukti cair** |
 | **K9** | Edutainment/dokumenter naratif YouTube 16:9, 3–20 mnt (v0.9.0) | **[T] Belum ada produksi nyata** — hanya bukti kode sintetis; bukan production grade |
 
 Rincian bukti, cakupan, dan daftar yang belum teruji untuk tiap klaim ada di blok STATUS `SKILL.md` dan di header tiap berkas resep di `references/`. **Catatan:** klaim [D] pada K1–K8 merujuk arsip bukti (`evidence.md`, laporan fase, `f2-run/…`) yang **berada di luar repo ini** dan tidak ikut dikirim — tidak dapat diperiksa dari sini.
@@ -37,14 +38,17 @@ Rincian bukti, cakupan, dan daftar yang belum teruji untuk tiap klaim ada di blo
 ├── changelog.md            # riwayat versi dan lipatan per fase
 ├── THIRD_PARTY_LICENSES.md # lisensi perangkat lunak & pustaka pihak ketiga
 ├── requirements.txt        # dependensi Python (jsonschema, Pillow; opsional OpenCV)
-├── references/             # resep per kasus (K1–K9) + dokumen pendukung
+├── references/             # resep per kasus (K1–K9) + campaign/hunter/playbook/akun
 ├── scripts/                # perkakas Python: render, QC, audit, selftest, adaptor K9
-└── templates/              # skema brief + contoh production.json, kartu, naskah contoh K9
+├── templates/              # skema brief + contoh production.json, kartu, naskah contoh K9
+├── dashboard/              # dashboard Hunter portabel (server lokal + uji)
+├── models/                 # model YuNet deteksi wajah (speaker_crop)
+└── loop-negara-bahasa.md   # checklist loop negara/bahasa Hunter
 ```
 
 ## Kebutuhan
 
-- **Python 3.12+** (`render.py` memakai backslash di dalam ekspresi f-string, sah hanya di 3.12+; diuji 3.13). Skrip produksi inti memakai **pustaka standar** saja; untuk uji dan fitur opsional: `pip install -r requirements.txt` — **`jsonschema`** (selftest memvalidasi `brief.schema.json`), **`Pillow`** (kartu_lint mengukur lebar teks; tanpa ini jatuh ke estimasi), OpenCV opsional (hanya `env_check`).
+- **Python 3.12+** (`render.py` memakai backslash di dalam ekspresi f-string, sah hanya di 3.12+; diuji 3.13). Skrip produksi inti memakai **pustaka standar** saja; untuk uji dan fitur opsional: `pip install -r requirements.txt` — **`jsonschema`** (selftest memvalidasi `brief.schema.json`), **`Pillow`** (kartu_lint mengukur lebar teks; tanpa ini jatuh ke estimasi), OpenCV opsional (`env_check` + `speaker_crop` YuNet); dashboard standalone Python 3.10+.
 - **ffmpeg + ffprobe** (libx264, aac, drawtext, loudnorm, sidechaincompress, libass, xfade) — render, probe, QC audio/video.
 - **Font tebal** (TTF/OTF) untuk kartu: set `CAPTION_FONT`, atau biarkan selftest mencari (DejaVu/Liberation di Linux, Arial/Verdana/Segoe di Windows, Arial di macOS).
 - **whisper.cpp** (`whisper-cli` + model) — transkripsi dan verifikasi lapis C; **tidak wajib untuk K9**.
@@ -63,9 +67,7 @@ python3 selftest.py --render   # ditambah uji render perkakas
 python3 test_k9.py             # hanya uji K9 (adaptor, ledger, SRT, chapter, TTS dapat diatur)
 ```
 
-Hasil terukur v0.9.0 (Linux, Python 3.13, ffmpeg 6.1.1): `selftest.py` **193/193**, `--render` **265/265**. Uji yang butuh `jsonschema` atau font ditulis **LEWAT** bila tidak ada (bukan lulus). Jalur K9 end-to-end sintetis: `python3 -I k9_smoke.py --out DIR --minutes 3`.
-
-Hasil terukur ulang 21 Des 2026 (Linux, Python 3.12.3, ffmpeg sistem, `jsonschema` ada): `selftest.py` **212/212**, `--render` **284/284**, `test_k9.py` **78/78** (`--render` 87/87) — menggantikan angka v0.9.0 di atas (193/193, 265/265). Lapisan campaign v0.12.2 ([T], tanpa jaringan/akun, suite terpisah): `python3 test_campaign_rules_check.py`, `python3 test_campaign_tracker.py`, `python3 test_campaign_rank.py` (angka terukur di `changelog.md` v0.12.2).
+Hasil terukur ulang 21 Des 2026 (Linux, Python 3.12.3, ffmpeg sistem, `jsonschema` ada): `selftest.py` **212/212**, `--render` **284/284**, `test_k9.py` **78/78** (`--render` 87/87). Uji yang butuh `jsonschema` atau font ditulis **LEWAT** bila tidak ada (bukan lulus). Jalur K9 end-to-end sintetis: `python3 -I k9_smoke.py --out DIR --minutes 3`. Suite terpisah lapisan campaign/dashboard ([T], tanpa jaringan): `test_campaign_rules_check.py`, `test_campaign_tracker.py`, `test_campaign_rank.py`, `test_campaign_hunter.py`, `dashboard/test_dashboard.py`.
 
 Hasil terukur modul v0.10.0 (dijalankan ulang 2 Des 2026): `test_caption_layout.py` **SEMUA PASS** (21/21), `test_moment_score.py` **SEMUA PASS** (23/23), `test_vod_tools.py` **SEMUA PASS** (28 baris PASS), `test_speaker_crop.py` **SEMUA PASS** (23/23, dengan Python venv yang memiliki `cv2` + model YuNet; dengan Python sistem tanpa `cv2`, bagian YuNet ditulis SKIP — bukan lulus).
 

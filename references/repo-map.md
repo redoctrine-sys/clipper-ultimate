@@ -35,7 +35,7 @@ Hasil `env_check` per lingkungan menggantikan kolom kesiapan ini begitu F0 dijal
 ## Di luar 23 repo (dipakai produksi atau wajib)
 **ffmpeg** (renderer tunggal; build harus punya libx264, aac, drawtext (+`text_align` untuk kartu multi-baris), loudnorm, sidechaincompress, silencedetect, blackdetect, zoompan, xfade, amix `normalize`; libass opsional), **gdown** (Google Drive), **instagram-cli** (postingan IG), Shortwave TTS via `/opt/hatch/bin/tts` (default narasi, Helio `avocado_v2:MAI_03` — lock #45); Gemini TTS via AI Studio hanya untuk override suara non-Helio (butuh browser/user), browser untuk posting/submit [D produksi]. **faster-whisper = "butuh re-test"** (gagal install di VM) [D].
 
-## Sumber metode di luar 22 repo — skill luar "YouTube highlight clipper" (K3)
+## Sumber metode di luar 23 repo — skill luar "YouTube highlight clipper" (K3)
 Bukan repo; postingan publik berisi prompt + skill. **Lisensi tidak diketahui → hanya metode yang didistilasi, ditulis ulang di `references/K3-panjang.md`; tidak ada teks/kode yang disalin** (`THIRD_PARTY_LICENSES.md`; identitas sumber di `_internal/`). Peta peran alat:
 | Unsur sumber | Peran di skill ini | Alat kita |
 |---|---|---|

@@ -104,7 +104,7 @@ Patokan hasil review sumber Inggris (klaim lama "hook median 1,5 dtk,
 
 ## 4. Caption
 
-- Wajib burned-in: 2–4 kata sekali tampil, kontras tinggi, sinkron
+- Wajib burned-in: 2–4 kata sekali tampil [T] subset uji di dalam lock kartu 2–7 kata, bukan aturan pengganti, kontras tinggi, sinkron
   persis ke ucapan, hindari wajah + UI bawah/kanan, highlight maks 1
   kata kunci/baris, proofread nama/angka. Versi terpisah per bahasa
   target, jangan dua track menumpuk. Hook text ≠ caption dialog.

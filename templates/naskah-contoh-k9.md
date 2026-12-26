@@ -4,7 +4,7 @@ Judul kerja: Mercusuar Tanjung Arus
 Judul video: Mercusuar Tanjung Arus
 JENIS: FIKSI-MURNI · MODE TUTUR: — (fiksi murni: mode tutur tidak berlaku) · REGISTER: santai · BAHASA: id
 Format target: dokumenter pendek (landscape 1920×1080, 30 fps)
-Durasi target: ±1 menit · Anggaran kata: ±85 (tempo acuan 2,32 kata/dtk)
+Durasi contoh: ±36 detik · 76 kata (tempo acuan 2,32 kata/dtk) — di bawah rentang produksi K9 3–20 menit, khusus uji konverter
 Narator (antarmuka, dikunci per seri): suara TTS apa pun yang dipilih produser; tempo diukur ulang dari rekaman
 Sumber cerita: fakta-contoh (FIKTIF — hanya untuk menguji skrip konverter; jangan dipakai sebagai konten)
 

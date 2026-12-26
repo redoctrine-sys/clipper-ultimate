@@ -287,7 +287,7 @@ def earnings_payload(ledger_path, data_dir=None):
 # --- Akun clipper lokal (dicatat manual, tidak ikut repo) ---
 MEDIA_AKUN = ("tiktok", "youtube", "instagram", "facebook", "x")
 ATURAN_AKUN = {
-    "tiktok": "Tanpa batas akun terpublikasi [S]; 1 email/nomor = 1 akun; satu akun satu niche/bahasa [K].",
+    "tiktok": "Tanpa batas akun terpublikasi [S]; 1 email/nomor = 1 akun; satu akun satu bahasa multi-niche seklaster [K].",
     "youtube": "Banyak channel boleh; channel per niche/bahasa [K]; jangan campur aset orisinal YPP.",
     "instagram": "Maks 10 login bersamaan, 1 email maks 5 akun [S]; akun per niche [K].",
     "facebook": "1 akun personal per orang [S]; klaster niche lewat Page per niche [K], bukan akun kedua.",

@@ -52,9 +52,9 @@ minimum payout, dan dukungan payout Indonesia bisa berubah.
 
 | Platform | Peran | Catatan sumber |
 |---|---|---|
-| **Whop Content Rewards** (contentrewards.com) | Papan utama, volume terbesar | ±690 campaign aktif sekali pindai; median ±$1,25/1k views; fee clipper ±10%; payout dari ±$1 sesudah masa earn + hold |
-| **Clipster** (clipster.com) | Papan kedua | ±144 campaign aktif, sebagian menerima YouTube; median ±$1/1k; fee ±5% saat withdraw; minimum payout ±$50; ada transfer bank IDR (menurut sumber — verifikasi). Batas submit harian dihitung **per akun yang terhubung** dalam jendela bergulir 24 jam; submit berstatus *Eligible* yang dihapus membebaskan jatah itu [T]. Sekitar dua pertiga campaign berupa musik (butuh sound resmi) dan campaign ber-logo tampaknya semuanya gambling/CS2 → praktis tersaring §3.5 [T]. Syarat minimum followers dan wilayah ada di `geo_rules`/field minimum followers — baca sebelum menghubungkan akun |
-| **Vyro** | Pantau saja | Minimum ±5.000 views/post di semua campaign — akun kecil hampir tidak pernah cair; payout lewat Whop |
+| **Whop Content Rewards** (contentrewards.com) | Papan utama, volume terbesar | campaign aktif berubah harian (806 terverifikasi 23 Des 2026); median clipping murni **$1,00–1,10/1k** (playbook 127 sumber; angka $1,25 lama tanpa universum dinyatakan, jangan dipakai); fee clipper ±10% (laporan lain 7% belum tuntas — verifikasi hari dipakai, EV selalu bersih); payout dari ±$1 sesudah masa earn + hold |
+| **Clipster** (clipster.com) | Papan kedua | 117 campaign terverifikasi 23 Des 2026 (berubah harian), sebagian menerima YouTube; median ±$1/1k; fee ±5% saat withdraw; minimum payout ±$50; ada transfer bank IDR (menurut sumber — verifikasi). Batas submit harian dihitung **per akun yang terhubung** dalam jendela bergulir 24 jam; submit berstatus *Eligible* yang dihapus membebaskan jatah itu [T]. Sekitar dua pertiga campaign berupa musik (butuh sound resmi) dan campaign ber-logo tampaknya semuanya gambling/CS2 → praktis tersaring §3 butir 5 [T]. Syarat minimum followers dan wilayah ada di `geo_rules`/field minimum followers — baca sebelum menghubungkan akun |
+| **Vyro** | Papan kedua Inggris | Median floor ±5.000 views/post (bukan minimum semua campaign; floor spesifik brief yang berlaku) — akun kecil hampir tidak pernah cair; payout lewat Whop |
 | **Whop Bounties** | Bayaran tetap per klip diterima | Listing sangat berisik (±97% noise menurut sumber): saring lokal: status open, slot tersisa > 0, negara yang diizinkan. Peluang disetujui terlihat di halaman post (contoh sumber: penerima hanya puluhan berbanding penolakan ribuan) dan sebagian besar bounty menuntut bukti livestream — cek kedua hal itu sebelum menaruh waktu produksi [T] |
 | **Papan Indonesia**: konten.com, TernakKlip, Lynk | Campaign lokal | konten.com sudah jadi jalur produksi kita (brief → K1/K2/K7, submit ≤24 jam, `templates/posting-checklist.md`); papan lain belum teruji di sini [T] |
 
@@ -120,7 +120,13 @@ Pelajaran sumber: klip awal mereka rata-rata puluhan views dan ambang bayar
 per klip tidak pernah tercapai; yang mengubah hasil adalah memilih campaign
 berdasarkan dua angka ini.
 
-- **Expected $/clip** = (rata-rata views klip yang **disetujui** ÷ 1.000) × CPM.
+- **Expected value (gerbang ranking, playbook v0.12.4)** = peluang lewat floor
+  × peluang approved × min(views/1k × CPM, cap) × (1 − fee papan) × peluang
+  budget masih ada saat settlement. Approval pemula bisa 2–4%; jangan pakai
+  rata-rata klip approved sebagai janji.
+- **Gross conditional $/approved clip** (rumus lama, BUKAN expected value) =
+  (rata-rata views klip yang **disetujui** ÷ 1.000) × CPM — bruto, kondisional
+  bila sudah approved, sebelum fee/cap/geo.
   Rata-rata views disetujui = `metrics.totalViews / approvedSubmissionCount`
   (yang benar-benar didapat clipper lain, bukan janji brand). Sampel kecil
   (approved < ±20) ditandai tidak andal.
@@ -130,7 +136,7 @@ berdasarkan dua angka ini.
   riwayat = pakai angka konservatif dan nyatakan asumsinya). Campaign ambang
   ±1.000 views yang realistis cair; ambang ±10.000 views untuk akun kecil =
   kerja gratis, tolak walau CPM-nya tinggi.
-- Sinyal pendukung: budget terpakai < ±80%, approved per creator tinggi (brand
+- Sinyal pendukung: budget terpakai < ±80% (80–98% = peringatan EV keras, ≥98% berhenti; nilai bersama sisa absolut + burn rate + waktu review), approved per creator tinggi (brand
   royal menyetujui), rata-rata views disetujui rendah (brand menyetujui klip
   views kecil seperti kita), sumber materi bisa diperbarui (kreator/podcast/stream
   yang terus posting) lebih baik daripada satu film/trailer sekali pakai.
@@ -223,11 +229,11 @@ jaringan spam naik. **Membuat/menghubungkan channel tetap keputusan Skipper**
 (§0.3) — bagian ini pola perencanaan, bukan izin eksekusi. Klip yang sama tidak
 pernah diposting di dua channel; satu postingan disubmit ke satu campaign saja.
 
-Pola kuota/stok sumber (angka = contoh pola, bukan kewajiban kita): stok siap
-tayang dijaga beberapa hari ke depan per channel (sumber: 12–18 video, maks 15
-klip berbayar + 2–3 original), upload harian tetap (sumber: 6/hari = 5 klip +
-1 original), channel baru diramp pelan (2–3/hari lalu naik), waktu posting
-diacak wajar. Original dicampur supaya channel tidak murni klip orang dan views
+Pola kuota/stok sumber lama (BUKAN rekomendasi; playbook v0.12.4: pita efisien
+TikTok 2–5/minggu, Instagram 3–5/minggu; ritme campaign 1–3 klip/hari hanya
+tiket lotere p90 selama budget race dan approval tidak jatuh): operator sumber
+menjaga stok 12–18 video dan upload 6/hari — contoh operator lama, jangan
+dijadikan target permanen. Waktu posting diacak wajar. Original dicampur supaya channel tidak murni klip orang dan views
 original ikut mengangkat akun. Angka final = keputusan Skipper per operasi.
 
 ## 8. Retention-first untuk klip campaign
@@ -238,8 +244,12 @@ campaign, di atas doktrin hook kita (lock #34–#37, `naskah-hook.md`):
 - Hook/judul membuka pertanyaan yang hanya dijawab di akhir; payoff tidak
   dibocorkan di judul. Payoff diletakkan di 3–5 detik terakhir, klip berhenti
   tepat di punchline — tanpa ekor basa-basi/outro.
-- Nol dead air: buang filler, jeda > ±0,3 dtk, dan segmen yang tidak menaikkan
-  taruhan. Durasi mengikuti brief campaign (§5) — pola sumber 30–60 dtk.
+- Nol dead air: buang filler dan segmen yang tidak menaikkan taruhan; jeda
+  > ±0,3 dtk dibuang KECUALI hold reaksi QC taste (0,5–1,5 dtk) dan lock
+  yang berlaku — hierarki: lock + brief > playbook > pola sumber. Durasi
+  mengikuti brief; patokan playbook momen tunggal lengkap terpendek 15–34 dtk,
+  lebih panjang hanya bila brief/retention graph membuktikan (pola lama
+  30–60 dtk bukan patokan).
 - Akhir yang mengalir balik ke awal (loop) bila materi memungkinkan.
 - QA sebelum antre: tonton sebagai penonton dingin — "ada detik yang membuat
   saya swipe?" Ada = potong.
