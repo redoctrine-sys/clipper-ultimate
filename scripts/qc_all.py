@@ -15,11 +15,16 @@ F8.2-c (an): celah antar-kartu min 0,04 dtk (lock #9 ditegakkan kartu_lint); cel
 (toleransi 1e-3: celah 0,04 yang terhitung 0,0399999... dari pembulatan 3 desimal bukan FAIL).
 Pengecualian legacy: kartu dengan `legacy_gap0: true` + `legacy_gap0_reason` tak kosong -> WARN
 (khusus GR-1 golden); penanda tanpa alasan -> tetap FAIL.
-F11 (jalur landscape): check_format menerima UKURAN HARAPAN. Tanpa --project -> 1080x1920 (perilaku lama).
-Dengan --project -> `size` project; hanya dua ukuran sah (daftar putih 1080x1920 / 1920x1080 — tanpa daftar
-putih, salah ketik `size` lolos karena renderer dan QC membaca angka yang sama). Dengan --brief ->
-orientasi ukuran harus sama dengan brief.orientasi (tidak ada = portrait); beda -> FAIL.
-Pemanggil langsung (selftest) tanpa atribut exp_size/exp_err -> default 1080x1920 seperti lama.
+F11 (jalur landscape) + v0.21.0 (rasio mengikuti brief/target market, koreksi pemilik 27 Des 2026):
+rasio dan ukuran harapan dibaca dari brief/project, BUKAN daftar putih dua ukuran. Blok `rasio_target`
+di brief.json (menang) atau project.json: {rasio: "9:16"|"1:1"|"4:5"|"16:9"|..., ukuran: [W,H] eksplisit,
+sumber: "brief"|"target_market", target: platform/pasar, alasan}. Preset ukuran: 9:16=1080x1920,
+16:9=1920x1080, 1:1=1080x1080, 4:5=1080x1350, 3:4=1080x1440; rasio lain sah, ukuran eksplisit menang,
+tanpa ukuran yang dicek rasionya saja. `size` project yang bertabrakan dengan rasio/ukuran brief -> FAIL.
+Brief lama `orientasi` tetap dibaca (portrait=9:16, landscape=16:9). Brief tidak menyebut rasio dan
+tidak ada catatan target market beralasan -> default 1080x1920 (atau `size` project) + baris `rasio` WARN.
+Hasil tidak cocok rasio/ukuran brief -> FAIL (baris `rasio` dan/atau `format`). Nilai rasio/ukuran
+tidak terbaca -> FAIL, bukan lolos diam-diam. Pemanggil langsung tanpa atribut exp_* -> default lama.
 v0.9.0 (K9): `--target-lufs` (default -18, tidak berubah), `--duration-range MIN,MAX` (tanpa brief), `--bitrate` sudah ada. TP --tp-max default -3,5 sejak v0.12.5, disamakan ke lock #3/#42 (sebelumnya -3,0, lebih longgar dari lock). K9 memakai --tp-max eksplisit per proyek.
 Perbaikan bukti 2026-12-03 (review Sonnet penutup T2 + rekomendasi 3): cek `srt_timing` — timing berkas
 subtitle sidecar (.srt/.vtt) kini bagian dari G-AUTO untuk SEMUA lane lewat `--srt <berkas>` (boleh diulang):
@@ -83,17 +88,99 @@ def probe(path):
 def ratio(s): a, b = s.split("/"); return float(a) / float(b) if float(b) else 0.0
 def chk(cid, status, detail, **ev): return {"id": cid, "status": status, "detail": detail, "bukti": ev}
 
+# v0.21.0: rasio mengikuti brief/target market (koreksi pemilik 27 Des 2026), bukan daftar putih dua ukuran.
+RASIO_PRESET = {"9:16": (1080, 1920), "16:9": (1920, 1080), "1:1": (1080, 1080), "4:5": (1080, 1350), "3:4": (1080, 1440)}
+RASIO_TOL = 0.01   # toleransi relatif rasio hasil vs target [T] (pembulatan ukuran ganjil/genap)
+
+def _rasio_parse(v):
+    """'4:5'/'4/5'/[4,5] -> (4.0, 5.0); None bila tidak terbaca."""
+    try:
+        if isinstance(v, str):
+            m = re.fullmatch(r"\s*([\d.]+)\s*[:/x]\s*([\d.]+)\s*", v)
+            if not m: return None
+            a, b = float(m.group(1)), float(m.group(2))
+        elif isinstance(v, (list, tuple)) and len(v) == 2:
+            a, b = float(v[0]), float(v[1])
+        else: return None
+    except (TypeError, ValueError): return None
+    return (a, b) if a > 0 and b > 0 else None
+
+def _ukuran_parse(v):
+    """[1080,1350]/'1080x1350' -> (1080, 1350); None bila tidak terbaca."""
+    try:
+        if isinstance(v, str):
+            m = re.fullmatch(r"\s*(\d+)\s*[x×]\s*(\d+)\s*", v)
+            if not m: return None
+            w, h = int(m.group(1)), int(m.group(2))
+        elif isinstance(v, (list, tuple)) and len(v) == 2:
+            w, h = int(v[0]), int(v[1])
+        else: return None
+    except (TypeError, ValueError): return None
+    return (w, h) if w > 0 and h > 0 else None
+
+def _rasio_cocok(w, h, r): return bool(w and h and r) and abs(w / h - r[0] / r[1]) <= RASIO_TOL * (r[0] / r[1])
+def _rasio_nama(r): return f"{r[0]:g}:{r[1]:g}"
+
+def target_rasio(brief, pj):
+    """Harapan rasio/ukuran dari brief/project. -> dict(exp_size, exp_rasio, sumber, alasan, warn, err).
+    Prioritas: brief.rasio_target > project.rasio_target > brief.orientasi (legacy) > project.size > default.
+    brief.rasio (string) juga diterima sebagai singkatan rasio_target.rasio."""
+    brief, pj = brief or {}, pj or {}
+    blok_b = brief.get("rasio_target") or ({"rasio": brief["rasio"]} if brief.get("rasio") else None)
+    blok_p = pj.get("rasio_target")
+    blok, dari_brief = (blok_b, True) if blok_b else (blok_p, False)
+    if isinstance(blok, str): blok = {"rasio": blok}
+    pj_size = _ukuran_parse(pj.get("size")) if pj.get("size") else None
+    err = []
+    if pj.get("size") and not pj_size: err.append(f"size project {pj.get('size')!r} tidak terbaca sebagai [lebar, tinggi]")
+    if blok:
+        if not isinstance(blok, dict): return dict(exp_size=None, exp_rasio=None, sumber=None, alasan=None, warn=None, err="rasio_target harus objek {rasio, ukuran, sumber, target, alasan}")
+        r = _rasio_parse(blok.get("rasio")) if blok.get("rasio") else None
+        if blok.get("rasio") and not r: err.append(f"rasio {blok.get('rasio')!r} tidak terbaca (tulis mis. \"4:5\")")
+        uk = _ukuran_parse(blok.get("ukuran")) if blok.get("ukuran") else None
+        if blok.get("ukuran") and not uk: err.append(f"ukuran {blok.get('ukuran')!r} tidak terbaca (tulis [lebar, tinggi])")
+        if not r and not uk: err.append("rasio_target tanpa rasio maupun ukuran")
+        if r and uk and not _rasio_cocok(uk[0], uk[1], r): err.append(f"ukuran {uk[0]}x{uk[1]} tidak cocok dengan rasio {_rasio_nama(r)} di rasio_target yang sama")
+        if not r and uk: r = (float(uk[0]), float(uk[1]))
+        exp = uk or RASIO_PRESET.get(_rasio_nama(r)) if r else None
+        if pj_size and exp and pj_size != exp and uk: err.append(f"size project {pj_size[0]}x{pj_size[1]} tidak cocok dengan ukuran brief {exp[0]}x{exp[1]}")
+        elif pj_size and r and not _rasio_cocok(pj_size[0], pj_size[1], r): err.append(f"size project {pj_size[0]}x{pj_size[1]} tidak cocok dengan rasio target {_rasio_nama(r)}")
+        elif pj_size and not uk: exp = pj_size   # rasio dari brief, ukuran eksplisit dari project yang rasionya cocok
+        sumber = blok.get("sumber") or ("brief" if dari_brief else "target_market")
+        alasan = str(blok.get("alasan") or "").strip() or None
+        warn = None if alasan else "alasan rasio belum dicatat (tulis rasio_target.alasan: brief atau target market apa)"
+        return dict(exp_size=exp, exp_rasio=r, sumber=sumber, target=blok.get("target"), alasan=alasan, warn=warn, err="; ".join(err) or None)
+    ori = brief.get("orientasi")
+    if ori:
+        if ori not in ("portrait", "landscape"): err.append(f"orientasi brief {ori!r} tidak dikenal (portrait|landscape, atau pakai rasio_target)")
+        r = (9.0, 16.0) if ori == "portrait" else (16.0, 9.0)
+        if pj_size and not _rasio_cocok(pj_size[0], pj_size[1], r): err.append(f"size project {pj_size[0]}x{pj_size[1]} tidak cocok dengan orientasi brief '{ori}' (rasio {_rasio_nama(r)})")
+        return dict(exp_size=pj_size or RASIO_PRESET[_rasio_nama(r)], exp_rasio=r, sumber="brief (orientasi)", target=None, alasan=None, warn=None, err="; ".join(err) or None)
+    if pj_size:
+        return dict(exp_size=pj_size, exp_rasio=(float(pj_size[0]), float(pj_size[1])), sumber="project", target=None, alasan=None,
+                    warn="brief tidak menyebut rasio dan tidak ada catatan target market; memakai size project — catat rasio_target + alasan (brief atau target market)", err="; ".join(err) or None)
+    return dict(exp_size=(1080, 1920), exp_rasio=(9.0, 16.0), sumber="default", target=None, alasan=None,
+                warn="brief tidak menyebut rasio; default 9:16 1080x1920 dipakai — sesuaikan dengan brief/target market dan catat rasio_target + alasan", err="; ".join(err) or None)
+
 def check_format(pr, a):
     v = next((s for s in pr["streams"] if s["codec_type"] == "video"), {}); au = next((s for s in pr["streams"] if s["codec_type"] == "audio"), {})
     fps = ratio(v.get("r_frame_rate", "0/1")); br = float(pr["format"].get("bit_rate", 0)) / 1e6; bad = []
-    exp = tuple(getattr(a, "exp_size", (1080, 1920))); experr = getattr(a, "exp_err", None)  # F11: ukuran harapan (default = perilaku lama)
+    exp = getattr(a, "exp_size", (1080, 1920)); experr = getattr(a, "exp_err", None)  # v0.21.0: harapan dari brief/project (target_rasio); exp None = cek rasio saja
+    exp_r = getattr(a, "exp_rasio", (9.0, 16.0)); rwarn = getattr(a, "rasio_warn", None)
     if v.get("codec_name") != "h264": bad.append(f"video={v.get('codec_name')}")
     if au.get("codec_name") != "aac": bad.append(f"audio={au.get('codec_name')}")
     if experr: bad.append(experr)
-    if (v.get("width"), v.get("height")) != exp: bad.append(f"ukuran={v.get('width')}x{v.get('height')} (harap {exp[0]}x{exp[1]})")
+    if exp and (v.get("width"), v.get("height")) != tuple(exp): bad.append(f"ukuran={v.get('width')}x{v.get('height')} (harap {exp[0]}x{exp[1]})")
     if abs(fps - 30) > 0.01: bad.append(f"fps={fps:.2f}")
     if v.get("pix_fmt") != "yuv420p": bad.append(f"pix_fmt={v.get('pix_fmt')}")
-    r = [chk("format", "FAIL" if bad else "PASS", "; ".join(bad) or f"h264+aac {exp[0]}x{exp[1]} 30fps yuv420p", fps=fps)]
+    uk = f"{exp[0]}x{exp[1]}" if exp else (f"rasio {_rasio_nama(exp_r)}" if exp_r else "rasio tidak terbaca")
+    r = [chk("format", "FAIL" if bad else "PASS", "; ".join(bad) or f"h264+aac {uk} 30fps yuv420p", fps=fps)]
+    w, h = v.get("width"), v.get("height"); cocok = _rasio_cocok(w, h, exp_r)
+    sumber = getattr(a, "rasio_sumber", None); alasan = getattr(a, "rasio_alasan", None)
+    ket = f"{w}x{h} vs target {_rasio_nama(exp_r) if exp_r else '?'} " + (f"({sumber}" + (f": {alasan}" if alasan else "") + ")" if sumber else "")
+    if experr or not cocok: r.append(chk("rasio", "FAIL", ket + (f"; {experr}" if experr else "; rasio hasil tidak cocok dengan brief/target market"), sumber=sumber, alasan=alasan))
+    elif rwarn: r.append(chk("rasio", "WARN", ket + f"; {rwarn}", sumber=sumber, alasan=alasan))
+    else: r.append(chk("rasio", "PASS", ket, sumber=sumber, alasan=alasan))
     lo, hi = a.bitrate * (1 - a.tol_bitrate), a.bitrate * (1 + a.tol_bitrate)
     ok = lo <= br <= hi
     r.append(chk("bitrate", "PASS" if ok else "WARN",
@@ -569,19 +656,11 @@ if __name__ == "__main__":
     cuts = [float(x) for x in a.cuts.split(",") if x]; exc = load_exceptions(a.exceptions)
     zones = [tuple(map(float, z)) for z in json.load(open(a.zones, encoding="utf-8"))] if a.zones else None
     pj = json.load(open(a.project, encoding="utf-8")) if a.project else None  # F11: project dimuat sekali, dipakai format + kartu_lint
-    # F11: ukuran harapan check_format. Tanpa --project -> 1080x1920. Dengan --project -> `size` (daftar putih
-    # dua ukuran). Dengan --brief -> orientasi ukuran harus sama dengan brief.orientasi (kosong = portrait).
-    exp, experr = (1080, 1920), None
-    if pj is not None:
-        sz = pj.get("size") or [1080, 1920]; exp = (int(sz[0]), int(sz[1]))
-        if exp not in ((1080, 1920), (1920, 1080)):
-            experr = f"size project {exp[0]}x{exp[1]} di luar daftar putih (hanya 1080x1920 / 1920x1080)"
-    if brief is not None:
-        ori = brief.get("orientasi") or "portrait"; ori_size = "landscape" if exp[0] > exp[1] else "portrait"
-        if ori != ori_size:
-            msg = f"orientasi brief '{ori}' tidak cocok dengan ukuran {exp[0]}x{exp[1]} (orientasi '{ori_size}')"
-            experr = f"{experr}; {msg}" if experr else msg
-    a.exp_size, a.exp_err = exp, experr
+    # v0.21.0: rasio/ukuran harapan dari brief/project (rasio_target > orientasi legacy > size project > default+WARN).
+    _t = target_rasio(brief, pj)
+    a.exp_size, a.exp_rasio, a.exp_err = _t["exp_size"], _t["exp_rasio"], _t["err"]
+    a.rasio_warn, a.rasio_sumber, a.rasio_alasan = _t["warn"], _t["sumber"], _t["alasan"]
+    if pj is not None and not pj.get("size") and _t["exp_size"]: pj = {**pj, "size": list(_t["exp_size"])}  # cek kartu/area aman memakai canvas target brief
     r, d = check_format(probe(a.video), a)
     r += [check_duration(d, dbrief), check_loudness(a.video, a), check_silence(a.video, d, exc), check_black(a.video, exc, a.black_pix_th, a.black_ymax)]
     cj = json.load(open(a.cards, encoding="utf-8")) if a.cards else None

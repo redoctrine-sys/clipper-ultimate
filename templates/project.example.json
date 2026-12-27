@@ -7,7 +7,13 @@
     1080,
     1920
   ],
-  "_catatan_size": "Ukuran sah hanya [1080,1920] (portrait, default) atau [1920,1080] (landscape). Landscape hanya untuk K2 materi statis dari sumber landscape (tervalidasi n=1, F11) dan WAJIB cocok dengan `orientasi` di brief.json; qc_all memeriksa kecocokan ini bila diberi --project + --brief. Gaya kartu landscape terukur F11: size 46 / judul 54, wrap 42, y h-240 (judul h-260) — lihat references/K2-statis.md.",
+  "rasio_target": {
+    "rasio": "9:16",
+    "sumber": "target_market",
+    "target": "TikTok/Reels/Shorts",
+    "alasan": "contoh: brief tidak menyebut rasio, target market klip vertikal; ganti mengikuti brief/target market nyata (mis. 4:5 feed, 16:9 YouTube) dan sesuaikan size"
+  },
+  "_catatan_size": "v0.21.0: size mengikuti rasio_target brief/target market (9:16=1080x1920 default, 16:9=1920x1080, 1:1=1080x1080, 4:5=1080x1350, atau ukuran eksplisit brief); bukan daftar putih dua ukuran. size yang bertabrakan dengan rasio/ukuran brief = qc_all FAIL. Brief tidak menyebut rasio dan tidak ada rasio_target beralasan = WARN. Gaya kartu landscape terukur F11: size 46 / judul 54, wrap 42, y h-240 (judul h-260) — lihat references/K2-statis.md.",
   "fps": 30,
   "_contoh_qc_p0": {
     "_catatan": "v0.12.6 [T]: kunci QC (dibaca qc_all, bukan render). Pindahkan ke tingkat atas project.json bila brief meminta subtitle.cakupan=penuh. end_card.from = awal segmen end card pada waktu FINAL (maks 5 dtk). transkrip_qc = keluaran ASR MENTAH dari dua model per sumber audio (bukan berkas yang dibuat dari cards.json); mulai = detik sumber tempat transkrip potongan dimulai (0 bila seluruh sumber ditranskrip). Pengecualian celah: jenis instrumental|aksi|reaksi; alasan 'ASR tak sepakat' tidak sah (PENDING).",
@@ -35,7 +41,7 @@
     ]
   },
   "_contoh_editing": {
-    "_catatan": "v0.13.0 [T]: dibaca qc_all (taste_check), bukan render. Pindahkan ke tingkat atas project.json. decision_log = berkas relatif ke project.json; area_aman = nama preset (gabungan|claude-shorts|reel-skills|tiktok|instagram|youtube_shorts|facebook) atau objek {preset, atas, bawah, kanan, kiri} dalam px 1080x1920. Hasilnya hanya WARN. Larangan musik/SFX/efek tambahan ditulis di brief.json prohibitions (bisa FAIL). Aturan: references/editing-hook-cut-transisi.md.",
+    "_catatan": "v0.13.0 [T]: dibaca qc_all (taste_check), bukan render. Pindahkan ke tingkat atas project.json. decision_log = berkas relatif ke project.json; area_aman = nama preset (gabungan|claude-shorts|reel-skills|tiktok|instagram|youtube_shorts|facebook) atau objek {preset, atas, bawah, kanan, kiri} dalam px canvas target (preset diskala proporsional ke rasio target). Hasilnya hanya WARN. Larangan musik/SFX/efek tambahan ditulis di brief.json prohibitions (bisa FAIL). Aturan: references/editing-hook-cut-transisi.md.",
     "decision_log": "decision-log.json",
     "area_aman": "gabungan"
   },

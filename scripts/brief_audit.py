@@ -38,7 +38,7 @@ def L(path): return json.load(open(path, encoding="utf-8")) if path else None
 
 AUTO_IDS = ("durasi", "format", "loudness", "digital_silence", "frame_hitam", "kartu_lint", "teks_kartu", "hashtag", "tag", "cta", "larangan_ai", "hook",
             "sfx", "vo_suara", "t_dengar", "hook_frame0", "celah_kartu", "cakupan_ucapan", "kartu_sumber",
-            "audio_tambahan", "efek_tambahan", "profil_ketat", "materi_resmi")
+            "audio_tambahan", "efek_tambahan", "profil_ketat", "materi_resmi", "rasio")
 
 def galat_brief(B):
     """Pelanggaran skema yang membuat audit salah atau crash (v0.12.6). [] = sah. Tidak butuh paket jsonschema."""

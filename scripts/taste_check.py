@@ -293,11 +293,14 @@ def cek_log(log, t_end):
     return _vonis("log_taste", bad, "uji tonton, bocor, dan perubahan tercatat" + (f"; ≥{KONTRAS_NAIK} pasangan kontras, boleh DIUSULKAN naik gerbang: {siap}" if siap else ""), pasangan=n)
 
 def cek_area(cards, pj, brief):
+    # v0.21.0: area aman mengikuti rasio/ukuran target. Preset (px pada 1080x1920) diskala proporsional
+    # ke canvas target (atas/bawah x H/1920, kiri/kanan x W/1080) [T]; nilai objek eksplisit = px canvas target apa adanya.
     W, H = (pj.get("size") or [1080, 1920])[:2]
-    if (W, H) != (1080, 1920): return chk("area_aman", "PASS", "tidak berlaku: preset hanya untuk 1080x1920", aktif=False)
     cfg = pj.get("area_aman", _d(brief).get("area_aman")); nama = cfg if isinstance(cfg, str) else _d(cfg).get("preset", "gabungan"); bad = []
     if nama not in AREA: bad.append(f"preset {nama!r} tidak dikenal, memakai gabungan")
-    a = dict(AREA.get(nama, AREA["gabungan"])); a.update({k: v for k, v in _d(cfg).items() if k in a and _num(v)}); st = _d(pj.get("style")); font = st.get("font") or os.environ.get("CAPTION_FONT")
+    a = dict(AREA.get(nama, AREA["gabungan"]))
+    a = {k: round(v * (H / 1920 if k in ("atas", "bawah") else W / 1080)) for k, v in a.items()}
+    a.update({k: v for k, v in _d(cfg).items() if k in a and _num(v)}); st = _d(pj.get("style")); font = st.get("font") or os.environ.get("CAPTION_FONT")
     luar = {"atas": [], "bawah": [], "sisi": []}
     for c in cards:
         box = qc_all.card_box_y(c, st, H); pad = c.get("boxborderw", st.get("boxborderw", 20)) if st.get("box", True) else 0

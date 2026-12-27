@@ -1,5 +1,13 @@
 # Changelog — clipper-ultimate
 
+## v0.21.0 — 27 Des 2026 (Rasio mengikuti brief/target market — MINOR; klaim validasi K1–K9 tidak berubah)
+Dasar: koreksi pemilik 27 Des 2026 — aturan rasio menyesuaikan brief atau target market, bukan terkunci dua ukuran.
+- **`scripts/qc_all.py`:** daftar putih 1080×1920/1920×1080 dicabut. Harapan rasio/ukuran dibaca dari `rasio_target` brief (menang) atau project {rasio, ukuran eksplisit, sumber brief|target_market, target, alasan}; preset 9:16=1080×1920 (TikTok/Reels/Shorts), 16:9=1920×1080 (YouTube), 1:1=1080×1080, 4:5=1080×1350, 3:4=1080×1440 (feed), rasio lain sah (tanpa ukuran eksplisit yang dicek rasionya, toleransi 1% [T]). `orientasi` legacy tetap dibaca. Baris cek baru `rasio`: hasil tak cocok brief = FAIL, brief diam tanpa catatan target market beralasan = default 1080×1920 (atau size project) + WARN, nilai tak terbaca = FAIL. `size` project bertabrakan dengan brief = FAIL.
+- **Reframe + area aman:** sumber ke canvas target blurpad/crop terencana, tidak melar, subjek/teks penting tidak terpotong (`SKILL.md` S5, `editing-hook-cut-transisi.md` §5.3); preset area aman diskala proporsional ke canvas target, nilai eksplisit = px canvas target (`taste_check.py`).
+- **Templat:** `brief.schema.json` blok `rasio_target` (+ `rasio` di enum auto), `project.example.json` + `decision-log.example.json` mencatat rasio target dan alasannya.
+- **Klaim validasi tidak meluas:** landscape tervalidasi n=1 tetap hanya K2/F11; rasio selain 9:16/16:9 belum tervalidasi produksi [T].
+- **Tes:** regresi RASIO di selftest (4:5 dan 1:1 lolos, hasil salah FAIL, target market tercatat lolos, brief diam WARN, nilai tak terbaca FAIL, size tabrakan FAIL); selftest 391/391.
+
 ## v0.20.0 — 27 Des 2026 (Katalog teknik diperdalam dari artikel — MINOR; lock dan klaim validasi K1–K9 tidak berubah)
 Dasar: perintah pemilik memperdalam teknik berdasarkan artikel. Sepuluh artikel web dibaca (Nolan Labs, Valmera, AxiomStory, Grain Photo, EditAtlas, Domer, Nikon Europe, MovieLang, FlashBoards, SceneOS), ditulis ulang kata sendiri, atribusi `THIRD_PARTY_LICENSES.md` #45–#54, lisensi artikel tidak terlihat. Semua timing artikel **[T]** belum tervalidasi produksi kita.
 - **`editing-hook-cut-transisi.md` §3d:** timing J/L lazim per situasi (dialog cepat 6–12 frame, split biasa 0,5–2 dtk, pre-lap adegan 1–3 dtk, trailer 2–4 frame), titik gambar dipilih dulu, kebutuhan handle, kesalahan umum, istilah split edit/pre-lap/sound bridge. Batas kita tetap 0,1–1,0 dtk.

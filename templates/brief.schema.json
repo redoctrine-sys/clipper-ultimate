@@ -79,14 +79,44 @@
         }
       }
     },
+    "rasio_target": {
+      "type": "object",
+      "description": "v0.21.0: rasio canvas final mengikuti brief atau target market, bukan terkunci dua ukuran. qc_all FAIL bila hasil tidak cocok rasio/ukuran ini; brief tanpa rasio_target/orientasi dan tanpa catatan target market beralasan di project = default 9:16 1080x1920 + WARN. Preset ukuran: 9:16=1080x1920 (TikTok/Reels/Shorts), 16:9=1920x1080 (YouTube), 1:1=1080x1080 (feed), 4:5=1080x1350 (feed), 3:4=1080x1440; rasio lain sah. `ukuran` eksplisit menang atas preset; tanpa ukuran, yang dicek rasionya (size project yang rasionya cocok menjadi ukuran harapan).",
+      "properties": {
+        "rasio": {
+          "type": "string",
+          "pattern": "^[0-9.]+\\s*[:/]\\s*[0-9.]+$",
+          "description": "mis. \"9:16\", \"4:5\", \"1:1\", \"16:9\""
+        },
+        "ukuran": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "ukuran eksplisit [lebar, tinggi] px bila brief menyebutnya; harus cocok dengan rasio"
+        },
+        "sumber": {
+          "type": "string",
+          "enum": ["brief", "target_market"],
+          "description": "dari mana rasio ini: disebut brief, atau dipilih mengikuti target market/platform tujuan"
+        },
+        "target": {
+          "type": "string",
+          "description": "platform/pasar tujuan, mis. \"TikTok/Reels/Shorts\", \"feed Instagram\", \"YouTube\""
+        },
+        "alasan": {
+          "type": "string",
+          "description": "kenapa rasio ini (butir brief atau target marketnya); kosong = qc_all WARN alasan belum dicatat"
+        }
+      }
+    },
     "orientasi": {
       "type": "string",
       "enum": [
         "portrait",
         "landscape"
       ],
-      "default": "portrait",
-      "description": "Orientasi kanvas final (F11): portrait = 1080x1920 (default; semua brief lama tanpa field ini dibaca portrait), landscape = 1920x1080. qc_all memeriksa kecocokan orientasi ini dengan `size` di project.json (beda = FAIL)."
+      "description": "LEGACY (F11): portrait = rasio 9:16, landscape = 16:9. Brief baru memakai rasio_target; orientasi hanya dibaca bila rasio_target tidak ada."
     },
     "tiktok": {
       "type": "object",
@@ -166,7 +196,7 @@
         "string",
         "object"
       ],
-      "description": "[T] v0.13.0: preset area aman kartu (gabungan bawaan; tiktok, instagram, youtube_shorts, facebook memakai angka gabungan sampai dikalibrasi) atau objek dengan preset + atas/bawah/kanan/kiri dalam px pada 1080x1920. Hasil cek hanya WARN; kunci yang sama di project.json menang."
+      "description": "[T] v0.13.0: preset area aman kartu (gabungan bawaan; tiktok, instagram, youtube_shorts, facebook memakai angka gabungan sampai dikalibrasi) atau objek dengan preset + atas/bawah/kanan/kiri dalam px pada canvas target (preset diskala proporsional dari 1080x1920 ke rasio/ukuran target v0.21.0; nilai objek eksplisit = px canvas target). Hasil cek hanya WARN; kunci yang sama di project.json menang."
     },
     "prohibitions": {
       "type": "object",
@@ -447,7 +477,8 @@
               "audio_tambahan",
               "efek_tambahan",
               "profil_ketat",
-              "materi_resmi"
+              "materi_resmi",
+              "rasio"
             ],
             "description": "id cek otomatis yang setara (pemetaan 1:1 untuk brief_audit); kosong = hanya manual"
           }

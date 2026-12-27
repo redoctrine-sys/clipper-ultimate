@@ -2,7 +2,7 @@
 
 Skill produksi video dengan gerbang QC otomatis dan review manusia. Jalur utama: klip vertikal TikTok 9:16 untuk campaign clipping — dari intake brief sampai berkas final dan paket posting (K1–K8, audit brief terprogram). Sejak v0.9.0 ada jalur kedua, **K9**: video edutainment/dokumenter naratif YouTube 16:9 (3–20 menit) yang dirakit dari naskah skill `script-forge` + aset berlisensi (arsip/CC/stok gratis/AI) — **belum divalidasi produksi**. Skill ini ditulis dan divalidasi lewat produksi nyata per kelas kasus: setiap aturan bertanda **[D]** (terverifikasi di produksi), **[T]** (butuh tes), atau **[A]** (asumsi), dan klaim status per kasus hanya diajukan sejauh bukti produksinya.
 
-Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.20.0** (riwayat: [`changelog.md`](changelog.md)).
+Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.21.0** (riwayat: [`changelog.md`](changelog.md)).
 
 **Lapisan campaign berbayar v0.12.0 ([T], belum divalidasi produksi):** `references/campaign-rewards.md` — peta platform campaign (Whop Content Rewards, Clipster, Vyro, Whop Bounties, papan Indonesia), ranking expected value (playbook) + views-to-pay gate, aturan campaign sebagai hard gate ter-encode, pre-upload check fail-closed, submit + catat earnings; disadur dan ditulis ulang dari skill `clipping-rewards`, tanpa posting/submit otonom. **Campaign Hunter ([T]):** `references/campaign-hunter.md` + `scripts/campaign_hunter.py` — discovery publik, shortlist payment, celah bahasa/negara + celah media (platform/format/kategori), tracking harian snapshot/diff. **Dashboard portabel ([T]):** `dashboard/server.py` — clone repo lalu `python3 dashboard/server.py`, dashboard hidup di server lokal peng-clone (http://127.0.0.1:8765) membaca snapshot tracking mesin itu sendiri; data tidak ikut repo (`campaign-hunter/`, `produksi/`, `riset/` di `.gitignore`). Cara jalan: `dashboard/README.md`. **Playbook clipper sukses v0.12.4 ([T]):** `references/playbook-clipper-sukses.md` — ekonomi median, EV campaign, hook detik-0, geo audiens, unoriginal, volume, warming, retainer, metrik mingguan dari riset 127 sumber.
 
@@ -30,7 +30,7 @@ Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus d
 
 Rincian bukti, cakupan, dan daftar yang belum teruji untuk tiap klaim ada di blok STATUS `SKILL.md` dan di header tiap berkas resep di `references/`. **Catatan:** klaim [D] pada K1–K8 merujuk arsip bukti (`evidence.md`, laporan fase, `f2-run/…`) yang **berada di luar repo ini** dan tidak ikut dikirim — tidak dapat diperiksa dari sini.
 
-**Orientasi:** portrait 9:16 adalah default semua kasus. Jalur landscape 16:9 (1920×1080, 30 fps) **tervalidasi n=1** untuk K2 materi statis dari sumber landscape (F11, v0.8.0) — bukan production grade; landscape untuk kasus/sumber lain belum divalidasi. Lihat `references/K2-statis.md` bagian "Format & orientasi".
+**Rasio:** mengikuti brief atau target market (`rasio_target` + alasan; 9:16 default, 16:9 YouTube, 1:1/4:5 feed, atau ukuran eksplisit brief — v0.21.0). Jalur landscape 16:9 (1920×1080, 30 fps) **tervalidasi n=1** untuk K2 materi statis dari sumber landscape (F11, v0.8.0) — bukan production grade; rasio/kasus lain belum divalidasi produksi [T]. Lihat `references/K2-statis.md` bagian "Format & orientasi".
 
 ## Struktur folder
 

@@ -16,7 +16,7 @@ Gambar/postingan → klip 20–30 dtk yang "hidup" (zoom/pan, VO, musik, caption
 | Portrait (default) | 1080×1920, 30 fps | Jalur utama; production grade dengan batasnya (lihat header) |
 | Landscape | 1920×1080, 30 fps | **Tervalidasi n=1 (F11, 25 Nov 2026)** — hanya materi statis dari **sumber landscape**; klaim: "Jalur landscape tervalidasi n=1: K2 materi statis dari sumber landscape, 1920×1080, 30 fps, 35 dtk, VO Helio, kartu drawtext" (BUKAN production grade) |
 
-`orientasi` ditetapkan di `brief.json` pada G-BRIEF (S0); `size` di `project.json` harus cocok; QC landscape wajib `qc_all.py --project … --brief …` (gerbang format membaca `size` + `orientasi`). Ukuran sah hanya dua baris tabel di atas.
+`rasio_target` ditetapkan di `brief.json` pada G-BRIEF (S0) mengikuti brief/target market (v0.21.0; `orientasi` legacy tetap dibaca); `size` di `project.json` harus cocok; QC rasio selain default wajib `qc_all.py --project … --brief …` (gerbang `format`+`rasio`). Tabel di atas adalah jalur yang **tervalidasi**; rasio lain (1:1, 4:5, ukuran eksplisit brief) sah dipakai mengikuti brief/target market tetapi **belum tervalidasi produksi [T]** untuk K2.
 
 ### Jalur landscape (F11) [D n=1]
 - **Panel 16:9 dibangun ulang dari sumber landscape** — JANGAN memakai panel portrait di canvas landscape (still selalu cover → hanya ~32% tinggi panel portrait yang tampil). Bukti F11: 3 panel PNG 1920×1080 di-crop dari satu key art landscape (`banner_clean.png` 1920×914): P1 ayah+bayi (crop 1132,268,1920,711; upscale 2,44×), P2 Ka'bah+kerumunan (20,415,907,914; 2,16×), P3 poster komposisi penuh (100,0,1725,914; 1,18×). Asal + koordinat crop + faktor upscale + sha256 tiap panel WAJIB dicatat (pola `sources.json`).

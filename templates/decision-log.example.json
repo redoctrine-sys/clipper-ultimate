@@ -2,6 +2,17 @@
   "_contoh": true,
   "_catatan": "CONTOH FIKTIF. Salin ke folder produksi sebagai decision-log.json, isi ulang semuanya, HAPUS kunci _contoh (selama masih ada, qc_all memberi WARN), lalu tulis \"decision_log\": \"decision-log.json\" di project.json. Semua detik = waktu FINAL kecuali detik_sumber. Aturan: references/editing-hook-cut-transisi.md. Catat hanya keputusan nyata; jangan mengisi alasan sesudahnya untuk membenarkan potongan yang sudah jadi.",
   "versi_klip": "r2",
+  "rasio_target": {
+    "rasio": "9:16",
+    "ukuran": [
+      1080,
+      1920
+    ],
+    "sumber": "target_market",
+    "target": "TikTok/Reels/Shorts",
+    "alasan": "brief tidak menyebut rasio; target market klip vertikal",
+    "reframe": "blurpad/crop terencana ke canvas target, tidak melar, subjek dan teks penting tidak terpotong, area aman mengikuti rasio target"
+  },
   "hook": {
     "payoff": {
       "kalimat": "Kucing itu ternyata yang membuka pintu kandang",
