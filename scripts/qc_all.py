@@ -596,6 +596,6 @@ if __name__ == "__main__":
         r.append(chk("srt_timing", "WARN", "TIDAK DIPERIKSA — tidak ada --srt diberikan; timing subtitle sidecar belum terverifikasi (cek ini wajib untuk G-AUTO semua lane)"))
     if a.frames_dir: r.append(frames(a.video, cuts, d, a.frames_dir))
     r.append(chk("G-HUMAN", "MANUAL", "wajib: review manusia (review-sheet.md). Hasil otomatis tidak menggantikan keputusan user."))
-    json.dump({"video": os.path.basename(a.video), "durasi": round(d, 3), "pengecualian": exc, "cek": r}, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump({"video": os.path.basename(a.video), "video_sha256": hashlib.sha256(open(a.video, "rb").read()).hexdigest(), "durasi": round(d, 3), "pengecualian": exc, "cek": r}, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for x in r: print(f"{x['status']:<6} {x['id']:<16} {x['detail']}")
     sys.exit(1 if any(x["status"] == "FAIL" for x in r) else 2 if any(x["status"] == "PENDING" for x in r) else 0)
