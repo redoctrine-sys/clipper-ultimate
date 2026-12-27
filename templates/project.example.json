@@ -9,6 +9,36 @@
   ],
   "_catatan_size": "Ukuran sah hanya [1080,1920] (portrait, default) atau [1920,1080] (landscape). Landscape hanya untuk K2 materi statis dari sumber landscape (tervalidasi n=1, F11) dan WAJIB cocok dengan `orientasi` di brief.json; qc_all memeriksa kecocokan ini bila diberi --project + --brief. Gaya kartu landscape terukur F11: size 46 / judul 54, wrap 42, y h-240 (judul h-260) — lihat references/K2-statis.md.",
   "fps": 30,
+  "_contoh_qc_p0": {
+    "_catatan": "v0.12.6 [T]: kunci QC (dibaca qc_all, bukan render). Pindahkan ke tingkat atas project.json bila brief meminta subtitle.cakupan=penuh. end_card.from = awal segmen end card pada waktu FINAL (maks 5 dtk). transkrip_qc = keluaran ASR MENTAH dari dua model per sumber audio (bukan berkas yang dibuat dari cards.json); mulai = detik sumber tempat transkrip potongan dimulai (0 bila seluruh sumber ditranskrip). Pengecualian celah: jenis instrumental|aksi|reaksi; alasan 'ASR tak sepakat' tidak sah (PENDING).",
+    "end_card": {
+      "from": 31.7
+    },
+    "transkrip_qc": [
+      {
+        "src": "sumber/video.mp4",
+        "berkas": [
+          "work/transcript-tiny.json",
+          "work/transcript-base.json"
+        ],
+        "mulai": 0
+      }
+    ],
+    "qc_exceptions": [
+      {
+        "check": "celah_kartu",
+        "from": 11.1,
+        "to": 13.4,
+        "jenis": "instrumental",
+        "reason": "jeda lagu tanpa lirik, didengar ulang"
+      }
+    ]
+  },
+  "_contoh_editing": {
+    "_catatan": "v0.13.0 [T]: dibaca qc_all (taste_check), bukan render. Pindahkan ke tingkat atas project.json. decision_log = berkas relatif ke project.json; area_aman = nama preset (gabungan|claude-shorts|reel-skills|tiktok|instagram|youtube_shorts|facebook) atau objek {preset, atas, bawah, kanan, kiri} dalam px 1080x1920. Hasilnya hanya WARN. Larangan musik/SFX/efek tambahan ditulis di brief.json prohibitions (bisa FAIL). Aturan: references/editing-hook-cut-transisi.md.",
+    "decision_log": "decision-log.json",
+    "area_aman": "gabungan"
+  },
   "segments": [
     {
       "type": "still",

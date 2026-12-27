@@ -165,6 +165,12 @@ def main():
         expect("ledger lama: median jalan", (ct.median_views(lama)["median"], ct.median_views(lama)["n"]), (500, 1))
         ct.set_retensi(lama, 7, diagnosis_bocor="late-cliff")
         expect("ledger lama: retensi bisa dicatat", lama["klip"][0]["diagnosis_bocor"], "late-cliff")
+        expect("ledger lama: field hasil diisi bawaan None saat load",
+               (lama["klip"][0]["geo_persen"], lama["klip"][0]["engagement_persen"], lama["klip"][0]["views_48jam"],
+                lama["klip"][0]["views_7hari"], lama["klip"][0]["menit_produksi"]), (None, None, None, None, None))
+        expect("ledger lama: tanpa syarat geo campaign", (lama["campaign"], ct.geo_report(lama)), ({}, []))
+        ct.set_hasil(lama, 7, geo_persen={"US": 42.5}, menit_produksi=25)
+        expect("ledger lama: hasil bisa dicatat", (lama["klip"][0]["geo_persen"], lama["klip"][0]["menit_produksi"]), ({"US": 42.5}, 25))
     finally:
         shutil.rmtree(w0, ignore_errors=True)
 
@@ -183,6 +189,119 @@ def main():
             expect("NEGATIF impor " + nama, False, True)
         except ValueError:
             expect("NEGATIF impor " + nama, True, True)
+
+    # tracker geo/hasil: catat sah + validasi
+    L6 = ct.new_ledger()
+    g1 = ct.add_clip(L6, "cg", "clipster", "ch1", "ug1", "2026-12-20T10:00", geo_min_persen=40, geo_negara="us")
+    expect("klip baru: field hasil bawaan None",
+           (L6["klip"][0]["geo_persen"], L6["klip"][0]["engagement_persen"], L6["klip"][0]["views_48jam"],
+            L6["klip"][0]["views_7hari"], L6["klip"][0]["menit_produksi"]), (None, None, None, None, None))
+    expect("syarat geo tersimpan per campaign (negara dinormalisasi)", L6["campaign"]["cg"], {"geo_min_persen": 40, "geo_negara": "US"})
+    ct.set_hasil(L6, g1, geo_persen={"US": 42.5, "ID": 30}, engagement_persen=1.8, views_48jam=1200, views_7hari=3400, menit_produksi=35)
+    expect("hasil tercatat semua field",
+           (L6["klip"][0]["geo_persen"], L6["klip"][0]["engagement_persen"], L6["klip"][0]["views_48jam"],
+            L6["klip"][0]["views_7hari"], L6["klip"][0]["menit_produksi"]),
+           ({"US": 42.5, "ID": 30}, 1.8, 1200, 3400, 35))
+    ct.set_hasil(L6, g1, geo_persen={"US": 44})
+    expect("hasil sebagian: geo digabung per negara, field lain utuh",
+           (L6["klip"][0]["geo_persen"], L6["klip"][0]["engagement_persen"]), ({"US": 44, "ID": 30}, 1.8))
+    ct.set_hasil(L6, g1, engagement_persen=0, views_48jam=0)
+    expect("hasil batas 0 diterima (persen + views)", (L6["klip"][0]["engagement_persen"], L6["klip"][0]["views_48jam"]), (0, 0))
+    for nama, kw in [("geo > 100", {"geo_persen": {"US": 101}}), ("geo negatif", {"geo_persen": {"US": -1}}),
+                     ("geo bukan dict", {"geo_persen": 42.5}), ("geo dict kosong", {"geo_persen": {}}),
+                     ("geo kode negara invalid", {"geo_persen": {"USA": 10}}),
+                     ("engagement > 100", {"engagement_persen": 100.1}), ("engagement negatif", {"engagement_persen": -0.1}),
+                     ("views_48jam negatif", {"views_48jam": -1}), ("views_7hari pecahan", {"views_7hari": 1.5}),
+                     ("menit 0", {"menit_produksi": 0}), ("menit negatif", {"menit_produksi": -5}), ("tanpa field", {})]:
+        try:
+            ct.set_hasil(L6, g1, **kw); expect("NEGATIF hasil " + nama, False, True)
+        except ValueError:
+            expect("NEGATIF hasil " + nama, True, True)
+    try:
+        ct.set_hasil(L6, g1, engagement_persen=9, views_7hari=-1); expect("NEGATIF hasil campuran invalid", False, True)
+    except ValueError:
+        expect("NEGATIF hasil campuran invalid tidak mengubah apa pun", L6["klip"][0]["engagement_persen"], 0)
+    try:
+        ct.set_hasil(L6, 99, engagement_persen=1); expect("NEGATIF hasil id tak ada", False, True)
+    except KeyError:
+        expect("NEGATIF hasil id tak ada", True, True)
+    for nama, kw in [("geo-min tanpa negara", {"geo_min_persen": 40}), ("negara tanpa geo-min", {"geo_negara": "US"}),
+                     ("geo-min > 100", {"geo_min_persen": 101, "geo_negara": "US"}),
+                     ("negara syarat invalid", {"geo_min_persen": 40, "geo_negara": "USA"})]:
+        try:
+            ct.add_clip(ct.new_ledger(), "cg", "p", "ch", "u", "2026-12-20T10:00", **kw)
+            expect("NEGATIF add syarat geo " + nama, False, True)
+        except ValueError:
+            expect("NEGATIF add syarat geo " + nama, True, True)
+    ct.add_clip(L6, "cg", "clipster", "ch1", "ug2", "2026-12-20T11:00")  # tanpa syarat: syarat campaign tidak terhapus
+    expect("add tanpa syarat tidak menghapus syarat campaign", L6["campaign"]["cg"]["geo_min_persen"], 40)
+
+    # stop rule geo: < 3 terukur = belum cukup data; 3 gagal berturut-turut = STOP (summary report + remind)
+    L7 = ct.new_ledger()
+    for i, us in enumerate([30, 25]):
+        k = ct.add_clip(L7, "cg", "clipster", "ch1", f"us{i}", f"2026-12-2{i}T10:00",
+                        geo_min_persen=40 if i == 0 else None, geo_negara="US" if i == 0 else None)
+        ct.set_hasil(L7, k, geo_persen={"US": us})
+    g = ct.geo_report(L7)[0]
+    expect("geo 2 klip gagal: belum cukup data, bukan STOP",
+           (g["status"], g["terukur"], "belum cukup data" in g["pesan"], "STOP" in g["pesan"]),
+           ("belum_cukup_data", 2, True, False))
+    expect("geo 2 klip gagal: remind tanpa STOP", any(l == "STOP" for _, l, _ in ct.reminders(L7, T("2026-12-22T10:00"))), False)
+    k = ct.add_clip(L7, "cg", "clipster", "ch1", "us2", "2026-12-22T10:00")
+    ct.set_hasil(L7, k, geo_persen={"US": 20})
+    g = ct.geo_report(L7)[0]
+    expect("geo 3 klip gagal berturut-turut: STOP",
+           (g["status"], g["terukur"], g["gagal_berturut"], g["pesan"].startswith("STOP GEO cg")), ("stop", 3, 3, True))
+    expect("geo STOP muncul di remind", any(l == "STOP" and "STOP GEO" in m for _, l, m in ct.reminders(L7, T("2026-12-23T10:00"))), True)
+    k = ct.add_clip(L7, "cg", "clipster", "ch1", "us3", "2026-12-23T10:00")
+    ct.set_hasil(L7, k, geo_persen={"US": 55})
+    g = ct.geo_report(L7)[0]
+    expect("geo lolos setelah STOP: run putus, status ok", (g["status"], g["gagal_berturut"]), ("ok", 0))
+    # urutan berturut-turut menurut posted_at, bukan id; negara syarat tak disebut = belum terukur
+    L8 = ct.new_ledger()
+    for i, (tgl, geo) in enumerate([("2026-12-23T10:00", {"US": 10}), ("2026-12-20T10:00", {"US": 90}),
+                                    ("2026-12-21T10:00", {"US": 10}), ("2026-12-22T10:00", {"ID": 80}),
+                                    ("2026-12-24T10:00", {"US": 10})]):
+        k = ct.add_clip(L8, "cg", "clipster", "ch1", f"uo{i}", tgl,
+                        geo_min_persen=40 if i == 0 else None, geo_negara="US" if i == 0 else None)
+        ct.set_hasil(L8, k, geo_persen=geo)
+    g = ct.geo_report(L8)[0]
+    expect("geo urut posted_at: 3 terukur terakhir (21,23,24) gagal -> STOP; tanpa US tidak terhitung",
+           (g["status"], g["terukur"]), ("stop", 4))
+    expect("ambang stop geo tertulis 3 [T]", ct.GEO_STOP_AMBANG, 3)
+
+    # summary: rata-rata engagement/views 48jam/7hari/menit per klip, hanya dari data tercatat
+    L9 = ct.new_ledger()
+    for i, (eng, v48, v7, menit) in enumerate([(2.0, 100, 300, 30), (4.0, 300, 500, 50), (None, None, None, None)]):
+        k = ct.add_clip(L9, "cg", "clipster", "ch1", f"ur{i}", f"2026-12-2{i}T10:00")
+        if eng is not None:
+            ct.set_hasil(L9, k, engagement_persen=eng, views_48jam=v48, views_7hari=v7, menit_produksi=menit)
+    s = ct.summary(L9)[("cg", "clipster", "ch1")]
+    expect("summary rata-rata hasil (n=2 dari 3 klip)",
+           (s["engagement_persen_rata2"], s["views_48jam_rata2"], s["views_7hari_rata2"], s["menit_produksi_rata2"],
+            s["engagement_persen_n"], s["menit_produksi_n"]),
+           (3.0, 200.0, 400.0, 40.0, 2, 2))
+    s = ct.summary(ct.new_ledger())
+    L10 = ct.new_ledger(); ct.add_clip(L10, "cg", "clipster", "ch1", "ux", "2026-12-20T10:00")
+    s = ct.summary(L10)[("cg", "clipster", "ch1")]
+    expect("summary tanpa data hasil: rata-rata None",
+           (s["engagement_persen_rata2"], s["views_48jam_rata2"], s["views_7hari_rata2"], s["menit_produksi_rata2"]),
+           (None, None, None, None))
+
+    # impor membawa field hasil + syarat geo, dengan validasi yang sama
+    L11 = ct.new_ledger()
+    ct.import_json(L11, [{"campaign": "cg", "platform": "clipster", "channel": "ch1", "url": "ui9", "posted_at": "2026-12-20T10:00",
+                          "geo_min_persen": 40, "geo_negara": "US", "geo_persen": {"US": 42.5}, "engagement_persen": 1.5,
+                          "views_48jam": 100, "views_7hari": 250, "menit_produksi": 20}])
+    expect("impor field hasil + syarat geo terbawa",
+           (L11["campaign"]["cg"], L11["klip"][0]["geo_persen"], L11["klip"][0]["views_7hari"], L11["klip"][0]["menit_produksi"]),
+           ({"geo_min_persen": 40, "geo_negara": "US"}, {"US": 42.5}, 250, 20))
+    try:
+        ct.import_json(ct.new_ledger(), [{"campaign": "cg", "platform": "p", "channel": "ch", "url": "u",
+                                          "posted_at": "2026-12-20T10:00", "geo_persen": {"US": 150}}])
+        expect("NEGATIF impor geo > 100", False, True)
+    except ValueError:
+        expect("NEGATIF impor geo > 100", True, True)
 
     # CLI end-to-end + simpan atomik
     w = tempfile.mkdtemp(prefix="ct_test_")
@@ -233,6 +352,47 @@ def main():
         expect("tidak ada berkas sisa .tmp", [f for f in os.listdir(w) if f.endswith(".tmp")], [])
     finally:
         shutil.rmtree(w, ignore_errors=True)
+
+    # CLI geo: add bersyarat -> hasil -> summary/remind stop rule
+    w2 = tempfile.mkdtemp(prefix="ct_geo_")
+    try:
+        lp2 = os.path.join(w2, "led.json")
+        base2 = [sys.executable, os.path.join(HERE, "campaign_tracker.py"), "--ledger", lp2, "--now", "2026-12-25T10:00"]
+        def run2(*args):
+            return subprocess.run(base2 + list(args), capture_output=True, text=True)
+        p = run2("add", "--campaign", "cg", "--platform", "clipster", "--channel", "ch1", "--url", "ug1",
+                 "--posted-at", "2026-12-20T10:00", "--geo-min-persen", "40", "--geo-negara", "US")
+        expect("CLI add syarat geo", (p.returncode, p.stdout.strip()), (0, "id 1"))
+        p = run2("add", "--campaign", "cg", "--platform", "clipster", "--channel", "ch1", "--url", "ugx",
+                 "--posted-at", "2026-12-20T11:00", "--geo-min-persen", "40")
+        expect("NEGATIF CLI add geo-min tanpa negara -> rc 1", (p.returncode, "GAGAL" in p.stderr), (1, True))
+        p = run2("hasil", "--id", "1", "--geo", "US=30,ID=50", "--engagement-persen", "2",
+                 "--views-48jam", "100", "--views-7hari", "300", "--menit-produksi", "30")
+        expect("CLI hasil tercatat", (p.returncode, "geo_persen=ID=50%,US=30%" in p.stdout, "menit_produksi=30" in p.stdout), (0, True, True))
+        p = run2("hasil", "--id", "1", "--geo", "US=101")
+        expect("NEGATIF CLI hasil geo 101 -> rc 1", (p.returncode, "GAGAL" in p.stderr), (1, True))
+        p = run2("hasil", "--id", "1", "--views-48jam", "-1")
+        expect("NEGATIF CLI hasil views negatif -> rc != 0", p.returncode != 0, True)
+        p = run2("hasil", "--id", "1", "--geo", "US30")
+        expect("NEGATIF CLI hasil geo tanpa = -> rc 1", (p.returncode, "GAGAL" in p.stderr), (1, True))
+        p = run2("summary")
+        expect("CLI summary: rata-rata hasil + geo belum cukup data (1/3), tanpa STOP",
+               ("engagement rata-rata 2%" in p.stdout, "views 48jam rata-rata 100" in p.stdout,
+                "views 7hari rata-rata 300" in p.stdout, "menit per klip 30" in p.stdout,
+                "belum cukup data (1/3" in p.stdout, "STOP GEO" in p.stdout),
+               (True, True, True, True, True, False))
+        for i, us in enumerate([25, 20], start=2):
+            run2("add", "--campaign", "cg", "--platform", "clipster", "--channel", "ch1", "--url", f"ug{i}",
+                 "--posted-at", f"2026-12-2{i}T10:00")
+            run2("hasil", "--id", str(i), "--geo", f"US={us}")
+        p = run2("summary")
+        expect("CLI summary: 3 gagal berturut-turut -> STOP GEO", "STOP GEO cg" in p.stdout, True)
+        p = run2("remind")
+        expect("CLI remind: STOP geo muncul", ("STOP" in p.stdout, "STOP GEO cg" in p.stdout), (True, True))
+        sebelum = open(lp2).read(); run2("summary"); run2("remind")
+        expect("CLI summary/remind geo baca-saja tidak mengubah berkas", open(lp2).read(), sebelum)
+    finally:
+        shutil.rmtree(w2, ignore_errors=True)
 
     # tanpa jaringan: modul tidak mengimpor apa pun yang berbau jaringan
     import ast

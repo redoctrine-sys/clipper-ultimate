@@ -16,7 +16,7 @@ timestamp meleset; final asli pun gagal). Karena itu hanya lapis A yang menjadi 
 
 Pakai: python3 sub_voice_check.py --cards cards.json --script naskah.txt [--align aligned_words.json]
          [--video final.mp4 --model ggml-small.bin [--lang en] [--dialog-lang en] [--prompt "Suli, People Pleaser"] | --transcript hyp.json] [--out svc_report.json]
-Kartu kind='title' atau spoken=false dilewati.
+Kartu kind='title' atau spoken=false dilewati. Kartu lane='hook' (v0.12.6) hanya dicek bila spoken=true, terpisah dari urutan subtitle.
 Bahasa whisper: --lang diteruskan ke whisper-cli -l (default id). Bila --dialog-lang bukan id dan --lang tidak
 diberikan (atau berbeda dari --dialog-lang), lapis C = PENDING beralasan — tidak menjalankan whisper dengan bahasa
 yang salah dan tidak mengeluarkan WARN-derau."""
@@ -28,7 +28,10 @@ import caption_layout
 def norm(w): return re.sub(r"[^\w]", "", w.lower())
 def words(text): return [x for x in (norm(w) for w in text.split()) if x]
 
-def spoken_cards(cards): return [c for c in cards if c.get("kind", "caption") == "caption" and c.get("spoken", True)]
+def spoken_cards(cards): return [c for c in cards if c.get("kind", "caption") == "caption" and c.get("spoken", True) and c.get("lane") != "hook"]
+def hook_terucap(cards):
+    """v0.12.6: overlay hook yang mengaku diucapkan (spoken: true) — dicek SENDIRI terhadap naskah, supaya tidak mengacaukan urutan subtitle."""
+    return [c for c in cards if c.get("lane") == "hook" and c.get("spoken") is True]
 
 def check_text(cards, script_text, min_ratio=0.9):
     """Lapis A. Pencocokan global kartu (berurutan) terhadap naskah."""
@@ -101,10 +104,13 @@ if __name__ == "__main__":
     ap.add_argument("--dialog-lang", default=None, help="bahasa dialog yang sebenarnya (mis. en); bila bukan id dan --lang tidak diberikan/dicocokkan, lapis C = PENDING")
     ap.add_argument("--min-ratio", type=float, default=0.9); ap.add_argument("--warn-offset", type=float, default=0.35)
     ap.add_argument("--fail-offset", type=float, default=0.6); ap.add_argument("--strict-timing", action="store_true")
-    a = ap.parse_args(); cj = json.load(open(a.cards, encoding="utf-8")); cards = spoken_cards(cj["cards"] if isinstance(cj, dict) else cj)
+    a = ap.parse_args(); cj = json.load(open(a.cards, encoding="utf-8")); semua = cj["cards"] if isinstance(cj, dict) else cj; cards = spoken_cards(semua)
     rep, fail = {}, False
     if a.script:
-        rep["A_teks_vs_naskah"] = A = check_text(cards, open(a.script, encoding="utf-8").read(), a.min_ratio); fail |= A["ada_fail"]
+        rep["A_teks_vs_naskah"] = A = check_text(cards, open(a.script, encoding="utf-8").read(), a.min_ratio)
+        for h in hook_terucap(semua):
+            H = check_text([h], open(a.script, encoding="utf-8").read(), a.min_ratio); A["kartu"] += H["kartu"]; A["ada_fail"] |= H["ada_fail"]
+        fail |= A["ada_fail"]
         for k in A["kartu"]: print(f"A {k['status']:<5} #{k['id']:<3} cocok_naskah={k['cocok_naskah']:.2f}  {k['teks'][:45]}" + (f"   tak ada di naskah: {k['kata_tak_ada_di_naskah']}" if k['kata_tak_ada_di_naskah'] else ""))
         print(f"A cakupan naskah oleh kartu: {A['cakupan_naskah_oleh_kartu']:.0%}" + ("" if A["cakupan_naskah_oleh_kartu"] >= 0.99 else "  (WARN: ada ucapan yang tidak punya kartu)"))
     else:

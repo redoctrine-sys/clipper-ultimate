@@ -14,6 +14,10 @@
 > **bukan gerbang** — hanya titik awal uji di materi campaign sendiri.
 > Pace VO lock #45, loudness lock #42, SFX hemat lock #41 tetap menang.
 
+> **v0.13.0:** cara mencari hook, tangga cut, transisi, sinyal, hening, peta bocor, dan cek mesinnya (WARN) ada di
+> `editing-hook-cut-transisi.md`. Dokumen ini tetap berlaku untuk beat map, ending, beban baca, dan loop pasca-posting.
+> Decision log §7 kini berkas `decision-log.json`; `production-log.md` memuat ringkasannya.
+
 ## 1. Beat map tertulis wajib di S4 (fondasi)
 
 Beat selama ini hidup sebagai batas `--cuts` (lock #17) dan struktur naskah
@@ -98,8 +102,9 @@ beralasan, bukan dikosongkan.
 6. **Sambungan**: tidak ada lompatan mata/gerak yang tidak tercatat di
    decision log (§2).
 
-Checklist ini kertas, bukan cek mesin: `brief_audit.py` tidak membacanya
-(ia hanya membaca §2a pertanyaan dengar). Kegagalan butir = bahan K8,
+Checklist ini kertas: `brief_audit.py` tidak membacanya (ia hanya membaca
+§2a pertanyaan dengar). Sejak v0.13.0 `qc_all` memberi WARN bila hasil
+tontonnya belum disalin ke `decision-log.json`. Kegagalan butir = bahan K8,
 bukan FAIL otomatis — sampai ada bukti produksi yang membenarkan gerbang.
 
 ## 5. Ending dipilih sadar (G5)

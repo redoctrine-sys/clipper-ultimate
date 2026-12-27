@@ -1,0 +1,437 @@
+#!/usr/bin/env python3
+"""taste_check.py — cek dan alat bantu EDITING (hook, cut, transisi, subtitle, bunyi, retensi) — v0.13.0 [T].
+Aturan + rujukan: references/editing-hook-cut-transisi.md. Dipanggil qc_all.py (bila --project ada); bukan pipeline kedua.
+
+STATUS HASIL. Semua cek taste = PASS/WARN, tidak pernah FAIL. Dua cek bukan taste melainkan larangan BRIEF, dan FAIL hanya bila
+brief menyatakannya: `prohibitions.audio_tambahan: true` -> `audio_tambahan`; `prohibitions.efek_tambahan: true` -> `efek_tambahan`.
+Aturan taste naik ke FAIL hanya dengan >=3 pasangan kontras diterima/ditolak + kontrol positif yang tetap lolos.
+
+Pakai:
+  taste_check.py cek     --project project.json [--brief brief.json] [--cards cards.json] [--video draft.mp4] [--out taste.json]
+  taste_check.py ukur    --ref a.mp4 --ref b.mp4 [--format-lain c.mp4] [--klip draft.mp4] [--ambang 0.3] [--out ukur.json]
+  taste_check.py lembar  --video draft.mp4 --out lembar.jpg [--n 16]        contact sheet 12-24 frame + daftar detiknya
+  taste_check.py tonton  --video draft.mp4 --out-dir uji/                   salinan mute + audio-only untuk uji tonton
+  taste_check.py penggal --asr transkrip.json [--ambang 0.30 0.60]          bandingkan pemenggalan kartu A/B (KANDIDAT, bukan cards.json)
+Decision log: project.json kunci `decision_log` (berkas relatif ke project, atau objek); bentuk: templates/decision-log.example.json."""
+import argparse, hashlib, json, math, os, re, statistics, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+import qc_all
+from render import parse_color
+
+chk, lane_of, _num = qc_all.chk, qc_all.lane_of, qc_all._num
+FPS = 30.0
+SKOR_HOOK = ("janji_dibayar", "terbaca_mute", "pertanyaan_spesifik", "konteks_minimum", "gerak_frame0")   # masing-masing 0–2
+FAKTOR = ("movement", "rhythm", "story", "emotion")
+JENIS_HENING = ("diegetik", "menarik_perhatian", "sebelum_bunyi_penting", "subjektif", "teredam")
+KELAS_BOCOR = ("kosong", "berulang", "membingungkan", "datar")
+MODE_TONTON = ("normal", "mute", "audio_only", "frame_beku", "contact_sheet")
+KANDIDAT_MIN = 3          # lock #34: tiga pembuka
+MATCH_PUSAT, MATCH_ARAH = 0.02, 15.0   # beegnyc 07 [opini editor]: beda pusat ≤2% lebar frame, arah ≤15°
+KECEPATAN = (0.8, 1.25)   # beegnyc 08 [sintesis]: rasio kecepatan masuk÷keluar
+LAGU_TOL = 2 / FPS        # beegnyc 37 [usulan uji]: aksi ≤2 frame dari aksen
+KONTRAS_MIN = 4.5
+# [T] hook_piksel: fraksi piksel sewarna teks (jarak RGB <= JARAK; warna tak dikenal -> luma >= TERANG) di kotak hook frame 0.
+# Diukur video sintetis 27 Des 2026 (kartu hook 2 baris size 48 + kotak): ter-render 14% (latar gelap) – 27% (latar putih);
+# kosong polos 0% (gelap) / 100% (putih). MIN menangkap tidak-ter-render/terpotong habis; di atas MAKS latar menyatu warna teks,
+# goresan teks tidak bisa dibuktikan dari piksel. Belum dikalibrasi ke footage nyata -> WARN/PASS saja, tidak pernah FAIL.
+HOOK_PIKSEL_MIN, HOOK_PIKSEL_MAKS, HOOK_PIKSEL_JARAK, HOOK_PIKSEL_TERANG = 0.01, 0.50, 80, 200
+HENING_DB, HENING_MIN = -50, 0.5
+BEKU_MIN = 0.5
+KATA_TEPI = 0.08          # potongan sedalam ini di dalam kata (menurut ≥2 ASR) = kata terpotong
+KONTRAS_NAIK = 3          # pasangan kontras minimum sebelum aturan boleh DIUSULKAN jadi FAIL
+# px pada 1080x1920. Angka dari dua repo skill, BUKAN dokumen resmi platform; nama platform memakai gabungan terketat
+# sampai dikalibrasi dengan tangkapan layar asli.
+AREA = {"gabungan": dict(atas=270, bawah=480, kanan=173, kiri=60), "claude-shorts": dict(atas=154, bawah=480, kanan=173, kiri=0),
+        "reel-skills": dict(atas=269, bawah=384, kanan=60, kiri=60)}
+AREA.update({p: AREA["gabungan"] for p in ("tiktok", "instagram", "youtube_shorts", "facebook")})
+
+def _d(x): return x if isinstance(x, dict) else {}
+def _l(x): return [y for y in x if isinstance(y, dict)] if isinstance(x, list) else []
+def _isi(x, n=8): return isinstance(x, str) and len(x.strip()) >= n and not x.strip().startswith("<")   # `<...>` = penampung templat
+def _titik(p): return isinstance(p, (list, tuple)) and len(p) == 2 and all(_num(v) for v in p)
+def _ring(r, n=5): return "; ".join(r[:n]) + (f"; … +{len(r) - n} lagi" if len(r) > n else "")
+def _vonis(cid, buruk, baik, **ev): return chk(cid, "WARN" if buruk else "PASS", "[T] " + (_ring(buruk) if buruk else baik), temuan=buruk, **ev)
+
+def is_k9(pj, brief): return bool(pj.get("chunk_segments") or pj.get("still_fast")) or _d(_d(brief).get("campaign")).get("kasus") == "K9"
+
+def batas_segmen(pj):
+    """[(detik final, transition_in|None, indeks segmen)] tiap sambungan. Sambungan yang sumbernya bersambung (tidak ada potongan) dibuang."""
+    out, t, segs = [], 0.0, pj.get("segments") or []
+    dur = lambda g: g["dur"] if "dur" in g else g.get("end", 0) - g.get("start", 0)
+    awal = lambda g: g.get("src_in", g.get("start", 0))
+    for k, g in enumerate(segs):
+        tr = g.get("transition_in") if k else None
+        if k:
+            p = segs[k - 1]; t -= _d(tr).get("dur", 0)
+            menyambung = not tr and g.get("src") and g.get("src") == p.get("src") and p.get("type") == "clip" and abs(awal(p) + dur(p) - awal(g)) <= 1 / FPS
+            if not menyambung: out.append((round(t, 3), tr, k))
+        t += dur(g)
+    return out
+
+def muat_log(pj, pj_dir):
+    """-> (log|None, galat|None)."""
+    v = pj.get("decision_log")
+    if v is None: return None, None
+    if isinstance(v, dict): return v, None
+    q = next((q for q in (os.path.join(pj_dir, str(v)), str(v)) if os.path.isfile(q)), None)
+    if not q: return None, f"berkas decision log tidak ditemukan: {v}"
+    try: j = json.load(open(q, encoding="utf-8"))
+    except ValueError as e: return None, f"decision log bukan JSON sah: {e}"
+    return (j, None) if isinstance(j, dict) else (None, "decision log harus objek JSON")
+
+# ------------------------------------------------------------------ larangan brief (boleh FAIL)
+def cek_audio_tambahan(pj, brief):
+    tegak = _d(_d(brief).get("prohibitions")).get("audio_tambahan") is True; items = _l(_d(pj.get("audio")).get("items"))
+    tambah = [f"{it.get('role')}: {os.path.basename(str(it.get('src')))} @ {it.get('at', 0)}s" for it in items if it.get("role", "source") != "source"]
+    if tambah:
+        return chk("audio_tambahan", "FAIL" if tegak else "WARN", ("brief melarang audio tambahan: " if tegak else "audio di luar sumber; pastikan brief mengizinkan (larangan belum dinyatakan di brief.json): ") + _ring(tambah), aktif=tegak, tambahan=tambah)
+    if tegak:   # role=source bukan bukti: berkas audio yang tak pernah tampil sebagai gambar harus terdaftar resmi
+        kenal = {os.path.normpath(str(s.get("src"))) for s in _l(pj.get("segments"))} | {os.path.normpath(str(b)) for b in _d(brief.get("footage")).get("berkas_resmi") or []}
+        asing = sorted({str(it.get("src")) for it in items if os.path.normpath(str(it.get("src"))) not in kenal})
+        if asing: return chk("audio_tambahan", "WARN", f"audio role=source dari berkas yang tidak dipakai sebagai gambar dan tidak ada di footage.berkas_resmi: {asing}", aktif=True, asing=asing)
+    return chk("audio_tambahan", "PASS", "semua audio dari sumber (role=source)", aktif=tegak)
+
+def cek_efek_tambahan(pj, brief):
+    tegak = _d(_d(brief).get("prohibitions")).get("efek_tambahan") is True; ada = []
+    for t, tr, k in batas_segmen(pj):
+        if tr: ada.append(f"transisi {tr.get('type', 'fade')} @ {t:.2f}s")
+    for k, s in enumerate(_l(pj.get("segments"))):
+        if s.get("type") == "parallax" or s.get("reveal"): ada.append(f"segmen {k}: {'parallax' if s.get('type') == 'parallax' else 'reveal'}")
+    if ada and tegak: return chk("efek_tambahan", "FAIL", "brief melarang efek/transisi tambahan: " + _ring(ada), aktif=True, efek=ada)
+    return chk("efek_tambahan", "PASS", "tidak ada efek tambahan" if not ada else f"{len(ada)} efek; brief tidak melarang (alasannya dinilai di `sambungan`)", aktif=tegak, efek=ada)
+
+# ------------------------------------------------------------------ taste (PASS/WARN)
+def cek_hook(log, cards, t_end):
+    h, bad = _d(log.get("hook")), []; kand = _l(h.get("kandidat")); pay = _d(h.get("payoff"))
+    if not _isi(pay.get("kalimat")) or not (_num(pay.get("mulai")) and _num(pay.get("selesai"))): bad.append("payoff belum ditulis (kalimat + mulai + selesai, detik final); tulis payoff dulu baru pembuka")
+    elif not 0 <= pay["mulai"] < pay["selesai"] <= t_end + 1 / FPS: bad.append(f"payoff {pay['mulai']}–{pay['selesai']}s tidak selesai sebelum end card/akhir ({t_end:.2f}s)")
+    if len(kand) < KANDIDAT_MIN: bad.append(f"{len(kand)} kandidat hook (min {KANDIDAT_MIN}, lock #34)")
+    nilai = {}
+    for n, k in enumerate(kand):
+        lab = str(k.get("id", n + 1)); s = _d(k.get("skor"))
+        if any(not _num(s.get(x)) or not 0 <= s[x] <= 2 for x in SKOR_HOOK): bad.append(f"kandidat {lab}: skor 0–2 belum lengkap ({', '.join(SKOR_HOOK)})")
+        else: nilai[n] = sum(s[x] for x in SKOR_HOOK)
+        if k.get("putusan") not in ("pilih", "tolak") or not _isi(k.get("alasan")): bad.append(f"kandidat {lab}: putusan pilih/tolak + alasan wajib")
+    pilih = [n for n, k in enumerate(kand) if k.get("putusan") == "pilih"]
+    if kand and len(pilih) != 1: bad.append(f"{len(pilih)} kandidat berstatus pilih (harus tepat 1)")
+    if len(pilih) == 1:
+        k = kand[pilih[0]]
+        if k.get("makna_utuh") is not True: bad.append("hook terpilih: makna_utuh belum true (potongan tidak mengubah makna dialog)")
+        if _d(k.get("skor")).get("janji_dibayar") == 0 or _d(k.get("skor")).get("terbaca_mute") == 0: bad.append("hook terpilih bernilai 0 pada janji_dibayar/terbaca_mute")
+        if pilih[0] in nilai and nilai[pilih[0]] < max(nilai.values()) and not _isi(k.get("alasan_kalah_skor")): bad.append(f"hook terpilih skor {nilai[pilih[0]]} < tertinggi {max(nilai.values())} tanpa alasan_kalah_skor")
+        kartu = min((c for c in cards or [] if lane_of(c) == "hook"), key=lambda c: c["start"], default=None)
+        if kartu and k.get("overlay") and qc_all._nk(k["overlay"]) != qc_all._nk(kartu["text"]): bad.append(f"overlay di log {k['overlay']!r} beda dari kartu hook {kartu['text']!r}")
+    rantai = _l(h.get("rantai_pertanyaan"))
+    if not rantai: bad.append("rantai pertanyaan kosong")
+    for n, q in enumerate(rantai):
+        if not (_isi(q.get("pertanyaan"), 5) and _num(q.get("dibuka")) and _num(q.get("dibayar"))): bad.append(f"pertanyaan {n + 1}: isi pertanyaan + dibuka + dibayar (detik)")
+        elif not q["dibuka"] < q["dibayar"] <= t_end + 1 / FPS: bad.append(f"pertanyaan {n + 1}: dibuka {q['dibuka']}s, dibayar {q['dibayar']}s (harus sesudah dibuka dan sebelum {t_end:.2f}s)")
+    return _vonis("hook_kandidat", bad, f"{len(kand)} kandidat, 1 terpilih, {len(rantai)} pertanyaan dibayar", skor=nilai)
+
+def _arah(a, b): return abs((a - b + 180) % 360 - 180)
+
+def cek_sambungan(log, pj):
+    batas, entri, bad = batas_segmen(pj), _l(log.get("sambungan")), []; dipakai = set()
+    for t, tr, _ in batas:
+        i = next((i for i, x in enumerate(entri) if i not in dipakai and _num(x.get("di")) and abs(x["di"] - t) <= 2 / FPS), None)
+        if i is None: bad.append(f"{t:.2f}s ({'transisi ' + str(tr.get('type', 'fade')) if tr else 'cut'}): tidak tercatat"); continue
+        dipakai.add(i); x = entri[i]; jenis = str(x.get("jenis") or "").lower(); lab = f"{t:.2f}s"
+        if not _isi(x.get("alasan")): bad.append(f"{lab}: tanpa alasan")
+        if tr and not _isi(x.get("uji_tanpa")): bad.append(f"{lab}: transisi {tr.get('type', 'fade')} tanpa hasil uji_tanpa (default clean cut)")
+        if tr and jenis in ("cut", "match_cut"): bad.append(f"{lab}: log menulis {jenis} padahal project memakai transisi")
+        if not (_titik(x.get("mata_a")) and _titik(x.get("mata_b"))): bad.append(f"{lab}: mata_a/mata_b (titik perhatian x,y 0–1 di frame terakhir A dan pertama B) belum diisi")
+        elif jenis == "match_cut":
+            geser = math.dist(x["mata_a"], x["mata_b"])
+            if geser > MATCH_PUSAT + 1e-9: bad.append(f"{lab}: match cut beda pusat {geser:.1%} > {MATCH_PUSAT:.0%}")
+            if not (_num(x.get("arah_a")) and _num(x.get("arah_b"))): bad.append(f"{lab}: match cut tanpa arah_a/arah_b (derajat)")
+            elif _arah(x["arah_a"], x["arah_b"]) > MATCH_ARAH: bad.append(f"{lab}: match cut beda arah {_arah(x['arah_a'], x['arah_b']):.0f}° > {MATCH_ARAH:.0f}°")
+        if _num(x.get("rasio_kecepatan")) and not KECEPATAN[0] <= x["rasio_kecepatan"] <= KECEPATAN[1]: bad.append(f"{lab}: rasio kecepatan {x['rasio_kecepatan']} di luar {KECEPATAN[0]}–{KECEPATAN[1]}")
+        if x.get("ragu") is True:
+            uji = [f for f in x.get("kandidat_frame") or [] if _num(f)] if isinstance(x.get("kandidat_frame"), list) else []
+            if len({f for f in uji if f}) < 2 or not _num(x.get("dipilih_frame")): bad.append(f"{lab}: sambungan ragu butuh ≥2 kandidat geser (mis. ±6/±12 frame) + dipilih_frame")
+            if x.get("faktor_kalah") not in FAKTOR: bad.append(f"{lab}: faktor_kalah harus salah satu {'/'.join(FAKTOR)}")
+        if x.get("lagu") is True:
+            f = x.get("frasa_s")
+            if not _num(f): bad.append(f"{lab}: potong di lagu tanpa frasa_s (detik akhir frasa/downbeat)")
+            elif abs(f - t) > LAGU_TOL + 1e-3: bad.append(f"{lab}: potong {abs(f - t) * FPS:.0f} frame dari akhir frasa/downbeat {f}s (maks 2)")
+    for i, x in enumerate(entri):
+        if i not in dipakai: bad.append(f"entri log di {x.get('di')}s tidak cocok dengan sambungan project")
+    return _vonis("sambungan", bad, f"{len(batas)} sambungan beralasan", jumlah=len(batas))
+
+def cek_log(log, t_end):
+    """Uji tonton, kelas bocor, sebelum/sesudah, A/B subtitle, pasangan kontras."""
+    bad = ["log masih salinan templat (kunci _contoh); isi ulang lalu hapus kuncinya"] if log.get("_contoh") else []; u = _d(log.get("uji_tonton"))
+    for m in MODE_TONTON:
+        x = _d(u.get(m))
+        if x.get("hasil") not in ("lulus", "gagal", "N/A") or not _isi(x.get("temuan")): bad.append(f"uji tonton {m} belum diisi (hasil + temuan)")
+        elif x["hasil"] == "gagal": bad.append(f"uji tonton {m} GAGAL: {x['temuan']}")
+    if str(u.get("penilai") or "").strip().lower() in ("", "agen", "agent") or str(u.get("penilai")).startswith("<"): bad.append("uji_tonton.penilai: agen tidak menilai drafnya sendiri (isi user/penonton lain)")
+    for x in _l(log.get("bocor")):
+        if x.get("kelas") not in KELAS_BOCOR or not (_num(x.get("dari")) and _num(x.get("sampai"))) or not _isi(x.get("tindakan")): bad.append(f"bocor {x.get('dari')}–{x.get('sampai')}: kelas {'/'.join(KELAS_BOCOR)} + tindakan wajib")
+    if not isinstance(log.get("bocor"), list): bad.append("peta bocor belum diisi (daftar kosong = sudah diperiksa, tidak ada)")
+    for n, x in enumerate(_l(log.get("sebelum_sesudah"))):
+        if not all(_isi(x.get(k), 3) for k in ("tuas", "sebelum", "sesudah", "alasan")): bad.append(f"putaran {x.get('putaran', n + 1)}: tuas/sebelum/sesudah/alasan wajib")
+    ab = log.get("ab_subtitle")
+    if ab is not None and (_d(ab).get("dipilih") not in ("a", "b") or not _isi(_d(ab).get("alasan"))): bad.append("ab_subtitle: dipilih a/b + alasan")
+    n = {}
+    for x in _l(log.get("pasangan_kontras")):
+        if all(_isi(x.get(k), 3) for k in ("aturan", "diterima", "ditolak", "beda_satu_hal", "penilai")): n[x["aturan"]] = n.get(x["aturan"], 0) + 1
+        else: bad.append(f"pasangan kontras {x.get('aturan')!r} belum lengkap (diterima, ditolak, beda_satu_hal, penilai)")
+    siap = [a for a, v in n.items() if v >= KONTRAS_NAIK]
+    return _vonis("log_taste", bad, "uji tonton, bocor, dan perubahan tercatat" + (f"; ≥{KONTRAS_NAIK} pasangan kontras, boleh DIUSULKAN naik gerbang: {siap}" if siap else ""), pasangan=n)
+
+def cek_area(cards, pj, brief):
+    W, H = (pj.get("size") or [1080, 1920])[:2]
+    if (W, H) != (1080, 1920): return chk("area_aman", "PASS", "tidak berlaku: preset hanya untuk 1080x1920", aktif=False)
+    cfg = pj.get("area_aman", _d(brief).get("area_aman")); nama = cfg if isinstance(cfg, str) else _d(cfg).get("preset", "gabungan"); bad = []
+    if nama not in AREA: bad.append(f"preset {nama!r} tidak dikenal, memakai gabungan")
+    a = dict(AREA.get(nama, AREA["gabungan"])); a.update({k: v for k, v in _d(cfg).items() if k in a and _num(v)}); st = _d(pj.get("style")); font = st.get("font") or os.environ.get("CAPTION_FONT")
+    luar = {"atas": [], "bawah": [], "sisi": []}
+    for c in cards:
+        box = qc_all.card_box_y(c, st, H); pad = c.get("boxborderw", st.get("boxborderw", 20)) if st.get("box", True) else 0
+        w = max(qc_all.line_width(ln, qc_all.card_size(c, st), font)[0] for ln in c.get("lines") or qc_all._render_wrap(c["text"], st.get("wrap", 28)))
+        if box is None: bad.append(f"#{c.get('id')}: ekspresi y tak bisa dihitung"); continue
+        for sisi, lebih in (("atas", a["atas"] - (box[0] + pad)), ("bawah", (box[1] - pad) - (H - a["bawah"])), ("sisi", max((W + w) / 2 - (W - a["kanan"]), a["kiri"] - (W - w) / 2))):
+            if lebih > 1: luar[sisi].append((lebih, c.get("id")))
+    for sisi, r in luar.items():
+        if r: bad.append(f"{len(r)}/{len(cards)} kartu melewati area aman {sisi} (terjauh {max(r)[0]:.0f}px, #{max(r)[1]})")
+    return _vonis("area_aman", bad, f"{len(cards)} kartu di dalam preset {nama}", preset=nama, batas=a)
+
+def _lum(rgb):
+    f = lambda v: v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(rgb[0] / 255) + 0.7152 * f(rgb[1] / 255) + 0.0722 * f(rgb[2] / 255)
+def kontras(a, b): a, b = sorted((_lum(a), _lum(b)), reverse=True); return (a + 0.05) / (b + 0.05)
+
+def cek_kontras(cards, pj, video, d, maks=30):
+    """Warna teks vs latar NYATA di file final: strip padding tepat di atas baris pertama (latar + kotak, tanpa huruf). Garis tepi huruf tidak dihitung."""
+    st = _d(pj.get("style")); W, H = (pj.get("size") or [1080, 1920])[:2]; teks = parse_color(st.get("color", "white")); font = st.get("font") or os.environ.get("CAPTION_FONT")
+    if any(c.get("keywords") for c in cards): return chk("kontras_teks", "WARN", "[T] TIDAK DIPERIKSA — kartu ASS (keywords): geometri kotak berbeda, cek mata", aktif=False)
+    if teks is None: return chk("kontras_teks", "WARN", f"[T] TIDAK DIPERIKSA — warna teks {st.get('color')!r} tak dikenal", aktif=False)
+    bad, terendah, gagal = [], None, 0; pilih = cards if len(cards) <= maks else [cards[round(i * (len(cards) - 1) / (maks - 1))] for i in range(maks)]
+    def ukur_kartu(c):   # -> daftar rasio; [] = tak terukur
+        box = qc_all.card_box_y(c, st, H); ada = st.get("box", True); pad = c.get("boxborderw", st.get("boxborderw", 20)) if ada else 0
+        if box is None: return []
+        y = box[0] + pad; y0, y1 = (y - pad + 3, y - 3) if ada and pad >= 10 else (y - 18, y - 6)
+        w = min(max(qc_all.line_width(ln, qc_all.card_size(c, st), font)[0] for ln in c.get("lines") or qc_all._render_wrap(c["text"], st.get("wrap", 28))), W)
+        y0, h, wi = max(int(y0), 0), max(int(y1 - y0), 4), max(int(w) // 2 * 2, 16); rasio = []
+        for f in (0.2, 0.8):
+            t = min(c["start"] + f * (c["end"] - c["start"]), d - 0.05)
+            p = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", f"{t:.3f}", "-i", video, "-frames:v", "1", "-vf", f"crop={wi}:{h}:{int((W - wi) / 2)}:{y0}:exact=1,scale={max(wi // 8, 4)}:{max(h // 4, 1)}:flags=area", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True)
+            px = p.stdout
+            if p.returncode == 0 and len(px) >= 3: rasio += [kontras(teks[:3], px[i:i + 3]) for i in range(0, len(px) - 2, 3)]
+        return rasio
+    with ThreadPoolExecutor(max(1, min(3, (os.cpu_count() or 2) - 1))) as ex: hasil = list(ex.map(ukur_kartu, pilih))
+    for c, rasio in zip(pilih, hasil):
+        if not rasio: gagal += 1; continue
+        r = sorted(rasio)[len(rasio) // 10]; terendah = r if terendah is None else min(terendah, r)   # persentil 10: bagian latar terburuk
+        if r < KONTRAS_MIN: bad.append(f"#{c.get('id')} {r:.1f}:1")
+    if gagal: bad.append(f"{gagal} kartu tidak bisa diukur")
+    return _vonis("kontras_teks", [f"kontras < {KONTRAS_MIN}:1 atau tak terukur: " + _ring(bad, 8)] if bad else [], f"{len(pilih)} kartu ≥ {KONTRAS_MIN}:1 (terendah {terendah or 0:.1f}:1)", terendah=None if terendah is None else round(terendah, 2), diperiksa=len(pilih))
+
+def cek_hook_piksel(cards, pj, video):
+    """Piksel frame 0 di kotak kartu lane hook pertama (geometri area_aman/kontras_teks: card_box_y + lebar baris terpanjang
+    terpusat + padding kotak). hook_frame0 di qc_all hanya membaca data kartu; ini membuktikan ada goresan sewarna teks di
+    frame 0 file final. PASS bukan bukti teks terbaca (latar ramai bisa ikut terhitung) — itu tetap G-HUMAN."""
+    hooks = sorted((c for c in cards or [] if lane_of(c) == "hook"), key=lambda c: c.get("start", 0))
+    if not hooks: return chk("hook_piksel", "WARN", "[T] TIDAK DIPERIKSA — tidak ada kartu lane hook", aktif=False)
+    if not video or not os.path.isfile(str(video)): return chk("hook_piksel", "WARN", f"[T] TIDAK DIPERIKSA — video tidak ada/tidak terbaca: {video}", aktif=False)
+    c, st = hooks[0], _d(_d(pj).get("style")); W, H = (_d(pj).get("size") or [1080, 1920])[:2]; font = st.get("font") or os.environ.get("CAPTION_FONT")
+    box = qc_all.card_box_y(c, st, H)
+    if box is None: return chk("hook_piksel", "WARN", f"[T] TIDAK DIPERIKSA — #{c.get('id')}: ekspresi y tak bisa dihitung", aktif=False)
+    pad = c.get("boxborderw", st.get("boxborderw", 20)) if st.get("box", True) else 0
+    w = max(qc_all.line_width(ln, qc_all.card_size(c, st), font)[0] for ln in c.get("lines") or qc_all._render_wrap(c["text"], st.get("wrap", 28)))
+    xi, yi = int(max((W - w) / 2 - pad, 0)), int(max(box[0], 0)); wi, hi = int(min((W + w) / 2 + pad, W)) - xi, int(min(box[1], H)) - yi
+    ev = dict(kartu=c.get("id"), kotak=[xi, yi, wi, hi], ambang=[HOOK_PIKSEL_MIN, HOOK_PIKSEL_MAKS])
+    if wi < 8 or hi < 8: return _vonis("hook_piksel", [f"kotak hook #{c.get('id')} (hampir) seluruhnya di luar frame {W}x{H}: teks terpotong habis"], "", **ev)
+    try: p = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(video), "-frames:v", "1", "-vf", f"crop={wi}:{hi}:{xi}:{yi}:exact=1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True)
+    except OSError as e: return chk("hook_piksel", "WARN", f"[T] TIDAK DIPERIKSA — frame 0 tidak bisa diambil ({e})", aktif=False, **ev)
+    px, total = p.stdout, len(p.stdout) // 3
+    if p.returncode or total < wi * hi * 0.9: return chk("hook_piksel", "WARN", "[T] TIDAK DIPERIKSA — video tidak terbaca (frame 0 gagal diambil)", aktif=False, **ev)
+    teks = parse_color(st.get("color", "white"))
+    n = sum(1 for i in range(0, total * 3, 3) if math.dist(px[i:i + 3], teks[:3]) <= HOOK_PIKSEL_JARAK) if teks else \
+        sum(1 for i in range(0, total * 3, 3) if 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2] >= HOOK_PIKSEL_TERANG)
+    fraksi = n / total; ev.update(piksel_teks=n, piksel_total=total, fraksi=round(fraksi, 4))
+    bad = [f"kotak hook frame 0 nyaris kosong: piksel warna teks {fraksi:.2%} < {HOOK_PIKSEL_MIN:.0%} — teks hook #{c.get('id')} (mulai {c.get('start')}s) tidak ter-render/terpotong habis di frame 0; cek frame 0 dengan mata"] if fraksi < HOOK_PIKSEL_MIN else \
+          [f"kotak hook frame 0 {fraksi:.0%} piksel warna teks (> {HOOK_PIKSEL_MAKS:.0%}): latar menyatu dengan warna teks, goresan teks tidak bisa dibuktikan dari piksel; cek mata + kontras_teks"] if fraksi > HOOK_PIKSEL_MAKS else []
+    return _vonis("hook_piksel", bad, f"frame 0: {fraksi:.1%} piksel warna teks di kotak hook #{c.get('id')} (ambang {HOOK_PIKSEL_MIN:.0%}–{HOOK_PIKSEL_MAKS:.0%})", **ev)
+
+def cek_sinyal(cards):
+    """Satu sinyal, satu ide: overlay tidak mengulang subtitle yang tampil bersamaan; maks satu kata kunci berwarna per kartu."""
+    bad = []; subs = [c for c in cards if lane_of(c) == "subtitle"]
+    for h in (c for c in cards if lane_of(c) == "hook"):
+        a = set(qc_all._nk(h["text"]).split())
+        for c in subs:
+            b = set(qc_all._nk(c["text"]).split())
+            if min(h["end"], c["end"]) - max(h["start"], c["start"]) > 1e-3 and a and b and len(a & b) / min(len(a), len(b)) >= 0.6: bad.append(f"overlay #{h.get('id')} mengulang subtitle #{c.get('id')} yang tampil bersamaan")
+    for c in cards:
+        kw = c.get("keywords"); n = 1 if isinstance(kw, str) else len(kw or [])
+        if n > 1: bad.append(f"#{c.get('id')}: {n} kata kunci berwarna (satu sinyal per kartu)")
+    return _vonis("sinyal_tunggal", bad, "tidak ada sinyal ganda")
+
+def cek_potong_kata(pj, pj_dir):
+    """Tepi item audio sumber yang jatuh DI DALAM kata menurut ≥2 berkas ASR (project transkrip_qc). Waktu ASR kasar: WARN = dengar ulang."""
+    tq = {os.path.normpath(str(x.get("src"))): x for x in _l(pj.get("transkrip_qc"))}; bad, cek, tanpa = [], 0, set()
+    items = sorted((it for it in _l(_d(pj.get("audio")).get("items")) if it.get("role", "source") == "source"), key=lambda it: it.get("at", 0))
+    ujung = lambda it: it.get("src_in", 0) + (it.get("dur") or 0)
+    for n, it in enumerate(items):
+        x = tq.get(os.path.normpath(str(it.get("src")))); kata = []
+        for f in (x or {}).get("berkas") or []:
+            q = next((q for q in (os.path.join(pj_dir, str(f)), str(f)) if os.path.isfile(q)), None)
+            try: iv = [(s, e) for s, e in qc_all.asr_baca(q)[0] if e - s <= 1.5] if q else []   # segmen kalimat bukan kata
+            except (ValueError, OSError): iv = []
+            if iv: kata.append(iv)
+        if len(kata) < 2: tanpa.add(os.path.basename(str(it.get("src")))); continue
+        geser = x.get("mulai", 0); sama = lambda o: o is not None and o.get("src") == it.get("src")
+        prev, nxt = (items[n - 1] if n else None), (items[n + 1] if n + 1 < len(items) else None); tepi = []
+        if not (sama(prev) and abs(ujung(prev) - it.get("src_in", 0)) <= 1 / FPS): tepi.append(("awal", it.get("src_in", 0), it.get("at", 0)))
+        if it.get("dur") and not (sama(nxt) and abs(nxt.get("src_in", 0) - ujung(it)) <= 1 / FPS): tepi.append(("akhir", ujung(it), it.get("at", 0) + it["dur"]))
+        for nama, t, final in tepi:
+            cek += 1
+            if sum(any(s + KATA_TEPI < t - geser < e - KATA_TEPI for s, e in iv) for iv in kata) >= 2: bad.append(f"{nama} potongan @ {final:.2f}s (sumber {t:.2f}s) di tengah kata")
+    if not cek: return chk("potong_kata", "WARN", "[T] TIDAK DIPERIKSA — butuh transkrip_qc ber-waktu kata dari 2 ASR" + (f": {sorted(tanpa)}" if tanpa else ""), aktif=False)
+    if tanpa: bad.append(f"tanpa waktu kata dari 2 ASR, tidak diperiksa: {sorted(tanpa)}")
+    return _vonis("potong_kata", bad, f"{cek} tepi potongan audio di luar kata")
+
+def _rentang(video, af, pola, d, video_filter=False):
+    err = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", video, "-vf" if video_filter else "-af", af, "-an" if video_filter else "-vn", "-f", "null", "-"], capture_output=True, text=True).stderr
+    out, s = [], None
+    for m in re.finditer(pola + r"_(start|end): *(-?[\d.]+)", err):
+        if m.group(1) == "start": s = max(float(m.group(2)), 0.0)
+        elif s is not None: out.append((s, float(m.group(2)))); s = None
+    return out + ([(s, d)] if s is not None else [])
+
+def cek_hening(video, log, d):
+    sp = [(s, e) for s, e in _rentang(video, f"silencedetect=n={HENING_DB}dB:d={HENING_MIN}", "silence", d) if e - s >= HENING_MIN - 1e-3]; bad = []; lama = None
+    for s, e in sp:
+        x = next((x for x in _l(_d(log).get("hening")) if _num(x.get("dari")) and _num(x.get("sampai")) and x["dari"] - 0.2 <= s and e <= x["sampai"] + 0.2), None)
+        if not x or x.get("jenis") not in JENIS_HENING or not _isi(x.get("alasan")): bad.append(f"hening {s:.2f}–{e:.2f}s tanpa jenis ({'/'.join(JENIS_HENING)}) + alasan"); lama = None; continue
+        if x["jenis"] == lama: bad.append(f"hening {s:.2f}–{e:.2f}s: jenis {lama} dipakai dua kali berturut-turut")
+        lama = x["jenis"]
+    return _vonis("hening_jenis", bad, f"{len(sp)} hening ≥{HENING_MIN}s, semua berjenis" if sp else f"tidak ada hening ≥{HENING_MIN}s di bawah {HENING_DB} dB", rentang=sp)
+
+def cek_beku(video, pj, exc, d):
+    """Gambar beku ≥0,5s yang tidak berasal dari segmen still/freeze/color, end card, atau deklarasi qc_exceptions check=frame_beku."""
+    izin, t = [(x["from"], x["to"]) for x in _l(exc) if x.get("check") == "frame_beku" and _isi(x.get("reason")) and _num(x.get("from")) and _num(x.get("to"))], 0.0
+    ec = _d(pj.get("end_card")).get("from")
+    if _num(ec): izin.append((ec, d))
+    for k, g in enumerate(_l(pj.get("segments"))):
+        t -= _d(g.get("transition_in")).get("dur", 0) if k else 0; n = g["dur"] if "dur" in g else g.get("end", 0) - g.get("start", 0)
+        if g.get("type") in ("still", "freeze", "color"): izin.append((t, t + n))
+        t += n
+    sisa = [(s, e) for s, e in qc_all.kurang_iv(_rentang(video, f"freezedetect=n=0.001:d={BEKU_MIN}", "freeze", d, True), [(a - 0.05, b + 0.05) for a, b in izin]) if e - s >= BEKU_MIN - 0.05]
+    return _vonis("frame_beku", [f"gambar beku {s:.2f}–{e:.2f}s tak dideklarasikan" for s, e in sisa], "tidak ada gambar beku tak terdeklarasi", rentang=sisa)
+
+def semua(pj, brief, cards, pj_dir=".", video=None, d=None, exc=()):
+    """Semua baris laporan. pj None -> satu baris WARN."""
+    if pj is None: return [chk("taste", "WARN", "[T] TIDAK DIPERIKSA — cek editing butuh --project", aktif=False)]
+    cards = cards or []; d = d or sum(g["dur"] if "dur" in g else g.get("end", 0) - g.get("start", 0) for g in _l(pj.get("segments"))) - sum(_d(g.get("transition_in")).get("dur", 0) for g in _l(pj.get("segments"))[1:])
+    t_end = qc_all.end_card_start(cards, pj, d)[0]; r = [cek_audio_tambahan(pj, brief), cek_efek_tambahan(pj, brief)]
+    log, galat = muat_log(pj, pj_dir)
+    if is_k9(pj, brief): r.append(chk("decision_log", "PASS", "tidak berlaku: K9 (hook dan naskah milik script-forge; transisi milik rencana shot)", aktif=False))
+    elif log is None: r.append(chk("decision_log", "WARN", "[T] " + (galat or "TIDAK ADA — hook, sambungan, uji tonton, dan bocor belum tercatat (project.json `decision_log`, templates/decision-log.example.json)"), aktif=False))
+    else: r += [cek_hook(log, cards, t_end), cek_sambungan(log, pj), cek_log(log, t_end)]
+    if cards: r += [cek_area(cards, pj, brief), cek_sinyal(cards)]
+    r.append(cek_potong_kata(pj, pj_dir))
+    if video:
+        if cards: r.append(cek_kontras(cards, pj, video, d))
+        r.append(cek_hook_piksel(cards, pj, video))
+        r += [cek_hening(video, log, d), cek_beku(video, pj, exc, d)]
+    return r
+
+# ------------------------------------------------------------------ alat bantu
+def durasi(video): return float(qc_all.probe(video)["format"]["duration"])
+def durasi_gambar(video):
+    """Durasi aliran VIDEO; audio AAC sering lebih panjang, dan frame sesudah gambar habis tidak ada."""
+    p = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration", "-of", "csv=p=0", video], capture_output=True, text=True)
+    try: return float(p.stdout.strip().split(",")[0])
+    except ValueError: return durasi(video)   # wadah tanpa durasi per aliran (mis. mkv)
+
+def potongan(video, ambang=0.3):
+    """Detik ganti shot menurut skor scene ffmpeg. Perkiraan: dissolve lambat bisa lolos, kilatan bisa terhitung."""
+    p = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-loglevel", "error", "-i", video, "-vf", f"select='gt(scene,{ambang})',metadata=print:file=-", "-an", "-f", "null", "-"], capture_output=True, text=True)
+    return [float(x) for x in re.findall(r"pts_time:([\d.]+)", p.stdout)]
+
+def statistik(video, ambang=0.3):
+    d, pot, pakai = durasi_gambar(video), potongan(video, ambang), ambang
+    if not pot and ambang > 0.1: pot, pakai = potongan(video, 0.1), 0.1   # prosedur S2/F7-4
+    b = [0.0] + [t for t in pot if 0.04 < t < d - 0.04] + [d]; s = [y - x for x, y in zip(b, b[1:])]
+    babak = [[y for x, y in zip(b, s) if d * i / 3 <= x < d * (i + 1) / 3] for i in range(3)]
+    return {"berkas": os.path.basename(video), "sha256": hashlib.sha256(open(video, "rb").read()).hexdigest(), "durasi": round(d, 2), "shot": len(s), "asl": round(d / len(s), 2), "median": round(statistics.median(s), 2),
+            "terpanjang": round(max(s), 2), "persen_di_bawah_1s": round(100 * sum(x < 1 for x in s) / len(s), 1), "median_per_babak": [round(statistics.median(x), 2) if x else None for x in babak], "ambang_scene": pakai}
+
+def ukur(ref, lain=(), klip=None, ambang=0.3):
+    R = [statistik(v, ambang) for v in ref]; unik = len({x["sha256"] for x in R}); K = ("asl", "median", "persen_di_bawah_1s")
+    h = {"aturan_hitung": "shot = rentang antar skor scene > ambang; kartu judul dan end card ikut dihitung; kecepatan putar 1x; verifikasi mata wajib", "referensi": R, "format_lain": [statistik(v, ambang) for v in lain], "gerbang": False}
+    if unik < 2: return dict(h, kalibrasi=None, catatan=f"BELUM SAH: {unik} referensi unik, butuh ≥2 seformat; angka hanya pengamatan")
+    rentang = {k: [min(x[k] for x in R), max(x[k] for x in R)] for k in K}; h.update(kalibrasi=rentang, catatan="alat kalibrasi pacing, BUKAN gerbang; klip di luar rentang = bahan tanya, bukan cacat")
+    if h["format_lain"]: h["pembeda_format"] = {k: all(not rentang[k][0] <= x[k] <= rentang[k][1] for x in h["format_lain"]) for k in K}   # False: pola juga ada di format lain
+    if klip: s = statistik(klip, ambang); h["klip"] = s; h["posisi_klip"] = {k: "di bawah" if s[k] < rentang[k][0] else "di atas" if s[k] > rentang[k][1] else "di dalam" for k in K}
+    return h
+
+def detik_lembar(d, pot, n):
+    """n detik: awal, sesudah tiap potongan, akhir; sisanya mengisi celah terlebar. Potongan terlalu banyak -> dipilih merata."""
+    wajib = sorted({0.0, round(d - 0.1, 3)} | {round(t + 0.1, 3) for t in pot if t + 0.1 < d - 0.1})
+    if len(wajib) > n: return [wajib[round(i * (len(wajib) - 1) / (n - 1))] for i in range(n)]
+    while len(wajib) < n: i = max(range(len(wajib) - 1), key=lambda i: wajib[i + 1] - wajib[i]); wajib.insert(i + 1, round((wajib[i] + wajib[i + 1]) / 2, 3))
+    return wajib
+
+def lembar(video, out, n=16):
+    if not 12 <= n <= 24: sys.exit("--n harus 12–24")
+    ts = detik_lembar(durasi_gambar(video), potongan(video), n); f = sorted({round(t * 30) for t in ts}); kol = 6
+    vf = f"fps=30,select='{'+'.join(f'eq(n,{x})' for x in f)}',scale=240:-2,tile={kol}x{math.ceil(len(f) / kol)}:padding=6:color=gray"
+    p = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-vf", vf, "-frames:v", "1", "-fps_mode", "vfr", "-q:v", "3", out], capture_output=True, text=True)
+    if p.returncode: sys.exit("contact sheet gagal: " + p.stderr[-400:])
+    return [x / 30 for x in f]
+
+def tonton(video, folder):
+    os.makedirs(folder, exist_ok=True); m, a = os.path.join(folder, "uji-mute.mp4"), os.path.join(folder, "uji-audio-only.m4a")
+    for out, buang in ((m, "-an"), (a, "-vn")):
+        p = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, buang, "-c", "copy", out], capture_output=True, text=True)
+        if p.returncode: sys.exit(f"gagal menulis {out}: {p.stderr[-300:]}")
+    return m, a
+
+def kata_asr(path):
+    j = json.load(open(path, encoding="utf-8")); rows = next((j[k] for k in ("segments", "words") if k in j), []) if isinstance(j, dict) else j; out = []
+    for r in _l(rows):
+        for w in r.get("words") or [r]:
+            s, e, t = w.get("start", w.get("s")), w.get("end", w.get("e")), str(w.get("word", w.get("w", w.get("text", "")))).strip()
+            if _num(s) and _num(e) and t: out.append((s, e, t))
+    if not out or any(len(t.split()) > 1 for _, _, t in out): raise ValueError("butuh JSON ASR ber-waktu per KATA")
+    return sorted(out)
+
+def penggal(kata, ambang, maks=7):
+    """Kelompokkan kata: putus di jeda ≥ ambang atau sesudah 7 kata (lock #4)."""
+    g = [[kata[0]]]
+    for a, b in zip(kata, kata[1:]):
+        if b[0] - a[1] >= ambang - 1e-9 or len(g[-1]) >= maks: g.append([])
+        g[-1].append(b)
+    return [(x[0][0], x[-1][1], " ".join(w[2] for w in x)) for x in g]
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); sp = ap.add_subparsers(dest="cmd", required=True)
+    p = sp.add_parser("cek"); p.add_argument("--project", required=True); p.add_argument("--brief"); p.add_argument("--cards"); p.add_argument("--video"); p.add_argument("--out")
+    p = sp.add_parser("ukur"); p.add_argument("--ref", action="append", required=True); p.add_argument("--format-lain", action="append", default=[]); p.add_argument("--klip"); p.add_argument("--ambang", type=float, default=0.3); p.add_argument("--out")
+    p = sp.add_parser("lembar"); p.add_argument("--video", required=True); p.add_argument("--out", required=True); p.add_argument("--n", type=int, default=16)
+    p = sp.add_parser("tonton"); p.add_argument("--video", required=True); p.add_argument("--out-dir", required=True)
+    p = sp.add_parser("penggal"); p.add_argument("--asr", required=True); p.add_argument("--ambang", type=float, nargs=2, default=[0.30, 0.60]); p.add_argument("--out")
+    a = ap.parse_args(); L = lambda f: json.load(open(f, encoding="utf-8")) if f else None; hasil = None; rc = 0
+    if a.cmd == "cek":
+        pj, cj = L(a.project), L(a.cards); cards = cj["cards"] if isinstance(cj, dict) else cj
+        hasil = semua(pj, L(a.brief), cards, os.path.dirname(os.path.abspath(a.project)), a.video, durasi(a.video) if a.video else None, pj.get("qc_exceptions") or [])
+        for x in hasil: print(f"{x['status']:<6} {x['id']:<16} {x['detail']}")
+        rc = int(any(x["status"] == "FAIL" for x in hasil))
+    elif a.cmd == "ukur": hasil = ukur(a.ref, a.format_lain, a.klip, a.ambang); print(json.dumps(hasil, ensure_ascii=False, indent=1))
+    elif a.cmd == "lembar": print("frame (kiri→kanan, atas→bawah): " + " ".join(f"{i + 1}={t:.2f}s" for i, t in enumerate(lembar(a.video, a.out, a.n))))
+    elif a.cmd == "tonton": print("\n".join(tonton(a.video, a.out_dir)))
+    else:
+        try: kata = kata_asr(a.asr)
+        except ValueError as e: sys.exit(f"penggal: {e}")
+        hasil = {"catatan": "KANDIDAT batas dari ASR mentah; kartu tetap disusun dari jeda yang didengar (lock #4)"}
+        for nama, x in zip("ab", a.ambang):
+            g = penggal(kata, x); hasil[nama] = {"ambang": x, "kartu": len(g), "satu_kata": sum(len(t.split()) == 1 for _, _, t in g), "di_bawah_1s": sum(e - s < 1 for s, e, _ in g), "daftar": [[round(s, 2), round(e, 2), t] for s, e, t in g]}
+            print(f"{nama.upper()} jeda ≥{x}s: {len(g)} kartu, {hasil[nama]['satu_kata']} satu kata, {hasil[nama]['di_bawah_1s']} < 1,0s")
+        print(hasil["catatan"])
+    if getattr(a, "out", None) and hasil is not None: json.dump(hasil, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    sys.exit(rc)
+
+if __name__ == "__main__": main()

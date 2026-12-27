@@ -6,7 +6,31 @@ Tanda: **[D]** terverifikasi · **[T]** butuh tes · **[A]** asumsi. Status: **d
 Sumber metode (semua diparafrase dengan kata sendiri, tanpa salin verbatim; atribusi lengkap di `THIRD_PARTY_LICENSES.md`): hook-master-skill, video-agent-skills/studio-script, vyralcontent/content-skills, instagram-agent-skill/ig-reel, ai-business-skills 04-script-video-global (semua MIT) + writing-youtube-narratives, story-and-shots, creative-writing-craft, dialogue-and-audio, sw-dialogue, sw-scene-craft, sw-series-structure, chekhov-dramaturgy, ozu-screenplay-style, video-prompt-craft, casting_suara (skill lokal, TANPA LISENSI — metode diparafrase saja).
 
 ## 1. Apa itu hook clipper
-Hook berlapis (selaras playbook v0.12.4, lock premis tidak berubah): bicara/muncul di detik 0, topik jelas ≤3 detik, premis lengkap ≤10 detik pertama (VO + kartu pertama + frame pertama) yang membuat penonton tahu tiga hal: (a) ini tentang siapa/apa, (b) apa taruhannya, (c) apa yang belum diketahui. Hook punya tiga lapis yang harus bekerja bersama: suara (kalimat VO pertama), visual (frame pertama — gerak/kontras, bukan wajah diam atau logo), teks layar (overlay hook 5–9 kata; kartu dialog tetap lock 2–7 kata, bukan pengulangan kata-per-kata VO). Satu lapis yang diam tidak ditambal dua lapis lain — ketiganya diperiksa di G-STORY.
+Hook berlapis (selaras playbook v0.12.4, lock premis tidak berubah): bicara/muncul di detik 0 (`hook_mulai`), topik jelas ≤3 detik (`topik_jelas`), premis lengkap ≤10 detik pertama (VO + kartu pertama + frame pertama) yang membuat penonton tahu tiga hal: (a) ini tentang siapa/apa, (b) apa taruhannya, (c) apa yang belum diketahui. Hook punya tiga lapis yang harus bekerja bersama: suara (kalimat VO pertama), visual (frame pertama — gerak/kontras, bukan wajah diam atau logo), teks layar (overlay hook 5–9 kata, syarat §1a; kartu dialog tetap lock 2–7 kata, bukan pengulangan kata-per-kata VO). Satu lapis yang diam tidak ditambal dua lapis lain — ketiganya diperiksa di G-STORY.
+
+### 1a. Overlay hook dan tiga titik waktu (v0.12.6)
+**Pengecualian sempit lock #5/#6, disetujui pemilik 27 Des 2026.** Overlay hook boleh berisi kata yang tidak diucapkan hanya bila keempat syarat ini terpenuhi:
+1. klaimnya terbukti di footage klip itu sendiri;
+2. kartunya di lane sendiri (`"lane": "hook"`), tidak menggantikan subtitle yang sedang berjalan;
+3. tidak meniru dialog: tanpa tanda kutip, tidak ditulis seolah tokoh mengucapkannya;
+4. `sumber_klaim` tertulis di kartunya: adegan + detik footage.
+
+Di luar itu lock #5/#6 berlaku penuh: subtitle tetap verbatim, dan logo/kartu judul film bukan hook. Contoh kartu:
+```json
+{"id": 1, "lane": "hook", "kind": "title", "text": "THE POLICE CAN'T CATCH HER", "start": 0.0, "end": 2.8, "size": 78, "y": "300", "spoken": false, "sumber_klaim": "flying.mp4 5,9–13 dtk: polisi mengejar, ia lolos"}
+```
+Mesin memeriksa bentuknya (`hook_frame0`: mulai ≤1/30 dtk, ≥1,5 dtk, ≥1,4× subtitle, 5–9 kata, `sumber_klaim` ada). Benar-tidaknya klaim dan syarat 3 selain tanda kutip tetap diperiksa manusia di G-STORY/G-HUMAN. Hook yang memang diucapkan: tulis `"spoken": true`; `sub_voice_check` mencocokkannya dengan naskah.
+
+| Istilah | Arti | Batas | Pemeriksa |
+|---|---|---|---|
+| `hook_mulai` | overlay hook pertama tampil | ≤1/30 dtk bila `hook.overlay_wajib` | `qc_all` `hook_frame0` |
+| `topik_jelas` | penonton tahu ini tentang apa | ≤3 dtk [T] | manusia (G-STORY) |
+| `hook_selesai` | unsur hook paling akhir selesai (beat, kalimat hook, atau kartu hook) = `hook_time_s` di `production.json`, lock #6 | ≤20% durasi | `brief_audit` `hook` |
+
+Ketiganya bukan sinonim, dan premis lengkap ≤10 dtk (§3) tetap cek terpisah.
+
+### 1b. Mencari dan memilih hook (v0.13.0 [T])
+Tulis payoff dulu, lalu rantai pertanyaan, lalu ≥3 kandidat berskor dengan alasan pilih/tolak di `decision-log.json`. Tabel skor dan cek `hook_kandidat` (WARN): `editing-hook-cut-transisi.md` §2.
 
 ## 2. Kalimat pertama (lock #34)
 - Kalimat pertama naskah = nama/peran subjek + taruhan/pertanyaan, dari fakta terverifikasi. "Siapa" = peran/relevansi, bukan nama saja ("anak yang akan jadi Buya Hamka" > "Abdul Malik Karim Amrullah").

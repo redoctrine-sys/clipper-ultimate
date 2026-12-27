@@ -6,14 +6,16 @@ Anda menyimpan keluaran daftar publik platform sendiri (endpoint & cara: referen
 semuanya [T] — verifikasi ulang) lalu memberikannya lewat --input. Script hanya menghitung §3–§4:
   expected $/clip = (totalViews / approvedSubmissionCount / 1000) × CPM
   views-to-pay    = min_payout ÷ CPM × 1000   (gate: harus ≤ --views-realistis; WAJIB diberikan, tanpa nilai bawaan)
+Urutan memakai EV bersih (papan.ev_bersih, rumus yang sama dengan Hunter; v0.14.0). expected $/clip = angka bruto per klip approved.
 Keputusan mengambil campaign tetap Skipper (§0, §4). Nama field mentah = yang tercatat di referensi [T]; bila
 platform mengubah bentuk, data TIDAK DIKENAL dilaporkan sebagai ditolak/tak-dapat-dihitung, bukan ditebak.
 Asumsi [T]: rateCents (Content Rewards) = sen per 1.000 views untuk payoutType cpm.
 Format --format: cr (mentah Content Rewards) | clipster (mentah Clipster publik) | normal (lihat NORMAL_KEYS).
 """
 import argparse, json, sys
+import papan as papan_data
 
-NORMAL_KEYS = ("id", "nama", "platform_diterima", "cpm_usd", "min_payout_usd", "views_to_pay", "sisa_budget_usd",
+NORMAL_KEYS = ("papan", "cap_usd", "id","nama", "platform_diterima", "cpm_usd", "min_payout_usd", "views_to_pay", "sisa_budget_usd",
                "budget_terpakai_persen", "total_views", "approved_count", "butuh_aplikasi", "draft_first", "budget_progress_bps",
                "min_followers", "geo", "teks", "tipe_payout")
 DEF_MIN_BUDGET_USD = 300      # sumber memakai ±$300–500 [T]; catat ambang yang Anda pakai
@@ -40,7 +42,8 @@ def norm_cr(it, platform):
     rate = pay.get("rateCents") if pay else None
     bud, spent = it.get("budgetCents"), m.get("budgetSpentCents")
     cfg = ((it.get("configuration") or {}).get("requirement") or {})
-    return {"id": it.get("id"), "nama": it.get("name") or it.get("title") or "",
+    return {"papan": "content-rewards", "cap_usd": pay["maxPayoutCents"] / 100 if pay and isinstance(pay.get("maxPayoutCents"), (int, float)) else None,
+            "id": it.get("id"), "nama": it.get("name") or it.get("title") or "",
             "platform_diterima": platform in (it.get("platforms") or []) and pay is not None,
             "cpm_usd": rate / 100 if isinstance(rate, (int, float)) else None,
             "min_payout_usd": pay["minPayoutCents"] / 100 if pay and isinstance(pay.get("minPayoutCents"), (int, float)) else None,
@@ -55,7 +58,7 @@ def norm_cr(it, platform):
 
 
 def norm_clipster(it, platform):
-    return {"id": it.get("id"), "nama": it.get("name") or it.get("title") or "",
+    return {"papan": "clipster", "cap_usd": None, "id": it.get("id"), "nama": it.get("name") or it.get("title") or "",
             "platform_diterima": platform in (it.get("allowed_platforms") or []),
             "cpm_usd": it.get("rate_per_one_thousand_views"), "min_payout_usd": None,
             "views_to_pay": it.get("minimum_views_for_earnings"), "sisa_budget_usd": None, "budget_terpakai_persen": None,
@@ -74,7 +77,7 @@ def norm_normal(it, platform):
 NORMALIZERS = {"cr": norm_cr, "clipster": norm_clipster, "normal": norm_normal}
 
 
-def rank(data, fmt, platform, views_realistis, min_budget_usd=DEF_MIN_BUDGET_USD, banned_words=DEF_BANNED_WORDS, followers=None):
+def rank(data, fmt, platform, views_realistis, min_budget_usd=DEF_MIN_BUDGET_USD, banned_words=DEF_BANNED_WORDS, followers=None, approval=None, geo_akun=None):
     """-> {"shortlist": [...], "ditolak": [{id, alasan}], "di_luar_ranking": [...], "parameter": {...}}. Dedupe per id."""
     if not isinstance(views_realistis, (int, float)) or views_realistis <= 0:
         raise ValueError("views_realistis wajib angka > 0 (p75 channel tujuan, atau angka konservatif + asumsinya) — tanpa nilai bawaan")
@@ -90,8 +93,7 @@ def rank(data, fmt, platform, views_realistis, min_budget_usd=DEF_MIN_BUDGET_USD
         alasan, flag = [], []
         if not c["platform_diterima"]:
             alasan.append(f"platform {platform} tidak diterima/ tidak ada entri payout")
-        txt = c["teks"].casefold()
-        kena = [w for w in banned_words if w in txt]
+        kena = papan_data.kena_terlarang(c["teks"], banned_words)
         if kena:
             alasan.append("kata gambling/adult di deskripsi: " + ", ".join(kena) + " (periksa manual; heuristik)")
         sisa = c["sisa_budget_usd"]
@@ -140,11 +142,17 @@ def rank(data, fmt, platform, views_realistis, min_budget_usd=DEF_MIN_BUDGET_USD
                 flag.append(f"min_followers_{int(mf)}(cek akun)")
         if alasan:
             ditolak.append({"id": c["id"], "nama": c["nama"], "alasan": alasan}); continue
-        shortlist.append({"id": c["id"], "nama": c["nama"], "cpm_usd": cpm, "min_payout_usd": mp,
+        geo = papan_data.geo_dari_aturan(c["geo"]) or papan_data.geo_dari_teks(c["teks"])
+        if pt is None and isinstance(bps, (int, float)):
+            pt = bps / 100
+        ev = papan_data.ev_bersih(c["papan"], cpm, vtp, views_realistis, c["cap_usd"], tv / ap if exp is not None else None, ap,
+                                  approval, geo, geo_akun, pt)
+        shortlist.append({"id": c["id"], "nama": c["nama"], "papan": c["papan"], "ev_bersih_usd": ev["ev_usd"], "ev_faktor": ev["faktor"],
+                          "ev_asumsi": ev["asumsi"], "cpm_usd": cpm, "min_payout_usd": mp,
                           "views_to_pay": round(vtp) if vtp is not None else None,
                           "expected_usd_per_clip": round(exp, 4) if exp is not None else None,
                           "sisa_budget_usd": sisa, "flag": flag})
-    shortlist.sort(key=lambda r: (r["expected_usd_per_clip"] is None, -(r["expected_usd_per_clip"] or 0), r["views_to_pay"] or 0))
+    shortlist.sort(key=lambda r: (r["ev_bersih_usd"] is None, -(r["ev_bersih_usd"] or 0), r["views_to_pay"] or 0))
     return {"parameter": {"format": fmt, "platform": platform, "views_realistis": views_realistis, "min_budget_usd": min_budget_usd,
                           "ambang_bps_tutup": BPS_TUTUP, "catatan": "semua ambang [T]; keputusan mengambil campaign = Skipper"},
             "shortlist": shortlist, "ditolak": ditolak, "di_luar_ranking": luar}
@@ -158,14 +166,20 @@ def main(argv=None):
     ap.add_argument("--views-realistis", type=float, required=True, help="views realistis per klip (mis. p75 channel); wajib")
     ap.add_argument("--min-budget-usd", type=float, default=DEF_MIN_BUDGET_USD)
     ap.add_argument("--followers", type=int); ap.add_argument("--out")
+    ap.add_argument("--approval", type=float, help="approval kita sendiri 0-1 (bawaan 0,03 = pemula [T])")
+    ap.add_argument("--geo-akun", action="append", metavar="US=45", help="persen views akun kita per negara; boleh diulang")
     a = ap.parse_args(argv)
+    if a.approval is not None and not 0 <= a.approval <= 1:
+        print("GAGAL: --approval harus 0-1", file=sys.stderr); return 1
     try:
-        res = rank(json.load(open(a.input, encoding="utf-8")), a.format, a.platform, a.views_realistis, a.min_budget_usd, followers=a.followers)
+        res = rank(json.load(open(a.input, encoding="utf-8")), a.format, a.platform, a.views_realistis, a.min_budget_usd, followers=a.followers,
+                   approval=a.approval, geo_akun=papan_data.baca_geo_akun(a.geo_akun))
     except (ValueError, OSError) as e:
         print(f"GAGAL: {e}", file=sys.stderr); return 1
     print(f"shortlist {len(res['shortlist'])} | ditolak {len(res['ditolak'])} | di luar ranking {len(res['di_luar_ranking'])}")
     for i, r in enumerate(res["shortlist"], 1):
-        print(f"{i:2}. {r['id']} {r['nama'][:30]:30} CPM ${r['cpm_usd']} v2p {r['views_to_pay']} exp$/klip {r['expected_usd_per_clip']} sisa ${r['sisa_budget_usd']} {','.join(r['flag'])}")
+        print(f"{i:2}. {r['id']} {r['nama'][:30]:30} CPM ${r['cpm_usd']} v2p {r['views_to_pay']} EV$/klip {r['ev_bersih_usd']} exp$/klip {r['expected_usd_per_clip']} sisa ${r['sisa_budget_usd']} {','.join(r['flag'])}")
+        print(f"      EV = {papan_data.teks_faktor(r['ev_faktor'])}" + (f" | asumsi: {'; '.join(r['ev_asumsi'])}" if r["ev_asumsi"] else ""))
     if a.out:
         json.dump(res, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return 0

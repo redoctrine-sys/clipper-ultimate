@@ -1,5 +1,7 @@
 # K5 — Gameplay / rekaman layar
 
+> **Editing v0.13.0 [T]:** hook aksi yang terbaca tanpa suara, potong saat gerak berjalan, contact sheet: `editing-hook-cut-transisi.md` §2, §3, §7.
+
 > **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
 
 Tanda: **[D]** terverifikasi · **[T]** butuh tes · **[A]** asumsi.

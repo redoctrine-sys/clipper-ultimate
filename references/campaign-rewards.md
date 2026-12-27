@@ -5,14 +5,14 @@
 > audit di hari yang sama) dan **ditulis ulang** dalam tata kelola clipper-ultimate.
 > Yang diambil hanya metodenya; memori operasional pemilik asli (nama channel/akun,
 > cron, dashboard, aturan bertanggal) TIDAK disalin. Status seluruh lapisan ini
-> **[T]**: belum ada satu pun campaign berbayar yang dijalankan lewat jalur ini di
-> produksi kita — angka platform di bawah adalah catatan sumber per Nov–Des 2026,
+> **[T]**: campaign pertama sudah di-join 26 Des 2026 dan klip pertama
+> diposting+disubmit 27 Des 2026 (pending review, earnings masih $0) — lapisan
+> ini belum terbukti cair; angka platform di bawah catatan sumber Nov–Des 2026,
 > **wajib diverifikasi ulang di halaman platform pada hari dipakai**.
 >
 > **v0.12.2 (21 Des 2026):** ditambah tujuh fakta operasional dari review sintesis
 > (§1, §2, §3, §5, §6, §8a, §9 — semuanya **[T]**, ditulis ulang dengan kata kita,
-> bukan lock dan bukan klaim validasi) + tiga script lokal (§11). Tetap belum ada
-> campaign berbayar nyata yang dijalankan lewat jalur ini.
+> bukan lock dan bukan klaim validasi) + tiga script lokal (§11). (Catatan historis 21 Des; campaign pertama jalan 26–27 Des 2026, lihat pembaruan di atas.)
 
 Clipper-ultimate adalah lapisan **produksi + QC** (K1–K9, gate, G-HUMAN).
 Dokumen ini lapisan **bisnisnya**: campaign mana yang layak dikerjakan, berapa

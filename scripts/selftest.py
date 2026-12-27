@@ -393,6 +393,10 @@ def main():
             expect("F11-LS S3 brief orientasi=diagonal TIDAK valid", _valid_ls(_bad_brief), False)
         # --- K9 (v0.9.0): adaptor naskah script-forge, ledger/coverage/SRT/chapter, builder project, qc --target-lufs (test_k9.py)
         import test_k9; test_k9.run(w, expect, render=False)
+        # --- QC P0 (v0.12.6): lane kartu, hook_frame0, celah_kartu, cakupan_ucapan, kartu_sumber, skema brief; termasuk pembuktian versi lama
+        import test_qc_p0; test_qc_p0.run(w, expect, skip)
+        # --- EDITING (v0.13.0): hook, sambungan, sinyal, hening, log taste, ukur referensi (cacat taste = WARN; larangan brief = FAIL)
+        import test_taste; test_taste.run(w, expect, skip)
         # --- (opsional) render
         if a.render:
             test_k9.run_render(os.path.join(w, "k9"), expect)

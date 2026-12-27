@@ -2,7 +2,7 @@
 
 > **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
 
-**Status: TIER 1–2 DILIPAT ke SKILL.md 23 Nov 2026** (lock #38–#44; dilipat saat v0.5.0-F6; skill kini v0.12.5, lock #38–#44 berlaku). Ditulis 23 Nov 2026 dari riset sumber gratis/bebas hak cipta (laporan: `f2-run/LAPORAN_MUSIK_SFX.md`). Tier 3 (TikTok CML) + resep SFX sintetis + pustaka lokal Sonniss **DITUNDA** (lihat §10).
+**Status: TIER 1–2 DILIPAT ke SKILL.md 23 Nov 2026** (lock #38–#44; dilipat saat v0.5.0-F6; skill kini v0.13.0, lock #38–#44 berlaku). Ditulis 23 Nov 2026 dari riset sumber gratis/bebas hak cipta (laporan: `f2-run/LAPORAN_MUSIK_SFX.md`). Tier 3 (TikTok CML) + resep SFX sintetis + pustaka lokal Sonniss **DITUNDA** (lihat §10).
 **Tanda:** **[D]** terverifikasi · **[T]** butuh tes/keputusan · **[A]** asumsi.
 **Aturan yang menang bila bertentangan:** lock loudness skill (−18 LUFS / TP −3,5) mengalahkan angka dari skill lain (−14 di `video-sound`, −16 di skill open source). Lisensi dibaca per aset pada hari unduh — lisensi bisa berubah.
 
@@ -151,6 +151,10 @@ mengunci edit; tier/lisensi/kuota SFX (lock #38–#44) tidak berubah:
 - **What-breaks bed**: bed menjawab beat apa yang dibawanya; kosong =
   sunyi/ambience sumber. Tier 2 tetap [T] (T-M2) — bridge tidak
   menaikkan status tier.
+- **v0.13.0 [T]**: jenis hening, silent-cut test, J/L-cut dari audio
+  resmi, dan potong lagu di akhir frasa: `editing-hook-cut-transisi.md`
+  §3.6 dan §6. Brief ketat (`prohibitions.audio_tambahan: true`):
+  tier 1–2 pun tidak dipakai; item `music`/`sfx`/`vo` = FAIL.
 
 ## 11. [T] terbuka
 

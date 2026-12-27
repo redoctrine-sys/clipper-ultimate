@@ -1,5 +1,7 @@
 # K3 — Video panjang, 1 pembicara → klip highlight
 
+> **Editing v0.13.0 [T]:** mulai di klaim dengan konteks minimum, ujung potongan di luar kata, peta bocor: `editing-hook-cut-transisi.md` §2.5, §3.5, §7.4.
+
 > **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
 
 Tanda: **[D]** terverifikasi · **[T]** butuh tes · **[A]** asumsi.

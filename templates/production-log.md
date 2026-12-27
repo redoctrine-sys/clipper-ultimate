@@ -21,6 +21,8 @@ Dialog dengan metode selain `manual` wajib kolom terakhir = ya + koreksi tercata
 |---|---|---|---|
 | | | | |
 
+**v0.13.0:** hook, sambungan, hening, uji tonton, bocor, dan sebelum/sesudah ditulis di `decision-log.json` (templat `templates/decision-log.example.json`, ditunjuk `project.json` `decision_log`). Baris di bawah cukup ringkasannya.
+
 - Sambungan ragu: <detik; kandidat titik cut yang dicoba; yang dipilih + kenapa; faktor dikorbankan (gerak/ritme/cerita/emosi)>
 - Varian hook yang kalah: <2 pembuka lain (lock #34) + kenapa kalah>
 - Pilihan ending: <loop_visual/loop_audio/loop_pertanyaan/cliff/payoff_guillotine/end_card_brief + alasan/rujukan brief; sama dengan `brief.json` `ending`>

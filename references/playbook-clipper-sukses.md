@@ -81,7 +81,8 @@ Patokan hasil review sumber Inggris (klaim lama "hook median 1,5 dtk,
   bukan pelanggaran.
 - Frame pertama = momen paling aneh/emosional/payoff visual; overlay
   teks hook **5–9 kata** di frame pertama (7 kata hanya untuk overlay,
-  bukan kalimat lisan); caption burned-in jalan; tanpa intro/logo.
+  bukan kalimat lisan; boleh tak diucapkan hanya dengan syarat
+  `naskah-hook.md` §1a); caption burned-in jalan; tanpa intro/logo.
 - Janji di depan, jawaban ditunda; satu klip satu ide; payoff di ujung.
   Hook dari cerita/footage itu sendiri, bukan mengarang — false hook =
   rejection. Tidak ada tipe hook terbaik universal terbukti

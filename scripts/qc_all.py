@@ -31,8 +31,16 @@ KARTU dari kartu_lint pada sidecar — durasi minimum 1,0 dtk (toleransi 1 frame
 dan celah antar-kartu minimum 0,04 dtk (GAP_MIN/GAP_TOL lock #9, F8.2-c) — keduanya FAIL; kartu satu kata
 menjadi WARN (gaya baca; kartu_lint menuntut 2–7 kata untuk kartu bakar, sidecar cukup diperingatkan).
 Pemicunya: kartu Lane B hasil perbaikan T2 lolos srt_timing lama tetapi FAIL kartu_lint (30 celah < 0,04,
-8 kartu < 1,0 dtk, 5 kartu satu kata) — PASS timing tidak boleh lagi diam soal mutu kartu."""
-import argparse, json, os, re, subprocess, sys
+8 kartu < 1,0 dtk, 5 kartu satu kata) — PASS timing tidak boleh lagi diam soal mutu kartu.
+v0.12.6 (QC P0, review 2026-12-27; ambang baru [T]): kartu punya `lane` ("subtitle" bawaan | "hook"). Tumpang-tindih/celah min
+dinilai PER LANE; dua lane boleh bersamaan bila kotaknya tidak beririsan. Cek baru, aktif lewat brief.json ATAU project.json
+(bukan flag CLI; salah satu cukup): `hook.overlay_wajib: true` -> `hook_frame0`; `subtitle.cakupan: "penuh"` -> `celah_kartu` +
+`cakupan_ucapan` (transkrip ASR mentah di project `transkrip_qc`). `kartu_sumber`: --cards harus sama dengan kartu yang dirender
+project (berkas QC tidak boleh membuang hook). Brief meminta kartu tetapi --cards tidak ada -> FAIL.
+v0.13.0: cek editing dari taste_check.py ikut dilaporkan bila --project ada. Semua cek taste WARN [T], tidak mengubah kode keluar; hanya
+larangan brief yang dinyatakan (`prohibitions.audio_tambahan` / `efek_tambahan`: true) yang bisa FAIL.
+Kode keluar: 1 = ada FAIL · 2 = tanpa FAIL tetapi ada PENDING (belum boleh lolos G-AUTO) · 0 = selain itu."""
+import argparse, hashlib, json, os, re, subprocess, sys
 
 try:
     from render import wrap as _render_wrap
@@ -163,26 +171,94 @@ def check_black(path, exc, pix_th=0.02, ymax_th=64.0, d_min=0.04):
 GAP_MIN = 0.04   # F8.2-c (an): celah antar-kartu minimum, lock #9 — ditegakkan kartu_lint
 GAP_TOL = 1e-3   # toleransi float: celah 0,04 yang terhitung 0,0399999... dari pembulatan 3 desimal bukan FAIL
 
-def check_cards(cards, cuts, d, fps=FPS, zones=None, style=None, W=1080):
+LANES = ("subtitle", "hook")
+HOOK_START_MAX = 1.0 / 30      # v0.12.6 [T]: overlay hook mulai paling lambat 1/30 dtk
+HOOK_DUR_MIN = 1.5
+HOOK_SIZE_RATIO = 1.4          # terhadap kartu subtitle TERBESAR
+HOOK_WORDS = (5, 9)
+CELAH_MAX = 2.0                # celah subtitle maksimum sebelum end card
+UCAPAN_MIN = 0.7               # ucapan tanpa kartu yang sudah dianggap hilang
+UCAPAN_SAMBUNG = 0.35          # jeda antar-kata yang masih satu rentang ucapan
+END_CARD_MAX = 5.0             # end card terdeklarasi lebih panjang dari ini tidak boleh jadi alasan melewati cek
+JENIS_CELAH = ("instrumental", "aksi", "reaksi")
+
+def lane_of(c): return c.get("lane") or "subtitle"
+def _sub(j, key):
+    v = j.get(key) if isinstance(j, dict) else None
+    return v if isinstance(v, dict) else dict()
+def _num(x): return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+def card_size(c, style):
+    """Ukuran font kartu — aturan yang sama dengan render.py."""
+    return c.get("size") or (style.get("title_size", 54) if c.get("kind") == "title" else style.get("size", 46))
+
+def card_box_y(c, style, H=1920):
+    """(atas, bawah) kotak kartu dalam piksel, atau None bila ekspresi y tak dikenal. Tinggi baris = ascent+descent font
+    (diukur 27 Des 2026: selalu >= kotak drawtext nyata, jadi perkiraan ini di sisi aman)."""
+    size = card_size(c, style); lines = c.get("lines") or _render_wrap(c["text"], style.get("wrap", 28)); lh = 1.17 * size
+    try:
+        from PIL import ImageFont
+        lh = sum(ImageFont.truetype(str(style.get("font") or os.environ.get("CAPTION_FONT")), int(size)).getmetrics())
+    except Exception: pass
+    th = len(lines) * lh + (len(lines) - 1) * style.get("line_spacing", 8)
+    e = re.sub(r"\b(?:text_h|th)\b", f"({th})", str(c.get("y") or style.get("y", "h-280"))); e = re.sub(r"\b(?:main_h|h)\b", str(H), e)
+    if not re.fullmatch(r"[0-9+\-*/(). ]+", e): return None
+    try: y = float(eval(e, {"__builtins__": {}}, {}))   # charset sudah dibatasi di atas
+    except Exception: return None
+    pad = c.get("boxborderw", style.get("boxborderw", 20)) if style.get("box", True) else 0
+    return y - pad, y + th + pad
+
+def hook_isi_salah(c):
+    """Syarat isi overlay hook (SKILL lock #5/#6, pengecualian sempit v0.12.6): 5-9 kata; bila tidak diucapkan -> sumber_klaim
+    + tidak berpura-pura jadi kutipan dialog. `spoken` hanya dianggap true bila ditulis eksplisit."""
+    bad, n = [], len(c["text"].split())
+    if not HOOK_WORDS[0] <= n <= HOOK_WORDS[1]: bad.append(f"{n} kata (hook harus {HOOK_WORDS[0]}–{HOOK_WORDS[1]})")
+    if c.get("spoken") is not True:
+        if len(str(c.get("sumber_klaim") or "").strip()) < 10: bad.append("hook tak diucapkan tanpa sumber_klaim (tulis adegan + detik di footage, ≥10 karakter)")
+        if re.search(r'["“”„«»]', c["text"]): bad.append("hook tak diucapkan memakai tanda kutip (meniru dialog)")
+    return bad
+
+def lane_irisan(cards, style, H):
+    """Pasangan kartu beda lane yang tampil bersamaan: kotak beririsan (atau tak bisa dihitung) -> pesan FAIL."""
+    bad = []
+    for h in (c for c in cards if lane_of(c) == "hook"):
+        for c in (c for c in cards if lane_of(c) == "subtitle"):
+            if min(h["end"], c["end"]) - max(h["start"], c["start"]) <= 1e-3: continue
+            if style is None: return [f"lane hook & subtitle bersamaan (#{h['id']}/#{c['id']}): posisi tidak bisa diperiksa tanpa --project"]
+            a, b = card_box_y(h, style, H), card_box_y(c, style, H)
+            if a is None or b is None: bad.append(f"#{h['id']}/#{c['id']}: ekspresi y tidak bisa dihitung, irisan kotak tak terperiksa")
+            elif a[0] < b[1] and b[0] < a[1]: bad.append(f"#{h['id']} (hook, y {a[0]:.0f}–{a[1]:.0f}) KOTAK BERIRISAN dengan #{c['id']} (subtitle, y {b[0]:.0f}–{b[1]:.0f})")
+    return bad
+
+def check_cards(cards, cuts, d, fps=FPS, zones=None, style=None, W=1080, H=1920):
     """Aturan terkunci v2: 2–7 kata; min 1,0s (judul 1,5s) dengan toleransi 1 frame; FAIL bila tumpang-tindih;
     F8.2-c: celah antar-kartu < GAP_MIN - GAP_TOL -> FAIL (pengecualian legacy_gap0 + alasan -> WARN).
     F8.2-b: bila `style` diberikan, lebar tiap baris (lines eksplisit, atau wrap yang sama dengan render.py)
     diukur dengan metrik font sungguhan; lebar > W -> FAIL, > W - 2*(boxborderw+20) -> WARN.
     Tanpa `style` -> cek lebar dilewati (perilaku lama).
     v4.2-zona (F6-A2, Opus-8): satu kartu = satu panel — kartu yang melewati zona panel/xfade
-    (parameter `zones`, list [start,end]; toleransi 1e-3 sama seperti hard cut) = FAIL. Tanpa zones -> perilaku lama."""
+    (parameter `zones`, list [start,end]; toleransi 1e-3 sama seperti hard cut) = FAIL. Tanpa zones -> perilaku lama.
+    v0.12.6: tumpang-tindih + celah min dinilai per `lane`; lane hook = 5–9 kata, ≥1,5s, sumber_klaim; beda lane boleh bersamaan
+    selama kotaknya tidak beririsan. Kartu tanpa `lane` = subtitle (perilaku lama)."""
     tol, bad, warns = 1.0 / fps + 1e-6, [], []
-    cs = sorted(cards, key=lambda c: c["start"])
-    for i, c in enumerate(cs):
-        n, du = len(c["text"].split()), c["end"] - c["start"]
-        if c.get("kind", "caption") == "caption":
+    cs = sorted(cards, key=lambda c: c["start"]); prev_lane = dict()
+    bad += [f"#{c['id']}: lane {c['lane']!r} tidak dikenal (hanya {'/'.join(LANES)})" for c in cs if lane_of(c) not in LANES]
+    kembar = {str(c["id"]) for c in cs if lane_of(c) == "hook"} & {str(c["id"]) for c in cs if lane_of(c) == "subtitle"}
+    if kembar: bad.append(f"id dipakai di dua lane: {sorted(kembar)} (render menimpa teks kartu ber-id sama)")
+    bad += lane_irisan(cs, style, H)
+    for c in cs:
+        n, du = len(c["text"].split()), c["end"] - c["start"]; prev = prev_lane.get(lane_of(c)); prev_lane[lane_of(c)] = c
+        if lane_of(c) == "hook":
+            bad += [f"#{c['id']}: {x}" for x in hook_isi_salah(c)]
+            if du < HOOK_DUR_MIN - tol: bad.append(f"#{c['id']}: hook {du:.3f}s < 1,5s")
+        elif c.get("kind", "caption") == "caption":
             if not 2 <= n <= 7: bad.append(f"#{c['id']}: {n} kata (harus 2–7)")
             if du < 1.0 - tol: bad.append(f"#{c['id']}: {du:.3f}s < 1,0s (toleransi 1 frame)")
         elif du < 1.5 - tol: bad.append(f"#{c['id']}: judul {du:.3f}s < 1,5s (harus sempat terbaca)")
         if c["end"] > d + tol: bad.append(f"#{c['id']}: melewati akhir video")
-        if i:
-            gap = c["start"] - cs[i - 1]["end"]
-            if gap < -1e-3: bad.append(f"#{c['id']}: TUMPANG-TINDIH dengan #{cs[i-1]['id']} ({cs[i-1]['end']-c['start']:.3f}s)")
+        if prev:
+            gap = c["start"] - prev["end"]
+            if gap < -1e-3: bad.append(f"#{c['id']}: TUMPANG-TINDIH dengan #{prev['id']} ({prev['end']-c['start']:.3f}s)")
             elif gap < GAP_MIN - GAP_TOL:
                 if c.get("legacy_gap0") is True and str(c.get("legacy_gap0_reason") or "").strip():
                     warns.append(f"#{c['id']}: celah {gap:.3f}s < 0,04 DIKECUALIKAN legacy_gap0 ({c['legacy_gap0_reason']})")
@@ -195,7 +271,7 @@ def check_cards(cards, cuts, d, fps=FPS, zones=None, style=None, W=1080):
         for z0, z1 in (zones or []):
             if c["start"] + 1e-3 < z1 and c["end"] - 1e-3 > z0: bad.append(f"#{c['id']}: melewati zona panel/xfade {z0}–{z1}s")
         if style is not None:  # F8.2-b: lebar baris (hanya bila style diberikan)
-            size = c.get("size") or ((style.get("title_size", 54) if c.get("kind") == "title" else style.get("size", 46)))
+            size = card_size(c, style)
             lines = c.get("lines") or _render_wrap(c["text"], style.get("wrap", 28))
             font = style.get("font") or os.environ.get("CAPTION_FONT")
             bbw = c.get("boxborderw", style.get("boxborderw", 20))
@@ -206,6 +282,209 @@ def check_cards(cards, cuts, d, fps=FPS, zones=None, style=None, W=1080):
     if bad: return chk("kartu_lint", "FAIL", "; ".join(bad), gagal=bad, peringatan=warns)
     if warns: return chk("kartu_lint", "WARN", "; ".join(warns) + f" — {len(cs)} kartu", peringatan=warns)
     return chk("kartu_lint", "PASS", f"{len(cs)} kartu sesuai aturan terkunci")
+
+# ------------------------------------------------------------------ v0.12.6: hook frame-0, celah, cakupan ucapan
+def tuntutan(brief, pj):
+    """Apa yang diminta brief ATAU project (project tidak bisa mematikan permintaan brief). Nilai cakupan yang tidak dikenal
+    (salah ketik) dibaca "penuh": lebih baik cek berjalan daripada mati diam-diam."""
+    hook = any(bool(_sub(j, "hook").get("overlay_wajib")) for j in (brief, pj))
+    penuh = any(str(_sub(j, "subtitle").get("cakupan") or "sebagian").strip().lower() != "sebagian" for j in (brief, pj))
+    items = brief.get("manual_items") if isinstance(brief, dict) else None
+    butir = any(isinstance(x, dict) and x.get("auto") in ("kartu_lint", "teks_kartu", "hook_frame0", "celah_kartu", "cakupan_ucapan") for x in (items if isinstance(items, list) else []))
+    return {"hook": hook, "penuh": penuh, "kartu": hook or penuh or butir}
+
+def check_hook_frame0(cards, style):
+    """Kartu lane hook pertama: mulai <=1/30s, >=1,5s, ukuran >=1,4x subtitle terbesar, 5–9 kata, sumber_klaim bila tak diucapkan."""
+    hooks = sorted((c for c in cards if lane_of(c) == "hook"), key=lambda c: c["start"])
+    if not hooks: return chk("hook_frame0", "FAIL", "tidak ada kartu lane hook (kartu subtitle/dialog di frame 0 tidak dihitung sebagai hook)")
+    h, bad, rasio = hooks[0], [], None; du = h["end"] - h["start"]
+    if h["start"] > HOOK_START_MAX + 1e-6: bad.append(f"mulai {h['start']:.3f}s > 1/30s")
+    if du < HOOK_DUR_MIN - 1e-3: bad.append(f"durasi {du:.3f}s < 1,5s")
+    bad += hook_isi_salah(h)
+    if style is None: bad.append("ukuran tidak bisa diperiksa tanpa --project (style)")
+    else:
+        sub = max([card_size(c, style) for c in cards if lane_of(c) == "subtitle" and c.get("kind", "caption") == "caption"] or [style.get("size", 46)])
+        rasio = card_size(h, style) / sub
+        if rasio < HOOK_SIZE_RATIO - 1e-6: bad.append(f"ukuran {card_size(h, style)} = {rasio:.2f}x subtitle {sub} (min 1,4x)")
+    ev = dict(kartu=h["id"], mulai=h["start"], rasio_ukuran=None if rasio is None else round(rasio, 3))
+    if bad: return chk("hook_frame0", "FAIL", f"#{h['id']}: " + "; ".join(bad), gagal=bad, **ev)
+    return chk("hook_frame0", "PASS", f"#{h['id']} mulai {h['start']:.3f}s, {du:.2f}s, {rasio:.2f}x subtitle (dari data kartu; piksel frame 0 tetap dicek mata)", **ev)
+
+def merge_iv(iv):
+    out = []
+    for s, e in sorted((s, e) for s, e in iv if e > s):
+        if out and s <= out[-1][1]: out[-1][1] = max(out[-1][1], e)
+        else: out.append([s, e])
+    return [tuple(x) for x in out]
+
+def kurang_iv(iv, tutup):
+    """iv dikurangi tutup (keduanya daftar interval)."""
+    out, tutup = [], merge_iv(tutup)
+    for s, e in merge_iv(iv):
+        for a, b in tutup:
+            if b <= s or a >= e: continue
+            if a > s: out.append((s, a))
+            s = max(s, b)
+        if e > s: out.append((s, e))
+    return out
+
+def end_card_start(cards, pj, d):
+    """(detik awal end card, galat). Sumber: project `end_card` = objek berkunci `from` (harus tepat di awal segmen); tanpa itu kartu
+    judul terakhir yang menutup video. Tidak ada -> akhir video. End card >5 dtk ditolak supaya bukan jalan melewati cek."""
+    ec = pj.get("end_card") if pj else None
+    if ec is not None:
+        s = ec.get("from") if isinstance(ec, dict) else None
+        if not _num(s) or not 0 < s < d: return d, "project end_card butuh `from` (detik) di dalam durasi video"
+        if d - s > END_CARD_MAX: return d, f"end_card {d - s:.2f}s > {END_CARD_MAX:g}s"
+        if pj.get("segments"):
+            t, mulai = 0.0, []
+            for k, g in enumerate(pj["segments"]):
+                if k: t -= _sub(g, "transition_in").get("dur", 0)
+                mulai.append(t); t += g["dur"] if "dur" in g else g.get("end", 0) - g.get("start", 0)
+            if min(abs(s - x) for x in mulai) > 1.0 / FPS + 1e-3: return d, f"end_card.from {s} bukan awal segmen project"
+        return s, None
+    t = [c["start"] for c in cards if lane_of(c) == "subtitle" and c.get("kind") == "title" and c["end"] >= d - 0.25 and d - c["start"] <= END_CARD_MAX]
+    return (min(t) if t else d), None
+
+_ASR_RAGU = re.compile(r"\b(?:tak|tidak|tdk|belum|kurang|gak|nggak)\s+(?:\w+\s+)?(?:sepakat|pasti|yakin|jelas|terdengar|cocok|terbaca|terverifikasi)\b"
+                       r"|\b(?:asr|whisper|model|transkrip)\b.*\b(?:beda|berbeda|ragu|gagal)\b|\bdisagree|\bunclear\b|\buncertain\b|\[T\]", re.I)
+
+def check_celah(cards, exc, t_end):
+    """Celah lane subtitle >2,0s sebelum end card. Pengecualian: check=celah_kartu, from, to, jenis (instrumental|aksi|reaksi), reason
+    -> WARN; harus pas pada celahnya (±0,15s; deklarasi yang melintasi kartu ditolak). Alasan ASR ragu tidak sah -> PENDING."""
+    lebar = lambda iv: [g for g in iv if g[1] - g[0] > CELAH_MAX + 1e-3]
+    celah = lebar(kurang_iv([(0.0, t_end)], [(c["start"], c["end"]) for c in cards if lane_of(c) == "subtitle"]))
+    fail, pend, warn, tolak, dipakai = [], [], [], [], set()
+    dek = [x for x in exc if isinstance(x, dict) and x.get("check") == "celah_kartu"]
+    for s, e in celah:
+        sah, ragu = [], []
+        for i, x in enumerate(dek):
+            if not (_num(x.get("from")) and _num(x.get("to"))) or x["to"] <= s or x["from"] >= e: continue
+            dipakai.add(i); al = str(x.get("reason") or "").strip(); label = f"{x['from']}–{x['to']}"
+            if x["from"] < s - 0.15 or x["to"] > e + 0.15: tolak.append(f"deklarasi {label} melewati batas celah {s:.2f}–{e:.2f}")
+            elif not al: tolak.append(f"deklarasi {label} tanpa reason")
+            elif _ASR_RAGU.search(al): ragu.append((x["from"], x["to"], al))
+            elif x.get("jenis") not in JENIS_CELAH: tolak.append(f"deklarasi {label}: jenis harus {'/'.join(JENIS_CELAH)}")
+            else: sah.append((x["from"], x["to"], f"{x['jenis']}: {al}"))
+        sisa = lambda iv: lebar(kurang_iv([(s, e)], [(a, b) for a, b, _ in iv]))
+        if sisa(sah + ragu): fail += sisa(sah + ragu)
+        elif sisa(sah): pend.append((s, e, "; ".join(x[2] for x in ragu)))
+        else: warn.append((s, e, "; ".join(x[2] for x in sah)))
+    tolak += [f"deklarasi {x.get('from')}–{x.get('to')} tidak cocok dengan celah mana pun" for i, x in enumerate(dek) if i not in dipakai]
+    ket = ("; deklarasi ditolak/tak terpakai: " + "; ".join(tolak)) if tolak else ""; ev = dict(celah=celah, sampai=round(t_end, 3), dikecualikan=warn, ditolak=tolak)
+    fmt = lambda r: ", ".join(f"{x[0]:.2f}–{x[1]:.2f} ({x[1]-x[0]:.2f}s)" + (f" [{x[2]}]" if len(x) > 2 else "") for x in r)
+    if fail: return chk("celah_kartu", "FAIL", f"celah subtitle > {CELAH_MAX:g}s tanpa pengecualian sah: " + fmt(fail) + ket, **ev)
+    if pend: return chk("celah_kartu", "PENDING", "alasan ASR ragu/tak sepakat TIDAK SAH; tulis ke review-sheet §2a, tunggu telinga user: " + fmt(pend) + ket, **ev)
+    if warn: return chk("celah_kartu", "WARN", "celah dideklarasikan: " + fmt(warn) + ket, **ev)
+    return chk("celah_kartu", "PASS", f"tidak ada celah subtitle > {CELAH_MAX:g}s sampai {t_end:.2f}s" + ket, **ev)
+
+def _nk(t): return re.sub(r"[^\w]+", " ", str(t).lower()).strip()
+
+def asr_baca(path):
+    """Keluaran ASR mentah -> (kata [(s,e)], segmen [(s,e,teks)]). Dikenal: faster-whisper/stable-ts (daftar atau kunci `segments`; kata
+    s/e atau start/end), `words`, whisper.cpp `transcription`. Daftar kosong = sah (ASR tak mendengar apa pun). Selain itu ValueError."""
+    j = json.load(open(path, encoding="utf-8")); rows = j
+    if isinstance(j, dict):
+        if "cards" in j: raise ValueError("berkas kartu, bukan keluaran ASR")
+        rows = next((j[k] for k in ("segments", "transcription", "words") if k in j), None)
+    if not isinstance(rows, list): raise ValueError("bentuk transkrip tidak dikenal (butuh JSON ASR ber-waktu)")
+    def waktu(x):
+        o = x.get("offsets")
+        if isinstance(o, dict): return o["from"] / 1000.0, o["to"] / 1000.0
+        return float(x["start"] if "start" in x else x["s"]), float(x["end"] if "end" in x else x["e"])
+    kata, seg = [], []
+    for r in rows:
+        if not isinstance(r, dict): raise ValueError("entri transkrip bukan objek")
+        if {"kind", "lane", "group"} & set(r): raise ValueError("entri memuat kunci kartu (kind/lane/group): turunan kartu, bukan keluaran ASR")
+        teks = str(r.get("text", r.get("word", r.get("w", "")))).strip()
+        try: s, e = waktu(r); ws = [waktu(w) for w in r.get("words") or []]
+        except (KeyError, TypeError, ValueError): raise ValueError("entri transkrip tanpa waktu mulai/selesai")
+        if not re.search(r"\w", teks) or (not ws and re.fullmatch(r"[\[(*♪].*[\])*♪]", teks)): continue   # [Music], (tertawa), ♪
+        seg.append((s, e, teks)); kata += ws or [(s, e)]
+    return kata, seg
+
+def check_cakupan(cards, pj, pj_dir, t_end):
+    """Ucapan menurut GABUNGAN >=2 ASR yang tidak tertutup kartu subtitle terucap >=0,7s. Project `transkrip_qc` = daftar objek
+    {src, berkas:[a,b], mulai}: `mulai` (bawaan 0) = detik sumber tempat transkrip potongan dimulai. Waktu sumber dipetakan ke waktu final
+    lewat audio.items (src_in -> at). Transkrip hilang, <2 berkas, kembar, atau turunan kartu -> FAIL. Kata tak sepakat tetap dihitung ucapan."""
+    F = lambda m, **ev: chk("cakupan_ucapan", "FAIL", m, **ev)
+    if pj is None: return F("brief meminta cakupan penuh tetapi --project (transkrip_qc + audio.items) tidak diberikan")
+    items = [it for it in _sub(pj, "audio").get("items") or [] if it.get("role", "source") not in ("music", "sfx") and it.get("at", 0) < t_end - 1e-3]
+    if not items: return F("project tanpa audio.items ucapan (source/vo): ucapan tidak bisa dipetakan")
+    cari = lambda p: next((q for q in (os.path.join(pj_dir, str(p)), str(p)) if os.path.isfile(q)), None)
+    kunci = lambda p: os.path.normpath(os.path.join(pj_dir, str(p)))
+    tq = pj.get("transkrip_qc"); peta = {kunci(x["src"]): x for x in (tq if isinstance(tq, list) else []) if isinstance(x, dict) and x.get("src")}
+    kartu = [c for c in cards if lane_of(c) == "subtitle" and c.get("kind", "caption") == "caption" and c.get("spoken", True)]
+    bad, ucap, bukti = [], [], []
+    for src in dict.fromkeys(kunci(it.get("src")) for it in items):
+        nama = os.path.basename(src); x = peta.get(src)
+        if not x: bad.append(f"{nama}: tidak ada transkrip_qc"); continue
+        fs = x.get("berkas") if isinstance(x.get("berkas"), list) else []; sha, mulai = dict(), x.get("mulai", 0)
+        if len(fs) < 2: bad.append(f"{nama}: butuh 2 berkas ASR, ada {len(fs)}")
+        for f in fs:
+            q = cari(f)
+            if not q: bad.append(f"{nama}: transkrip hilang: {f}"); continue
+            try: kata, seg = asr_baca(q)
+            except (ValueError, OSError) as e: bad.append(f"{f}: DITOLAK ({e})"); continue
+            h = hashlib.sha256(open(q, "rb").read()).hexdigest()
+            if h in sha and (seg or sha[h] == f): bad.append(f"{f}: identik dengan {sha[h]} (harus dua ASR berbeda)")
+            sha[h] = f; bukti.append({"berkas": str(f), "sha256": h, "segmen": len(seg)}); klip = []
+            for it in items:
+                if kunci(it.get("src")) != src: continue
+                a = it.get("at", 0); off = a - it.get("src_in", 0) + mulai; b = min(a + it["dur"] if it.get("dur") else t_end, t_end)
+                ucap += [(max(s + off, a), min(e + off, b)) for s, e in kata]
+                klip += [(s + off, e + off, t) for s, e, t in seg if s + off < b and e + off > a]
+            # turunan kartu: hampir semua segmen = kartu yang sama (teks + kedua tepi waktu <=0,02s); ASR nyata tidak setepat itu
+            for calon in (klip, seg):
+                sama = sum(any(_nk(t) == _nk(c["text"]) and abs(s - c["start"]) <= 0.02 and abs(e - c["end"]) <= 0.02 for c in kartu) for s, e, t in calon)
+                if sama >= max(2, 0.8 * len(calon)): bad.append(f"{f}: DITOLAK, {sama}/{len(calon)} segmen identik dengan kartu (transkrip turunan kartu)"); break
+    if bad: return F("; ".join(bad), transkrip=bukti)
+    ucap = merge_iv(ucap); lepas = kurang_iv(ucap, [(c["start"], c["end"]) for c in kartu]); grup = []
+    for s, e in lepas:   # jeda antar-kata <=0,35s tidak memecah rentang; yang dijumlah hanya ucapannya, dan kartu di antaranya memutus
+        if grup and s - grup[-1][1] <= UCAPAN_SAMBUNG and not any(c["start"] < s and c["end"] > grup[-1][1] for c in kartu): grup[-1][1] = e; grup[-1][2] += e - s
+        else: grup.append([s, e, e - s])
+    hilang = [tuple(round(v, 2) for v in g) for g in grup if g[2] >= UCAPAN_MIN - 1e-6]; total = sum(e - s for s, e in ucap)
+    cov = 1 - sum(e - s for s, e in lepas) / total if total else 1.0; ev = dict(hilang=hilang, cakupan=round(cov, 3), transkrip=bukti)
+    if hilang: return F(f"ucapan tanpa kartu ≥ {UCAPAN_MIN:g}s: " + ", ".join(f"{s:.2f}–{e:.2f} ({n:.2f}s)" for s, e, n in hilang) + f"; cakupan {cov:.0%}. Kata belum pasti = tanyakan di review-sheet §2a, bukan hapus kartu", **ev)
+    return chk("cakupan_ucapan", "PASS", f"cakupan {cov:.0%} dari {total:.1f}s ucapan (gabungan ASR), tidak ada sisa ≥ {UCAPAN_MIN:g}s", **ev)
+
+def check_kartu_sumber(cards, pj, pj_dir):
+    """Kartu yang di-QC harus sama dengan kartu yang dirender project. None bila project tidak memakai kartu."""
+    src = pj.get("cards") if pj else None
+    if not src: return None
+    if isinstance(src, str):
+        q = next((q for q in (os.path.join(pj_dir, src), src) if os.path.isfile(q)), None)
+        if not q: return chk("kartu_sumber", "WARN", f"TIDAK DIPERIKSA — kartu project tidak ditemukan: {src}")
+        src = json.load(open(q, encoding="utf-8"))
+    src = src["cards"] if isinstance(src, dict) else src
+    K = lambda c: json.dumps([c.get("text"), c["start"], c["end"], lane_of(c), c.get("kind", "caption"), c.get("size"), str(c.get("y")), c.get("lines")], ensure_ascii=False)
+    A, B = {K(c): c for c in cards}, {K(c): c for c in src}; buang = [B[k] for k in B if k not in A]; asing = [A[k] for k in A if k not in B]
+    lab = lambda r: ", ".join(f"#{c.get('id')} {c.get('text')!r}" for c in r[:4]) + (" …" if len(r) > 4 else "")
+    beda = ([f"{len(buang)} tidak ikut di-QC: {lab(buang)}"] if buang else []) + ([f"{len(asing)} tidak dirender: {lab(asing)}"] if asing else [])
+    if beda: return chk("kartu_sumber", "FAIL", "--cards berbeda dari kartu yang dirender project: " + "; ".join(beda))
+    return chk("kartu_sumber", "PASS", f"{len(B)} kartu sama dengan project")
+
+def kartu_checks(cards, brief, pj, pj_dir, exc, cuts, d, zones=None):
+    """Semua baris laporan yang menyangkut kartu. cards None = --cards tidak diberikan."""
+    mau, r = tuntutan(brief, pj), []
+    if not cards and mau["kartu"]:
+        r.append(chk("kartu_lint", "FAIL", "brief/project meminta kartu tetapi " + ("--cards tidak diberikan" if cards is None else "berkas kartu kosong")))
+    elif cards is None:
+        if pj is None or pj.get("cards"): r.append(chk("kartu_lint", "WARN", "TIDAK DIPERIKSA — --cards tidak diberikan"))
+        return r
+    cards = cards or []; style = (pj.get("style") or dict()) if pj is not None else None; W, H = ((pj.get("size") if pj else None) or [1080, 1920])[:2]
+    if cards or not mau["kartu"]: r.append(check_cards(cards, cuts, d, zones=zones, style=style, W=W, H=H))
+    ks = check_kartu_sumber(cards, pj, pj_dir) if cards else None
+    if ks: r.append(ks)
+    r.append(check_hook_frame0(cards, style) if mau["hook"] else chk("hook_frame0", "WARN", "TIDAK DIPERIKSA — brief/project tidak menyetel hook.overlay_wajib", aktif=False))
+    t_end, galat = end_card_start(cards, pj, d); c = check_celah(cards, exc if mau["penuh"] else [], t_end)
+    if mau["penuh"]:
+        if galat: c = chk("celah_kartu", "FAIL", f"{galat}; " + c["detail"], **c["bukti"])
+        return r + [c, check_cakupan(cards, pj, pj_dir, t_end)]
+    ce = c["bukti"]["celah"]
+    r.append(chk("celah_kartu", "WARN", "TIDAK DITEGAKKAN (juga cakupan_ucapan) — brief/project tidak menyetel subtitle.cakupan=penuh" +
+                 (f"; ada {len(ce)} celah > 2,0s, terpanjang {max(e - s for s, e in ce):.2f}s" if ce else ""), aktif=False))
+    return r
 
 _TS_PAT = re.compile(r"(\d{1,2}):(\d{2}):(\d{2})[.,](\d{3})\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{3})")
 
@@ -305,12 +584,12 @@ if __name__ == "__main__":
     a.exp_size, a.exp_err = exp, experr
     r, d = check_format(probe(a.video), a)
     r += [check_duration(d, dbrief), check_loudness(a.video, a), check_silence(a.video, d, exc), check_black(a.video, exc, a.black_pix_th, a.black_ymax)]
-    if a.cards:
-        c = json.load(open(a.cards)); style, Wd = None, 1080
-        if pj is not None:
-            style = pj.get("style") or {}
-            Wd = (pj.get("size") or [1080, 1920])[0]
-        r.append(check_cards(c["cards"] if isinstance(c, dict) else c, cuts, d, zones=zones, style=style, W=Wd))
+    cj = json.load(open(a.cards, encoding="utf-8")) if a.cards else None
+    kexc = exc if a.exceptions or pj is None else pj.get("qc_exceptions") or []   # celah_kartu: deklarasi di project terbaca walau tanpa --exceptions
+    r += kartu_checks(cj["cards"] if isinstance(cj, dict) else cj, brief, pj, os.path.dirname(os.path.abspath(a.project)) if a.project else ".", kexc, cuts, d, zones)
+    try: import taste_check   # v0.13.0: impor di sini karena taste_check memakai fungsi modul ini
+    except ImportError as e: r.append(chk("taste", "WARN", f"TIDAK DIPERIKSA — taste_check.py tidak bisa dimuat ({e})", aktif=False))
+    else: r += taste_check.semua(pj, brief, cj["cards"] if isinstance(cj, dict) else cj, os.path.dirname(os.path.abspath(a.project)) if a.project else ".", a.video, d, kexc)
     if a.srt:
         for sp in a.srt: r.append(check_srt_timing(sp))
     else:
@@ -319,4 +598,4 @@ if __name__ == "__main__":
     r.append(chk("G-HUMAN", "MANUAL", "wajib: review manusia (review-sheet.md). Hasil otomatis tidak menggantikan keputusan user."))
     json.dump({"video": os.path.basename(a.video), "durasi": round(d, 3), "pengecualian": exc, "cek": r}, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for x in r: print(f"{x['status']:<6} {x['id']:<16} {x['detail']}")
-    sys.exit(1 if any(x["status"] == "FAIL" for x in r) else 0)
+    sys.exit(1 if any(x["status"] == "FAIL" for x in r) else 2 if any(x["status"] == "PENDING" for x in r) else 0)

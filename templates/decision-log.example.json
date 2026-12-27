@@ -1,0 +1,119 @@
+{
+  "_contoh": true,
+  "_catatan": "CONTOH FIKTIF. Salin ke folder produksi sebagai decision-log.json, isi ulang semuanya, HAPUS kunci _contoh (selama masih ada, qc_all memberi WARN), lalu tulis \"decision_log\": \"decision-log.json\" di project.json. Semua detik = waktu FINAL kecuali detik_sumber. Aturan: references/editing-hook-cut-transisi.md. Catat hanya keputusan nyata; jangan mengisi alasan sesudahnya untuk membenarkan potongan yang sudah jadi.",
+  "versi_klip": "r2",
+  "hook": {
+    "payoff": {
+      "kalimat": "Kucing itu ternyata yang membuka pintu kandang",
+      "mulai": 15.2,
+      "selesai": 17.6
+    },
+    "rantai_pertanyaan": [
+      { "pertanyaan": "Siapa yang membuka kandang?", "dibuka": 0.0, "dibayar": 15.2 },
+      { "pertanyaan": "Apakah penjaga sadar kandangnya kosong?", "dibuka": 4.1, "dibayar": 9.0 }
+    ],
+    "_catatan_skor": "Tiap butir 0-2: janji_dibayar, terbaca_mute, pertanyaan_spesifik, konteks_minimum (2 = tanpa konteks tambahan), gerak_frame0. Skor mengurutkan, bukan memvonis; memilih skor lebih rendah boleh dengan alasan_kalah_skor.",
+    "kandidat": [
+      {
+        "id": "H1",
+        "pembuka": "Pintu kandang terbuka, penjaga berlari",
+        "overlay": "SIAPA YANG MEMBUKA KANDANG INI",
+        "detik_sumber": 41.3,
+        "konteks_minimum": "tidak perlu; kandang kosong terlihat di frame pertama",
+        "skor": { "janji_dibayar": 2, "terbaca_mute": 2, "pertanyaan_spesifik": 2, "konteks_minimum": 2, "gerak_frame0": 1 },
+        "makna_utuh": true,
+        "putusan": "pilih",
+        "alasan": "pertanyaan terbaca tanpa suara dan dibayar di 15,2 dtk"
+      },
+      {
+        "id": "H2",
+        "pembuka": "Penjaga: 'Kita punya masalah'",
+        "detik_sumber": 44.0,
+        "konteks_minimum": "penonton harus tahu ini kebun binatang",
+        "skor": { "janji_dibayar": 1, "terbaca_mute": 0, "pertanyaan_spesifik": 1, "konteks_minimum": 1, "gerak_frame0": 0 },
+        "makna_utuh": true,
+        "putusan": "tolak",
+        "alasan": "tanpa suara hanya terlihat wajah; masalahnya belum jelas"
+      },
+      {
+        "id": "H3",
+        "pembuka": "Kucing menatap kamera",
+        "detik_sumber": 61.8,
+        "konteks_minimum": "tidak perlu",
+        "skor": { "janji_dibayar": 2, "terbaca_mute": 1, "pertanyaan_spesifik": 0, "konteks_minimum": 2, "gerak_frame0": 0 },
+        "makna_utuh": true,
+        "putusan": "tolak",
+        "alasan": "membocorkan payoff sebelum pertanyaannya terbuka"
+      }
+    ]
+  },
+  "sambungan": [
+    {
+      "di": 6.0,
+      "jenis": "match_cut",
+      "alasan": "gerak lari penjaga diteruskan gerak kucing ke arah yang sama",
+      "mata_a": [0.52, 0.45],
+      "mata_b": [0.51, 0.45],
+      "arah_a": 0,
+      "arah_b": 8,
+      "ragu": true,
+      "kandidat_frame": [-12, -6, 0, 6],
+      "dipilih_frame": -6,
+      "faktor_kalah": "rhythm"
+    },
+    {
+      "di": 12.0,
+      "jenis": "fade",
+      "alasan": "waktu berpindah dari malam ke pagi",
+      "uji_tanpa": "clean cut terbaca sebagai adegan yang sama; penonton uji mengira masih malam",
+      "mata_a": [0.5, 0.4],
+      "mata_b": [0.45, 0.42]
+    },
+    {
+      "di": 18.0,
+      "jenis": "cut",
+      "alasan": "payoff sudah selesai; end card resmi masuk utuh",
+      "mata_a": [0.5, 0.5],
+      "mata_b": [0.5, 0.5]
+    }
+  ],
+  "_catatan_sambungan": "Potong di lagu resmi: tambah \"lagu\": true dan \"frasa_s\" (akhir frasa/downbeat, maks 2 frame dari potongan). rasio_kecepatan (opsional) = kecepatan masuk dibagi keluar.",
+  "hening": [
+    { "dari": 14.4, "sampai": 15.1, "jenis": "sebelum_bunyi_penting", "alasan": "napas sebelum bunyi gembok jatuh, bunyi asli footage" }
+  ],
+  "uji_tonton": {
+    "penilai": "user",
+    "normal": { "hasil": "lulus", "temuan": "tidak ada titik ingin menggeser" },
+    "mute": { "hasil": "lulus", "temuan": "pertanyaan hook terbaca di 0-3 dtk" },
+    "audio_only": { "hasil": "lulus", "temuan": "tidak ada kata terpotong; cerita utuh" },
+    "frame_beku": { "hasil": "lulus", "temuan": "frame 0, 6, 12, 15 dtk masing-masing punya satu subjek jelas" },
+    "contact_sheet": { "hasil": "lulus", "temuan": "16 frame dibaca 10 dtk, hook sampai payoff bisa diceritakan ulang" }
+  },
+  "bocor": [
+    { "dari": 9.0, "sampai": 11.2, "kelas": "berulang", "tindakan": "potong reaksi kedua penjaga; isinya sama dengan reaksi pertama" }
+  ],
+  "sebelum_sesudah": [
+    {
+      "putaran": 1,
+      "tuas": "titik potong 6,0 dtk",
+      "sebelum": "potong sesudah penjaga berhenti; mata mencari subjek baru",
+      "sesudah": "potong 6 frame lebih awal saat masih berlari",
+      "alasan": "gerak menyambung, mata tidak perlu mencari"
+    }
+  ],
+  "ab_subtitle": {
+    "a": 0.3,
+    "b": 0.6,
+    "dipilih": "b",
+    "alasan": "versi 0,30 dtk menghasilkan 5 kartu di bawah 1 dtk; penilai lebih nyaman membaca B"
+  },
+  "pasangan_kontras": [
+    {
+      "aturan": "potong saat gerak masih berjalan",
+      "diterima": "r2 @ 6,0 dtk",
+      "ditolak": "r1 @ 6,2 dtk",
+      "beda_satu_hal": "hanya titik potong, 6 frame",
+      "penilai": "user"
+    }
+  ]
+}

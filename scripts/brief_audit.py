@@ -1,9 +1,20 @@
 #!/usr/bin/env python3
 """brief_audit.py v2 — audit file FINAL terhadap brief.json, item per item, dengan bukti. Menulis <out>.md/.json.
-Exit 0 = semua PASS/N-A-sah; 1 = ada FAIL (termasuk KONFLIK otomatis↔manual); 2 = ada item PENDING.
+Exit 0 = semua PASS/N-A-sah; 1 = ada FAIL (termasuk KONFLIK otomatis↔manual); 2 = ada item PENDING; 3 = brief.json melanggar
+skema (pesan per butir di stderr, laporan tidak ditulis; v0.12.6).
 
 Pemetaan 1:1: tiap butir brief.manual_items {id, requirement, auto?} punya SATU baris. `auto` = id cek otomatis yang setara:
-  durasi · format · loudness · digital_silence · frame_hitam · kartu_lint · teks_kartu (svc lapis A) · hashtag · tag · cta · larangan_ai · hook
+  durasi · format · loudness · digital_silence · frame_hitam · kartu_lint · teks_kartu (svc lapis A) · hashtag · tag · cta · larangan_ai · hook ·
+  hook_frame0 · celah_kartu · cakupan_ucapan · kartu_sumber (v0.12.6, dari qc_all; tampil bila aktif di laporan, diminta brief, atau dipetakan) ·
+  audio_tambahan · efek_tambahan (v0.13.0, larangan brief `prohibitions`) · profil_ketat · materi_resmi (profil campaign_ketat)
+Profil `campaign_ketat` (brief `"profil": "campaign_ketat"`): `hook.overlay_wajib` dan `prohibitions.audio_tambahan`/
+`efek_tambahan` WAJIB true, `subtitle.cakupan` WAJIB "penuh"; kunci hilang/salah, item SFX tercatat, atau VO narasi tercatat
+(termasuk suara kanonik Helio) = baris `profil_ketat` FAIL, bukan WARN, dan tidak bisa ditimpa manual/`overrides_auto`.
+Manifest materi resmi: brief `"materi_resmi": [{"nama": .., "sha256": ..}]`; production.json
+`"sumber_dipakai": [{"nama": .., "sha256": .., "peran": "video|audio"}]`. Profil ketat mewajibkan kedua blok tidak kosong dan
+tiap sumber (termasuk peran audio) cocok nama+sha256 dengan manifest; di luar profil ketat cek yang sama jalan bila kedua blok ada.
+Hashtag wajib (`tiktok.hashtags_required`) harus token utuh persis di teks caption — case-sensitive sesuai brief
+(#CloudGirl tidak lolos oleh #cloudgirlmovie) dan judul tidak dihitung.
 Hasil efektif: manual (bila ada bukti) selaras dengan otomatis; bila BEDA -> KONFLIK (FAIL) kecuali manual memuat `overrides_auto` (alasan).
 Butir tanpa `auto` hanya dinilai manual (PENDING bila belum). Cek otomatis yang tak dipetakan ke butir tampil sebagai baris tambahan.
 
@@ -21,9 +32,30 @@ production.json: {"tools":[{"name":"whisper.cpp","category":"analytic-ml"},{"nam
    --review-sheet review-sheet.md (F8.3-d, lock #11): membaca bagian "Pertanyaan dengar [T]" (§2a template); pertanyaan terbuka = PENDING
    (persetujuan tidak sah), semua tertutup = PASS, bagian tidak ada = PENDING, 0 pertanyaan = PASS.
 manual_audit.json: {"M1":{"result":"PASS|FAIL|N/A","evidence":"...","reason":"...","waiver_by":"user","overrides_auto":"alasan"}}"""
-import argparse, json, sys
+import argparse, json, re, sys
 
 def L(path): return json.load(open(path, encoding="utf-8")) if path else None
+
+AUTO_IDS = ("durasi", "format", "loudness", "digital_silence", "frame_hitam", "kartu_lint", "teks_kartu", "hashtag", "tag", "cta", "larangan_ai", "hook",
+            "sfx", "vo_suara", "t_dengar", "hook_frame0", "celah_kartu", "cakupan_ucapan", "kartu_sumber",
+            "audio_tambahan", "efek_tambahan", "profil_ketat", "materi_resmi")
+
+def galat_brief(B):
+    """Pelanggaran skema yang membuat audit salah atau crash (v0.12.6). [] = sah. Tidak butuh paket jsonschema."""
+    if not isinstance(B, dict): return ["brief.json harus objek JSON"]
+    g = [f"`{k}` harus objek, bukan {type(B[k]).__name__}" + (" (isi kunci `pilihan` dan `alasan`)" if k == "ending" else "")
+         for k in ("duration", "tiktok", "cta", "prohibitions", "ai_waiver", "hook", "subtitle", "ending") if k in B and not isinstance(B[k], dict)]
+    items = B.get("manual_items", [])
+    if not isinstance(items, list): return g + ["`manual_items` harus daftar"]
+    for i, it in enumerate(items):
+        if not isinstance(it, dict): g.append(f"manual_items[{i}] harus objek"); continue
+        lab = f"manual_items[{i}] ({it.get('id', 'tanpa id')})"
+        if not isinstance(it.get("id"), str) or not it["id"].strip(): g.append(f"{lab}: kunci wajib `id` (string) tidak ada")
+        if not isinstance(it.get("requirement"), str) or not it["requirement"].strip():
+            g.append(f"{lab}: kunci wajib `requirement` tidak ada" + (" — ditemukan `text`; ganti namanya menjadi `requirement`" if "text" in it else ""))
+        if "auto" in it and it["auto"] not in AUTO_IDS:
+            g.append(f"{lab}: `auto` = {it['auto']!r} tidak sah; isi id cek ({', '.join(AUTO_IDS)}) atau hapus kuncinya bila hanya manual")
+    return g
 
 def check_sfx(P):
     """C21 (lock #43, F8.5-d): tiap SFX punya sumber + lisensi tercatat (sha256 ikut dicek)."""
@@ -31,7 +63,7 @@ def check_sfx(P):
     if sfx is None:
         return ("N/A", "tidak ada blok sfx di production.json — klip menyatakan tidak memakai SFX")
     if isinstance(sfx, dict):
-        items = sfx.get("items") or sfx.get("daftar") or sfx.get("aset")
+        items = next((sfx[k] for k in ("items", "daftar", "aset") if k in sfx), None)
         if isinstance(items, list):
             if not items:
                 return ("N/A", "blok sfx ada, daftar kosong — " + (str(sfx.get("catatan") or "tidak ada SFX").strip()))
@@ -102,6 +134,124 @@ def check_t_dengar(review_text):
         return ("PENDING", f"pertanyaan dengar [T] masih terbuka: {terbuka} — tanyakan dulu, baru minta 'setuju?' (lock #11)")
     return ("PASS", f"{len(rows)} pertanyaan dengar [T] tertutup oleh telinga user")
 
+def _obj(x):
+    return x if isinstance(x, dict) else {}
+
+def _sfx_tercatat(P):
+    """(ada, bukti): item SFX tercatat di production.json. Blok kosong/jumlah 0 = tidak ada; bentuk tak terbaca =
+    dianggap ada (profil ketat fail-closed: kekosongan SFX harus bisa dibuktikan dari catatan)."""
+    sfx = _obj(P).get("sfx")
+    if sfx is None: return (False, "")
+    if isinstance(sfx, list):
+        return (True, f"{len(sfx)} item SFX tercatat") if sfx else (False, "")
+    if isinstance(sfx, dict):
+        items = next((sfx[k] for k in ("items", "daftar", "aset") if k in sfx), None)
+        if isinstance(items, list):
+            if items: return (True, f"{len(items)} item SFX tercatat")
+            n = sfx.get("jumlah")
+            if isinstance(n, int) and not isinstance(n, bool) and n > 0:
+                return (True, f"blok sfx jumlah {n} walau daftar kosong")
+            return (False, "")
+        if items is not None:
+            return (True, "blok sfx daftar asetnya bukan daftar — kekosongan SFX tidak bisa dibuktikan")
+        n = sfx.get("jumlah")
+        if n == 0 and not isinstance(n, bool): return (False, "")
+        if isinstance(n, int) and not isinstance(n, bool) and n > 0:
+            return (True, f"blok sfx jumlah {n}")
+        return (True, "blok sfx tanpa jumlah/daftar yang sah — kekosongan SFX tidak bisa dibuktikan")
+    return (True, "format blok sfx tidak dikenal — kekosongan SFX tidak bisa dibuktikan")
+
+def _vo_tercatat(P):
+    """(ada, bukti): VO narasi tercatat di production.json (blok vo bermakna, catatan tts, atau tool TTS/VO).
+    Suara kanonik Helio tetap VO tambahan di profil ketat. Kunci berawalan '_' adalah catatan, bukan bukti VO."""
+    P = _obj(P); vo = P.get("vo")
+    if isinstance(vo, dict):
+        kunci = [k for k in ("suara", "berkas", "file", "path", "durasi_dtk", "kata", "pace_kata_dtk",
+                             "pace_terukur_kata_dtk", "alasan_override", "tanggal_override", "teks", "naskah")
+                 if vo.get(k) not in (None, "", [], {})]
+        if kunci: return (True, "VO narasi tercatat (vo." + ", vo.".join(kunci) + ")")
+        if vo.get("jumlah") == 0 and not isinstance(vo.get("jumlah"), bool): pass
+        elif vo.get("ada") is False: pass
+        else:
+            sisa = [k for k, v in vo.items() if not k.startswith("_") and v not in (None, "", [], {})]
+            if sisa: return (True, f"blok vo berisi {sisa} — ketiadaan VO narasi tidak bisa dibuktikan")
+    elif isinstance(vo, (list, str)) and vo:
+        return (True, "VO narasi tercatat di blok vo")
+    elif vo is True:
+        return (True, "VO narasi tercatat di blok vo")
+    if P.get("tts") not in (None, "", [], {}):
+        return (True, "catatan tts tercatat di production.json")
+    for t in P.get("tools") or []:
+        if not isinstance(t, dict) or t.get("category") == "analytic-ml": continue  # deteksi suara analitik bukan VO
+        hay = str(t.get("name") or "") + " " + str(t.get("dipakai_untuk") or "")
+        if "avocado_v2:MAI_03" in hay or re.search(r"\b(tts|text-to-speech|voiceover|voice|narasi)\b", hay, re.I):
+            return (True, f"tool VO/TTS tercatat: {t.get('name') or hay.strip()}")
+    return (False, "")
+
+def check_profil_ketat(B, P):
+    """Profil campaign_ketat: kunci qc P0 opt-in wajib menyala + tanpa SFX/VO tambahan. None bila profil bukan ketat
+    (perilaku lama: tidak ada baris). Kunci hilang/salah = FAIL, bukan WARN."""
+    if _obj(B).get("profil") != "campaign_ketat": return None
+    B = _obj(B); masalah = []
+    syarat = (("hook.overlay_wajib", _obj(B.get("hook")).get("overlay_wajib", "<hilang>"), True),
+              ("subtitle.cakupan", _obj(B.get("subtitle")).get("cakupan", "<hilang>"), "penuh"),
+              ("prohibitions.audio_tambahan", _obj(B.get("prohibitions")).get("audio_tambahan", "<hilang>"), True),
+              ("prohibitions.efek_tambahan", _obj(B.get("prohibitions")).get("efek_tambahan", "<hilang>"), True))
+    for nama, nilai, wajib in syarat:
+        if not (nilai is True if wajib is True else nilai == wajib):
+            masalah.append(f"{nama} = {nilai!r}, wajib {wajib!r}")
+    for ada, bukti in (_sfx_tercatat(P), _vo_tercatat(P)):
+        if ada: masalah.append(bukti + " — audio tambahan dilarang di profil ketat")
+    if masalah:
+        return ("FAIL", "profil campaign_ketat dilanggar: " + "; ".join(masalah))
+    return ("PASS", "profil campaign_ketat: hook.overlay_wajib=true, subtitle.cakupan=penuh, "
+                    "prohibitions.audio_tambahan=efek_tambahan=true, tanpa item SFX/VO narasi tercatat")
+
+_SHA256 = re.compile(r"[0-9a-fA-F]{64}\Z")
+
+def check_materi_resmi(B, P):
+    """Manifest materi resmi vs sumber_dipakai. Profil ketat: kedua blok wajib ada dan tidak kosong.
+    Di luar profil ketat: dicek sama hanya bila kedua blok ada; selain itu None (perilaku lama, tanpa baris).
+    Tiap sumber_dipakai (peran video maupun audio) harus cocok nama+sha256 persis dengan satu entri manifest."""
+    B, P = _obj(B), _obj(P); ketat = B.get("profil") == "campaign_ketat"
+    ada_manifest, ada_sumber = "materi_resmi" in B, "sumber_dipakai" in P
+    if not ketat and not (ada_manifest and ada_sumber): return None
+    masalah = []
+    manifest, sumber = B.get("materi_resmi"), P.get("sumber_dipakai")
+    if not ada_manifest: masalah.append("materi_resmi tidak ada di brief (wajib di profil ketat)")
+    elif not isinstance(manifest, list): masalah.append("materi_resmi bukan daftar")
+    elif not manifest: masalah.append("materi_resmi kosong")
+    if not ada_sumber: masalah.append("sumber_dipakai tidak ada di production.json (wajib di profil ketat)")
+    elif not isinstance(sumber, list): masalah.append("sumber_dipakai bukan daftar")
+    elif not sumber: masalah.append("sumber_dipakai kosong")
+    resmi, per_nama = set(), {}
+    for i, x in enumerate(manifest if isinstance(manifest, list) else []):
+        if not (isinstance(x, dict) and isinstance(x.get("nama"), str) and x["nama"].strip()
+                and isinstance(x.get("sha256"), str) and _SHA256.match(x["sha256"])):
+            masalah.append(f"materi_resmi[{i}] tidak sah (wajib nama + sha256 64 hex): {x!r}"); continue
+        resmi.add((x["nama"], x["sha256"].lower())); per_nama.setdefault(x["nama"], set()).add(x["sha256"].lower())
+    for nama, shas in sorted(per_nama.items()):
+        if len(shas) > 1: masalah.append(f"materi_resmi nama {nama!r} punya {len(shas)} sha256 berbeda — manifest ambigu")
+    cocok = {"video": 0, "audio": 0}
+    for i, x in enumerate(sumber if isinstance(sumber, list) else []):
+        if not (isinstance(x, dict) and isinstance(x.get("nama"), str) and x["nama"].strip()
+                and isinstance(x.get("sha256"), str) and _SHA256.match(x["sha256"])
+                and x.get("peran") in ("video", "audio")):
+            masalah.append(f"sumber_dipakai[{i}] tidak sah (wajib nama + sha256 64 hex + peran video|audio): {x!r}"); continue
+        if (x["nama"], x["sha256"].lower()) not in resmi:
+            masalah.append(f"sumber_dipakai[{i}] peran {x['peran']} di luar manifest: {x['nama']!r} sha256 {x['sha256'].lower()}")
+        else: cocok[x["peran"]] += 1
+    if masalah:
+        return ("FAIL", "materi resmi dilanggar: " + "; ".join(masalah))
+    return ("PASS", f"{len(sumber)} sumber_dipakai cocok nama+sha256 dengan manifest materi_resmi "
+                    f"({cocok['video']} video, {cocok['audio']} audio; manifest {len(manifest)} materi)")
+
+def _token_utuh(item, teks):
+    """Token utuh persis, case-sensitive: tidak didahului karakter kata/# dan tidak diikuti karakter kata
+    (#CloudGirl tidak lolos oleh #cloudgirlmovie, #CloudGirlMovie, atau x#CloudGirl; tanda baca sesudahnya boleh)."""
+    return isinstance(item, str) and bool(item) and isinstance(teks, str) and \
+        re.search(r"(?<![\w#])" + re.escape(item) + r"(?!\w)", teks) is not None
+
 def auto_checks(B, Q, S, P, cap, review_text=None):
     qc = {c["id"]: c for c in (Q or {"cek": []})["cek"]}; A = {}
     for cid in ("durasi", "format", "loudness", "digital_silence", "frame_hitam", "kartu_lint"):
@@ -112,19 +262,43 @@ def auto_checks(B, Q, S, P, cap, review_text=None):
         elif st == "WARN": st, ev = "PENDING", c["detail"]
         else: ev = c["detail"]
         A[cid] = (st, ev)
+    penuh = str(B.get("subtitle", {}).get("cakupan") or "sebagian") != "sebagian"; dipetakan = {it.get("auto") for it in B.get("manual_items", [])}
+    minta = {"hook_frame0": bool(B.get("hook", {}).get("overlay_wajib")), "celah_kartu": penuh, "cakupan_ucapan": penuh, "kartu_sumber": False}
+    minta.update({k: B.get("prohibitions", {}).get(k) is True for k in ("audio_tambahan", "efek_tambahan")})   # v0.13.0
+    for cid in minta:   # v0.12.6
+        c = qc.get(cid)
+        if c and c.get("bukti", {}).get("aktif") is not False:
+            st, ev = c["status"], c["detail"]
+            if st == "WARN": st, ev = ("PASS", ev + " (pengecualian dideklarasikan)") if cid == "celah_kartu" else ("PENDING", ev)
+            A[cid] = (st, ev)
+        elif minta[cid] or cid in dipetakan: A[cid] = ("PENDING", "cek diminta brief tetapi tidak dijalankan di qc_report — ulangi qc_all dengan --brief, --project, dan --cards")
     if S and isinstance(S.get("A_teks_vs_naskah"), dict) and "ada_fail" in S["A_teks_vs_naskah"]:
         bad = [k["id"] for k in S["A_teks_vs_naskah"]["kartu"] if k["status"] == "FAIL"]
         A["teks_kartu"] = ("FAIL" if bad else "PASS", f"kartu tak cocok naskah: {bad}" if bad else "semua kartu cocok naskah (svc lapis A)")
     else: A["teks_kartu"] = ("PENDING", "svc_report lapis A tidak ada")
-    t = B.get("tiktok", {})
-    for key, items, label in (("hashtag", t.get("hashtags_required", []), "hashtag"), ("tag", t.get("tag_accounts", []), "tag akun")):
-        if not items: continue
-        if cap is None: A[key] = ("PENDING", "caption_tiktok.txt tidak diberikan")
+    t = _obj(B.get("tiktok"))
+    hashtags = t.get("hashtags_required", [])
+    if hashtags:
+        if not isinstance(hashtags, list):
+            A["hashtag"] = ("FAIL", f"tiktok.hashtags_required bukan daftar: {hashtags!r}")
+        elif cap is None: A["hashtag"] = ("PENDING", "caption_tiktok.txt tidak diberikan")
         else:
-            miss = [x for x in items if x.lower() not in cap]; A[key] = ("FAIL" if miss else "PASS", f"{label} hilang: {miss}" if miss else f"semua {label} ada: {items}")
-    cta = B.get("cta", {})
+            # Token utuh persis, case-sensitive, hanya dari teks caption (judul tidak dibaca di sini).
+            miss = [x for x in hashtags if not _token_utuh(x, cap)]
+            A["hashtag"] = ("FAIL", f"hashtag hilang/tidak utuh persis di caption: {miss} "
+                                    "(wajib token utuh case-sensitive sesuai brief; judul tidak dihitung)") if miss else \
+                           ("PASS", f"semua hashtag ada sebagai token utuh persis di caption: {hashtags}")
+    tags = t.get("tag_accounts", [])
+    if tags:
+        if cap is None: A["tag"] = ("PENDING", "caption_tiktok.txt tidak diberikan")
+        else:
+            miss = [x for x in tags if not (isinstance(x, str) and isinstance(cap, str) and x.lower() in cap.lower())]
+            A["tag"] = ("FAIL" if miss else "PASS", f"tag akun hilang: {miss}" if miss else f"semua tag akun ada: {tags}")
+    cta = _obj(B.get("cta"))
     if cta.get("text") and cta.get("where", "caption") in ("caption", "keduanya"):
-        A["cta"] = ("PENDING", "caption tidak diberikan") if cap is None else (("PASS", "CTA ada di caption") if cta["text"].lower() in cap else ("FAIL", "CTA tidak ada di caption"))
+        A["cta"] = ("PENDING", "caption tidak diberikan") if cap is None else \
+            (("PASS", "CTA ada di caption") if isinstance(cap, str) and str(cta["text"]).lower() in cap.lower()
+             else ("FAIL", "CTA tidak ada di caption"))
     if B.get("prohibitions", {}).get("ai_content"):
         tools = (P or {}).get("tools"); wv = (P or {}).get("ai_waiver") or B.get("ai_waiver") or {}
         valid = bool(wv.get("granted") and wv.get("by") == "user" and wv.get("date") and wv.get("scope"))
@@ -143,6 +317,8 @@ def auto_checks(B, Q, S, P, cap, review_text=None):
     if v is not None: A["vo_suara"] = v
     t = check_t_dengar(review_text)
     if t is not None: A["t_dengar"] = t
+    for cid, hasil in (("profil_ketat", check_profil_ketat(B, P)), ("materi_resmi", check_materi_resmi(B, P))):
+        if hasil is not None: A[cid] = hasil
     return A
 
 def main():
@@ -151,7 +327,11 @@ def main():
     ap.add_argument("--review-sheet")
     ap.add_argument("--out", default="brief_audit"); a = ap.parse_args()
     B, Q, S, P, M = L(a.brief), L(a.qc), L(a.svc), L(a.production), (L(a.manual) or {})
-    cap = open(a.caption, encoding="utf-8").read().lower() if a.caption else None
+    g = galat_brief(B)
+    if g:
+        print(f"BRIEF DITOLAK: {a.brief} melanggar templates/brief.schema.json ({len(g)} masalah); audit tidak dijalankan:\n" + "\n".join("  - " + x for x in g), file=sys.stderr)
+        sys.exit(3)
+    cap = open(a.caption, encoding="utf-8").read() if a.caption else None  # huruf asli: hashtag case-sensitive
     review_text = open(a.review_sheet, encoding="utf-8").read() if a.review_sheet else None
     A = auto_checks(B, Q, S, P, cap, review_text); used, rows = set(), []
     for it in B.get("manual_items", []):
@@ -166,6 +346,8 @@ def main():
         if man and au and au[0] not in ("PENDING",):
             same = man[0] == au[0]
             if same: eff = man[0]
+            elif it.get("auto") in ("profil_ketat", "materi_resmi"):
+                eff = "FAIL"; ev.append(f"KONFLIK otomatis={au[0]} vs manual={man[0]}; cek profil ketat/materi resmi tidak bisa ditimpa manual")
             elif m.get("overrides_auto"): eff = man[0]; ev.append(f"manual menimpa otomatis: {m['overrides_auto']}")
             else: eff = "FAIL"; ev.append(f"KONFLIK otomatis={au[0]} vs manual={man[0]}")
         elif man: eff = man[0]

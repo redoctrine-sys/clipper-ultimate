@@ -97,3 +97,21 @@ lolosnya kecil (Spanyol 6, Jerman 5, Belanda 3 pada 23 Des 2026) dan
 peluangnya belum bisa dihitung dari satu hari. Akun hiburan Inggris
 (224 lolos, sisa $452.269) keyakinan tinggi dan jalan pertama.
 
+
+
+## Tabel keputusan aktif (27 Des 2026, mengalahkan angka 3/5 di atas yang historis)
+
+| # | Akun klaster | Bahasa | Niche | Status |
+|---|---|---|---|---|
+| 1 | Hiburan | Inggris | film/musik/trailer | berjalan |
+| 2 | Edukasi/keuangan | Inggris | edukasi, keuangan | rencana |
+| 3 | Aplikasi/edukasi | Jerman | aplikasi, produk, edukasi | rencana, sesudah gerbang geo klip pertama |
+| 4 | Produk/teknologi | Belanda | produk, teknologi | rencana |
+| 5 | Hiburan/aplikasi | Arab | hiburan, aplikasi | rencana (menggantikan Prancis) |
+| 6 | Musik/hiburan | Spanyol | musik, hiburan | rencana |
+
+Prancis: watch, bukan akun aktif. Satu akun satu bahasa, multi-niche dalam
+klaster audiens berdekatan. Login agen atas perintah pemilik (Google dulu,
+vault kedua); warming/nurturing agen 4x sehari hanya konten niche/bahasa
+target, tanpa bot/mass-follow — risiko engagement otomatis dicatat jujur,
+pagarnya di `campaign-hunter.md` §3.7.

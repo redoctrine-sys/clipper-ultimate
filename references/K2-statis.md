@@ -1,5 +1,7 @@
 # K2 — Klip dari materi statis (+VO)
 
+> **Editing v0.13.0 [T]:** tiap xfade panel punya alasan + hasil uji tanpa transisi, dan satu sinyal per ide: `editing-hook-cut-transisi.md` §2, §4, §5. Resep fade GR-1 di bawah tidak berubah.
+
 > **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
 
 Tanda: **[D]** terverifikasi · **[T]** butuh tes · **[A]** asumsi. Klaim: **production grade dengan batasnya** (bukan submission-valid — blok STATUS SKILL.md). Status resep: **disusun dari satu produksi nyata (GR-1); render ulang GR-1 LULUS G3 (ronde 2 dan 3: 900 frame, 30,00 dtk, QC 0 FAIL, ΔI 0,05, ΔTP 0,17); deteksi span otomatis `audio`+`offset` (noise −50, hold per grup) LULUS G2 (ronde 3, maks Δ 0,044). (Pembaruan v0.9.0: kalimat lama "belum dibuktikan dengan materi BARU (F2)" basi — F2 dan F7 sudah membuktikan K2 pada materi baru; lihat blok STATUS SKILL.md. Klaim ini tidak diubah, hanya kalimat basinya.)**

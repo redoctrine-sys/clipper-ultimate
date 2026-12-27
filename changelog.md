@@ -1,5 +1,40 @@
 # Changelog — clipper-ultimate
 
+## v0.14.0 — 27 Des 2026 (Prioritas 1–6 sintesis review keseluruhan — MINOR; keputusan pemilik menang, lock lain dan klaim validasi K1–K9 tidak berubah)
+Dasar: `riset/review-keseluruhan-sintesis-editor-opus-2026-12-27.md` (lokal). Dikerjakan Opus (prioritas 3+5) lalu dilanjutkan agen sesudah Opus kena limit (1, 2, 4, 6, integrasi).
+- **1 Profil `campaign_ketat`:** brief berprofil itu wajib `hook.overlay_wajib`, `subtitle.cakupan: penuh`, `prohibitions.audio_tambahan`+`efek_tambahan`; kunci hilang/salah = FAIL. Manifest `materi_resmi` (nama+sha256) vs `sumber_dipakai` production: sumber di luar manifest = FAIL, audio hanya dari manifest, SFX/VO tercatat = FAIL. Hashtag token utuh case-sensitive hanya dari caption.
+- **2 Penyelarasan dokumen:** lock #13 = login agen atas perintah pemilik Google dulu vault kedua (OTP/CAPTCHA/ID/payout tetap pemilik); tabel keputusan aktif 6 akun di `setup-akun-clipper.md` (angka 3/5 historis, Prancis watch); warming agen 4x sehari tetap dengan pagar §3.7; klaim basi campaign-rewards dibersihkan.
+- **3 Rules semua papan:** `scripts/papan.py` registri papan Hunter; deadline/budget "tidak diketahui" sah; field `geo {negara, min_persen}` + `engagement_min_persen`; jendela submit per papan (terpendek menang); `--qc` mencocokkan sha256 video final.
+- **4 QC:** `hook_piksel` frame-0 (fraksi piksel sewarna teks 1–50% PASS, di luar itu WARN [T], tidak pernah FAIL) melengkapi area_aman/kontras_teks/frame_beku WARN dari v0.13.0.
+- **5 EV bersih Hunter:** satu rumus `papan.ev_bersih` (floor, approval, cap, fee per papan, relay, geo, budget) untuk Hunter dan `campaign_rank`, tiap faktor+asumsi ditampilkan; burn rate dan sisa hari budget antar snapshot; matriks payout `references/payout-papan.md` terikat tes ke `papan.py --markdown`.
+- **6 Tracker:** field geo_persen/engagement/views_48jam/views_7hari/menit_produksi, perintah `hasil`, syarat geo saat `add`, stop rule 3 klip terukur berturut-turut di bawah syarat [T], rata-rata di summary; ledger lama tetap terbaca.
+- **Uji:** test_papan, test_campaign_rules_check, test_campaign_hunter, test_campaign_tracker (122), test_brief_audit_ketat (64), test_taste (57/57), test_qc_p0 (89/89) hijau; selftest 358/358.
+
+## v0.13.0 — 27 Des 2026 (Editing: hook, cut, transisi, subtitle, bunyi, QC retensi — MINOR; lock dan klaim validasi K1–K9 tidak berubah)
+Dasar: `riset/review-keseluruhan-sintesis-editor-opus-2026-12-27.md` bagian B (lokal, tidak ikut repo) dan SKILL.md `beegnyc-editing-taste` yang dibaca ulang lewat web; metode ditulis ulang. Semua aturan **[T]**, belum dipakai di produksi.
+- **`references/editing-hook-cut-transisi.md` (baru):** payoff → rantai pertanyaan → ≥3 kandidat berskor; audit arah mata dan tangga geser cut → shot → urutan; clean cut bawaan dan uji tanpa transisi; satu sinyal satu ide; jenis hening; peta bocor; ukur referensi; tabel K1–K9.
+- **`scripts/taste_check.py` (baru), dipanggil `qc_all` bila ada `--project`:** `decision_log`, `hook_kandidat`, `sambungan`, `log_taste`, `area_aman`, `sinyal_tunggal`, `potong_kata`, `kontras_teks`, `hening_jenis`, `frame_beku` — hanya PASS/WARN.
+- **Larangan brief jadi data:** `prohibitions.audio_tambahan` dan `efek_tambahan` di `brief.json`. Bila `true`, pelanggaran FAIL di `qc_all` dan ikut `brief_audit`. Brief lama tanpa kunci ini tidak menjadi FAIL.
+- **Alat bantu:** `ukur` (ASL, median, persen shot <1 dtk; ≥2 referensi; bukan gerbang), `lembar` (contact sheet 12–24 frame), `tonton` (salinan mute dan audio-only), `penggal` (A/B jeda 0,30 lawan 0,60).
+- **Templat:** `decision-log.example.json` (baru; sekaligus kontrol positif di uji), `review-sheet.md` T7–T11, `production-log.md`, `project.example.json`, `brief.schema.json` (`prohibitions`, `footage.berkas_resmi`, `area_aman`).
+- **Naik ke FAIL:** aturan taste hanya boleh diusulkan sesudah ≥3 pasangan kontras diterima/ditolak dan kontrol positif tetap lolos; tidak pernah otomatis.
+- **Uji:** `test_taste.py` 53/53 (satu cacat per kasus terhadap kontrol yang lolos), ikut `selftest.py`: 354/354, `--render` 426/426.
+
+## v0.12.6 — 27 Des 2026 (QC P0: kartu yang SEHARUSNYA ada kini diperiksa — PATCH; satu pengecualian sempit lock #5/#6 disetujui pemilik, lock lain dan klaim validasi K1–K9 tidak berubah)
+Dasar: review `riset/review-claude-cli-opus-2026-12-27.md` (lokal, tidak ikut repo). Klip 2–4 Cloud Girl lolos `qc_all` walau tanpa overlay hook, dan klip 3–4 kehilangan subtitle saat kedua ASR mendengar ucapan. Semua ambang baru **[T]**.
+- **Aktivasi lewat data, bukan flag:** `hook.overlay_wajib: true` dan `subtitle.cakupan: "penuh"` di `brief.json` atau `project.json`. Tanpa keduanya, produksi lama tidak menjadi FAIL; laporan menulis WARN "TIDAK DIPERIKSA/TIDAK DITEGAKKAN".
+- **`kartu_lint` per lane:** kunci kartu `lane` (`subtitle` bawaan | `hook`). Tumpang-tindih dan celah 0,04 dinilai per lane; dua lane boleh bersamaan bila kotaknya tidak beririsan (tanpa `--project` posisi tak bisa dihitung → FAIL). Lane tak dikenal atau id sama di dua lane → FAIL.
+- **`hook_frame0`:** kartu lane hook mulai ≤1/30 dtk, ≥1,5 dtk, ≥1,4× subtitle terbesar, 5–9 kata; bila tak diucapkan wajib `sumber_klaim` dan tanpa tanda kutip.
+- **`celah_kartu`:** celah subtitle >2,0 dtk sebelum end card → FAIL; deklarasi beralasan (`jenis` instrumental/aksi/reaksi, pas pada celahnya) → WARN; alasan "ASR tak sepakat" → PENDING. End card dideklarasikan di project (`end_card.from`, awal segmen, maks 5 dtk).
+- **`cakupan_ucapan`:** ucapan gabungan dua ASR (`transkrip_qc` di project) tanpa kartu ≥0,7 dtk → FAIL; transkrip hilang, kurang dari dua, kembar, atau turunan kartu → FAIL.
+- **`kartu_sumber`:** `--cards` berbeda dari kartu yang dirender project (mis. hook dibuang dari berkas QC) → FAIL.
+- **Tanpa `--cards`** padahal brief meminta kartu → FAIL; selain itu WARN, tidak lagi diam.
+- **Kode keluar `qc_all`:** 2 = ada PENDING tanpa FAIL (baru); G-AUTO kini menuntut 0 FAIL dan 0 PENDING.
+- **`brief_audit`:** brief yang melanggar skema (kunci `text` alih-alih `requirement`, `auto` boolean, `ending` string) ditolak dengan pesan per butir, exit 3; dulu `KeyError`. Cek baru ikut diaudit; diminta brief tetapi tidak dijalankan = PENDING.
+- **`sub_voice_check`:** kartu lane hook tidak ikut urutan subtitle; hook `spoken: true` dicocokkan sendiri ke naskah.
+- **Dokumen:** pengecualian overlay hook di lock #5/#6, `naskah-hook.md` §1a, K1, playbook; `hook_mulai` / `topik_jelas` / `hook_selesai` diselaraskan (K1 S4 dulu menulis `hook_time_s` = start kartu, bertentangan dengan lock #6).
+- **Uji:** `test_qc_p0.py` menjalankan tiap kasus terhadap versi lama (commit `9d2d98d`) dan baru; ikut `selftest.py`.
+
 ## v0.12.5 — 26 Des 2026 (Audit rapih repo: selaraskan pertentangan isi — PATCH; TIDAK mengubah lock maupun klaim validasi K1–K9)
 Dasar: perintah Skipper "Rapikan reponya juga. Cek apakah ada yang bertentangan isinya?" Audit seluruh file ter-track menemukan pertentangan angka/aturan; yang diperbaiki dipilih dari bukti terbaru (playbook 127 sumber v0.12.4 untuk ekonomi/hook/approval/jam; fakta operasi 26 Des 2026 untuk status join/warming). Locked decisions tidak diubah; gerbang mesin disamakan ke lock, bukan sebaliknya.
 - **Ekonomi:** median CPM Content Rewards disamakan $1,00–1,10/1k clipping murni (bukan $1,25 tanpa universum); rumus expected lama dilabeli bruto kondisional per klip approved, gerbang ranking = expected value playbook (floor × approval × cap × fee × budget); fee dihitung bersih per papan; tingkatan budget >80% peringatan EV, ≥98% berhenti.

@@ -16,12 +16,18 @@ Contoh:
   python3 campaign_rules_check.py --rules campaign-rules.json --video final.mp4 --title "..." \\
       --caption caption_tiktok.txt --platform youtube --transcript work/transcript.json \\
       --hook-s 4.9 --ack ack.json [--submit-hari-ini 1]
+v0.14.0 [T]: semua papan di papan.py dikenal; deadline/sisa budget boleh "tidak diketahui" (WARN, ditulis sadar; nilai ngawur tetap FAIL);
+`geo` {negara, min_persen} + `engagement_min_persen` dibandingkan dengan --geo-persen/--engagement akun (di bawah syarat = FAIL, belum
+terukur = WARN); `caption_must` = token utuh di CAPTION saja; jendela submit = yang terpendek antara berkas aturan dan papan;
+--qc qc_report.json: sha256 video final harus sama dengan --video, tanpa FAIL/PENDING (`wajib_qc: true` = laporan wajib ada).
 Exit: 0 = LOLOS, 1 = DITAHAN, 2 = salah pakai (argumen).
 """
-import argparse, datetime, json, os, re, subprocess, sys
+import argparse, datetime, hashlib, json, os, re, subprocess, sys
+import papan as papan_data
 
 SUBMIT_MODES = ("tempel_url", "picker_akun_terhubung", "wizard_platform")
-PLATFORMS_CAMPAIGN = ("content-rewards", "clipster", "konten.com", "vyro", "whop-bounties")
+PLATFORMS_CAMPAIGN = tuple(papan_data.PAPAN)
+TAK_TAHU = papan_data.TAK_TAHU
 PLACEHOLDER = re.compile(r"<[^<>]+>|YYYY-MM-DD")
 BUKTI_MIN_CHARS = 10  # ambang jaga-jaga terhadap ack "ok"/"-" [T]
 SPEC_KEYS = ("logo", "watermark", "end_card", "larangan_ai_voice")
@@ -36,7 +42,8 @@ def _norm_spoken(s):
 def _find_token(text, term, case_sensitive):
     """Cocok bila `term` muncul sebagai token utuh (tidak menempel pada huruf/angka di kanan/kiri), agar #ad tidak lolos oleh #adventure."""
     flags = 0 if case_sensitive else re.IGNORECASE
-    return re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", text, flags) is not None
+    ekor = r"(?!\w|\.\w)" if term.startswith("@") else r"(?!\w)"   # @merek bukan @merek.id
+    return re.search(r"(?<!\w)" + re.escape(term) + ekor, text, flags) is not None
 
 
 def _parse_date(s):
@@ -67,6 +74,62 @@ def _lst(d, k):
 
 def _num(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _tak_tahu(v):
+    return isinstance(v, str) and v.strip().casefold() == TAK_TAHU
+
+
+def sha256_berkas(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def jendela_submit_menit(rules):
+    """(menit efektif|None, galat|None, konflik|None): yang TERPENDEK antara berkas aturan dan data papan."""
+    v = rules.get("submit_deadline_jam_setelah_tayang")
+    p = papan_data.jendela_submit((rules.get("campaign") or {}).get("platform"))
+    if v is not None and not _tak_tahu(v) and not (_num(v) and v > 0):
+        return None, f"submit_deadline_jam_setelah_tayang={v!r} tidak sah (angka > 0 atau {TAK_TAHU!r})", None
+    r = v * 60 if _num(v) else None
+    tahu = [x for x in (r, p) if x is not None]
+    konflik = f"berkas aturan {r:g} mnt, papan ±{p} mnt" if r is not None and p is not None and r > p else None
+    return (min(tahu) if tahu else None), None, konflik
+
+
+def cek_qc(rules, clip, add):
+    """Laporan qc_all untuk file yang benar-benar diunggah."""
+    q, bmin = clip.get("qc"), rules.get("bitrate_min_kbps")
+    if q is None:
+        if rules.get("wajib_qc") is True or _num(bmin) and bmin > 0:
+            add("FAIL", "qc_final", "wajib_qc/bitrate_min_kbps diisi tetapi --qc tidak diberikan: ditahan")
+        else:
+            add("WARN", "qc_final", "TIDAK DIPERIKSA — beri --qc qc_report.json dan --video")
+        return
+    cek = q.get("cek") if isinstance(q, dict) else None
+    if not isinstance(cek, list) or not cek:
+        add("FAIL", "qc_final", "laporan QC kosong atau rusak"); return
+    sq, sv = q.get("video_sha256"), clip.get("video_sha256")
+    buruk = [f"{c.get('id')}={c.get('status')}" for c in cek if isinstance(c, dict) and c.get("status") in ("FAIL", "PENDING")]
+    if not sq:
+        add("FAIL", "qc_final", "laporan QC tanpa video_sha256 (versi lama): ulangi qc_all pada file final")
+    elif not sv:
+        add("FAIL", "qc_final", "sha256 tidak bisa dicocokkan: beri --video file yang akan diunggah")
+    elif sq != sv:
+        add("FAIL", "qc_final", f"laporan QC milik file lain (QC {sq[:12]}…, video {sv[:12]}…)")
+    elif buruk:
+        add("FAIL", "qc_final", "QC belum bersih: " + ", ".join(buruk))
+    else:
+        add("PASS", "qc_final", f"sha256 {sv[:12]}… cocok, tanpa FAIL/PENDING")
+    if _num(bmin) and bmin > 0:
+        mb = next(((c.get("bukti") or {}).get("mbps") for c in cek if isinstance(c, dict) and c.get("id") == "bitrate"), None)
+        if not _num(mb):
+            add("FAIL", "bitrate_min", "bitrate tidak ada di laporan QC: ditahan")
+        else:
+            add("PASS" if mb * 1000 >= bmin else "FAIL", "bitrate_min", f"{mb * 1000:.0f} kbps, syarat brief ≥ {bmin:g}")
 
 
 def load_spoken(path):
@@ -135,14 +198,18 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
     else:
         add("PASS", "campaign.status", "aktif")
     dl = _parse_date(camp.get("deadline"))
-    if dl is None:
-        add("FAIL", "campaign.deadline", f"tanggal tidak terbaca ({camp.get('deadline')!r}); format YYYY-MM-DD")
+    if _tak_tahu(camp.get("deadline")):
+        add("WARN", "campaign.deadline", "tidak diketahui (halaman campaign tidak menampilkannya); cek status aktif lagi tepat sebelum posting")
+    elif dl is None:
+        add("FAIL", "campaign.deadline", f"tanggal tidak terbaca ({camp.get('deadline')!r}); format YYYY-MM-DD atau {TAK_TAHU!r}")
     elif dl < today:
         add("FAIL", "campaign.deadline", f"{dl} sudah lewat (hari ini {today})")
     else:
         add("PASS", "campaign.deadline", str(dl))
     sb = camp.get("sisa_budget_usd")
-    if not _num(sb) or sb <= 0:
+    if _tak_tahu(sb):
+        add("WARN", "campaign.sisa_budget_usd", "tidak diketahui (papan tidak menampilkannya); risiko budget habis sebelum klip dinilai")
+    elif not _num(sb) or sb <= 0:
         add("FAIL", "campaign.sisa_budget_usd", f"{sb!r}: habis atau belum diisi")
     else:
         add("PASS", "campaign.sisa_budget_usd", str(sb))
@@ -168,9 +235,38 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
         add("FAIL", "aturan.durasi", f"dur_min_s={dmin!r}, dur_max_s={dmax!r} tidak sah")
     if rules.get("submit_mode") not in SUBMIT_MODES:
         add("FAIL", "aturan.submit_mode", f"harus salah satu dari {SUBMIT_MODES}, dapat {rules.get('submit_mode')!r}")
-    for fld in ("text_must", "must_text", "text_banned", "text_must_case_sensitive", "must_spoken", "platforms", "manual"):
+    for fld in ("text_must", "must_text", "text_banned", "text_must_case_sensitive", "must_spoken", "platforms", "manual", "caption_must"):
         if fld in rules and not isinstance(rules[fld], list):
             add("FAIL", f"aturan.{fld}", "harus berupa daftar")
+    if not isinstance(rules.get("wajib_qc", False), bool):
+        add("FAIL", "aturan.wajib_qc", "harus true/false")
+    if rules.get("bitrate_min_kbps") is not None and not (_num(rules["bitrate_min_kbps"]) and rules["bitrate_min_kbps"] >= 0):
+        add("FAIL", "aturan.bitrate_min_kbps", f"{rules['bitrate_min_kbps']!r}: harus angka kbps (0 = tidak disyaratkan)")
+    menit, galat, konflik = jendela_submit_menit(rules)
+    if galat:
+        add("FAIL", "aturan.jendela_submit", galat)
+    elif menit is None:
+        add("WARN", "aturan.jendela_submit", "tidak diketahui untuk papan ini; baca di halaman campaign, submit segera sesudah tayang")
+    else:
+        add("WARN" if konflik else "PASS", "aturan.jendela_submit", f"submit ≤{menit:g} mnt sesudah tayang" + (f" ({konflik}; dipakai yang terpendek)" if konflik else ""))
+    # syarat audiens: null/"tidak diketahui" = belum tahu (WARN); {"negara": [], "min_persen": 0} = brief memang tidak mensyaratkan
+    geo, eng = rules.get("geo"), rules.get("engagement_min_persen")
+    geo_min = eng_min = None
+    if geo is None or _tak_tahu(geo):
+        add("WARN", "aturan.geo", "syarat negara belum diketahui; baca brief, isi {negara, min_persen}")
+    elif not (isinstance(geo, dict) and isinstance(geo.get("negara"), list) and _num(geo.get("min_persen")) and 0 <= geo["min_persen"] <= 100
+              and all(isinstance(x, str) and re.fullmatch(r"[A-Z]{2}", x) for x in geo["negara"]) and bool(geo["negara"]) == (geo["min_persen"] > 0)):
+        add("FAIL", "aturan.geo", f"{geo!r}: harus {{\"negara\": [\"US\"], \"min_persen\": 40}}, atau [] dan 0 bila tanpa syarat")
+    else:
+        geo_min = geo["min_persen"]
+        add("PASS", "aturan.geo", f"≥{geo_min:g}% views {'/'.join(geo['negara'])}" if geo_min else "tanpa syarat negara")
+    if eng is None or _tak_tahu(eng):
+        add("WARN", "aturan.engagement", "syarat engagement belum diketahui; isi engagement_min_persen (0 = tanpa syarat)")
+    elif not (_num(eng) and 0 <= eng <= 100):
+        add("FAIL", "aturan.engagement", f"engagement_min_persen={eng!r} tidak sah")
+    else:
+        eng_min = eng
+        add("PASS", "aturan.engagement", f"≥{eng:g}%" if eng else "tanpa syarat engagement")
     plats = rules.get("platforms") if isinstance(rules.get("platforms"), list) else []
     if not plats:
         add("FAIL", "aturan.platforms", "kosong: platform tujuan tidak ditetapkan")
@@ -216,6 +312,20 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
             add("FAIL", "teks_terlarang", "ada di judul/caption: " + ", ".join(hit))
         elif banned:
             add("PASS", "teks_terlarang", f"{len(banned)} butir tidak muncul")
+
+    cm = [t for t in _lst(rules, "caption_must") if isinstance(t, str) and t]
+    if cm:   # hashtag/mention yang harus ada di CAPTION; judul tidak dihitung
+        miss = [t for t in cm if not _find_token(cap or "", t, False)]
+        add("FAIL" if miss else "PASS", "caption_wajib", ("tidak ada utuh di caption: " + ", ".join(miss)) if miss else f"{len(cm)} butir ada di caption")
+
+    for nama, syarat, nilai, opsi in (("klip.geo", geo_min, clip.get("geo_persen"), "--geo-persen"), ("klip.engagement", eng_min, clip.get("engagement_pct"), "--engagement")):
+        if not syarat:
+            continue
+        if not _num(nilai):
+            add("WARN", nama, f"akun belum terukur ({opsi}); syarat ≥{syarat:g}%. Ukur di analytics, catat lewat campaign_tracker ukur")
+        else:
+            add("PASS" if nilai >= syarat else "FAIL", nama, f"akun {nilai:g}%, syarat ≥{syarat:g}%")
+    cek_qc(rules, clip, add)
 
     spoken_rules = [t for t in _lst(rules, "must_spoken") if isinstance(t, str) and t]
     if spoken_rules:
@@ -296,6 +406,9 @@ def main(argv=None):
     ap.add_argument("--today", help="YYYY-MM-DD (uji)"); ap.add_argument("--max-umur-cek-hari", type=int, default=1)
     ap.add_argument("--skipper-putuskan", action="store_true", help="catat bahwa Skipper sudah memutuskan butir butuh_aksi_user")
     ap.add_argument("--out", help="tulis laporan JSON")
+    ap.add_argument("--qc", help="qc_report.json dari qc_all untuk file --video yang sama")
+    ap.add_argument("--geo-persen", type=float, help="persen views akun dari negara yang disyaratkan (analytics)")
+    ap.add_argument("--engagement", type=float, help="engagement akun, persen")
     a = ap.parse_args(argv)
 
     rules, err = None, None
@@ -313,8 +426,16 @@ def main(argv=None):
         print("--today harus YYYY-MM-DD", file=sys.stderr)
         return 2
 
-    clip = {"platform": a.platform, "judul": a.title, "hook_s": a.hook_s, "submit_hari_ini": a.submit_hari_ini}
+    clip = {"platform": a.platform, "judul": a.title, "hook_s": a.hook_s, "submit_hari_ini": a.submit_hari_ini,
+            "geo_persen": a.geo_persen, "engagement_pct": a.engagement}
     if a.tahap == "pra-upload" and rules is not None:
+        if a.video and os.path.isfile(a.video):
+            clip["video_sha256"] = sha256_berkas(a.video)
+        if a.qc:
+            try:
+                clip["qc"] = json.load(open(a.qc, encoding="utf-8"))
+            except (ValueError, OSError):
+                clip["qc"] = {}   # hilang/rusak -> FAIL di cek_qc
         d = a.duration
         if d is None and a.video:
             try:

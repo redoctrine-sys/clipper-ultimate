@@ -19,6 +19,7 @@ Diisi agen sebelum diberikan ke user; user mengisi kolom keputusan. **Tidak ada 
 | 6 | Tidak ada suara/adegan terpotong; scene akhir utuh? | |
 | 7 | Crop/komposisi tidak terlihat tempelan; wajah/objek tidak terpotong? | |
 | 8 | Angka/teks di layar benar (jika ada)? | |
+| 9 | Overlay hook: tampak utuh di frame 0 file final, klaimnya terbukti di footage (`sumber_klaim`), tidak terbaca seperti kutipan dialog? (N/A bila tanpa overlay) | |
 
 ### 2b. Tambahan untuk K3 (klip highlight dari video panjang) — hapus bila bukan K3
 | # | Pertanyaan | Jawaban |
@@ -58,7 +59,15 @@ Butir gagal = bahan K8; butir tidak berlaku = tulis N/A + alasan, jangan dikoson
 | T3 | Small-screen | Tonton ±360 px: kartu terbaca (terutama 6–7 kata), objek kunci tidak hilang? | |
 | T4 | Hold payoff | Payoff mendarat sebelum ajakan/end card? Pilihan ending tercatat (`brief.json` `ending`)? | |
 | T5 | What-breaks | Tiap SFX/zoom/kartu aksen/cut tambahan: apa yang rusak bila dibuang? Kosong = buang | |
-| T6 | Sambungan | Tidak ada lompatan mata/gerak tak tercatat di decision log (production-log)? | |
+| T6 | Sambungan | Tidak ada lompatan mata/gerak tak tercatat di decision log? | |
+| T7 | Contact sheet (v0.13.0) | `taste_check.py lembar` 12–24 frame, baca 10 dtk: hook sampai payoff bisa diceritakan ulang? | |
+| T8 | Frame beku | Hentikan di awal, tiap beat, dan payoff: satu subjek jelas per frame? | |
+| T9 | Silent-cut | Tanpa musik, potongan tetap terasa wajar? (N/A bila tanpa musik) | |
+| T10 | Tanpa transisi | Tiap transisi dicabut: clean cut sama baiknya? Ya = pakai clean cut | |
+| T11 | Peta bocor | Detik ingin menggeser + kelas `kosong`/`berulang`/`membingungkan`/`datar` | |
+
+Penilai T1–T11 = user atau penonton lain, bukan agen pembuat draf. Salin T1, T2, T7, T8, T11 ke `decision-log.json`
+(`uji_tonton`, `bocor`); `qc_all` memberi WARN bila kosong. Aturan: `references/editing-hook-cut-transisi.md` §7.
 
 ## 3. Butir keluhan (K8) — satu baris per keluhan
 | ID | Kata-kata user | Berkas data yang diubah | Perubahan (detik, bukti) | Status |

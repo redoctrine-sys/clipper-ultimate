@@ -52,6 +52,33 @@
         }
       }
     },
+    "profil": {
+      "type": "string",
+      "description": "\"campaign_ketat\" = profil ketat brief_audit: hook.overlay_wajib wajib true, subtitle.cakupan wajib \"penuh\", prohibitions.audio_tambahan dan prohibitions.efek_tambahan wajib true (kunci hilang/salah = baris profil_ketat FAIL, bukan WARN), materi_resmi wajib ada, dan item SFX/VO narasi tercatat di production.json = FAIL. Nilai lain/tidak ada = perilaku lama."
+    },
+    "materi_resmi": {
+      "type": "array",
+      "description": "Manifest materi resmi campaign: daftar berkas yang boleh dipakai. brief_audit membandingkannya dengan production.json sumber_dipakai [{nama, sha256, peran: video|audio}]: tiap sumber wajib cocok nama+sha256 dengan satu entri manifest ini (termasuk peran audio). Wajib ada dan tidak kosong pada profil campaign_ketat; di luar profil itu dicek sama bila sumber_dipakai juga ada.",
+      "items": {
+        "type": "object",
+        "required": [
+          "nama",
+          "sha256"
+        ],
+        "properties": {
+          "nama": {
+            "type": "string",
+            "minLength": 1,
+            "description": "nama berkas materi resmi, sama persis dengan nama di sumber_dipakai"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "description": "sha256 berkas materi resmi (64 hex), sama dengan sha256 di sumber_dipakai"
+          }
+        }
+      }
+    },
     "orientasi": {
       "type": "string",
       "enum": [
@@ -66,6 +93,7 @@
       "properties": {
         "hashtags_required": {
           "type": "array",
+          "description": "hashtag wajib, format #Tag; brief_audit menuntut token utuh persis di teks caption, case-sensitive sesuai tulisan di sini (#CloudGirl tidak lolos oleh #cloudgirlmovie) — judul tidak dihitung",
           "items": {
             "type": "string"
           }
@@ -123,8 +151,22 @@
           "items": {
             "type": "string"
           }
+        },
+        "berkas_resmi": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "v0.13.0: jalur berkas resmi (sama persis dengan src di project.json) yang boleh dipakai sebagai audio walau tidak tampil sebagai gambar, mis. lagu resmi campaign"
         }
       }
+    },
+    "area_aman": {
+      "type": [
+        "string",
+        "object"
+      ],
+      "description": "[T] v0.13.0: preset area aman kartu (gabungan bawaan; tiktok, instagram, youtube_shorts, facebook memakai angka gabungan sampai dikalibrasi) atau objek dengan preset + atas/bawah/kanan/kiri dalam px pada 1080x1920. Hasil cek hanya WARN; kunci yang sama di project.json menang."
     },
     "prohibitions": {
       "type": "object",
@@ -132,6 +174,14 @@
         "ai_content": {
           "type": "boolean",
           "description": "true = konten AI (VO/musik/visual) dilarang"
+        },
+        "audio_tambahan": {
+          "type": "boolean",
+          "description": "v0.13.0: true = brief melarang musik/SFX/VO tambahan; qc_all FAIL bila project memuat audio selain role source"
+        },
+        "efek_tambahan": {
+          "type": "boolean",
+          "description": "v0.13.0: true = brief melarang efek/transisi buatan; qc_all FAIL bila project memuat transition_in, parallax, atau reveal"
         },
         "sara": {
           "type": "boolean"
@@ -179,6 +229,25 @@
         "max_fraction": {
           "type": "number",
           "default": 0.2
+        },
+        "overlay_wajib": {
+          "type": "boolean",
+          "default": false,
+          "description": "[T] v0.12.6: true = qc_all menuntut kartu lane hook di frame 0 (cek hook_frame0: mulai <=1/30 dtk, >=1,5 dtk, >=1,4x subtitle, 5-9 kata, sumber_klaim bila tak diucapkan)"
+        }
+      }
+    },
+    "subtitle": {
+      "type": "object",
+      "properties": {
+        "cakupan": {
+          "type": "string",
+          "enum": [
+            "penuh",
+            "sebagian"
+          ],
+          "default": "sebagian",
+          "description": "[T] v0.12.6: penuh = qc_all menegakkan celah_kartu (celah >2,0 dtk) dan cakupan_ucapan (ucapan gabungan dua ASR tanpa kartu >=0,7 dtk; butuh transkrip_qc di project.json)"
         }
       }
     },
@@ -370,7 +439,15 @@
               "hook",
               "sfx",
               "vo_suara",
-              "t_dengar"
+              "t_dengar",
+              "hook_frame0",
+              "celah_kartu",
+              "cakupan_ucapan",
+              "kartu_sumber",
+              "audio_tambahan",
+              "efek_tambahan",
+              "profil_ketat",
+              "materi_resmi"
             ],
             "description": "id cek otomatis yang setara (pemetaan 1:1 untuk brief_audit); kosong = hanya manual"
           }
