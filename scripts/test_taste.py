@@ -33,7 +33,7 @@ def run(w, expect, skip):
         if ubah: ubah(pj, log, cards)
         pj["decision_log"] = log; return {c["id"]: c["status"] for c in T.semua(pj, brief or {}, cards, w, d=20.0, **k)}
     dasar = baris()
-    expect("TASTE KONTROL templat decision log + project contoh: semua cek PASS", dasar, {k: "PASS" for k in ("audio_tambahan", "efek_tambahan", "hook_kandidat", "sambungan", "log_taste", "area_aman", "sinyal_tunggal", "potong_kata")})
+    expect("TASTE KONTROL templat decision log + project contoh: semua cek PASS", dasar, {k: "PASS" for k in ("audio_tambahan", "efek_tambahan", "hook_kandidat", "hook_kanal", "sambungan", "log_taste", "area_aman", "sinyal_tunggal", "potong_kata")})
     def cacat(nama, cid, f, status="WARN", brief=None):
         got = baris(f, brief); dasar_b = baris(None, brief)
         expect(f"TASTE cacat | {nama}", {k: v for k, v in got.items() if v != dasar_b.get(k)}, {cid: status})

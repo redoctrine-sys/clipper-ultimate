@@ -49,6 +49,12 @@ Kebijakan: **tidak ada kode atau teks README yang disalin** dari repo di bawah. 
 | 34 | beegnyc-editing-taste (repo skill milik pemilik) | **TIDAK TERLIHAT** saat dibaca 27 Des 2026 | **metode saja**, ditulis ulang di `references/editing-hook-cut-transisi.md` dan `scripts/taste_check.py` (skill 01, 02, 04–08, 15, 17, 18, 20, 24, 26–29, 31, 34, 37) | Tidak ada teks/kode disalin. Angkanya opini editor/usulan uji, dipakai sebagai WARN |
 | 35 | claude-shorts-skills (fork dari `fahniazz/shorts-studio-skills`) | MIT | **angka saja**: jeda kartu 0,30 dtk, area aman | Atribusi ke repo asal. Tidak ada kode disalin; animasi dan TTS-nya tidak dipakai |
 | 36 | reel-skills | MIT (asal repo perlu dicek: README mengarah ke akun lain) | **angka/metode saja**: jeda 0,60 dtk, area aman, kontras 4,5:1, cek gambar beku | Tidak ada kode disalin. −14 LUFS dan SFX sintetisnya TIDAK dilipat |
+| 37 | short-form-clip-system (Nobir11) | MIT | **metode saja**, ditulis ulang (hook score berbobot 0–100, kalibrasi rubrik dari hasil posting) di §2a | Tidak ada teks/kode disalin; angka luar tidak dipakai |
+| 38 | instagram-tiktok-agent-skill (andrew4522-cr) | MIT | **metode saja**, ditulis ulang (hook Said/Seen/Text Overlay + penyelarasan janji) di §2a | Tidak ada teks/kode disalin |
+| 39 | unslop (Nishchay-Bhudia) references/psychology.md | **TIDAK TERLIHAT** saat dibaca 27 Des 2026 | **metode saja**, diparafrase (curiosity gap spesifik, arousal dan sharing) di §2a | Tidak ada teks disalin |
+| 40 | trimer-clip highlight-scanner (akrindev) | **TIDAK TERLIHAT** saat dibaca 27 Des 2026 | **sinyal saja** (tawa/emosi/scene sebagai penanda kandidat momen) di §2a | Bobot persennya TIDAK dipakai; tidak ada kode disalin |
+| 41 | PySceneDetect 0.7.4 | BSD-3-Clause | **alat eksternal**, dipanggil `scripts/shots_detect.py` bila terpasang; tidak dibundel | Pasang sendiri: pip install scenedetect |
+| 42 | LeanScene (lucasjacks0n) | MIT | **belum dipakai**: paket gagal cek risiko eksekusi di mesin ini, menunggu persetujuan pemilik | Jangan jalankan sebelum disetujui |
 | — | Pustaka musik/SFX (Pixabay, Mixkit, Incompetech CC-BY 4.0, Uppbeat, Bensound, FMA, YouTube Audio Library, Zapsplat, Freesound, Sonniss GDC, Kenney CC0) | Lisensi konten masing-masing (dibaca Nov 2026) | dipakai sebagai sumber aset, bukan kode; lisensi dicatat per aset di production.json (lock #43) | **Cek ulang lisensi pada hari unduh — lisensi bisa berubah.** |
 
 Catatan: nama model/font/musik yang dipakai produksi punya lisensi sendiri; catat sumber tiap aset di `sources.json`.

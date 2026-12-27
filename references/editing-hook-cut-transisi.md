@@ -1,4 +1,4 @@
-# Editing: hook, cut, transisi, subtitle, bunyi, QC retensi [T] (v0.13.0)
+# Editing: hook, cut, transisi, subtitle, bunyi, QC retensi [T] (v0.13.0; §2a rubrik hook tiga kanal v0.15.0)
 
 > **Status: [T], belum teruji produksi.** Ditulis 27 Des 2026 dari sintesis skill editing (§10), dengan kata sendiri.
 > Tidak ada lock §3 SKILL.md yang berubah. Dokumen ini memperdalam `taste-sambungan-qc.md` (beat map, ending, loop
@@ -45,6 +45,44 @@ Decision log = `decision-log.json` di folder produksi, ditunjuk `project.json` �
 
 Cek: `hook_kandidat`.
 
+## 2a. Rubrik hook tiga kanal 0–100 [T] (v0.15.0)
+Hook dinilai sebagai tiga kanal yang harus menjanjikan hal yang sama. Skor diisi penilai di decision log
+(`skor_kanal` + `janji_kanal` per kandidat, menang dan kalah); mesin hanya memeriksa kelengkapan dan
+kanal lemah. Semua bobot dan ambang **[T]**, belum dikalibrasi data retensi kita.
+
+| Kanal | Maks | Yang dinilai |
+|---|---|---|
+| `seen` | 35 | subjek frame-0 besar dan jelas (15), visualnya sendiri membuka pertanyaan (10), gerak/pattern interrupt sudah berjalan (10) |
+| `said` | 30 | kalimat pertama taruhan atau klaim jelas (15), curiosity gap spesifik dan bisa dibayar di klip (10), topik jelas ≤3 dtk (5) |
+| `text` | 20 | overlay 5–9 kata terbaca mute (10), tidak mengulang subtitle (5), janji spesifik bukan umum (5) |
+| `selaras` | 15 | tiga kanal menjanjikan hal yang sama dan payoff membayar janji itu |
+
+Pita total [T]: **<55 miss, 55–74 sedang, ≥75 kuat**. Kanal di bawah seen 12 / said 10 / text 8 / selaras 8
+dianggap kosong atau lemah. Cek `hook_kanal` memberi WARN bila skor/janji kanal hilang, kanal terpilih
+lemah, atau total terpilih <55. Tidak pernah FAIL; naik ke FAIL hanya lewat §8.
+
+**Skor momen payoff** (dinilai sebelum hook dibangun mundur darinya): setup lalu belokan tak terduga,
+reaksi tokoh lain sebagai bukti, berdiri sendiri tanpa konteks panjang, emosi arousal tinggi
+(lucu/kagum/tegang, bukan datar), quotability, visual jelas. Sinyal bantu mesin saat memining momen:
+tawa/teriak di audio, perubahan scene, jeda sebelum punchline. Sinyal hanya menandai kandidat;
+yang menentukan tetap penilaian momennya.
+
+**Kalibrasi awal 27 Des 2026** (enam klip nyata, dinilai dari frame-0 dan decision log; tes regresi
+`scripts/test_hook_kanal.py`):
+
+| Klip | Seen/35 | Said/30 | Text/20 | Selaras/15 | Total | Pita |
+|---|---|---|---|---|---|---|
+| lama klip-2 (nenek membungkuk, Providence tak terlihat) | 12 | 14 | 16 | 4 | 46 | miss |
+| lama klip-3 (pemandangan kosong, overlay = lirik) | 8 | 20 | 11 | 8 | 47 | miss |
+| lama klip-4 (helikopter blurpad, gadis mungil) | 19 | 20 | 17 | 10 | 66 | sedang |
+| editor-v2 klip-a (wajah marmut, narator) | 33 | 28 | 19 | 15 | 95 | kuat |
+| editor-v2 klip-b (melangkah di awan) | 30 | 22 | 18 | 13 | 83 | kuat |
+| editor-v2 klip-c (tangan polisi di pergelangan kaki) | 32 | 24 | 19 | 14 | 89 | kuat |
+
+Kalibrasi lanjut: ≥3 pasangan kontras diterima/ditolak pemilik, retensi dan komentar klip terposting,
+uji buta dua versi hook. Bobot hanya diubah dari data itu dan dicatat di changelog.
+
+
 ## 3. Cut
 1. **Audit arah mata.** Bandingkan frame terakhir A dengan frame pertama B, isi `mata_a` dan `mata_b` (titik perhatian x,y, 0–1). Mesin memeriksa bahwa keduanya diisi; penilaiannya tetap dengan mata. [02]
 2. **Tangga perbaikan**: geser titik potong beberapa frame → baru ganti shot → baru ubah urutan. Transisi bukan obat arah mata. [02]
@@ -55,6 +93,34 @@ Cek: `hook_kandidat`.
 7. **Tiap potongan ada di log**, dengan alasan. Sambungan yang sumbernya menerus bukan potongan dan tidak perlu dicatat.
 
 Cek: `sambungan`, `potong_kata`.
+
+## 3a. Pendeteksi batas shot: gabungan dua mesin [T] (v0.16.0)
+`scripts/shots_detect.py video.mp4 --out shots.json` menghasilkan batas shot dari union
+PySceneDetect detect-content (BSD-3-Clause) dan ffmpeg `select gt(scene,0.3)`, toleransi
+penyatuan 0,15 dtk. Batas disepakati dua mesin = yakin; batas sepihak ditandai
+`perlu_cek_visual` dan wajib diverifikasi frame sebelum dipakai sebagai titik potong.
+Render tetap ffmpeg frame-accurate. Tanpa PySceneDetect, skrip jatuh ke ffmpeg saja
+dengan peringatan tertulis. LeanScene (MIT, model 0,39M parameter, cut/dissolve/fade)
+**belum dijalankan**: paket npm-nya gagal cek risiko eksekusi di mesin ini; menjalankannya
+butuh persetujuan pemilik. Sampai itu, transisi gradual ditandai dari batas sepihak.
+
+Uji 27 Des 2026, enam materi resmi Cloud Girl (jumlah batas; sepakat = dalam 0,15 dtk):
+
+| Materi | Durasi | PySceneDetect | ffmpeg 0,3 | ffmpeg 0,1 | PSD∩ff0,3 |
+|---|---|---|---|---|---|
+| trailer-9x16 | 89,8 | 68 | 79 | 159 | 65 |
+| meet-providence-9x16 | 104,3 | 56 | 46 | 98 | 39 |
+| singing | 75,9 | 29 | 15 | 42 | 15 |
+| flying | 72,1 | 22 | 17 | 35 | 16 |
+| faith-recording | 58,2 | 11 | 0 | 4 | 0 |
+| meme | 11,2 | 3 | 3 | 4 | 3 |
+
+Verifikasi visual perbedaan: batas ffmpeg-saja di trailer 9,04 dtk adalah cut montage
+nyata yang terlewat PySceneDetect; batas PSD-saja di meet-providence 10,58 dtk adalah
+whip pan dalam satu shot (false cut); batas PSD di faith-recording adalah isi layar
+proyektor yang berganti, bukan cut kamera. ffmpeg 0,1 terlalu sensitif (159 batas di
+trailer). Kesimpulan: tidak ada mesin tunggal yang cukup; union + tanda cek visual
+adalah kombinasi yang dipakai.
 
 ## 4. Transisi
 1. **Default clean cut.** Kunci assembly tanpa transisi dulu. [06]
@@ -123,7 +189,7 @@ Cek: `sambungan`, `efek_tambahan`.
 
 ## 11. Rujukan
 Nomor dalam kurung siku = skill di repo `beegnyc-editing-taste`: 01 power-of-simple-editing, 02 only-5-editing-secrets, 04 know-when-to-cut, 05 launch-videos-beats-not-cuts, 06 transisi bertujuan, 07 match cut, 08 flow/speed ramp, 15 radio edit, 17 payoff dan drop, 18 peta titik bosan, 20 video breakdown, 24 beban kognitif/signaling, 26 forensik retensi, 27 ukur referensi, 28 performance multicam, 29 shoot-to-edit continuity, 31 dialogue integrity, 34 silence/ambience, 37 taste model. Beberapa berstatus "hati-hati" di registry repo itu.
-Jeda 0,30 dan area aman: `claude-shorts-skills`; jeda 0,60, area aman, dan kontras 4,5:1: `reel-skills`. Atribusi: `THIRD_PARTY_LICENSES.md` #34–#36.
+Rubrik tiga kanal §2a: metode ditulis ulang dari short-form-clip-system (MIT, hook score berbobot + kalibrasi), instagram-tiktok-agent-skill (MIT, Said/Seen/Text + penyelarasan), unslop psychology (lisensi tak terlihat, curiosity gap/arousal), trimer-clip highlight-scanner (lisensi tak terlihat, sinyal tawa/emosi/scene); atribusi `THIRD_PARTY_LICENSES.md` #37–#40. Jeda 0,30 dan area aman: `claude-shorts-skills`; jeda 0,60, area aman, dan kontras 4,5:1: `reel-skills`. Atribusi: `THIRD_PARTY_LICENSES.md` #34–#36.
 
 ## 12. Batas yang diketahui
 - Mesin memeriksa bahwa keputusan **tercatat dan konsisten**, bukan bahwa keputusan itu bagus. Koordinat mata, skor, dan alasan diisi manusia atau agen dan bisa salah.

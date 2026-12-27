@@ -38,7 +38,11 @@ HOOK_PIKSEL_MIN, HOOK_PIKSEL_MAKS, HOOK_PIKSEL_JARAK, HOOK_PIKSEL_TERANG = 0.01,
 HENING_DB, HENING_MIN = -50, 0.5
 BEKU_MIN = 0.5
 KATA_TEPI = 0.08          # potongan sedalam ini di dalam kata (menurut ≥2 ASR) = kata terpotong
-KONTRAS_NAIK = 3          # pasangan kontras minimum sebelum aturan boleh DIUSULKAN jadi FAIL
+KONTRAS_NAIK = 3
+# [T] v0.15.0 rubrik hook tiga kanal 0-100 (editing-hook-cut-transisi.md §2a): bobot usulan, belum dikalibrasi retensi.
+KANAL_MAKS = {"seen": 35, "said": 30, "text": 20, "selaras": 15}
+KANAL_MIN = {"seen": 12, "said": 10, "text": 8, "selaras": 8}   # di bawah ini kanal dianggap kosong/lemah -> WARN
+HOOK_TOTAL_MIN = 55   # pita: <55 miss, 55-74 sedang, >=75 kuat [T]          # pasangan kontras minimum sebelum aturan boleh DIUSULKAN jadi FAIL
 # px pada 1080x1920. Angka dari dua repo skill, BUKAN dokumen resmi platform; nama platform memakai gabungan terketat
 # sampai dikalibrasi dengan tangkapan layar asli.
 AREA = {"gabungan": dict(atas=270, bawah=480, kanan=173, kiri=60), "claude-shorts": dict(atas=154, bawah=480, kanan=173, kiri=0),
@@ -127,6 +131,28 @@ def cek_hook(log, cards, t_end):
         if not (_isi(q.get("pertanyaan"), 5) and _num(q.get("dibuka")) and _num(q.get("dibayar"))): bad.append(f"pertanyaan {n + 1}: isi pertanyaan + dibuka + dibayar (detik)")
         elif not q["dibuka"] < q["dibayar"] <= t_end + 1 / FPS: bad.append(f"pertanyaan {n + 1}: dibuka {q['dibuka']}s, dibayar {q['dibayar']}s (harus sesudah dibuka dan sebelum {t_end:.2f}s)")
     return _vonis("hook_kandidat", bad, f"{len(kand)} kandidat, 1 terpilih, {len(rantai)} pertanyaan dibayar", skor=nilai)
+
+def cek_hook_kanal(log):
+    """Rubrik tiga kanal Seen/Said/Text + penyelarasan janji (§2a). Skor diisi penilai di decision log;
+    mesin memeriksa kelengkapan, kanal kosong/lemah, dan total. Hanya WARN, tidak pernah FAIL [T]."""
+    kand = _l(_d(log.get("hook")).get("kandidat")); bad = []; total = {}
+    for n, k in enumerate(kand):
+        lab = str(k.get("id", n + 1)); sk = _d(k.get("skor_kanal")); janji = _d(k.get("janji_kanal"))
+        if any(not _num(sk.get(x)) or not 0 <= sk[x] <= KANAL_MAKS[x] for x in KANAL_MAKS):
+            bad.append(f"kandidat {lab}: skor_kanal belum lengkap (seen/35, said/30, text/20, selaras/15)"); continue
+        total[n] = sum(sk[x] for x in KANAL_MAKS)
+        for x in ("seen", "said", "text"):
+            if not _isi(janji.get(x), 5): bad.append(f"kandidat {lab}: janji_kanal.{x} kosong (tulis janji kanal itu dalam satu frasa)")
+    pilih = [n for n, k in enumerate(kand) if k.get("putusan") == "pilih"]
+    if len(pilih) == 1 and pilih[0] in total:
+        sk = _d(kand[pilih[0]].get("skor_kanal"))
+        for x, mn in KANAL_MIN.items():
+            if sk[x] < mn: bad.append(f"hook terpilih: kanal {x} {sk[x]}/{KANAL_MAKS[x]} di bawah {mn} (kanal kosong/lemah)")
+        if total[pilih[0]] < HOOK_TOTAL_MIN: bad.append(f"hook terpilih: total tiga kanal {total[pilih[0]]}/100 di bawah {HOOK_TOTAL_MIN} (pita miss [T])")
+        if total[pilih[0]] < max(total.values()) and not _isi(kand[pilih[0]].get("alasan_kalah_skor")):
+            bad.append(f"hook terpilih total {total[pilih[0]]} < tertinggi {max(total.values())} tanpa alasan_kalah_skor")
+    baik = f"hook terpilih total tiga kanal {total.get(pilih[0]) if len(pilih)==1 else '-'}/100, semua kandidat berskor kanal" if total else "belum ada skor kanal"
+    return _vonis("hook_kanal", bad, baik, total=total)
 
 def _arah(a, b): return abs((a - b + 180) % 360 - 180)
 
@@ -329,7 +355,7 @@ def semua(pj, brief, cards, pj_dir=".", video=None, d=None, exc=()):
     log, galat = muat_log(pj, pj_dir)
     if is_k9(pj, brief): r.append(chk("decision_log", "PASS", "tidak berlaku: K9 (hook dan naskah milik script-forge; transisi milik rencana shot)", aktif=False))
     elif log is None: r.append(chk("decision_log", "WARN", "[T] " + (galat or "TIDAK ADA — hook, sambungan, uji tonton, dan bocor belum tercatat (project.json `decision_log`, templates/decision-log.example.json)"), aktif=False))
-    else: r += [cek_hook(log, cards, t_end), cek_sambungan(log, pj), cek_log(log, t_end)]
+    else: r += [cek_hook(log, cards, t_end), cek_hook_kanal(log), cek_sambungan(log, pj), cek_log(log, t_end)]
     if cards: r += [cek_area(cards, pj, brief), cek_sinyal(cards)]
     r.append(cek_potong_kata(pj, pj_dir))
     if video:

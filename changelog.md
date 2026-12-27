@@ -1,5 +1,20 @@
 # Changelog — clipper-ultimate
 
+## v0.16.0 — 27 Des 2026 (Pendeteksi batas shot gabungan — MINOR; lock dan klaim validasi K1–K9 tidak berubah)
+Dasar: perintah pemilik menguji LeanScene, PySceneDetect, dan ffmpeg scene di enam materi resmi Cloud Girl.
+- **Hasil uji:** trailer PSD 68 / ffmpeg0,3 79 / ffmpeg0,1 159 batas; meet-providence 56/46/98; singing 29/15/42; flying 22/17/35; faith-recording 11/0/4; meme 3/3/4. Verifikasi visual: ffmpeg-saja menangkap cut montage nyata yang terlewat PSD, PSD-saja memberi false cut whip pan dan isi layar berganti. ffmpeg 0,1 terlalu sensitif.
+- **`scripts/shots_detect.py` (baru):** union PySceneDetect detect-content + ffmpeg scene 0,3, toleransi 0,15 dtk, keluaran shots.json; batas sepihak `perlu_cek_visual`. Fallback ffmpeg saja dengan peringatan bila PySceneDetect tidak terpasang. Render tetap ffmpeg frame-accurate.
+- **LeanScene (MIT) belum dijalankan:** paket npm gagal cek risiko eksekusi di mesin ini; butuh persetujuan pemilik sebelum dijalankan. Transisi gradual sementara ditandai dari batas sepihak.
+- Dokumentasi `editing-hook-cut-transisi.md` §3a; atribusi `THIRD_PARTY_LICENSES.md` #41–#42.
+
+## v0.15.0 — 27 Des 2026 (Sintesis hook sense — MINOR; lock dan klaim validasi K1–K9 tidak berubah)
+Dasar: perintah pemilik sesudah hook klip lama dinilai miss; plan `riset/plan-sintesis-hook-sense-2026-12-27.md` (lokal). Sumber luar dibaca lewat web dan ditulis ulang: short-form-clip-system (MIT), instagram-tiktok-agent-skill (MIT), unslop psychology (lisensi tak terlihat), trimer-clip highlight-scanner (lisensi tak terlihat); atribusi `THIRD_PARTY_LICENSES.md` #37–#40. Semua angka **[T]**.
+- **Rubrik tiga kanal 0–100** (`editing-hook-cut-transisi.md` §2a): Seen/35, Said/30, Text/20, penyelarasan janji/15. Pita <55 miss, 55–74 sedang, ≥75 kuat. Skor momen payoff: setup-belokan, reaksi tokoh, berdiri sendiri, arousal, quotability, visual jelas; sinyal mesin tawa/emosi/scene hanya penanda kandidat.
+- **Decision log:** `skor_kanal` + `janji_kanal` wajib untuk kandidat menang dan kalah (templat diperbarui).
+- **Cek `hook_kanal`** di `taste_check.py`: WARN bila skor/janji kanal hilang, kanal terpilih di bawah seen 12/said 10/text 8/selaras 8, atau total terpilih <55. Tidak pernah FAIL.
+- **Kalibrasi enam klip nyata 27 Des 2026:** lama klip-2/3/4 = 46/47/66 (miss/miss/sedang), editor-v2 klip-a/b/c = 95/83/89 (kuat). Tes regresi `scripts/test_hook_kanal.py` 8/8, ikut selftest.
+- **Kalibrasi lanjut:** ≥3 pasangan kontras pemilik + retensi/komentar nyata + uji buta; bobot hanya diubah dari data itu.
+
 ## v0.14.0 — 27 Des 2026 (Prioritas 1–6 sintesis review keseluruhan — MINOR; keputusan pemilik menang, lock lain dan klaim validasi K1–K9 tidak berubah)
 Dasar: `riset/review-keseluruhan-sintesis-editor-opus-2026-12-27.md` (lokal). Dikerjakan Opus (prioritas 3+5) lalu dilanjutkan agen sesudah Opus kena limit (1, 2, 4, 6, integrasi).
 - **1 Profil `campaign_ketat`:** brief berprofil itu wajib `hook.overlay_wajib`, `subtitle.cakupan: penuh`, `prohibitions.audio_tambahan`+`efek_tambahan`; kunci hilang/salah = FAIL. Manifest `materi_resmi` (nama+sha256) vs `sumber_dipakai` production: sumber di luar manifest = FAIL, audio hanya dari manifest, SFX/VO tercatat = FAIL. Hashtag token utuh case-sensitive hanya dari caption.

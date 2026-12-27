@@ -397,6 +397,10 @@ def main():
         import test_qc_p0; test_qc_p0.run(w, expect, skip)
         # --- EDITING (v0.13.0): hook, sambungan, sinyal, hening, log taste, ukur referensi (cacat taste = WARN; larangan brief = FAIL)
         import test_taste; test_taste.run(w, expect, skip)
+        # --- HOOK KANAL (v0.15.0): kalibrasi enam klip nyata, lama miss/sedang vs editor-v2 kuat
+        import test_hook_kanal
+        for _nama, _seen, _said, _text, _sel, _harap in test_hook_kanal.KALIBRASI:
+            expect(f"HOOK-KANAL {_nama[:40]}", test_hook_kanal.pita(_seen+_said+_text+_sel), _harap)
         # --- (opsional) render
         if a.render:
             test_k9.run_render(os.path.join(w, "k9"), expect)
