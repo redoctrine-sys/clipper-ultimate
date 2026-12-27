@@ -203,7 +203,7 @@
     }
   },
   "jl_cut": {
-    "_catatan": "J/L-cut teknik baku §3d [T]: offset J negatif, L positif, 0,1-1,0 dtk; hanya materi resmi sama, makna utuh, brief melarang = tidak dipakai.",
+    "_catatan": "J/L-cut satu opsi teknik setara §3d [T], bukan kewajiban: blok ini boleh kosong/tidak ada bila tidak dipakai, tanpa alasan. Bila dipakai: offset J negatif, L positif, 0,1-1,0 dtk; hanya materi resmi sama, makna utuh, brief melarang = tidak dipakai.",
     "dipakai": [
       {
         "di": 18.0,
@@ -217,7 +217,7 @@
     ]
   },
   "teknik": {
-    "_catatan": "Katalog teknik opsi §3e [T]: match_cut/cutaway_reaksi/insert_shot/parallel_cut/speed_ramp (di_dialog false)/freeze_frame (durasi_dtk <=1)/crossfade_audio/cold_open_flashback (kembali_di)/smash_cut/jump_cut/whip_pan (dari_footage true)/motivated_cut/eyeline_match/action_match/sound_bridge. Hanya materi resmi, makna utuh, brief melarang menang.",
+    "_catatan": "Katalog teknik opsi setara §3d/§3e [T] (J/L-cut setara, dipilih per masalah: cut susah, pesan tidak cukup oleh suara saja, menguatkan kesan, bridge, sebab-akibat, durasi): match_cut/cutaway_reaksi/insert_shot/parallel_cut/speed_ramp (di_dialog false)/freeze_frame (durasi_dtk <=1)/crossfade_audio/cold_open_flashback (kembali_di)/smash_cut/jump_cut/whip_pan (dari_footage true)/motivated_cut/eyeline_match/action_match/sound_bridge. Hanya materi resmi, makna utuh, brief melarang menang.",
     "dipakai": [
       {
         "teknik": "cutaway_reaksi",

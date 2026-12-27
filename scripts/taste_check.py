@@ -247,9 +247,7 @@ def cek_kelengkapan(log, pj, t_end, d, brief=None):
             if not JL_OFFSET[0] - 1e-9 <= abs(x["offset_dtk"]) <= JL_OFFSET[1] + 1e-9: bad.append(f"{lab}: besar offset {abs(x['offset_dtk'])}s di luar {JL_OFFSET[0]}–{JL_OFFSET[1]}s [T]")
             if x.get("sumber_sama") is not True or not _isi(str(x.get("sumber") or ""), 3): bad.append(f"{lab}: sumber berkas resmi yang sama wajib (sumber + sumber_sama true)")
             if x.get("makna_utuh") is not True: bad.append(f"{lab}: makna_utuh belum true (makna dialog tidak boleh berubah)")
-        if not dipakai and not _isi(jl.get("tidak_dipakai_alasan")):
-            bad.append("J/L-cut teknik baku belum dipertimbangkan: catat jl_cut.dipakai atau tidak_dipakai_alasan")
-        out.append(_vonis("jl_cut", bad, f"{len(dipakai)} J/L-cut dari materi resmi tercatat" if dipakai else "J/L-cut tidak dipakai, beralasan", jumlah=len(dipakai)))
+        out.append(_vonis("jl_cut", bad, f"{len(dipakai)} J/L-cut dari materi resmi tercatat" if dipakai else "J/L-cut tidak dipakai (opsi setara, bukan kewajiban)", jumlah=len(dipakai)))
     tk = _l(_d(log.get("teknik")).get("dipakai")); bad = []; larang = _d(_d(brief).get("prohibitions"))
     dilarang = [x for x in tk if x.get("teknik") in (larang.get("teknik") or []) or (larang.get("efek_tambahan") is True and x.get("teknik") in TEKNIK_EFEK)]
     if dilarang:
@@ -265,7 +263,7 @@ def cek_kelengkapan(log, pj, t_end, d, brief=None):
             if x["teknik"] == "freeze_frame" and not (_num(x.get("durasi_dtk")) and 0 < x["durasi_dtk"] <= FREEZE_MAKS): bad.append(f"{lab}: freeze singkat butuh durasi_dtk ≤{FREEZE_MAKS}s [T]")
             if x["teknik"] == "whip_pan" and x.get("dari_footage") is not True: bad.append(f"{lab}: whip pan hanya yang sudah ada di footage resmi (dari_footage true), bukan blur buatan")
             if x["teknik"] == "cold_open_flashback" and not (_num(x.get("kembali_di")) and _num(x.get("di")) and x["kembali_di"] > x["di"]): bad.append(f"{lab}: flashback butuh kembali_di sesudah cold open")
-        out.append(_vonis("teknik", bad, f"{len(tk)} teknik opsi tercatat" if tk else "tidak ada teknik opsi; clean cut + J/L-cut baku", jumlah=len(tk)))
+        out.append(_vonis("teknik", bad, f"{len(tk)} teknik opsi tercatat" if tk else "tidak ada teknik opsi; clean cut", jumlah=len(tk)))
     return out
 
 

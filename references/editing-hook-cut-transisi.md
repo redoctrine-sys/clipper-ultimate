@@ -1,4 +1,4 @@
-# Editing: hook, cut, transisi, subtitle, bunyi, QC retensi [T] (v0.13.0; §2a rubrik hook tiga kanal v0.15.0; §3c kelengkapan cerita + §3d J/L-cut baku + §3e katalog teknik v0.19.0, diperdalam v0.20.0)
+# Editing: hook, cut, transisi, subtitle, bunyi, QC retensi [T] (v0.13.0; §2a rubrik hook tiga kanal v0.15.0; §3c kelengkapan cerita + §3d/§3e katalog teknik opsi setara v0.19.0, diperdalam v0.20.0, J/L-cut diturunkan jadi opsi setara v0.22.0)
 
 > **Status: [T], belum teruji produksi.** Ditulis 27 Des 2026 dari sintesis skill editing (§10), dengan kata sendiri.
 > Tidak ada lock §3 SKILL.md yang berubah. Dokumen ini memperdalam `taste-sambungan-qc.md` (beat map, ending, loop
@@ -196,14 +196,17 @@ benar-benar terbaca penonton tetap dinilai manusia di uji tonton.
    `selesai`, tahan ≥0,3 dtk [T], mulai tidak sebelum payoff mulai). Bila materi
    memang tidak punya reaksi: `tidak_berlaku_alasan`. Cek: `reaksi_payoff`.
 
-## 3d. J-cut dan L-cut: teknik baku [T] (v0.19.0)
+## 3d. J-cut dan L-cut: satu opsi teknik setara [T] (v0.19.0; diturunkan dari teknik baku v0.22.0, koreksi pemilik)
 J-cut (suara adegan berikut masuk sebelum gambarnya) dan L-cut (suara adegan
-sebelumnya bertahan sesudah gambar berganti) adalah **teknik baku**, bukan
-pengecualian: pertimbangkan di setiap sambungan, terutama untuk **bridge ke
-judul** (§3c.1, suara pengenal masuk mendahului gambarnya) dan **transisi end
-card** (§3c.3, suara adegan mereda bertahan di atas awal kartu judul, atau suara
-end card masuk sesudah napas visual). Memisah suara dan gambar dari materi resmi
-yang sama bukan audio tambahan dan bukan efek tambahan.
+sebelumnya bertahan sesudah gambar berganti) adalah **salah satu opsi teknik
+yang tingkatannya sama dengan teknik lain** di katalog §3e, bukan teknik baku
+di atas yang lain dan bukan kewajiban di tiap sambungan. Fungsinya sama dengan
+teknik lain: memecah masalah cut yang susah, substitusi pesan yang tidak cukup
+dideliver oleh suara saja, atau menguatkan kesan video — termasuk untuk
+**bridge ke judul** (§3c.1) dan **transisi end card** (§3c.3) bila masalahnya
+memang itu. Dipilih per masalah, sama seperti teknik lain; tidak memakai
+J/L-cut bukan kekurangan dan tidak butuh alasan. Memisah suara dan gambar dari
+materi resmi yang sama bukan audio tambahan dan bukan efek tambahan.
 
 Batas kerasnya:
 1. **Hanya materi resmi** yang sama; suara dari berkas lain tetap audio tambahan
@@ -220,8 +223,8 @@ Batas kerasnya:
    suara masuk sebelum gambar; L positif: suara bertahan sesudah gambar; besar
    0,1–1,0 dtk [T]), `sumber` berkas resmi, `sumber_sama: true`,
    `makna_utuh: true`, `tujuan` (mis. bridge judul, napas end card). Bila tidak
-   dipakai sama sekali, tulis `jl_cut.tidak_dipakai_alasan`; kosong tanpa alasan
-   = WARN, karena teknik baku yang dilewati harus keputusan, bukan kelupaan.
+   dipakai, blok `jl_cut` boleh kosong atau tidak ada sama sekali; tidak ada
+   kewajiban memakai maupun memberi alasan tidak memakai.
 
 Timing lazim menurut artikel [T, bukan standar, belum tervalidasi produksi kita]:
 serah-terima dialog cepat 6–12 frame (0,2–0,4 dtk); split dialog biasa 0,5–2 dtk;
@@ -242,15 +245,19 @@ Istilah terkait: **split edit** = nama payung J/L; **pre-lap** = istilah
 naskah/suara untuk J-cut ganti adegan; **sound bridge** = payung yang lebih
 luas, suara menyeberangi cut dua arah termasuk sound match (lihat §3e).
 
-Cek: `jl_cut` (WARN; FAIL hanya bila brief melarang).
+Cek: `jl_cut` memeriksa catatan hanya bila dipakai (WARN catatan tidak lengkap;
+FAIL hanya bila brief melarang). Tidak dipakai = PASS.
 
 ## 3e. Katalog teknik opsi [T] (v0.19.0)
-Teknik berikut adalah **opsi**, dipilih per sambungan dengan alasan, bukan baku.
-Katalog ini juga alat pemecah masalah: bila adegan, suara, dan durasi sulit
-dipotong lurus (dialog menabrak batas adegan, payoff terlalu jauh, durasi
-meledak), coba teknik di sini dulu sebelum memotong rantai sebab-akibat atau
-membuang beat bridge/premis.
-Pengecualian: **J/L-cut tetap teknik baku** (§3d) kecuali brief melarang. Semua
+Teknik berikut adalah **opsi setara**, dipilih per masalah dengan alasan, bukan
+baku dan tidak ada yang tingkatannya di atas yang lain — J/L-cut (§3d) termasuk
+di dalamnya, setara dengan semua teknik di sini. Fungsi bersama semua teknik:
+memecah masalah cut yang susah, substitusi pesan yang tidak cukup dideliver
+oleh suara saja, atau menguatkan kesan video. Masalah yang menentukan pilihan:
+cut susah (adegan, suara, dan durasi sulit dipotong lurus), pesan tidak cukup
+oleh suara saja, kesan perlu dikuatkan, bridge ke judul, sebab-akibat, durasi.
+Coba teknik di katalog ini dulu sebelum memotong rantai sebab-akibat atau
+membuang beat bridge/premis. Semua
 teknik hanya memakai materi resmi; tanpa musik/SFX/VO tambahan bila brief
 melarang (`prohibitions.audio_tambahan`); logo/judul/end card utuh; makna dialog
 tidak berubah; tiap pemakaian dicatat di decision log blok `teknik.dipakai`
@@ -417,7 +424,7 @@ tenggelam. Resmi saja: suara asli materi resmi digeser/dipudar, bukan
 ditambah. Contoh: tawa marmut menyeberang dari hook ke judul film.
 
 Memilih teknik tanpa alasan yang bisa diuji di uji tonton = hiasan; default tetap
-clean cut (§4.1) dan J/L-cut (§3d).
+clean cut (§4.1); teknik apa pun, termasuk J/L-cut, hanya bila masalahnya menuntut.
 
 ## 4. Transisi
 1. **Default clean cut.** Kunci assembly tanpa transisi dulu. [06]
@@ -441,7 +448,7 @@ Cek: `sambungan`, `efek_tambahan`, `transisi_end_card` (§3c).
 1. **Dengar tanpa gambar dulu** (radio edit). Bila cerita tidak terdengar, perbaiki susunan sebelum gambar. [15]
 2. **Tiap hening ≥0,5 dtk punya jenis** [34]: `diegetik` (dunia cerita memang sunyi), `menarik_perhatian`, `sebelum_bunyi_penting`, `subjektif` (sudut pandang tokoh), `teredam`. Jenis yang sama dua kali berturut-turut = WARN. Lock #3 soal digital silence tetap berlaku. Cek: `hening_jenis`.
 3. **Silent-cut test**: tonton tanpa musik. Bila potongan mendadak terasa mekanis, musiklah yang bekerja dan potongannya perlu diperbaiki. [34]
-4. **J/L-cut adalah teknik baku** (§3d): suara dan gambar dari materi resmi yang sama boleh dipisah, termasuk untuk bridge judul dan transisi end card, kecuali brief campaign melarangnya.
+4. **J/L-cut adalah satu opsi teknik setara** (§3d): suara dan gambar dari materi resmi yang sama boleh dipisah bila masalahnya menuntut, termasuk untuk bridge judul dan transisi end card, kecuali brief campaign melarangnya. Tidak wajib dipakai.
 5. **Brief ketat**: setel `prohibitions.audio_tambahan: true`. Item `music`, `sfx`, atau `vo` = FAIL. Berkas `source` yang tidak tampil sebagai gambar dan tidak ada di `footage.berkas_resmi` = WARN.
 
 ## 7. QC taste dan retensi
@@ -475,7 +482,7 @@ Cek: `sambungan`, `efek_tambahan`, `transisi_end_card` (§3c).
 ## 10. Per kasus
 | Kasus | Yang ditekankan | Yang tidak dipakai |
 |---|---|---|
-| K1 trailer | §2 penuh; §3c enam aturan kelengkapan; J/L-cut resmi; brief ketat §4.6 dan §6.5 | musik/SFX/efek tambahan |
+| K1 trailer | §2 penuh; §3c enam aturan kelengkapan; teknik opsi setara §3d/§3e dipilih per masalah; brief ketat §4.6 dan §6.5 | musik/SFX/efek tambahan |
 | K2 statis | rantai pertanyaan, alasan tiap xfade, satu sinyal | arah gerak shot (tidak ada gerak sumber) |
 | K3 panjang | mulai di klaim, `potong_kata`, peta bocor | drop/payoff ala launch |
 | K4 dialog | `makna_utuh`, reaksi sesudah pikiran mendarat | cut di tiap ganti pembicara |

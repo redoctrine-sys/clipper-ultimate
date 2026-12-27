@@ -74,10 +74,10 @@ def run(w, expect, skip):
     cacat("durasi tanpa alasan kelengkapan cerita", "durasi_cerita", lambda p, l, c: KEL(l).pop("durasi"))
     cacat("reaksi payoff tidak ditahan", "reaksi_payoff", lambda p, l, c: KEL(l)["reaksi_payoff"].update(selesai=17.7))
     expect("TASTE KONTROL bridge/reaksi tidak berlaku beralasan", [baris(lambda p, l, c: KEL(l).update(bridge_judul={"tidak_berlaku_alasan": "bukan campaign film"}, reaksi_payoff={"tidak_berlaku_alasan": "materi tanpa tokoh lain"}))[k] for k in ("bridge_judul", "reaksi_payoff")], ["PASS", "PASS"])
-    cacat("J/L-cut baku tidak dipertimbangkan", "jl_cut", lambda p, l, c: l.pop("jl_cut"))
+    expect("TASTE J/L-cut tidak dipakai tanpa alasan -> PASS (opsi setara, bukan kewajiban)", baris(lambda p, l, c: l.pop("jl_cut"))["jl_cut"], "PASS")
     cacat("j_cut offset positif (tanda salah)", "jl_cut", lambda p, l, c: l["jl_cut"]["dipakai"][0].update(jenis="j_cut"))
     cacat("L-cut dari berkas lain", "jl_cut", lambda p, l, c: l["jl_cut"]["dipakai"][0].update(sumber_sama=False))
-    expect("TASTE J/L-cut dipakai padahal brief melarang -> FAIL; tidak dipakai beralasan -> PASS", [baris(f, {"prohibitions": {"jl_cut": True}})["jl_cut"] for f in (None, lambda p, l, c: l.update(jl_cut={"tidak_dipakai_alasan": "brief melarang"}))], ["FAIL", "PASS"])
+    expect("TASTE J/L-cut dipakai padahal brief melarang -> FAIL; tidak dipakai -> PASS", [baris(f, {"prohibitions": {"jl_cut": True}})["jl_cut"] for f in (None, lambda p, l, c: l.pop("jl_cut"))], ["FAIL", "PASS"])
     cacat("teknik tak dikenal", "teknik", lambda p, l, c: l["teknik"]["dipakai"][0].update(teknik="zoom_punch"))
     cacat("whip pan blur buatan", "teknik", lambda p, l, c: l["teknik"]["dipakai"].append({"teknik": "whip_pan", "di": 6.0, "alasan": "pindah tempat cepat", "sumber_sama": True, "makna_utuh": True}))
     cacat("speed ramp di dialog", "teknik", lambda p, l, c: l["teknik"]["dipakai"].append({"teknik": "speed_ramp", "di": 6.0, "alasan": "aksen gerak lari", "sumber_sama": True, "makna_utuh": True, "di_dialog": True}))
@@ -107,7 +107,7 @@ def run(w, expect, skip):
     expect("TASTE brief ketat: fade FAIL, clean cut PASS", [baris(f, KETAT)["efek_tambahan"] for f in (None, tanpa_fade)], ["FAIL", "PASS"])
     expect("TASTE K9 dan tanpa log: tidak ada cek hook/sambungan palsu", [(x["decision_log"], "sambungan" in x) for x in ({c["id"]: c["status"] for c in T.semua(p, {}, [], w, d=20.0)} for p in (dict(proyek(), still_fast=True), proyek()))], [("PASS", False), ("WARN", False)])
     rusak = {"hook": [], "sambungan": {"a": 1}, "uji_tonton": "x", "bocor": "x", "hening": 3, "pasangan_kontras": [1], "sebelum_sesudah": None, "ab_subtitle": []}
-    pj = proyek(); pj["decision_log"] = rusak; expect("TASTE log berbentuk rusak: WARN, bukan crash", {c["status"] for c in T.semua(pj, {}, KARTU, w, d=20.0) if c["id"] in ("hook_kandidat", "sambungan", "bridge_judul", "premis_awal", "transisi_end_card", "sebab_akibat", "durasi_cerita", "reaksi_payoff", "jl_cut", "log_taste")}, {"WARN"})
+    pj = proyek(); pj["decision_log"] = rusak; expect("TASTE log berbentuk rusak: WARN, bukan crash", {c["status"] for c in T.semua(pj, {}, KARTU, w, d=20.0) if c["id"] in ("hook_kandidat", "sambungan", "bridge_judul", "premis_awal", "transisi_end_card", "sebab_akibat", "durasi_cerita", "reaksi_payoff", "log_taste")}, {"WARN"})
     # --- cek pada video
     def buat(nama, vf, af, d=6):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", vf, "-f", "lavfi", "-i", af, "-t", str(d), "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", P(nama)], check=True); return P(nama)

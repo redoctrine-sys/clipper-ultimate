@@ -1,5 +1,12 @@
 # Changelog — clipper-ultimate
 
+## v0.22.0 — 27 Des 2026 (J/L-cut opsi setara, bukan teknik baku — MINOR; klaim validasi K1–K9 tidak berubah)
+Dasar: koreksi pemilik 27 Des 2026 — J/L-cut adalah salah satu opsi teknik yang tingkatannya sama dengan teknik lain. Fungsinya sama: memecah masalah cut yang susah, substitusi pesan yang tidak cukup dideliver oleh suara saja, atau menguatkan kesan video.
+- **`editing-hook-cut-transisi.md` §3d/§3e/§6.4/§10:** J/L-cut diturunkan dari teknik baku menjadi opsi setara di katalog teknik. Fungsi bersama semua teknik ditulis eksplisit; semua teknik dipilih per masalah (cut susah, pesan tidak cukup oleh suara saja, menguatkan kesan, bridge, sebab-akibat, durasi). Default tetap clean cut; teknik apa pun hanya bila masalahnya menuntut.
+- **QC `taste_check.py`:** kewajiban memakai/memberi alasan tidak memakai J/L-cut dihapus. Cek `jl_cut` tidak lagi WARN karena tidak dipakai (tidak dipakai = PASS); hanya memeriksa catatan bila dipakai (WARN tidak lengkap), FAIL hanya bila brief melarang (`prohibitions.jl_cut`).
+- **Templat decision log:** blok `jl_cut` boleh kosong/tidak ada tanpa alasan; catatan katalog menyebut opsi setara dan fungsi bersama.
+- **Tes:** regresi J/L-cut tidak dipakai tanpa alasan = PASS, dipakai padahal brief melarang = FAIL; log rusak tidak lagi mengharapkan WARN `jl_cut`; test_taste 74/74, selftest 391/391.
+
 ## v0.21.0 — 27 Des 2026 (Rasio mengikuti brief/target market — MINOR; klaim validasi K1–K9 tidak berubah)
 Dasar: koreksi pemilik 27 Des 2026 — aturan rasio menyesuaikan brief atau target market, bukan terkunci dua ukuran.
 - **`scripts/qc_all.py`:** daftar putih 1080×1920/1920×1080 dicabut. Harapan rasio/ukuran dibaca dari `rasio_target` brief (menang) atau project {rasio, ukuran eksplisit, sumber brief|target_market, target, alasan}; preset 9:16=1080×1920 (TikTok/Reels/Shorts), 16:9=1920×1080 (YouTube), 1:1=1080×1080, 4:5=1080×1350, 3:4=1080×1440 (feed), rasio lain sah (tanpa ukuran eksplisit yang dicek rasionya, toleransi 1% [T]). `orientasi` legacy tetap dibaca. Baris cek baru `rasio`: hasil tak cocok brief = FAIL, brief diam tanpa catatan target market beralasan = default 1080×1920 (atau size project) + WARN, nilai tak terbaca = FAIL. `size` project bertabrakan dengan brief = FAIL.
