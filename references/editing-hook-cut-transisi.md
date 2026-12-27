@@ -227,6 +227,10 @@ Cek: `jl_cut` (WARN; FAIL hanya bila brief melarang).
 
 ## 3e. Katalog teknik opsi [T] (v0.19.0)
 Teknik berikut adalah **opsi**, dipilih per sambungan dengan alasan, bukan baku.
+Katalog ini juga alat pemecah masalah: bila adegan, suara, dan durasi sulit
+dipotong lurus (dialog menabrak batas adegan, payoff terlalu jauh, durasi
+meledak), coba teknik di sini dulu sebelum memotong rantai sebab-akibat atau
+membuang beat bridge/premis.
 Pengecualian: **J/L-cut tetap teknik baku** (§3d) kecuali brief melarang. Semua
 teknik hanya memakai materi resmi; tanpa musik/SFX/VO tambahan bila brief
 melarang (`prohibitions.audio_tambahan`); logo/judul/end card utuh; makna dialog
