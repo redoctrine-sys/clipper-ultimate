@@ -288,7 +288,7 @@ def card_box_y(c, style, H=1920):
         lh = sum(ImageFont.truetype(str(style.get("font") or os.environ.get("CAPTION_FONT")), int(size)).getmetrics())
     except Exception: pass
     th = len(lines) * lh + (len(lines) - 1) * style.get("line_spacing", 8)
-    e = re.sub(r"\b(?:text_h|th)\b", f"({th})", str(c.get("y") or style.get("y", "h-280"))); e = re.sub(r"\b(?:main_h|h)\b", str(H), e)
+    e = re.sub(r"\b(?:text_h|th)\b", f"({th})", str(c.get("y") or style.get("y", "h-640"))); e = re.sub(r"\b(?:main_h|h)\b", str(H), e)
     if not re.fullmatch(r"[0-9+\-*/(). ]+", e): return None
     try: y = float(eval(e, {"__builtins__": {}}, {}))   # charset sudah dibatasi di atas
     except Exception: return None

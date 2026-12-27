@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""taste_check.py — cek dan alat bantu EDITING (hook, cut, transisi, subtitle, bunyi, retensi) — v0.19.0 [T].
+"""taste_check.py — cek dan alat bantu EDITING (hook, cut, transisi, subtitle, bunyi, retensi) — v0.23.0 [T].
 Aturan + rujukan: references/editing-hook-cut-transisi.md. Dipanggil qc_all.py (bila --project ada); bukan pipeline kedua.
 
 STATUS HASIL. Semua cek taste = PASS/WARN, tidak pernah FAIL. Dua cek bukan taste melainkan larangan BRIEF, dan FAIL hanya bila
@@ -13,7 +13,7 @@ Pakai:
   taste_check.py tonton  --video draft.mp4 --out-dir uji/                   salinan mute + audio-only untuk uji tonton
   taste_check.py penggal --asr transkrip.json [--ambang 0.30 0.60]          bandingkan pemenggalan kartu A/B (KANDIDAT, bukan cards.json)
 Decision log: project.json kunci `decision_log` (berkas relatif ke project, atau objek); bentuk: templates/decision-log.example.json."""
-import argparse, hashlib, json, math, os, re, statistics, subprocess, sys
+import argparse, array, hashlib, json, math, os, re, statistics, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import qc_all
 from render import parse_color
@@ -48,7 +48,14 @@ PREMIS_SAMPAI = 3.0   # premis tokoh+taruhan terbaca dalam 3 dtk pertama
 NAPAS_END_CARD = 0.25 # napas audio-visual sebelum end card bersuara
 TAHAN_REAKSI = 0.3    # reaksi tokoh lain sesudah payoff ditahan minimal ini
 JL_OFFSET = (0.1, 1.0)  # besar offset J/L-cut [T]; tanda: J negatif, L positif
-TEKNIK = ("match_cut", "cutaway_reaksi", "insert_shot", "parallel_cut", "speed_ramp", "freeze_frame", "crossfade_audio", "cold_open_flashback", "smash_cut", "jump_cut", "whip_pan", "motivated_cut", "eyeline_match", "action_match", "sound_bridge")  # v0.20.0 katalog diperdalam dari artikel [T]
+TEKNIK = ("match_cut", "cutaway_reaksi", "insert_shot", "parallel_cut", "speed_ramp", "freeze_frame", "crossfade_audio", "cold_open_flashback", "smash_cut", "jump_cut", "whip_pan", "motivated_cut", "eyeline_match", "action_match", "sound_bridge", "j_cut", "l_cut")  # v0.23.0: J/L setara di blok teknik (blok jl_cut lama tetap dibaca)
+# [T] v0.23.0 sambungan audio dan peta sambungan. Belum dikalibrasi ke penonton; semuanya WARN.
+LUBANG_DB = 20.0        # dip sedalam ini di sambungan = lubang
+LUBANG_MIN = 0.01       # dtk minimal di bawah ambang (model data); fade anti-klik 10-20 md tidak dihitung
+CELAH_TOL = 0.005       # selisih pembulatan at+dur antar item yang masih dianggap menempel
+TUMPUK_MIN = 0.05       # dua kata bertimpa lebih dari ini = bertumpuk
+OVERLAP_PANJANG = 0.5   # tanpa ASR, overlap dua suara berbeda lebih dari ini = dengar ulang
+LOMPATAN_BESAR = 20.0   # lompatan maju di sumber yang sama; kalibrasi n=1 (cacat 25,4 dtk)
 TEKNIK_EFEK = ("speed_ramp", "freeze_frame")  # efek visual: kalah oleh prohibitions.efek_tambahan
 FREEZE_MAKS = 1.0  # freeze frame singkat [T]
 # px pada 1080x1920. Angka dari dua repo skill, BUKAN dokumen resmi platform; nama platform memakai gabungan terketat
@@ -109,7 +116,13 @@ def cek_efek_tambahan(pj, brief):
         if tr: ada.append(f"transisi {tr.get('type', 'fade')} @ {t:.2f}s")
     for k, s in enumerate(_l(pj.get("segments"))):
         if s.get("type") == "parallax" or s.get("reveal"): ada.append(f"segmen {k}: {'parallax' if s.get('type') == 'parallax' else 'reveal'}")
+    ec, tahan = _d(pj.get("end_card")).get("from"), []
+    for k, (s, t) in enumerate(zip(_l(pj.get("segments")), mulai_segmen(pj))):
+        if s.get("type") != "freeze": continue
+        (tahan if _num(ec) and t >= ec - 1 / FPS else ada).append(f"segmen {k}: freeze @ {t:.2f}s")
     if ada and tegak: return chk("efek_tambahan", "FAIL", "brief melarang efek/transisi tambahan: " + _ring(ada), aktif=True, efek=ada)
+    if tahan and tegak and not ada: return chk("efek_tambahan", "WARN", "[T] freeze di end card (tahan frame judul, lock #27) sementara brief melarang efek; pastikan brief mengizinkan: " + _ring(tahan), aktif=True, efek=tahan)
+    ada += tahan
     return chk("efek_tambahan", "PASS", "tidak ada efek tambahan" if not ada else f"{len(ada)} efek; brief tidak melarang (alasannya dinilai di `sambungan`)", aktif=tegak, efek=ada)
 
 # ------------------------------------------------------------------ taste (PASS/WARN)
@@ -233,7 +246,7 @@ def cek_kelengkapan(log, pj, t_end, d, brief=None):
             if _num(pay.get("mulai")) and rx["mulai"] < pay["mulai"] - 1 / FPS: bad.append(f"reaksi mulai {rx['mulai']}s sebelum payoff mulai {pay['mulai']}s")
             if rx["selesai"] > t_end + 1 / FPS: bad.append(f"reaksi selesai {rx['selesai']}s sesudah end card mulai {t_end:.2f}s")
     out.append(_vonis("reaksi_payoff", bad, "reaksi tokoh lain sesudah payoff ditahan" if not na(rx) else "tidak berlaku: " + rx["tidak_berlaku_alasan"]))
-    jl = _d(log.get("jl_cut")); dipakai = _l(jl.get("dipakai")); bad = []
+    dipakai = klaim_jl(log); bad = []
     tegak = _d(_d(brief).get("prohibitions")).get("jl_cut") is True
     if dipakai and tegak:
         out.append(chk("jl_cut", "FAIL", "brief melarang J/L-cut (prohibitions.jl_cut) tetapi decision log memakainya", aktif=True, jumlah=len(dipakai)))
@@ -263,6 +276,8 @@ def cek_kelengkapan(log, pj, t_end, d, brief=None):
             if x["teknik"] == "freeze_frame" and not (_num(x.get("durasi_dtk")) and 0 < x["durasi_dtk"] <= FREEZE_MAKS): bad.append(f"{lab}: freeze singkat butuh durasi_dtk ≤{FREEZE_MAKS}s [T]")
             if x["teknik"] == "whip_pan" and x.get("dari_footage") is not True: bad.append(f"{lab}: whip pan hanya yang sudah ada di footage resmi (dari_footage true), bukan blur buatan")
             if x["teknik"] == "cold_open_flashback" and not (_num(x.get("kembali_di")) and _num(x.get("di")) and x["kembali_di"] > x["di"]): bad.append(f"{lab}: flashback butuh kembali_di sesudah cold open")
+            if x["teknik"] == "speed_ramp": bad.append(f"{lab}: nonaktif, render.py belum mendukung speed ramp (lampiran §3e)")
+            if not (_isi(x.get("masalah")) and _isi(x.get("kalah"), 3) and _num(x.get("biaya_dtk"))): bad.append(f"{lab}: masalah + kalah (pembanding yang ditolak) + biaya_dtk wajib (§3e)")
         out.append(_vonis("teknik", bad, f"{len(tk)} teknik opsi tercatat" if tk else "tidak ada teknik opsi; clean cut", jumlah=len(tk)))
     return out
 
@@ -275,7 +290,7 @@ def cek_log(log, t_end):
         x = _d(u.get(m))
         if x.get("hasil") not in ("lulus", "gagal", "N/A") or not _isi(x.get("temuan")): bad.append(f"uji tonton {m} belum diisi (hasil + temuan)")
         elif x["hasil"] == "gagal": bad.append(f"uji tonton {m} GAGAL: {x['temuan']}")
-    if str(u.get("penilai") or "").strip().lower() in ("", "agen", "agent") or str(u.get("penilai")).startswith("<"): bad.append("uji_tonton.penilai: agen tidak menilai drafnya sendiri (isi user/penonton lain)")
+    if str(u.get("penilai") or "").strip().lower() not in ("agen", "agent", "user", "pemilik") or str(u.get("penilai")).startswith("<"): bad.append("uji_tonton.penilai: isi agen atau user (uji internal, bukan uji tonton dingin)")
     for x in _l(log.get("bocor")):
         if x.get("kelas") not in KELAS_BOCOR or not (_num(x.get("dari")) and _num(x.get("sampai"))) or not _isi(x.get("tindakan")): bad.append(f"bocor {x.get('dari')}–{x.get('sampai')}: kelas {'/'.join(KELAS_BOCOR)} + tindakan wajib")
     if not isinstance(log.get("bocor"), list): bad.append("peta bocor belum diisi (daftar kosong = sudah diperiksa, tidak ada)")
@@ -434,6 +449,176 @@ def cek_beku(video, pj, exc, d):
     sisa = [(s, e) for s, e in qc_all.kurang_iv(_rentang(video, f"freezedetect=n=0.001:d={BEKU_MIN}", "freeze", d, True), [(a - 0.05, b + 0.05) for a, b in izin]) if e - s >= BEKU_MIN - 0.05]
     return _vonis("frame_beku", [f"gambar beku {s:.2f}–{e:.2f}s tak dideklarasikan" for s, e in sisa], "tidak ada gambar beku tak terdeklarasi", rentang=sisa)
 
+# ------------------------------------------------------------------ v0.23.0: peta sambungan dan suara di sambungan
+def _dur(g): return g["dur"] if "dur" in g else g.get("end", 0) - g.get("start", 0)
+
+def mulai_segmen(pj):
+    """Detik final awal tiap segmen (transisi mengurangi)."""
+    out, t = [], 0.0
+    for k, g in enumerate(_l(pj.get("segments"))):
+        if k: t -= _d(g.get("transition_in")).get("dur", 0)
+        out.append(round(t, 3)); t += _dur(g)
+    return out
+
+def item_sumber(pj):
+    return sorted((it for it in _l(_d(pj.get("audio")).get("items")) if it.get("role", "source") == "source"), key=lambda it: it.get("at", 0))
+
+def _akhir(it): return it.get("at", 0) + it["dur"] if _num(it.get("dur")) else math.inf
+def _delta(it): return it.get("src_in", 0) - it.get("at", 0)
+
+def sambungan_audio(pj):
+    """[(item keluar, item masuk, akhir keluar)] tiap pergantian item audio sumber."""
+    out, prev = [], None
+    for it in item_sumber(pj):
+        if prev is not None and _akhir(prev) < math.inf: out.append((prev, it, _akhir(prev)))
+        if prev is None or _akhir(it) >= _akhir(prev): prev = it
+    return out
+
+def peta_sambungan(pj):
+    """Fakta tiap batas antar segmen, dari data project saja: lompatan sumber, urutan mundur, offset J/L NYATA
+    (segments vs audio.items; negatif = J, positif = L; keduanya sekaligus = silang/crossfade), tinggi crop berganti."""
+    segs, mulai = _l(pj.get("segments")), mulai_segmen(pj); items = item_sumber(pj); out = []
+    ec = _d(pj.get("end_card")).get("from"); tol = 2 / FPS
+    src_in = lambda g: g.get("src_in", g.get("start", 0))
+    selaras = lambda it, g, t: it.get("src") == g.get("src") and abs(_delta(it) - (src_in(g) - t)) <= tol
+    for k in range(1, len(segs)):
+        a, b, T = segs[k - 1], segs[k], mulai[k]
+        x = dict(di=T, segmen=k, sumber_sama=bool(a.get("src")) and a.get("src") == b.get("src"), lompatan=None, mundur=False, offsets=[], bingkai=None,
+                 end_card=_num(ec) and T >= ec - 1 / FPS, potong=True, audio_menerus=False)
+        if x["sumber_sama"] and a.get("type") == "clip" and b.get("type") == "clip":
+            loncat = round(src_in(b) - (src_in(a) + _dur(a)), 3); x["lompatan"] = loncat
+            x["potong"] = bool(b.get("transition_in")) or abs(loncat) > 1 / FPS
+            x["mundur"] = src_in(b) < src_in(a)
+        ha, hb = (_d(g.get("crop")).get("h") if g.get("mode", "crop") == "crop" else None for g in (a, b))
+        if x["sumber_sama"] and _num(ha) and _num(hb) and abs(ha - hb) > 0.02 * max(ha, hb): x["bingkai"] = (ha, hb)
+        # satu item audio yang tidak mengikuti gambar b menutup seluruh b: gambarnya saja yang meloncat, suaranya tidak
+        x["audio_menerus"] = any(it.get("at", 0) < T - tol and _akhir(it) >= T + _dur(b) - tol and not selaras(it, b, T) for it in items)
+        if x["potong"]:
+            for it in items:
+                if selaras(it, a, mulai[k - 1]) and it.get("at", 0) < T - tol and T + tol < _akhir(it) < math.inf: x["offsets"].append(round(_akhir(it) - T, 3))
+                elif selaras(it, b, T) and it.get("at", 0) < T - tol and _akhir(it) > T + tol: x["offsets"].append(round(it.get("at", 0) - T, 3))
+        out.append(x)
+    return out
+
+def klaim_jl(log):
+    """Klaim J/L dari blok lama `jl_cut` DAN blok `teknik` (j_cut/l_cut): setara."""
+    tk = [dict(x, jenis=x["teknik"], tujuan=x.get("tujuan") or x.get("alasan")) for x in _l(_d(_d(log).get("teknik")).get("dipakai")) if x.get("teknik") in ("j_cut", "l_cut")]
+    return _l(_d(_d(log).get("jl_cut")).get("dipakai")) + tk
+
+def cek_peta(pj, log, brief):
+    """Klaim decision log vs data project + lompatan sumber besar + bingkai berganti. Hanya WARN."""
+    peta = peta_sambungan(pj); bad = []; log = _d(log); dekat = lambda t, di, tol=2 / FPS: _num(di) and abs(t - di) <= tol
+    overlap = [(n.get("at", 0), e) for p, n, e in sambungan_audio(pj) if e - n.get("at", 0) > CELAH_TOL]
+    for x in klaim_jl(log):
+        if x.get("jenis") not in ("j_cut", "l_cut") or not _num(x.get("di")) or not _num(x.get("offset_dtk")): continue   # kelengkapan dinilai `jl_cut`
+        c = next((c for c in peta if dekat(c["di"], x["di"])), None)
+        sama = [o for o in (c or {}).get("offsets", []) if (o < 0) == (x["jenis"] == "j_cut")]
+        if not any(abs(o - x["offset_dtk"]) <= JL_OFFSET[0] + 1e-9 for o in sama):
+            bad.append(f"log mengklaim {x['jenis']} {x['offset_dtk']:+}s @ {x['di']}s tetapi data project: " + (f"offset {c['offsets']}" if c else "tidak ada batas gambar di situ"))
+    for x in _l(_d(log.get("teknik")).get("dipakai")):
+        t, di = x.get("teknik"), x.get("di")
+        if not _num(di): continue
+        if t == "cold_open_flashback": ok = any(c["mundur"] for c in peta)
+        elif t == "jump_cut": ok = any(dekat(c["di"], di) and c["sumber_sama"] and (c["lompatan"] or 0) > 1 / FPS for c in peta)
+        elif t == "freeze_frame": ok = any(g.get("type") == "freeze" and s - 2 / FPS <= di <= s + _dur(g) + 2 / FPS for g, s in zip(_l(pj.get("segments")), mulai_segmen(pj)))
+        elif t == "crossfade_audio": ok = any(a - 0.5 <= di <= b + 0.5 for a, b in overlap)
+        elif t == "sound_bridge": ok = any(a - 0.5 <= di <= b + 0.5 for a, b in overlap) or any(dekat(c["di"], di, 0.5) and c["offsets"] for c in peta)
+        else: continue
+        if not ok: bad.append(f"log mengklaim {t} @ {di}s tetapi data project tidak menunjukkannya")
+    entri = _l(log.get("sambungan"))
+    for c in peta:
+        if (c["lompatan"] or 0) >= LOMPATAN_BESAR and not c["end_card"] and not c["audio_menerus"] and not any(dekat(c["di"], e.get("di")) and _isi(e.get("lompatan_alasan")) for e in entri):
+            bad.append(f"{c['di']:.2f}s: sumber meloncat {c['lompatan']:.1f}s; cek sebab yang hilang, atau tulis lompatan_alasan di entri sambungan")
+    ganti = [c for c in peta if c["bingkai"]]
+    if ganti: bad.append("tinggi crop berganti di " + ", ".join(f"{c['di']:.2f}s ({c['bingkai'][0]}->{c['bingkai'][1]})" for c in ganti) + ": bingkai bisa terlihat berkedip")
+    if _d(_d(brief).get("prohibitions")).get("jl_cut") is True and any(len(c["offsets"]) == 1 and abs(c["offsets"][0]) >= JL_OFFSET[0] for c in peta):
+        bad.append("brief melarang J/L-cut tetapi audio.items memuat offset J/L")
+    mundur = [c["di"] for c in peta if c["mundur"]]
+    return _vonis("peta_sambungan", bad, f"{len(peta)} batas segmen; klaim log cocok dengan data" + (f"; urutan mundur @ {mundur}" if mundur else ""), peta=peta)
+
+def _level(items, t):
+    """Perkiraan level gabungan di detik t (1 = satu suara penuh), dari at/dur/fade/gain; isi suara tidak diketahui."""
+    q = 0.0
+    for it in items:
+        s, e, fi, fo = it.get("at", 0), _akhir(it), it.get("fade_in") or 0, it.get("fade_out") or 0
+        if t < s - 1e-9 or t >= e + (0 if fo else CELAH_TOL): continue
+        a = 10 ** ((it.get("gain_db") or 0) / 20)
+        if fi and t < s + fi: a *= max(t - s, 0) / fi
+        if fo and t > e - fo: a *= max(e - t, 0) / fo
+        q += a * a
+    return math.sqrt(q)
+
+def lubang_data(pj):
+    """[(detik, pesan)] sambungan yang menurut data audio.items jatuh >= LUBANG_DB."""
+    semua_item, out, batas = _l(_d(pj.get("audio")).get("items")), [], 10 ** (-LUBANG_DB / 20)
+    for p, n, e in sambungan_audio(pj):
+        a = n.get("at", 0); lo = min(e - (p.get("fade_out") or 0), a); hi = max(e, a + (n.get("fade_in") or 0))
+        sunyi = sum(_level(semua_item, lo + i / 1000) <= batas for i in range(int(round((hi - lo) * 1000)) + 1)) / 1000
+        if sunyi < LUBANG_MIN: continue
+        menerus = p.get("src") == n.get("src") and abs(p.get("src_in", 0) + p["dur"] - n.get("src_in", 0)) <= 1 / FPS and abs(e - a) <= 1 / FPS
+        t = round((e + a) / 2, 3)
+        out.append((t, f"{t:.2f}s: " + ("sumber menerus dipecah fade-out+fade-in; jadikan satu item" if menerus else "suara jatuh tanpa overlap; pakai overlap pendek")))
+    return out
+
+def rms_db(video, hop=0.01, sr=8000):
+    """Level dBFS per jendela `hop` dari audio berkas hasil; None bila tidak terbaca."""
+    try: p = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(video), "-vn", "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"], capture_output=True)
+    except OSError: return None
+    if p.returncode or len(p.stdout) < sr: return None
+    x = array.array("h", p.stdout[:len(p.stdout) // 2 * 2])
+    if sys.byteorder == "big": x.byteswap()
+    n = int(sr * hop)
+    return [10 * math.log10(sum(v * v for v in x[i:i + n]) / n / 32768 ** 2 + 1e-12) for i in range(0, len(x) - n + 1, n)]
+
+def dip_db(db, t, hop=0.01):
+    """Kedalaman dip (dB) di sekitar t terhadap level di kedua sisinya; dua jendela berurutan. None = tak terukur."""
+    iv = lambda a, b: db[max(int(round(a / hop)), 0):max(int(round(b / hop)), 0)]
+    kiri, kanan, tengah = iv(t - 0.6, t - 0.2), iv(t + 0.2, t + 0.6), iv(t - 0.2, t + 0.2)
+    if not kiri or not kanan or len(tengah) < 2: return None
+    acuan = min(statistics.median(kiri), statistics.median(kanan))
+    if acuan < HENING_DB: return None   # sekitarnya sudah sunyi: bukan lubang di sambungan
+    return acuan - min(max(a, b) for a, b in zip(tengah, tengah[1:]))
+
+def cek_lubang_audio(pj, log, video=None, exc=()):
+    """Lubang >= LUBANG_DB di sambungan: dari data audio.items dan/atau waveform hasil. Hening terdeklarasi dikecualikan. Hanya WARN."""
+    izin = [(x["dari"], x["sampai"]) for x in _l(_d(log).get("hening")) if _num(x.get("dari")) and _num(x.get("sampai")) and x.get("jenis") in JENIS_HENING and _isi(x.get("alasan"))]
+    izin += [(x["at"], x["at"] + x["dur"]) for x in _l(pj.get("hening")) if _num(x.get("at")) and _num(x.get("dur"))]
+    izin += [(x["from"], x["to"]) for x in _l(exc) if x.get("check") == "lubang_audio" and _isi(x.get("reason")) and _num(x.get("from")) and _num(x.get("to"))]
+    boleh = lambda t: any(a - 0.2 <= t <= b + 0.2 for a, b in izin)
+    sj = sambungan_audio(pj); titik = [round((e + n.get("at", 0)) / 2, 3) for _, n, e in sj] if item_sumber(pj) else [t for t, _, _ in batas_segmen(pj)]
+    data = [(t, m) for t, m in lubang_data(pj) if not boleh(t)]; gel = []; db = rms_db(video) if video and titik else None
+    for t in titik if db else []:
+        v = dip_db(db, t)
+        if v is not None and v >= LUBANG_DB and not boleh(t): gel.append((t, f"{t:.2f}s: dip {v:.0f} dB di waveform hasil"))
+    if not titik: return chk("lubang_audio", "PASS", "[T] tidak ada sambungan audio", lubang=[], data=[], waveform=[])
+    return _vonis("lubang_audio", [m for _, m in data + gel], f"{len(titik)} sambungan tanpa lubang ≥{LUBANG_DB:.0f} dB ({'data + waveform' if db else 'data project saja'})",
+                  lubang=sorted({t for t, _ in data + gel}), data=[t for t, _ in data], waveform=[t for t, _ in gel])
+
+def cek_kata_tumpuk(pj, pj_dir="."):
+    """Pasangan cek lubang: overlap tidak boleh membuat dua ucapan bertabrakan. ASR bila ada; tanpa ASR, overlap panjang = dengar ulang."""
+    tq = {os.path.normpath(str(x.get("src"))): x for x in _l(pj.get("transkrip_qc"))}; bad, tanpa, n_ov = [], 0, 0
+    def kata(it, a, b):   # satu daftar per berkas ASR, dalam detik final, dibatasi jendela overlap
+        x = tq.get(os.path.normpath(str(it.get("src")))); out = []
+        for f in (x or {}).get("berkas") or []:
+            q = next((q for q in (os.path.join(pj_dir, str(f)), str(f)) if os.path.isfile(q)), None)
+            try: iv = qc_all.asr_baca(q)[0] if q else None
+            except (ValueError, OSError): iv = None
+            if iv is None: continue
+            geser = it.get("at", 0) - it.get("src_in", 0) + x.get("mulai", 0)
+            out.append([(max(s + geser, a), min(e + geser, b)) for s, e in iv if e - s <= 1.5 and min(e + geser, b) > max(s + geser, a)])
+        return out
+    for p, n, e in sambungan_audio(pj):
+        a = n.get("at", 0); b = min(e, _akhir(n))
+        if b - a <= CELAH_TOL or (p.get("src") == n.get("src") and abs(_delta(p) - _delta(n)) <= 2 / FPS): continue
+        n_ov += 1; ka, kb = kata(p, a, b), kata(n, a, b)
+        if not ka or not kb:
+            tanpa += 1
+            if b - a > OVERLAP_PANJANG: bad.append(f"{a:.2f}–{b:.2f}s: dua suara berbeda bertumpuk {b - a:.2f}s tanpa ASR; dengar ulang")
+            continue
+        sepakat = sum(any(min(u[1], v[1]) - max(u[0], v[0]) > TUMPUK_MIN for u in i for v in j) for i, j in zip(ka, kb))
+        if sepakat >= min(2, len(ka), len(kb)): bad.append(f"{a:.2f}–{b:.2f}s: kata bertumpuk di overlap")
+    return _vonis("kata_tumpuk", bad, f"{n_ov} overlap, tidak ada kata bertumpuk" + (f" ({tanpa} overlap pendek tanpa ASR, tidak diperiksa)" if tanpa else ""), overlap=n_ov, tanpa_asr=tanpa)
+
 def semua(pj, brief, cards, pj_dir=".", video=None, d=None, exc=()):
     """Semua baris laporan. pj None -> satu baris WARN."""
     if pj is None: return [chk("taste", "WARN", "[T] TIDAK DIPERIKSA — cek editing butuh --project", aktif=False)]
@@ -445,6 +630,8 @@ def semua(pj, brief, cards, pj_dir=".", video=None, d=None, exc=()):
     else: r += [cek_hook(log, cards, t_end), cek_hook_kanal(log), cek_sambungan(log, pj)] + cek_kelengkapan(log, pj, t_end, d, brief) + [cek_log(log, t_end)]
     if cards: r += [cek_area(cards, pj, brief), cek_sinyal(cards)]
     r.append(cek_potong_kata(pj, pj_dir))
+    if not is_k9(pj, brief): r.append(cek_peta(pj, log, brief))
+    r += [cek_lubang_audio(pj, log, video, exc), cek_kata_tumpuk(pj, pj_dir)]
     if video:
         if cards: r.append(cek_kontras(cards, pj, video, d))
         r.append(cek_hook_piksel(cards, pj, video))

@@ -191,11 +191,11 @@
     "box": true,
     "boxcolor": "black@0.45",
     "boxborderw": 20,
-    "y": "h-280",
+    "y": "h-640",
     "wrap": 28,
     "line_spacing": 8,
     "text_align": "center",
-    "_catatan": "Nilai = terukur dari build asli GR-2 (46 px, border 3, box black@0.45, boxborderw 20, y=h-280, DejaVuSans-Bold). GR-1: size 64 (kartu tertentu 56 lewat override size di cards.json), boxborderw 22. Override per kartu: size, y, lines, boxborderw. text_align butuh ffmpeg >= 6 [T VM]; 'none' bila tak ada. accent default #FFD60A (F6, caption ASS K3: kata kunci di cards.json `keywords` diwarnai aksen).",
+    "_catatan": "Nilai = terukur dari build asli GR-2 (46 px, border 3, box black@0.45, boxborderw 20, y=h-280 legacy, kini bawaan h-640 di luar UI bawah, DejaVuSans-Bold). GR-1: size 64 (kartu tertentu 56 lewat override size di cards.json), boxborderw 22. Override per kartu: size, y, lines, boxborderw. text_align butuh ffmpeg >= 6 [T VM]; 'none' bila tak ada. accent default #FFD60A (F6, caption ASS K3: kata kunci di cards.json `keywords` diwarnai aksen).",
     "_catatan_font": "Jalur font = contoh Linux. Windows: C:/Windows/Fonts/arialbd.ttf; macOS: /System/Library/Fonts/Supplemental/Arial Bold.ttf; atau env CAPTION_FONT (references/lingkungan-dan-routing.md §9)."
   },
   "encode": {

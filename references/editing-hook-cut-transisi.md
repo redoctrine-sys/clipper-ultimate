@@ -1,4 +1,4 @@
-# Editing: hook, cut, transisi, subtitle, bunyi, QC retensi [T] (v0.13.0; §2a rubrik hook tiga kanal v0.15.0; §3c kelengkapan cerita + §3d/§3e katalog teknik opsi setara v0.19.0, diperdalam v0.20.0, J/L-cut diturunkan jadi opsi setara v0.22.0)
+# Editing: hook, cut, transisi, subtitle, bunyi, QC retensi [T] (v0.13.0; §2a rubrik hook tiga kanal v0.15.0; §3c kelengkapan cerita + §3d/§3e katalog teknik opsi setara v0.19.0, diperdalam v0.20.0, J/L-cut diturunkan jadi opsi setara v0.22.0; §3e ditulis ulang dari masalah + §6.6 sambungan suara v0.23.0)
 
 > **Status: [T], belum teruji produksi.** Ditulis 27 Des 2026 dari sintesis skill editing (§10), dengan kata sendiri.
 > Tidak ada lock §3 SKILL.md yang berubah. Dokumen ini memperdalam `taste-sambungan-qc.md` (beat map, ending, loop
@@ -21,7 +21,7 @@
 | S6 | dengar tanpa gambar; tetapkan jenis tiap hening | `hening` |
 | S7 | pemenggalan A/B bila ragu; area aman | `ab_subtitle` |
 | S9 | `qc_all --project … --brief … --cards …` | – |
-| S10 | lima cara menonton oleh orang selain pembuat draf | `uji_tonton`, `bocor` |
+| S10 | lima cara menonton internal oleh agen/pemilik (bukan uji tonton dingin) | `uji_tonton`, `bocor` |
 | K8 | satu tuas per putaran | `sebelum_sesudah`, `pasangan_kontras` |
 
 Decision log = `decision-log.json` di folder produksi, ditunjuk `project.json` → `decision_log`. Templat: `templates/decision-log.example.json`.
@@ -79,8 +79,8 @@ yang menentukan tetap penilaian momennya.
 | editor-v2 klip-b (melangkah di awan) | 30 | 22 | 18 | 13 | 83 | kuat |
 | editor-v2 klip-c (tangan polisi di pergelangan kaki) | 32 | 24 | 19 | 14 | 89 | kuat |
 
-Kalibrasi lanjut: ≥3 pasangan kontras diterima/ditolak pemilik, retensi dan komentar klip terposting,
-uji buta dua versi hook. Bobot hanya diubah dari data itu dan dicatat di changelog.
+Kalibrasi lanjut: ≥3 pasangan kontras diterima/ditolak pemilik serta retensi dan komentar klip terposting.
+Bobot hanya diubah dari data itu dan dicatat di changelog.
 
 
 ## 3. Cut
@@ -153,7 +153,7 @@ umum, tidak terikat film itu, dan berlaku untuk klip film/campaign lain. Semua *
 cek mesinnya hanya WARN, tidak FAIL, sampai ada ≥3 pasangan kontras diterima/ditolak
 per aturan dan pemilik memutuskan naik gerbang (§8). Mesin memeriksa catatan decision
 log (`kelengkapan` + `sebab_akibat` per sambungan) dan waktunya; apakah beat-nya
-benar-benar terbaca penonton tetap dinilai manusia di uji tonton.
+benar-benar terbaca tetap dinilai dari isi klip pada uji internal dan oleh pemilik; tidak ada uji tonton dingin/orang asing (keputusan pemilik).
 
 1. **Bridge ke judul.** Klip campaign film wajib punya satu beat pengenal tokoh
    dan/atau judul sebelum end card, supaya momen uniknya tersambung ke film yang
@@ -218,8 +218,10 @@ Batas kerasnya:
 4. **Brief campaign menang**: bila brief melarang pemisahan suara-gambar
    (`prohibitions.jl_cut: true` di brief.json), teknik ini tidak dipakai; cek
    `jl_cut` FAIL bila tetap dipakai.
-5. **Dicatat di decision log**: blok `jl_cut.dipakai`, tiap entri `di` (detik
-   gambar berganti), `jenis` (`j_cut`/`l_cut`), `offset_dtk` bertanda (J negatif:
+5. **Dicatat di decision log**, di salah satu dari dua tempat yang setara:
+   blok `teknik.dipakai` (`teknik`: `j_cut`/`l_cut`, plus field teknik §3e) atau
+   blok lama `jl_cut.dipakai` (`jenis`: `j_cut`/`l_cut`). Keduanya dicek sama.
+   Tiap entri: `di` (detik gambar berganti), `offset_dtk` bertanda (J negatif:
    suara masuk sebelum gambar; L positif: suara bertahan sesudah gambar; besar
    0,1–1,0 dtk [T]), `sumber` berkas resmi, `sumber_sama: true`,
    `makna_utuh: true`, `tujuan` (mis. bridge judul, napas end card). Bila tidak
@@ -246,9 +248,44 @@ naskah/suara untuk J-cut ganti adegan; **sound bridge** = payung yang lebih
 luas, suara menyeberangi cut dua arah termasuk sound match (lihat §3e).
 
 Cek: `jl_cut` memeriksa catatan hanya bila dipakai (WARN catatan tidak lengkap;
-FAIL hanya bila brief melarang). Tidak dipakai = PASS.
+FAIL hanya bila brief melarang). Tidak dipakai = PASS. `peta_sambungan` (v0.23.0)
+membandingkan klaim arah dan offset dengan `segments` vs `audio.items`: klaim
+yang tidak ada di data = WARN.
 
-## 3e. Katalog teknik opsi [T] (v0.19.0)
+## 3e. Katalog teknik: mulai dari masalah [T] (v0.19.0; ditulis ulang v0.23.0)
+Membuktikan bahwa sebuah teknik ada tidak membuktikan masalah cut-nya selesai.
+Urutan keputusan per sambungan:
+1. **Apa yang harus penonton tahu sebelum B?** Bila sebabnya hilang, kembalikan
+   shot atau ucapannya. Teknik tidak bisa menambal ini.
+2. Pilih **titik suara** (akhir pikiran) dan **titik gambar** (mata siap pindah)
+   secara terpisah.
+3. Buat **clean cut** dulu, dengan sambungan suara tanpa lubang (§6.6).
+4. Masih terganggu? Beri **satu nama masalah**, ambil maksimal dua teknik dari tabel.
+5. Bandingkan dengan clean cut, satu perubahan saja. Bila setara, clean cut menang.
+6. Catat `masalah`, `teknik` (yang dipilih), `kalah`, `biaya_dtk`.
+
+Pertanyaan untuk **semua** cut, bukan teknik tersendiri: apa di shot ini yang
+menuntut cut ini (kepala menoleh, gerak, bunyi)? (dulu `motivated_cut`).
+
+| Masalah | Coba dulu | Alternatif | Jangan |
+|---|---|---|---|
+| Dialog menabrak batas shot | L-cut bila kalimat belum selesai; J-cut bila jawaban menarik perhatian | geser titik gambar | fade di tengah kata |
+| Suara putus antar-ruang | overlap pendek | L-cut ambience | fade ke nol di dua sisi |
+| Sebab tak terbaca | kembalikan shot sebab; insert | eyeline | J/L, smash cut |
+| Payoff jauh dari hook | cold open + kembali | parallel cut bila memang dua jalur | flashback panjang |
+| Durasi meledak | buang beat berulang; jump cut | L-cut: ucapan jalan di atas reaksi | membuang bridge/premis |
+| Payoff tak mendarat | tahan shot; cutaway reaksi | freeze bila brief mengizinkan | langsung ke end card |
+| Mata/gerak melompat | geser ±6/±12 frame; action match | ganti shot; match cut | transisi hiasan |
+| End card mengagetkan | selesaikan reaksi, turunkan energi | L-cut bila end card tetap utuh | smash cut |
+
+**Kapan J/L kalah:** clean cut menang bila kalimat dan gerak selesai bersamaan,
+shot sangat pendek, atau pembicara jadi tidak jelas; insert menang bila yang
+kurang informasi visual; cutaway menang bila yang kurang bukti emosi.
+**Enam aturan §3c:** kunci premis, sebab, payoff, reaksi, dan bridge lebih dulu;
+buang beat yang tidak merusak apa pun; baru pakai teknik untuk menyambung sisanya.
+"Napas" end card berarti energi turun, bukan lubang hening. Tiap tambahan detik
+punya alasan what-breaks.
+
 Teknik berikut adalah **opsi setara**, dipilih per masalah dengan alasan, bukan
 baku dan tidak ada yang tingkatannya di atas yang lain — J/L-cut (§3d) termasuk
 di dalamnya, setara dengan semua teknik di sini. Fungsi bersama semua teknik:
@@ -261,8 +298,9 @@ membuang beat bridge/premis. Semua
 teknik hanya memakai materi resmi; tanpa musik/SFX/VO tambahan bila brief
 melarang (`prohibitions.audio_tambahan`); logo/judul/end card utuh; makna dialog
 tidak berubah; tiap pemakaian dicatat di decision log blok `teknik.dipakai`
-(`teknik`, `di`, `alasan`, `sumber_sama: true`, `makna_utuh: true`, plus field
-khusus di bawah). Cek `teknik` WARN untuk catatan tidak lengkap/tidak dikenal;
+(`teknik`, `di`, `masalah`, `alasan`, `kalah`, `biaya_dtk`, `sumber_sama: true`,
+`makna_utuh: true`, plus field khusus di bawah). `j_cut`/`l_cut` setara di blok
+ini (§3d). Cek `teknik` WARN untuk catatan tidak lengkap/tidak dikenal;
 FAIL bila brief melarang efek tambahan dan tekniknya efek visual
 (`speed_ramp`, `freeze_frame`) atau brief menyebut teknik itu di
 `prohibitions.teknik`. `whip_pan` hanya dari footage resmi
@@ -316,8 +354,10 @@ tanpa titik temu. Resmi saja: kedua jalur footage resmi, sebab tiap jalur
 utuh, sound bridge boleh mengikat. Contoh: Providence terbang, polisi
 mendekat, bergantian makin cepat sampai tangkapan.
 
-**`speed_ramp`** — kecepatan shot berubah di tengah: melambat masuk momen
-puncak, normal di puncak, mempercepat keluar.
+**`speed_ramp`** — **lampiran nonaktif:** `render.py` belum mendukung ramp dan
+mesin tidak bisa membedakannya dari gerak alami; mencatatnya = WARN `teknik`.
+Uraian di bawah disimpan untuk nanti. Kecepatan shot berubah di tengah: melambat
+masuk momen puncak, normal di puncak, mempercepat keluar.
 Use: aksen gerak di luar dialog/lagu: lompat, jatuh, mendarat. Not: di dialog
 atau lagu (§4.5), menutup konflik arah, mengubah timing lelucon, preset kurva
 tanpa isi terasa karet. Timing: ramp di bawah ±0,5 dtk tiap sisi momen [T];
@@ -331,7 +371,9 @@ tangan menangkap, lalu normal saat gigitan.
 Use: menahan reaksi/payoff agar terbaca, tombol lelucon, penanda sebelum end
 card. Not: lama terasa gambar rusak, menahan sebelum payoff, mengganti reaksi
 bergerak yang tersedia. Timing: singkat ≤1,0 dtk [T] batas kita; deklarasikan
-`frame_beku` bila ≥0,5 dtk. Kesalahan: freeze di frame mata tertutup/blur;
+`frame_beku` bila ≥0,5 dtk. Batas ≤1,0 dtk ini untuk teknik di tubuh klip;
+tahan judul di end card ≥1,5 dtk (lock #27) bukan teknik ini.
+Kesalahan: freeze di frame mata tertutup/blur;
 audio ikut berhenti tanpa alasan. Resmi saja: frame dari footage resmi;
 audio asli boleh lanjut (L) atau hening terdeklarasi; efek visual tunduk
 larangan brief. Contoh: wajah kaget ditahan 0,5 dtk, lalu end card bernapas.
@@ -377,8 +419,9 @@ posisi mata berubah tanpa motivasi; dialog terpotong di tengah kata. Resmi
 saja: buang bagian tengah shot resmi yang sama; catat waktu yang dibuang di
 alasan. Contoh: tiga lompatan Providence makin tinggi di awan.
 
-**`whip_pan`** (baru) — pan sangat cepat, blur arah menjadi sambungan ke shot
-berikut yang mulai bergerak searah.
+**`whip_pan`** — **lampiran nonaktif kecuali sudah ada di footage** (renderer
+tidak membuat blur; vonis otomatis tidak layak). Pan sangat cepat, blur arah
+menjadi sambungan ke shot berikut yang mulai bergerak searah.
 Use: energi tinggi, pindah tempat cepat, reveal komedi. Not: adegan tenang/
 emosional, lebih dari 1–2 kali per menit menurut sumber [T], blur dibuat
 efek padahal brief melarang. Timing: potong di titik blur maksimum, arah dan
@@ -387,7 +430,8 @@ tambahan melanggar brief audio. Resmi saja: hanya whip yang sudah ada di
 footage resmi (`dari_footage: true`); tanpa SFX tambahan. Contoh: kamera
 menyapu mengikuti terbang, blur, masuk shot polisi.
 
-**`motivated_cut`** (baru) — cut terjadi karena sesuatu di shot menuntutnya:
+**`motivated_cut`** — pertanyaan untuk semua cut (lihat atas), bukan opsi
+tersendiri; nama tetap diterima di log lama. Cut terjadi karena sesuatu di shot menuntutnya:
 kepala menoleh, pintu menutup, benda menutupi frame, bunyi memanggil.
 Use: default berpikir tiap sambungan; membuat cut tak terlihat. Not: motivasi
 dikarang sesudahnya, gerakan kecil tak terbaca di layar ponsel. Timing: cut
@@ -414,7 +458,7 @@ agar gerak tak dobel [T]. Kesalahan: tangan sudah sampai lalu mengulang
 gerakan. Resmi saja: dua sudut resmi; optical flow §3b memeriksa arah.
 Contoh: tangan meraih di shot lebar, selesai mencengkeram di close-up.
 
-**`sound_bridge`** (baru sebagai nama payung) — suara menyeberangi cut:
+**`sound_bridge`** — nama payung untuk J/L dan crossfade, bukan cek terpisah:
 pre-lap/J, lag/L, ambience, musik resmi, sound match.
 Use: mengikat dua adegan, bridge judul, flashback, cross-cutting. Not: suara
 tak jelas milik adegan mana, jembatan beberapa detik membingungkan di klip
@@ -423,7 +467,7 @@ mengikuti §3d 0,1–1,0 dtk. Kesalahan: latar berlubang, dialog jembatan
 tenggelam. Resmi saja: suara asli materi resmi digeser/dipudar, bukan
 ditambah. Contoh: tawa marmut menyeberang dari hook ke judul film.
 
-Memilih teknik tanpa alasan yang bisa diuji di uji tonton = hiasan; default tetap
+Memilih teknik tanpa alasan yang bisa diperiksa pada uji internal = hiasan; default tetap
 clean cut (§4.1); teknik apa pun, termasuk J/L-cut, hanya bila masalahnya menuntut.
 
 ## 4. Transisi
@@ -441,7 +485,7 @@ Cek: `sambungan`, `efek_tambahan`, `transisi_end_card` (§3c).
 2. **Pemenggalan A/B**: jeda 0,30 dtk (A) lawan 0,60 dtk (B). `taste_check.py penggal --asr transkrip.json` mencetak jumlah kartu, kartu satu kata, dan kartu di bawah 1 dtk. Hasilnya **kandidat**; kartu dialog tetap disusun dari jeda yang didengar (lock #4). Catat pilihan di `ab_subtitle`.
 3. **Rasio target (v0.21.0):** canvas mengikuti brief atau target market, bukan terkunci 9:16/16:9 — catat `rasio_target` {rasio, ukuran eksplisit bila ada, sumber brief|target_market, target, alasan} di brief dan decision log. Preset: 9:16=1080×1920 (TikTok/Reels/Shorts), 16:9=1920×1080 (YouTube), 1:1=1080×1080, 4:5=1080×1350 (feed), 3:4=1080×1440; rasio lain sah. Brief diam tanpa catatan target = default 9:16 + WARN `rasio`; hasil tak cocok rasio/ukuran brief = FAIL. Reframe sumber ke canvas target: blurpad/crop terencana, tidak melar, subjek dan teks penting tidak terpotong. Cek: `rasio`, `format`.
 4. **Area aman** mengikuti rasio target: preset `gabungan` atas 270, bawah 480, kanan 173, kiri 60 px pada 1080×1920, diskala proporsional ke canvas target (atas/bawah ×H/1920, kiri/kanan ×W/1080) [T]; nilai `area_aman` eksplisit = px canvas target. Ini angka terketat dari dua repo skill, **bukan dokumen resmi platform**. Nama `tiktok`, `instagram`, `youtube_shorts`, dan `facebook` memakai angka yang sama sampai dikalibrasi dengan tangkapan layar. Ganti lewat `area_aman` (nama preset atau objek). Cek: `area_aman`.
-   - `y: h-280` bawaan `project.example.json` melewati batas bawah ini. Itu gaya yang pernah diterima user, jadi hasilnya WARN dan gaya bawaan tidak diubah.
+   - Lane subtitle bawaan kini `y: h-640` (di luar wilayah UI bawah preset gabungan), jadi produksi baru tidak mulai dengan WARN latar. `y: h-280` hanya gaya legacy build lama yang pernah diterima pemilik; bila dipakai sadar, WARN `area_aman` disengaja dan boleh diabaikan hanya dengan catatan gaya legacy/brief di decision log.
 5. **Kontras** ≥4,5:1 antara warna teks dan latar nyata di file final. Garis tepi huruf tidak dihitung; kartu ASS tidak diperiksa. Cek: `kontras_teks`.
 
 ## 6. Bunyi sumber dan hening
@@ -450,11 +494,28 @@ Cek: `sambungan`, `efek_tambahan`, `transisi_end_card` (§3c).
 3. **Silent-cut test**: tonton tanpa musik. Bila potongan mendadak terasa mekanis, musiklah yang bekerja dan potongannya perlu diperbaiki. [34]
 4. **J/L-cut adalah satu opsi teknik setara** (§3d): suara dan gambar dari materi resmi yang sama boleh dipisah bila masalahnya menuntut, termasuk untuk bridge judul dan transisi end card, kecuali brief campaign melarangnya. Tidak wajib dipakai.
 5. **Brief ketat**: setel `prohibitions.audio_tambahan: true`. Item `music`, `sfx`, atau `vo` = FAIL. Berkas `source` yang tidak tampil sebagai gambar dan tidak ada di `footage.berkas_resmi` = WARN.
+6. **Suara di sambungan tanpa lubang** [T] (v0.23.0). (a) Audio sumber yang
+   menerus **tidak dipecah**: tulis satu item `audio.items`, walau gambarnya
+   dipotong; fade-out lalu fade-in tanpa overlap menjatuhkan suara di tiap cut.
+   (b) Sambungan rakitan (dua bagian sumber berbeda) memakai **overlap pendek**:
+   perpanjang item keluar (atau majukan item masuk) ±0,1–0,2 dtk dengan
+   fade-out/fade-in yang bertimpa; `render.py` sudah mendukungnya lewat `at`/`dur`.
+   (c) Overlap tidak boleh membuat dua ucapan bertabrakan. Cek: `lubang_audio`
+   (dip ≥20 dB, dari data `audio.items` dan waveform hasil; hening yang
+   dideklarasikan di `hening` log/project atau `qc_exceptions` `lubang_audio`
+   dikecualikan) berpasangan dengan `kata_tumpuk` (ASR `transkrip_qc`; tanpa ASR,
+   overlap >0,5 dtk = dengar ulang). Keduanya hanya WARN. Data project tujuh klip
+   uji memprediksi lubang di 21 dari 22 sambungan gambar; bahwa itu penyebab rasa
+   awkward belum dibuktikan telinga pemilik.
+   `peta_sambungan` juga WARN bila sumber meloncat ≥20 dtk tanpa
+   `lompatan_alasan` di entri sambungan (kecuali satu item audio yang tidak
+   mengikuti gambar baru menutup seluruh segmen itu: hanya gambarnya yang
+   meloncat, suaranya tidak), atau tinggi crop berganti antar segmen.
 
 ## 7. QC taste dan retensi
 1. **Lima cara menonton** (`uji_tonton`): normal, mute, audio-only, frame beku, contact sheet. `taste_check.py tonton` membuat salinan mute dan audio-only. [20, 37]
 2. **Contact sheet 12–24 frame**: `taste_check.py lembar`. Baca 10 detik, lalu ceritakan ulang klipnya. Lembar tidak menilai ritme atau bunyi, dan tidak membuktikan teks terbaca (lock #20). [20]
-3. **Penilai bukan pembuat draf.** Agen tidak menilai drafnya sendiri; `penilai: agen` = WARN. [37]
+3. **Uji internal, bukan uji tonton dingin.** Lima cara menonton dilakukan agen dan/atau pemilik; tidak ada penonton asing/uji buta (keputusan pemilik). `penilai` diisi `agen` atau `user`; temuan dicatat apa adanya, bukan dikarang.
 4. **Peta bocor** [18, 26]:
 
 | Kelas | Tanda | Perbaikan pertama |

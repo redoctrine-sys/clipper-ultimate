@@ -73,7 +73,7 @@ with tempfile.TemporaryDirectory() as td:
           for r in dash.tren_earnings_snapshot(td)] == [0.0, 47.5])
     ak0 = dash.akun_payload(os.path.join(td, "akun.json"), td)
     check("akun kosong jujur + aturan", ak0["ada_file"] is False and ak0["total_akun"] == 0
-          and "Page per niche" in ak0["aturan"]["facebook"] and "akun.json" in ak0["catatan"])
+          and "Page per klaster" in ak0["aturan"]["facebook"] and "akun.json" in ak0["catatan"])
     check("tren akun snapshot", [r["total_akun"] for r in ak0["tren_snapshot"]] == [0, 2])
 
     srv = ThreadingHTTPServer(("127.0.0.1", 0), dash.make_handler(td))
@@ -168,7 +168,7 @@ with tempfile.TemporaryDirectory() as td3:
     check("akun followers per media", a["followers_per_media"]["tiktok"] == 120
           and a["followers_per_media"]["facebook"] == 30)
     check("akun aturan+rekomendasi", "maks 10" in a["aturan"]["x"].casefold()
-          and "Page per niche" in a["rekomendasi"])
+          and "Page per klaster" in a["rekomendasi"])
     srv = ThreadingHTTPServer(("127.0.0.1", 0), dash.make_handler(td3, akun_path=ap))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     aa = json.load(urllib.request.urlopen(

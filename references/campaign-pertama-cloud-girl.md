@@ -8,8 +8,12 @@
 > dan **engagement ≥0,20%**, caption wajib #CloudGirl, hanya footage Drive
 > resmi, end card utuh. Angka $3,50/714 views/$18.152 di bawah adalah snapshot
 > 23 Des 2026, bukan gerbang aktif.
-> Join campaign, membuat/menghubungkan akun, dan posting/submit adalah
-> keputusan dan tangan Skipper (`references/campaign-rewards.md` §0).
+> **Status kini 27 Des 2026:** sudah join; klip pertama diposting+disubmit
+> lalu submission dihapus pemilik sore itu juga — klip yang sama tidak bisa
+> disubmit ulang, earnings $0, bukan pending review. Login/akun dikelola agen
+> atas perintah pemilik (Google dulu baru vault, lock #13); posting/submit
+> berikutnya hanya sesudah persetujuan Skipper. §3–§5 di bawah adalah arsip
+> rencana pra-join 23 Des 2026, bukan langkah aktif.
 
 Campaign: **Cloud Girl Movie Clipping** — Content Rewards
 `https://contentrewards.com/c/campaigns/97fc912b-9c74-4b32-91cf-6e944f87f878`
@@ -133,8 +137,10 @@ nyata pertama lapisan campaign [T].
 - **Email khusus clipper** terpisah dari email pribadi, atas nama Skipper,
   2FA aktif. Satu email = satu akun TikTok; akun Content Rewards satu per
   orang, 18+, akun sosial terhubung + terverifikasi, statistik publik [S].
-- Semua pendaftaran, login, OAuth, CAPTCHA, dan menghubungkan akun adalah
-  tangan Skipper (lock #12/#13, §0.3). Password tidak lewat chat.
+- Login, OAuth, dan menghubungkan akun dikerjakan agen atas perintah Skipper
+  (lock #12/#13, §0.3: Google dulu, baru vault); OTP telepon, CAPTCHA tak
+  terlewati, dokumen identitas, persetujuan payout tangan Skipper. Password
+  tidak lewat chat.
 
 ### Payout Content Rewards ke Indonesia
 
@@ -172,13 +178,13 @@ nyata pertama lapisan campaign [T].
    Campaign promosi film biasanya paling hidup menjelang tayang; budget
    masih 66% tersisa, tapi jangan berlama-lama di persiapan.
 
-## 3. Rencana produksi klip pertama (pipeline S0–S13)
+## 3. [ARSIP rencana 23 Des] Rencana produksi klip pertama (pipeline S0–S13)
 
 Prasyarat sebelum S0 tuntas: Skipper join campaign → brief utuh + 2 file
 referensi terbaca → aturan di-encode ke `campaign-rules.json` (§5) dan
 lolos `campaign_rules_check.py --tahap produksi`. Tanpa itu produksi ditahan.
 
-1. **S0 Brief intake:** `brief.json` portrait 9:16; encode aturan campaign
+1. **S0 Brief intake:** `brief.json` rasio brief/target market (9:16 default); encode aturan campaign
    (durasi, #CloudGirl + teks wajib lain dari brief dalam, larangan, spec
    logo/end card bila ada, submit_mode live karena preApproval false).
 2. **S1 Akuisisi:** unduh materi hanya dari Google Drive resmi campaign
@@ -190,9 +196,9 @@ lolos `campaign_rules_check.py --tahap produksi`. Tanpa itu produksi ditahan.
    tak sepakat = [T] untuk telinga Skipper, tidak ditebak.
 5. **S4 Seleksi + beat map tertulis:** satu momen utama, hook dari cerita,
    payoff 3–5 detik terakhir, nol dead air; durasi mengikuti brief dalam
-   (pola campaign 30–60 dtk, condong pendek bila fleksibel). Pilihan
+   (pola historis 30–60 dtk; kini durasi mengikuti kelengkapan cerita menang atas condong pendek). Pilihan
    ending dicatat di `brief.json`.
-6. **S5 Reframe 9:16:** crop terverifikasi visual per shot (G-CROP);
+6. **S5 Reframe ke rasio target:** crop terverifikasi visual per shot (G-CROP);
    shot panorama lebar → pan/fit, bukan crop sempit.
 7. **S6 Audio:** audio asli materi; tanpa musik tambahan di atas dialog;
    loudnorm −18 LUFS / TP −3,5. Bila sound resmi wajib → cabang posting
@@ -208,7 +214,7 @@ lolos `campaign_rules_check.py --tahap produksi`. Tanpa itu produksi ditahan.
     `campaign_rules_check.py` pra-upload fail-closed (campaign masih
     aktif, budget <98% terpakai, teks wajib/larangan, butir manual
     terverifikasi sungguhan).
-12. **S12 Posting + submit (tangan Skipper):** posting ke akun TikTok
+12. **S12 Posting + submit (sesudah persetujuan Skipper, lock #11; login agen per lock #13):** posting ke akun TikTok
     niche film EN, caption memuat #CloudGirl (+ teks wajib brief dalam),
     verifikasi tayang publik, **submit link ke Content Rewards ≤30 menit**
     sesudah posting. Satu post satu campaign selamanya.
@@ -221,7 +227,7 @@ Volume awal yang disarankan: **1 klip uji** sampai statusnya jelas
 (approved + views melewati 714), baru putuskan lanjut volume. Akun baru
 diramp pelan (2–3/hari) hanya sesudah klip pertama terbukti.
 
-## 4. Yang dibutuhkan dari Skipper
+## 4. [ARSIP rencana 23 Des] Yang dibutuhkan dari Skipper
 
 1. **Email khusus clipper** (terpisah dari pribadi) untuk akun Content
    Rewards/Whop + TikTok; password lewat halaman aman, bukan chat.
@@ -236,7 +242,7 @@ diramp pelan (2–3/hari) hanya sesudah klip pertama terbukti.
 4. **G-HUMAN** pada draft klip pertama, lalu posting + submit sendiri
    dalam jendela 30 menit (kuberi checklist persisnya saat file final siap).
 
-## 5. Langkah berikutnya persis
+## 5. [ARSIP rencana 23 Des] Langkah berikutnya persis
 
 1. Skipper siapkan email khusus + akun Content Rewards dan TikTok (langkah
    4.1–4.2 di atas).

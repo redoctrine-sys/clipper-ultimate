@@ -213,6 +213,18 @@
           "type": "boolean",
           "description": "v0.13.0: true = brief melarang efek/transisi buatan; qc_all FAIL bila project memuat transition_in, parallax, atau reveal"
         },
+        "jl_cut": {
+          "type": "boolean",
+          "description": "true = brief melarang memisah suara dan gambar (J/L-cut); cek jl_cut FAIL bila decision log memakainya"
+        },
+        "teknik": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["match_cut", "cutaway_reaksi", "insert_shot", "parallel_cut", "speed_ramp", "freeze_frame", "crossfade_audio", "cold_open_flashback", "smash_cut", "jump_cut", "whip_pan", "motivated_cut", "eyeline_match", "action_match", "sound_bridge", "j_cut", "l_cut"]
+          },
+          "description": "nama teknik §3e yang dilarang brief; cek teknik FAIL bila decision log memakainya"
+        },
         "sara": {
           "type": "boolean"
         },

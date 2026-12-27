@@ -1,8 +1,8 @@
 # Clipper Ultimate
 
-Skill produksi video dengan gerbang QC otomatis dan review manusia. Jalur utama: klip vertikal TikTok 9:16 untuk campaign clipping — dari intake brief sampai berkas final dan paket posting (K1–K8, audit brief terprogram). Sejak v0.9.0 ada jalur kedua, **K9**: video edutainment/dokumenter naratif YouTube 16:9 (3–20 menit) yang dirakit dari naskah skill `script-forge` + aset berlisensi (arsip/CC/stok gratis/AI) — **belum divalidasi produksi**. Skill ini ditulis dan divalidasi lewat produksi nyata per kelas kasus: setiap aturan bertanda **[D]** (terverifikasi di produksi), **[T]** (butuh tes), atau **[A]** (asumsi), dan klaim status per kasus hanya diajukan sejauh bukti produksinya.
+Skill produksi video dengan gerbang QC otomatis dan review manusia. Jalur utama: klip campaign clipping dengan rasio mengikuti brief/target market (9:16 default) — dari intake brief sampai berkas final dan paket posting (K1–K8, audit brief terprogram). Sejak v0.9.0 ada jalur kedua, **K9**: video edutainment/dokumenter naratif YouTube 16:9 (3–20 menit) yang dirakit dari naskah skill `script-forge` + aset berlisensi (arsip/CC/stok gratis/AI) — **belum divalidasi produksi**. Skill ini ditulis dan divalidasi lewat produksi nyata per kelas kasus: setiap aturan bertanda **[D]** (terverifikasi di produksi), **[T]** (butuh tes), atau **[A]** (asumsi), dan klaim status per kasus hanya diajukan sejauh bukti produksinya.
 
-Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.22.0** (riwayat: [`changelog.md`](changelog.md)).
+Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.23.1** (riwayat: [`changelog.md`](changelog.md)).
 
 **Lapisan campaign berbayar v0.12.0 ([T], belum divalidasi produksi):** `references/campaign-rewards.md` — peta platform campaign (Whop Content Rewards, Clipster, Vyro, Whop Bounties, papan Indonesia), ranking expected value (playbook) + views-to-pay gate, aturan campaign sebagai hard gate ter-encode, pre-upload check fail-closed, submit + catat earnings; disadur dan ditulis ulang dari skill `clipping-rewards`, tanpa posting/submit otonom. **Campaign Hunter ([T]):** `references/campaign-hunter.md` + `scripts/campaign_hunter.py` — discovery publik, shortlist payment, celah bahasa/negara + celah media (platform/format/kategori), tracking harian snapshot/diff. **Dashboard portabel ([T]):** `dashboard/server.py` — clone repo lalu `python3 dashboard/server.py`, dashboard hidup di server lokal peng-clone (http://127.0.0.1:8765) membaca snapshot tracking mesin itu sendiri; data tidak ikut repo (`campaign-hunter/`, `produksi/`, `riset/` di `.gitignore`). Cara jalan: `dashboard/README.md`. **Playbook clipper sukses v0.12.4 ([T]):** `references/playbook-clipper-sukses.md` — ekonomi median, EV campaign, hook detik-0, geo audiens, unoriginal, volume, warming, retainer, metrik mingguan dari riset 127 sumber.
 
@@ -25,7 +25,7 @@ Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus d
 | K7 — cabang repurpose | Footage brand dipakai ulang sesuai brief | Partially validated |
 | K7 — cabang UGC | Rekam sendiri sesuai brief | **Belum tervalidasi** |
 | K8 | Revisi klip ditolak | Proses; status mengikuti kasus asal |
-| Lapisan campaign berbayar | Discovery/ranking campaign, hard gate aturan, submit + earnings (v0.12.0) + Hunter/dashboard/playbook | **[T] Beroperasi (join pertama 26 Des 2026), belum terbukti cair** |
+| Lapisan campaign berbayar | Discovery/ranking campaign, hard gate aturan, submit + earnings (v0.12.0) + Hunter/dashboard/playbook | **[T] Beroperasi (join pertama 26 Des 2026; submission klip pertama dihapus pemilik 27 Des, klip sama tidak bisa disubmit ulang), belum terbukti cair** |
 | **K9** | Edutainment/dokumenter naratif YouTube 16:9, 3–20 mnt (v0.9.0) | **[T] Belum ada produksi nyata** — hanya bukti kode sintetis; bukan production grade |
 
 Rincian bukti, cakupan, dan daftar yang belum teruji untuk tiap klaim ada di blok STATUS `SKILL.md` dan di header tiap berkas resep di `references/`. **Catatan:** klaim [D] pada K1–K8 merujuk arsip bukti (`evidence.md`, laporan fase, `f2-run/…`) yang **berada di luar repo ini** dan tidak ikut dikirim — tidak dapat diperiksa dari sini.
@@ -69,7 +69,7 @@ python3 selftest.py --render   # ditambah uji render perkakas
 python3 test_k9.py             # hanya uji K9 (adaptor, ledger, SRT, chapter, TTS dapat diatur)
 ```
 
-Hasil terukur ulang 27 Des 2026 (Linux, Python 3.12.3, ffmpeg sistem, `jsonschema` ada): `selftest.py` **354/354**, `--render` **426/426** (termasuk `test_taste.py` 53/53 dan `test_qc_p0.py` 89/89), `test_k9.py` **78/78** (`--render` 87/87). Uji yang butuh `jsonschema` atau font ditulis **LEWAT** bila tidak ada (bukan lulus). Jalur K9 end-to-end sintetis: `python3 -I k9_smoke.py --out DIR --minutes 3`. Suite terpisah lapisan campaign/dashboard ([T], tanpa jaringan): `test_campaign_rules_check.py`, `test_campaign_tracker.py`, `test_campaign_rank.py`, `test_campaign_hunter.py`, `dashboard/test_dashboard.py`.
+Selftest harus 100% sesuai; angka terukur per versi dicatat di `changelog.md` agar tidak basi di sini.
 
 Hasil terukur modul v0.10.0 (dijalankan ulang 2 Des 2026): `test_caption_layout.py` **SEMUA PASS** (21/21), `test_moment_score.py` **SEMUA PASS** (23/23), `test_vod_tools.py` **SEMUA PASS** (28 baris PASS), `test_speaker_crop.py` **SEMUA PASS** (23/23, dengan Python venv yang memiliki `cv2` + model YuNet; dengan Python sistem tanpa `cv2`, bagian YuNet ditulis SKIP — bukan lulus).
 

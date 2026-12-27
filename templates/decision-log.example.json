@@ -217,12 +217,15 @@
     ]
   },
   "teknik": {
-    "_catatan": "Katalog teknik opsi setara §3d/§3e [T] (J/L-cut setara, dipilih per masalah: cut susah, pesan tidak cukup oleh suara saja, menguatkan kesan, bridge, sebab-akibat, durasi): match_cut/cutaway_reaksi/insert_shot/parallel_cut/speed_ramp (di_dialog false)/freeze_frame (durasi_dtk <=1)/crossfade_audio/cold_open_flashback (kembali_di)/smash_cut/jump_cut/whip_pan (dari_footage true)/motivated_cut/eyeline_match/action_match/sound_bridge. Hanya materi resmi, makna utuh, brief melarang menang.",
+    "_catatan": "Katalog §3e [T], mulai dari masalah. Tiap entri: teknik, di, masalah, alasan, kalah (pembanding yang ditolak, biasanya clean cut), biaya_dtk (tambah positif, hemat negatif), sumber_sama, makna_utuh. j_cut/l_cut setara teknik lain: boleh ditulis di sini (offset_dtk) atau di blok jl_cut lama. match_cut/cutaway_reaksi/insert_shot/parallel_cut/freeze_frame (durasi_dtk <=1)/crossfade_audio/cold_open_flashback (kembali_di)/smash_cut/jump_cut/eyeline_match/action_match/sound_bridge. whip_pan hanya dari footage; speed_ramp nonaktif. Hanya materi resmi, brief melarang menang.",
     "dipakai": [
       {
         "teknik": "cutaway_reaksi",
         "di": 17.6,
         "alasan": "reaksi penjaga membuktikan payoff dan ditahan sebelum end card",
+        "masalah": "payoff tidak mendarat bila langsung ke end card",
+        "kalah": "clean cut langsung ke end card",
+        "biaya_dtk": 0.4,
         "sumber_sama": true,
         "makna_utuh": true
       }
@@ -237,7 +240,7 @@
     }
   ],
   "uji_tonton": {
-    "penilai": "user",
+    "penilai": "agen",
     "normal": {
       "hasil": "lulus",
       "temuan": "tidak ada titik ingin menggeser"

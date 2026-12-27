@@ -148,7 +148,7 @@ yang bisa kita kendalikan adalah hook, completion, dan originality.
   brief mengizinkan lapisan orisinal yang berarti — narasi/analisis
   kita, struktur cerita baru, bukan sekadar caption. Campaign yang
   melarang modifikasi adalah campaign yang distribusi Facebook-nya
-  patut diragukan, catat di shortlist. Page per niche tetap jalurnya
+  patut diragukan, catat di shortlist. Page per klaster tetap jalurnya
   (`aturan-akun-clipper.md`); jangan akun personal kedua.
 
 ## X
@@ -192,7 +192,7 @@ yang bisa kita kendalikan adalah hook, completion, dan originality.
    ditandai risiko distribusi di shortlist Hunter.
 2. **Hook detik pertama + completion** adalah sinyal bersama terkuat.
    Momen terkuat di depan, payoff dibayar, loop rapi. Ini sejalan
-   lock #6/#34–#37 (hook dari cerita, premis ≤10 detik).
+   lock #6/#34–#37 (hook dari cerita; premis awal ≤3 dtk film/campaign, lengkap ≤10 dtk naskah K2).
 3. **Share/send/reply mengalahkan like** untuk discovery di Instagram
    dan X; rancang satu momen yang layak dikirim/dikomentari per klip
    tanpa engagement bait (bait menekan distribusi di semua media).

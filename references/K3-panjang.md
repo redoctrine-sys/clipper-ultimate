@@ -5,14 +5,14 @@
 > **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
 
 Tanda: **[D]** terverifikasi · **[T]** butuh tes · **[A]** asumsi.
-**Orientasi: landscape belum divalidasi [T]** — resep ini portrait 9:16; jalur landscape tervalidasi n=1 hanya untuk K2 materi statis dari sumber landscape (F11, v0.8.0; lihat `K2-statis.md`).
+**Rasio: mengikuti brief/target market (9:16 default)** — klaim tervalidasi resep ini portrait 9:16; landscape/rasio lain belum divalidasi [T] bukan dilarang, jalur landscape tervalidasi n=1 hanya K2 materi statis (F11).
 
 **STATUS: Tervalidasi sebagian [D n=1, F9, 23 Nov 2026] — BUKAN "production grade" penuh.** Yang tervalidasi [D n=1]: teknik VOD (§15) + gerbang produksi (V1/V2/V4/V5/V6, P1–P3, C1, C2). Yang BELUM: timing caption `prop` pada ucapan alami — berstatus [T] di semua kelas (koreksi pasca-review Opus FINAL F9, 24 Nov 2026). V1/V2/V4/V5/V6, P1–P3, C1, C2 terukur lulus pada satu VOD nyata (Windah Basudara GTA VI, 3 klip, G-FINAL lulus 23 Nov 2026 22:49 WIB). **V3 TIDAK DIUKUR** — dilewati atas keputusan user 23 Nov 2026 23:12 WIB (beban penandaan 42 batas terlalu besar; keadaan sekarang sudah cukup bagus); status V3 bukan lolos, bukan gagal. Konsekuensi: klaim "K3 production-grade (n=1)" **tidak** diajukan; timing `prop` pada ucapan alami tetap mengandung satu known limitation terbuka (F9-19, §7). Tidak ada contoh campaign K3 nyata dan tidak ada final lama untuk dibandingkan (bukan golden). Komponen yang dipakai ulang dari K1/K2 terbukti; **yang spesifik K3 di luar cakupan [D n=1] di atas tetap [T]** (mis. pencarian momen di luar jalur §15, timing caption pada ucapan alami, crop wajah pembicara). **Jangan mengklaim "production grade" K3** sebelum validasi K3 (§11) lulus dengan materi nyata + review user.
 Frekuensi di campaign nyata: belum ada contoh [D via riset].
 Asal metode: sebagian ide (rubrik momen, verifikasi gambar vs transkrip, kata kunci berwarna, laporan per klip) didistilasi dari sebuah skill luar berlisensi tidak diketahui; **tidak ada teks/kode yang disalin**, ditulis ulang dan dipasangkan ke gate skill ini (lihat `THIRD_PARTY_LICENSES.md`).
 
 ## 1. Definisi & input
-Satu sumber panjang (VOD, podcast video, wawancara, siaran ulang) dengan **satu pembicara dominan** → N klip vertikal 9:16 (default 20–60 dtk, ikuti `duration` brief). Dua pembicara atau lebih → K4 (`K4-dialog.md`, TERVALIDASI SEBAGIAN (F5)).
+Satu sumber panjang (VOD, podcast video, wawancara, siaran ulang) dengan **satu pembicara dominan** → N klip rasio brief/target market (9:16 default) (default 20–60 dtk, ikuti `duration` brief). Dua pembicara atau lebih → K4 (`K4-dialog.md`, TERVALIDASI SEBAGIAN (F5)).
 Input: tautan/berkas sumber **yang diizinkan brief** · (opsional) daftar timestamp/poin dari user · jumlah klip · durasi · bahasa · larangan (AI? reupload? "sensitive branding"?) · apakah overlay diizinkan (default: **tidak**).
 
 ## 2. Keputusan terkunci yang berlaku (ringkas; sumber: SKILL.md §3)
@@ -45,7 +45,7 @@ S0–S3 dikerjakan **sekali per sumber**; S4–S13 **satu folder produksi per kl
 ## 4. S1 — akuisisi sumber
 - Sumber hanya dari yang **diizinkan brief** (campaign sering melarang reupload; periksa `prohibitions.reupload` dan `footage.allowed_sources`).
 - Tautan web: `yt-dlp` sebagai program eksternal (README yt-dlp: ffmpeg wajib; dukungan YouTube penuh butuh komponen tambahan dan runtime JS [D]). **Akses jaringan YouTube dari VM belum teruji [T #9]**; bila gagal → minta user mengunduh dan mengunggah berkas. Sumber panjang bisa diambil sebagian (`--download-sections`) bila poin waktu diketahui [D].
-- Tautan privat/anggota-saja/butuh login: **berhenti dan minta berkas dari user** (lock #13: login/OAuth/cookie dikerjakan user).
+- Tautan privat/anggota-saja/butuh login: **berhenti dan minta berkas dari user** (lock #13: login dikerjakan agen atas perintah pemilik, Google dulu baru vault; tautan privat tetap butuh izin pemilik).
 - Catat asal + izin di `sources.json`.
 
 ## 5. S2/S4 — pencarian momen + verifikasi visual

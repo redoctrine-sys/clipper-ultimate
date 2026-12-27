@@ -5,14 +5,14 @@ Diisi agen sebelum diberikan ke user; user mengisi kolom keputusan. **Tidak ada 
 ## 1. Paket yang ditunjukkan
 - File draft/final: `<nama>.mp4` (durasi `<..>` dtk) · frame bukti: `qc_frames/`
 - Hasil otomatis: `qc_report.json` (FAIL = <n>), `svc_report.json` (FAIL = <n>)
-- Ringkasan cerita 1 kalimat dari 10 dtk pertama (premis): "<...>"
+- Ringkasan cerita 1 kalimat: premis awal ≤3 dtk (film/campaign) / premis lengkap ≤10 dtk (naskah K2): "<...>"
 - Hook (detik berapa, apa): "<...>"
 
 ## 2. Pertanyaan untuk user (jawab ya/tidak + catatan)
 | # | Pertanyaan | Jawaban |
 |---|---|---|
 | 1 | Hook terasa seperti hook (pertanyaan/momen dari cerita), bukan kartu pernyataan? | |
-| 2 | Premis (tentang apa) jelas dalam ±10 dtk pertama? | |
+| 2 | Premis awal tokoh+taruhan jelas ≤3 dtk (film/campaign), atau premis lengkap ≤10 dtk (naskah K2)? | |
 | 3 | Ukuran & posisi subtitle nyaman; tidak menutupi objek kunci? | |
 | 4 | Teks kartu sama dengan yang diucapkan? | |
 | 5 | Tiap kartu judul/kover sempat terbaca? | |
@@ -66,7 +66,7 @@ Butir gagal = bahan K8; butir tidak berlaku = tulis N/A + alasan, jangan dikoson
 | T10 | Tanpa transisi | Tiap transisi dicabut: clean cut sama baiknya? Ya = pakai clean cut | |
 | T11 | Peta bocor | Detik ingin menggeser + kelas `kosong`/`berulang`/`membingungkan`/`datar` | |
 
-Penilai T1–T11 = user atau penonton lain, bukan agen pembuat draf. Salin T1, T2, T7, T8, T11 ke `decision-log.json`
+Penilai T1–T11 = agen dan/atau user pada uji internal; tidak ada uji tonton dingin/penonton asing. Salin T1, T2, T7, T8, T11 ke `decision-log.json`
 (`uji_tonton`, `bocor`); `qc_all` memberi WARN bila kosong. Aturan: `references/editing-hook-cut-transisi.md` §7.
 
 ## 3. Butir keluhan (K8) — satu baris per keluhan

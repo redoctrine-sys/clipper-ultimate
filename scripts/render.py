@@ -247,7 +247,7 @@ def cards_filters(cfg, work, total_s, write):
         if c["start"] >= total_s: continue
         end = min(c["end"], total_s)
         size = c.get("size") or (st.get("title_size", 54) if c.get("kind") == "title" else st.get("size", 46))
-        y = c.get("y") or st.get("y", "h-280"); lines = c.get("lines") or wrap(c["text"], st.get("wrap", 28))
+        y = c.get("y") or st.get("y", "h-640"); lines = c.get("lines") or wrap(c["text"], st.get("wrap", 28))
         fp = os.path.join(work, f"card_{int(c['id']):03d}.txt")
         if write: open(fp, "w", encoding="utf-8").write("\n".join(lines))
         o = [f"fontfile={q(font)}", f"textfile={q(fp)}", "expansion=none", f"fontsize={size}", f"fontcolor={st.get('color','white')}",
@@ -381,7 +381,7 @@ def build_ass_text(cfg, W, H, total_s):
     fam, bold, italic = font_family(font) if font else ("DejaVu Sans", True, False)
     align = {"center": 2, "left": 1, "right": 3}.get(str(st.get("text_align", "center")).lower(), 2)
     size_def = st.get("size", 46); title_size = st.get("title_size", 54)
-    wrap_n = st.get("wrap", 28); y_def = st.get("y", "h-280")
+    wrap_n = st.get("wrap", 28); y_def = st.get("y", "h-640")
     styles, events = {}, []
     for c in cards:
         if c["start"] >= total_s: continue

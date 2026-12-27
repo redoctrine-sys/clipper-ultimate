@@ -154,7 +154,7 @@ Aturan lock yang tetap berlaku: #1, #2 (dengan 1920×1080/30), #9/#18, #11, #12 
 | K9-S5 | Bed musik; rakit `project.json`; render draf | `k9_tools project`, `render.py` |
 | K9-S6 | QC otomatis; G-HUMAN (tonton utuh) | `qc_all.py`, `sub_voice_check.py` |
 | K9-S7 | Revisi (K8) → render final → G-FINAL | `K8-revisi.md` |
-| K9-S8 | Unggah manual: SRT, chapter, deskripsi+atribusi, **centang pengungkapan AI bila perlu**, thumbnail; publik → verifikasi tayang | pemilik (login/unggah = user, lock #13) |
+| K9-S8 | Unggah manual: SRT, chapter, deskripsi+atribusi, **centang pengungkapan AI bila perlu**, thumbnail; publik → verifikasi tayang | pemilik, atau agen atas perintahnya (lock #13); unggah hanya sesudah persetujuan (lock #11) |
 
 ## 16. Yang BELUM teruji dan syarat validasi nyata
 Semua bagian 3–15 adalah [T]. Untuk menyebut K9 "partially validated" (jangan lebih): ≥ 1 video nyata 3–10 menit dari naskah script-forge TERKUNCI, aset nyata berlisensi dengan ledger lulus, VO dari TTS pilihan pemilik (pace terukur ≥ 20 unit), render penuh dengan angka waktu/RAM nyata, G-AUTO 0 FAIL, G-HUMAN disetujui pemilik, unggah ke YouTube **tanpa** klaim kebijakan yang tidak terduga (cek status monetisasi/"limited ads"/pengungkapan AI), dan loudness terukur di "Stats for nerds". Terbuka secara khusus: render 10–20 menit nyata; foto beresolusi tinggi; bahasa Inggris (pace, `--lang en`); burned-in landscape panjang; efek dua kanal sekaligus (ID+EN) terhadap kebijakan "inauthentic"; apakah heuristik 5.1–5.4 sejalan dengan tinjauan YouTube nyata.

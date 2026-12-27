@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_taste.py — regresi cek editing v0.19.0 (taste_check.py + sambungannya di qc_all/brief_audit). Ikut selftest.py.
+"""test_taste.py — regresi cek editing v0.23.0 (taste_check.py + sambungannya di qc_all/brief_audit). Ikut selftest.py.
 Tiap cacat mengubah SATU hal dari kontrol yang lolos: cek yang dituju harus menangkapnya dan cek lain tidak boleh ikut berubah.
 Cacat taste -> WARN (qc_all tetap exit 0); cacat larangan brief -> FAIL (exit 1)."""
 import copy, json, os, subprocess, sys, tempfile
@@ -16,7 +16,7 @@ def proyek():
     return {"size": [1080, 1920], "style": dict(STYLE), "end_card": {"from": 18.0},
             "segments": [{"type": "clip", "src": "a.mp4", "src_in": 1, "dur": 6}, {"type": "clip", "src": "a.mp4", "src_in": 20, "dur": 6.5},
                          {"type": "clip", "src": "b.mp4", "src_in": 3, "dur": 6, "transition_in": {"type": "fade", "dur": 0.5}}, {"type": "clip", "src": "b.mp4", "src_in": 50, "dur": 2}],
-            "audio": {"items": [{"role": "source", "src": "a.mp4", "src_in": 1, "at": 0, "dur": 6}, {"role": "source", "src": "a.mp4", "src_in": 20, "at": 6, "dur": 6}, {"role": "source", "src": "b.mp4", "src_in": 3, "at": 12, "dur": 8}]},
+            "audio": {"items": [{"role": "source", "src": "a.mp4", "src_in": 1, "at": 0, "dur": 6}, {"role": "source", "src": "a.mp4", "src_in": 20, "at": 6, "dur": 6}, {"role": "source", "src": "b.mp4", "src_in": 3, "at": 12, "dur": 6.4}, {"role": "source", "src": "b.mp4", "src_in": 50.4, "at": 18.4, "dur": 1.6}]},   # L-cut 0,4 dtk di 18,0 = klaim templat
             "transkrip_qc": [{"src": "a.mp4", "berkas": ["x.json", "y.json"]}, {"src": "b.mp4", "berkas": ["x.json", "y.json"]}]}
 KARTU = [{"id": 1, "kind": "title", "lane": "hook", "text": "SIAPA YANG MEMBUKA KANDANG INI", "lines": ["SIAPA YANG", "MEMBUKA KANDANG INI"], "size": 48, "y": "300", "start": 0.0, "end": 2.5, "spoken": False, "sumber_klaim": "footage a.mp4 1–3 dtk"},
          {"id": 2, "kind": "caption", "text": "kandangnya kosong semua", "start": 0.0, "end": 2.0}, {"id": 3, "kind": "caption", "text": "cari di luar", "start": 7.0, "end": 9.0}]
@@ -33,10 +33,10 @@ def run(w, expect, skip):
         if ubah: ubah(pj, log, cards)
         pj["decision_log"] = log; return {c["id"]: c["status"] for c in T.semua(pj, brief or {}, cards, w, d=20.0, **k)}
     dasar = baris()
-    expect("TASTE KONTROL templat decision log + project contoh: semua cek PASS", dasar, {k: "PASS" for k in ("audio_tambahan", "efek_tambahan", "hook_kandidat", "hook_kanal", "sambungan", "bridge_judul", "premis_awal", "transisi_end_card", "sebab_akibat", "durasi_cerita", "reaksi_payoff", "jl_cut", "teknik", "log_taste", "area_aman", "sinyal_tunggal", "potong_kata")})
+    expect("TASTE KONTROL templat decision log + project contoh: semua cek PASS", dasar, {k: "PASS" for k in ("audio_tambahan", "efek_tambahan", "hook_kandidat", "hook_kanal", "sambungan", "bridge_judul", "premis_awal", "transisi_end_card", "sebab_akibat", "durasi_cerita", "reaksi_payoff", "jl_cut", "teknik", "log_taste", "area_aman", "sinyal_tunggal", "potong_kata", "peta_sambungan", "lubang_audio", "kata_tumpuk")})
     def cacat(nama, cid, f, status="WARN", brief=None):
         got = baris(f, brief); dasar_b = baris(None, brief)
-        expect(f"TASTE cacat | {nama}", {k: v for k, v in got.items() if v != dasar_b.get(k)}, {cid: status})
+        expect(f"TASTE cacat | {nama}", {k: v for k, v in got.items() if v != dasar_b.get(k)}, {c: status for c in ([cid] if isinstance(cid, str) else cid)})
     K = lambda log, n: log["hook"]["kandidat"][n]; KEL = lambda l: l["kelengkapan"]
     # 1. hook
     cacat("payoff belum ditulis", "hook_kandidat", lambda p, l, c: l["hook"].pop("payoff"))
@@ -60,7 +60,7 @@ def run(w, expect, skip):
     cacat("rasio kecepatan 2x", "sambungan", lambda p, l, c: S(l, 0).update(rasio_kecepatan=2.0))
     cacat("lagu dipotong 9 frame dari akhir frasa", "sambungan", lambda p, l, c: S(l, 2).update(lagu=True, frasa_s=17.7))
     expect("TASTE KONTROL lagu dipotong 1 frame dari downbeat; arah 350° vs 0°", baris(lambda p, l, c: (S(l, 2).update(lagu=True, frasa_s=18.03), S(l, 0).update(arah_a=350, arah_b=0)))["sambungan"], "PASS")
-    cacat("ujung potongan di tengah kata (2 ASR sepakat)", "potong_kata", lambda p, l, c: p["audio"]["items"][0].update(dur=5.4))
+    cacat("ujung potongan di tengah kata (2 ASR sepakat)", ("potong_kata", "lubang_audio"),lambda p, l, c: p["audio"]["items"][0].update(dur=5.4))
     expect("TASTE KONTROL ujung di tengah kata hanya menurut 1 ASR", (J("y.json", kata((1.25, 1.6), (6.6, 6.85), (20.3, 20.8), (30.0, 30.4))), baris(lambda p, l, c: p["audio"]["items"][0].update(dur=5.4))["potong_kata"])[1], "PASS")
     # sumber yang bersambung bukan potongan
     p2 = proyek(); p2["segments"][1]["src_in"] = 7; expect("TASTE sumber bersambung tidak dihitung sebagai potongan", [b[0] for b in T.batas_segmen(p2)], [12.0, 18.0])
@@ -75,14 +75,57 @@ def run(w, expect, skip):
     cacat("reaksi payoff tidak ditahan", "reaksi_payoff", lambda p, l, c: KEL(l)["reaksi_payoff"].update(selesai=17.7))
     expect("TASTE KONTROL bridge/reaksi tidak berlaku beralasan", [baris(lambda p, l, c: KEL(l).update(bridge_judul={"tidak_berlaku_alasan": "bukan campaign film"}, reaksi_payoff={"tidak_berlaku_alasan": "materi tanpa tokoh lain"}))[k] for k in ("bridge_judul", "reaksi_payoff")], ["PASS", "PASS"])
     expect("TASTE J/L-cut tidak dipakai tanpa alasan -> PASS (opsi setara, bukan kewajiban)", baris(lambda p, l, c: l.pop("jl_cut"))["jl_cut"], "PASS")
-    cacat("j_cut offset positif (tanda salah)", "jl_cut", lambda p, l, c: l["jl_cut"]["dipakai"][0].update(jenis="j_cut"))
+    cacat("j_cut offset positif (tanda salah; data project L)", ("jl_cut", "peta_sambungan"),lambda p, l, c: l["jl_cut"]["dipakai"][0].update(jenis="j_cut"))
     cacat("L-cut dari berkas lain", "jl_cut", lambda p, l, c: l["jl_cut"]["dipakai"][0].update(sumber_sama=False))
     expect("TASTE J/L-cut dipakai padahal brief melarang -> FAIL; tidak dipakai -> PASS", [baris(f, {"prohibitions": {"jl_cut": True}})["jl_cut"] for f in (None, lambda p, l, c: l.pop("jl_cut"))], ["FAIL", "PASS"])
     cacat("teknik tak dikenal", "teknik", lambda p, l, c: l["teknik"]["dipakai"][0].update(teknik="zoom_punch"))
     cacat("whip pan blur buatan", "teknik", lambda p, l, c: l["teknik"]["dipakai"].append({"teknik": "whip_pan", "di": 6.0, "alasan": "pindah tempat cepat", "sumber_sama": True, "makna_utuh": True}))
     cacat("speed ramp di dialog", "teknik", lambda p, l, c: l["teknik"]["dipakai"].append({"teknik": "speed_ramp", "di": 6.0, "alasan": "aksen gerak lari", "sumber_sama": True, "makna_utuh": True, "di_dialog": True}))
-    cacat("freeze frame kelamaan", "teknik", lambda p, l, c: l["teknik"]["dipakai"].append({"teknik": "freeze_frame", "di": 17.6, "durasi_dtk": 2.0, "alasan": "tahan reaksi", "sumber_sama": True, "makna_utuh": True}))
+    cacat("freeze frame kelamaan (tanpa segmen freeze di project)", ("teknik", "peta_sambungan"),lambda p, l, c: l["teknik"]["dipakai"].append({"teknik": "freeze_frame", "di": 17.6, "durasi_dtk": 2.0, "alasan": "tahan reaksi", "sumber_sama": True, "makna_utuh": True}))
     expect("TASTE teknik efek dipakai padahal brief melarang efek tambahan -> FAIL", baris(lambda p, l, c: l["teknik"]["dipakai"].append({"teknik": "freeze_frame", "di": 17.6, "durasi_dtk": 0.5, "alasan": "tahan reaksi", "sumber_sama": True, "makna_utuh": True}), {"prohibitions": {"efek_tambahan": True}})["teknik"], "FAIL")
+    # v0.23.0: lubang audio, kata bertumpuk, peta sambungan, freeze
+    A = lambda p: p["audio"]["items"]
+    def fade(p, l, c): A(p)[0].update(fade_out=0.12); A(p)[1].update(fade_in=0.12)
+    def overlap(p, l, c): fade(p, l, c); A(p)[0].update(dur=6.167)
+    def hening(p, l, c): fade(p, l, c); l["hening"] = [{"dari": 5.8, "sampai": 6.2, "jenis": "teredam", "alasan": "sunyi disengaja untuk tes"}]
+    expect("TASTE lubang audio: fade tanpa overlap WARN; overlap pendek PASS; hening terdeklarasi PASS", [baris(f)["lubang_audio"] for f in (fade, overlap, hening)], ["WARN", "PASS", "PASS"])
+    expect("TASTE overlap pendek tidak memicu kata bertumpuk", baris(overlap)["kata_tumpuk"], "PASS")
+    J("xt.json", kata((7.35, 7.45), (20.3, 20.8))); J("yt.json", kata((7.35, 7.45), (20.3, 20.8)))
+    def tumpuk(p, l, c): A(p)[0].update(dur=6.5); p["transkrip_qc"] = [{"src": "a.mp4", "berkas": ["xt.json", "yt.json"]}]
+    def tumpuk_tanpa_asr(p, l, c): A(p)[0].update(dur=7); p["transkrip_qc"] = []
+    expect("TASTE kata bertumpuk: 2 ASR sepakat WARN; overlap panjang tanpa ASR WARN", [baris(f)["kata_tumpuk"] for f in (tumpuk, tumpuk_tanpa_asr)], ["WARN", "WARN"])
+    cacat("offset L-cut di log 0,8 padahal data 0,4", "peta_sambungan", lambda p, l, c: l["jl_cut"]["dipakai"][0].update(offset_dtk=0.8))
+    lengkap = dict(alasan="klaim untuk tes", masalah="payoff jauh dari hook", kalah="clean cut", biaya_dtk=0, sumber_sama=True, makna_utuh=True)
+    cacat("cold open diklaim tanpa urutan mundur", "peta_sambungan", lambda p, l, c: l["teknik"]["dipakai"].append(dict(lengkap, teknik="cold_open_flashback", di=6.0, kembali_di=12.0)))
+    cacat("teknik tanpa masalah/kalah/biaya_dtk", "teknik", lambda p, l, c: l["teknik"]["dipakai"][0].pop("masalah"))
+    jl_tk = lambda p, l, c: (l.pop("jl_cut"), l["teknik"]["dipakai"].append(dict(lengkap, teknik="l_cut", di=18.0, offset_dtk=0.4, sumber="b.mp4")))
+    expect("TASTE l_cut di blok teknik setara blok jl_cut; brief melarang -> FAIL", [(baris(jl_tk, b)["jl_cut"], baris(jl_tk, b)["teknik"]) for b in ({}, {"prohibitions": {"jl_cut": True}})], [("PASS", "PASS"), ("FAIL", "PASS")])
+    def beku_tengah(p, l, c): tanpa = p["segments"]; tanpa[2].pop("transition_in"); tanpa[1]["dur"] = 6; tanpa[1]["type"] = "freeze"
+    def beku_end(p, l, c): tanpa = p["segments"]; tanpa[2].pop("transition_in"); tanpa[1]["dur"] = 6; tanpa[3]["type"] = "freeze"
+    expect("TASTE brief ketat: segmen freeze FAIL; freeze di end card WARN", [baris(f, KETAT)["efek_tambahan"] for f in (beku_tengah, beku_end)], ["FAIL", "WARN"])
+    # korpus tujuh klip (angka/EDL ringkas, tanpa video)
+    korpus = json.load(open(os.path.join(HERE, "fixtures", "korpus_tujuh_klip.json"), encoding="utf-8"))["klip"]
+    dekat = lambda a, b: len(a) == len(b) and all(abs(x - y) <= 0.002 for x, y in zip(a, b))
+    n_cut = n_lubang_cut = 0
+    for nama, k in korpus.items():
+        pj = {"end_card": {"from": k["end_card"]},
+              "segments": [dict({"type": "clip", "src": m + ".mp4", "src_in": s, "dur": d}, **({"mode": "crop", "crop": {"h": h}} if h else {"mode": "blurpad"})) for m, s, d, h in k["seg"]],
+              "audio": {"items": [{"role": "source", "src": m + ".mp4", "src_in": s, "at": at, "dur": d, "fade_in": fi, "fade_out": fo} for m, s, at, d, fi, fo in k["audio"]]}}
+        h = k["harap"]; lb = T.cek_lubang_audio(pj, {}); pt = T.cek_peta(pj, None, {}); peta = pt["bukti"]["peta"]
+        potong = [c["di"] for c in peta if c["potong"]]; n_cut += len(potong); n_lubang_cut += sum(any(abs(t - x) <= 0.002 for x in lb["bukti"]["data"]) for t in potong)
+        expect(f"KORPUS {nama}: lubang audio", (dekat(lb["bukti"]["data"], h["lubang"]), sum("menerus" in m for m in lb["bukti"]["temuan"])), (True, h["menerus"]))
+        expect(f"KORPUS {nama}: lompatan, bingkai, mundur, offset J/L",
+               (dekat([c["di"] for c in peta if (c["lompatan"] or 0) >= T.LOMPATAN_BESAR and not c["end_card"]], h["loncat"]),
+                dekat([c["di"] for c in peta if c["bingkai"]], h["bingkai"]), dekat([c["di"] for c in peta if c["mundur"]], h["mundur"]),
+                [[c["di"], o] for c in peta for o in c["offsets"]], pt["status"]),
+               (True, True, True, h["offset"], "WARN" if h["loncat"] or h["bingkai"] else "PASS"))
+    expect("KORPUS total: 22 sambungan gambar, 21 berlubang", (n_cut, n_lubang_cut), (22, 21))
+    resmi = {"segments": [{"type": "clip", "src": "a.mp4", "src_in": 0, "dur": 3}, {"type": "clip", "src": "a.mp4", "src_in": 30, "dur": 3}], "audio": {"items": [{"role": "source", "src": "a.mp4", "src_in": 0, "at": 0, "dur": 6}]}}
+    expect("KORPUS kontrol sintetis (audio menerus di atas cut gambar): PASS", [T.cek_lubang_audio(resmi, {})["status"], T.cek_peta(resmi, None, {})["status"]], ["PASS", "PASS"])
+    def ikut(*it): return dict(resmi, audio={"items": [{"role": "source", "src": "a.mp4", "src_in": s, "at": at, "dur": d} for s, at, d in it]})
+    expect("KORPUS lompatan 27 dtk, audio ikut gambar: peta tetap WARN", T.cek_peta(ikut((0, 0, 3), (30, 3, 3)), None, {})["status"], "WARN")
+    expect("KORPUS lompatan 27 dtk, L-cut 0,4 dtk lalu ikut gambar: peta tetap WARN", T.cek_peta(ikut((0, 0, 3.4), (30.4, 3.4, 2.6)), None, {})["status"], "WARN")
+    expect("KORPUS lompatan 27 dtk, J-cut 1 dtk (audio sudah segaris gambar b): peta tetap WARN", T.cek_peta(ikut((0, 0, 2), (29, 2, 4)), None, {})["status"], "WARN")
     # 4. subtitle dan sinyal
     cacat("subtitle di wilayah UI bawah (y=h-280 bawaan)", "area_aman", lambda p, l, c: c[1].update(y="h-280"))
     cacat("teks melewati sisi kanan", "area_aman", lambda p, l, c: c[1].update(text="kalimat kartu yang jelas terlalu lebar sekali", lines=["kalimat kartu yang jelas terlalu lebar sekali"]))
@@ -90,7 +133,7 @@ def run(w, expect, skip):
     cacat("dua kata kunci berwarna di satu kartu", "sinyal_tunggal", lambda p, l, c: c[2].update(keywords=["cari", "luar"]))
     # 6. log
     cacat("uji mute belum dijalankan", "log_taste", lambda p, l, c: l["uji_tonton"].pop("mute"))
-    cacat("agen menilai drafnya sendiri", "log_taste", lambda p, l, c: l["uji_tonton"].update(penilai="agen"))
+    cacat("penilai uji internal kosong", "log_taste", lambda p, l, c: l["uji_tonton"].update(penilai=""))
     cacat("kelas bocor tak dikenal", "log_taste", lambda p, l, c: l["bocor"][0].update(kelas="membosankan"))
     cacat("salinan templat belum diisi ulang", "log_taste", lambda p, l, c: l.update(_contoh=True))
     tiga = lambda p, l, c: l.update(pasangan_kontras=[dict(l["pasangan_kontras"][0], ditolak=f"r{i} @ 6 dtk") for i in range(3)])
@@ -133,6 +176,12 @@ def run(w, expect, skip):
     expect("TASTE hening 1 dtk: tanpa jenis WARN; jenis karangan WARN; berjenis PASS; audio penuh PASS", [T.cek_hening(v, l, 6.0)["status"] for v, l in ((hv, None), (hv, hl("estetik")), (hv, hl("sebelum_bunyi_penting")), (P("k1.mp4"), None))], ["WARN", "WARN", "PASS", "PASS"])
     bv = buat("beku.mp4", "testsrc2=s=320x568:r=30:d=2,tpad=stop_mode=clone:stop_duration=4", "sine=f=440:r=48000:d=6"); clip = {"segments": [{"type": "clip", "dur": 6}]}; frz = {"segments": [{"type": "clip", "dur": 2}, {"type": "freeze", "dur": 4}]}
     expect("TASTE gambar beku 4 dtk: WARN; segmen freeze PASS; deklarasi beralasan PASS; gerak penuh PASS", [T.cek_beku(v, p, x, 6.0)["status"] for v, p, x in ((bv, clip, []), (bv, frz, []), (bv, clip, [{"check": "frame_beku", "from": 1.9, "to": 6, "reason": "tahan reaksi sesuai brief"}]), (hv, clip, []))], ["WARN", "PASS", "PASS", "PASS"])
+    # waveform: lubang 80 md di 3,0 dtk pada berkas hasil, data project tampak bersih
+    dua = {"segments": [{"type": "clip", "dur": 6}], "audio": {"items": [{"role": "source", "src": "a.mp4", "src_in": 0, "at": 0, "dur": 3}, {"role": "source", "src": "a.mp4", "src_in": 9, "at": 3, "dur": 3}]}}
+    lv = buat("lubang.mp4", "testsrc2=s=320x568:r=30:d=6", "aevalsrc='0.3*sin(2*PI*440*t)*(lt(t,2.96)+gt(t,3.04))':s=48000:d=6")
+    utuh = buat("utuh.mp4", "testsrc2=s=320x568:r=30:d=6", "sine=f=440:r=48000:d=6")
+    diam_sah = {"hening": [{"dari": 2.9, "sampai": 3.1, "jenis": "teredam", "alasan": "sunyi disengaja untuk tes"}]}
+    expect("TASTE lubang waveform: dip WARN; audio utuh PASS; hening terdeklarasi PASS", [T.cek_lubang_audio(dua, l, v)["status"] for v, l in ((lv, {}), (utuh, {}), (lv, diam_sah))], ["WARN", "PASS", "PASS"])
     # --- alat bantu
     def shot(nama, durs):
         f = "".join(f"color=c={'red' if i % 2 else 'blue'}:s=320x568:r=30:d={x}[c{i}];" for i, x in enumerate(durs)) + "".join(f"[c{i}]" for i in range(len(durs))) + f"concat=n={len(durs)}:v=1:a=0"

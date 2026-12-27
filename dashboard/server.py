@@ -288,13 +288,13 @@ def earnings_payload(ledger_path, data_dir=None):
 MEDIA_AKUN = ("tiktok", "youtube", "instagram", "facebook", "x")
 ATURAN_AKUN = {
     "tiktok": "Tanpa batas akun terpublikasi [S]; 1 email/nomor = 1 akun; satu akun satu bahasa multi-niche seklaster [K].",
-    "youtube": "Banyak channel boleh; channel per niche/bahasa [K]; jangan campur aset orisinal YPP.",
-    "instagram": "Maks 10 login bersamaan, 1 email maks 5 akun [S]; akun per niche [K].",
-    "facebook": "1 akun personal per orang [S]; klaster niche lewat Page per niche [K], bukan akun kedua.",
+    "youtube": "Banyak channel boleh; channel per bahasa/klaster [K]; jangan campur aset orisinal YPP.",
+    "instagram": "Maks 10 login bersamaan, 1 email maks 5 akun [S]; akun per bahasa/klaster [K].",
+    "facebook": "1 akun personal per orang [S]; klaster lewat Page per klaster [K], bukan akun kedua.",
     "x": "Maks 10 akun tujuan berbeda non-duplikatif [S]; rekomendasi maks 2-3 niche beda [K].",
 }
-REKOMENDASI_AKUN = ("Mulai 1 akun per media untuk niche/bahasa pertama dari celah Hunter; "
-    "Facebook 1 personal + Page per niche; X maks 2-3; akun kedua hanya untuk niche/bahasa "
+REKOMENDASI_AKUN = ("Mulai 1 akun per media untuk klaster pertama di tabel aktif setup-akun-clipper.md; "
+    "Facebook 1 personal + Page per klaster; X maks 2-3; akun kedua hanya untuk bahasa/klaster "
     "kedua yang terbukti, bukan menggandakan klip sama. Urutan: TikTok, Facebook Page, "
     "Instagram, YouTube, X terakhir. (references/aturan-akun-clipper.md [T])")
 

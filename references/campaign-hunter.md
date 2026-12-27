@@ -2,9 +2,9 @@
 
 > Status **[T] belum terbukti cair**: campaign pertama sudah di-join
 > 26 Des 2026 atas perintah Skipper; yang belum terbukti adalah payoutnya.
-> Hunter membaca papan publik otomatis plus papan ter-onboarding dari sesi
-> login yang sudah ada (§3.6); Hunter sendiri tidak join, tidak posting,
-> tidak submit. Keputusan mengambil
+> Script Hunter membaca papan publik otomatis; papan ter-onboarding dibaca
+> agen lewat sesi login yang sudah ada (§3.6), bukan oleh script. Hunter
+> sendiri tidak join, tidak posting, tidak submit. Keputusan mengambil
 > campaign = Skipper. Tata kelola `campaign-rewards.md` §0 menang atas
 > semua aturan di dokumen ini.
 >
@@ -24,7 +24,7 @@ penggantinya. Angka platform wajib diverifikasi ulang pada hari dipakai.
 - Daftar: `GET https://contentrewards.com/api/campaign/campaigns/discover?collapseGroups=false&limit=50&view=summary[&cursor=<pagination.nextCursor>]`
 - Pagination: ikuti `pagination.nextCursor` sampai `null`; respons memuat
   duplikat antarhalaman, dedupe per `id`. Terverifikasi 23 Des 2026:
-  16 halaman, 806 campaign, semua HTTP 200.
+  16 halaman, 806 campaign, semua HTTP 200 (snapshot historis 23 Des 2026, bukan angka kini).
 - Field penting: `platforms`, `payouts[{platform, rateCents,
   minPayoutCents, maxPayoutCents}]` (ambil entri platform tujuan; entri
   `perPost` bisa tanpa `rateCents` — baca dengan `.get()`),
@@ -68,7 +68,7 @@ penggantinya. Angka platform wajib diverifikasi ulang pada hari dipakai.
 - Ambang minimum ±5.000 views/post membuat akun kecil hampir tidak
   pernah cair — papan pantau saja (`campaign-rewards.md` §1).
 
-### 1.4 konten.com (papan Indonesia, ekstraksi publik)
+### 1.4 konten.com (papan Indonesia, ekstraksi publik, belum terotomatisasi di hunter)
 
 - Terverifikasi 23 Des 2026: 78 campaign terbaca publik, CPM
   Rp1.500–15.000 per 1K views, 1 campaign CPP Rp10.000/post.
@@ -77,7 +77,7 @@ penggantinya. Angka platform wajib diverifikasi ulang pada hari dipakai.
 - Ini jalur produksi kita yang sudah ada (brief → K1/K2/K7, submit
   ≤24 jam); hunter hanya mencatat pasarnya, tidak mengubah jalur itu.
 
-### 1.5 TernakKlip (papan Indonesia, ekstraksi publik)
+### 1.5 TernakKlip (papan Indonesia, ekstraksi publik, belum terotomatisasi di hunter)
 
 - Terverifikasi 23 Des 2026: 42 campaign unik dari halaman awal
   (`totalPages` 12, belum diambil semua), CPM Rp2.000–15.000 per 1K,
@@ -164,7 +164,7 @@ menang) — campaign partner yang sama hanya dihitung sekali.
 ### 1.8 Lynk ([T] — belum bisa)
 
 - 23 Des 2026: 403 Cloudflare, campaign berada di dashboard login.
-  Tidak diekstrak, tidak di-login-kan atas nama Skipper (§0.3).
+  Tidak diekstrak; login hanya atas perintah pemilik, Google dulu baru vault (§2.1, lock #13).
   Tetap [T] sampai ada jalur publik resmi atau keputusan Skipper.
 
 ## 2. Aturan-aturan
@@ -174,8 +174,7 @@ menang) — campaign partner yang sama hanya dihitung sekali.
 1. Tidak ada posting/submit otonom; hanya sesudah persetujuan eksplisit
    Skipper per batch/campaign (G-HUMAN lock #11).
 2. Tidak menyimpan API key/kredensial dari chat ke file mana pun.
-3. Tidak membuat akun/channel diam-diam, tidak login/OAuth/CAPTCHA
-   atas nama Skipper.
+3. Tidak membuat akun/channel diam-diam. Login papan/akun dikerjakan agen atas perintah pemilik, Continue with Google dulu, vault hanya bila Google tidak ada/gagal, kelola tanpa konfirmasi berulang (lock #13); OTP telepon, CAPTCHA tak terlewati, dokumen identitas, persetujuan payout tetap tangan pemilik.
 4. Campaign yang mensyaratkan aksi Skipper (link bio, join komunitas,
    aplikasi/interview, facecam/suara sendiri/UGC rekam HP) dilabeli
    **"butuh keputusan Skipper"** — bukan dijalankan, bukan ditolak
@@ -208,8 +207,7 @@ terlalu ketat kelihatan angkanya.
 
 - **Gross conditional $/approved clip** = (`totalViews /
   approvedSubmissionCount` ÷ 1.000) × CPM — bruto kondisional bila approved,
-  BUKAN expected value. Gerbang ranking = EV playbook (peluang floor ×
-  approval × min(views/1k×CPM, cap) × (1−fee) × peluang budget ada);
+  BUKAN expected value. Gerbang ranking = EV bersih kanonik payout-papan.md (bruto × floor × approval × geo × budget × (1−fee) × (1−relay));
   approval pemula 2–4%, fee per papan dikurangkan, geo audiens wajib
   dipenalti. Sampel kecil (approved < 20) dilabeli tidak andal dan
   didiskon di `payment_score`. Celah media (terutama Facebook) membawa
@@ -463,9 +461,7 @@ views-to-pay ±714, sisa ±$18.152. **Pembaruan 26 Des 2026:** sudah join,
 CPM $5,00, min payout $5 (views-to-pay 1.000), maks $750, sisa ±$14.957,
 gerbang 40%+ views AS + engagement ≥0,20%. Paket jalan pertamanya — brief publik, audit, kebutuhan
 akun/payout, rencana produksi — di `references/campaign-pertama-cloud-girl.md`.
-Brief lengkap terkunci di balik join; join/posting/submit di tangan Skipper,
-klip pertama diperlakukan sebagai uji kecil karena organisasi belum
-terverifikasi dan paid-out tercatat $0.
+Pembaruan 27 Des 2026: klip pertama diposting+disubmit lalu submission dihapus pemilik; klip yang sama tidak bisa disubmit ulang, earnings $0. Posting/submit berikutnya hanya sesudah persetujuan Skipper.
 
 ### 3.3 Loop negara/bahasa harian (dikunci Skipper, 24 Des 2026)
 
@@ -508,7 +504,9 @@ teratas per niche, dan kombinasi bahasa × niche bila datanya cukup —
 campaign yang sama boleh muncul di kedua sumbu. Filter bahasa dan
 niche juga tersedia di dashboard portabel (§4.5).
 
-### 3.4 Summary saran struktur akun (24 Des 2026)
+### 3.4 Summary saran struktur akun (snapshot historis 24 Des 2026)
+
+**Struktur aktif kini (27 Des 2026) ada di `setup-akun-clipper.md`: Arab masuk, Prancis turun watch.** Tabel di bawah arsip bacaan 24 Des, jangan disarankan ulang apa adanya.
 
 Dari sebaran bahasa dan potensi cuan snapshot 24 Des 2026 (1.302
 campaign unik, 359 lolos, sisa budget terbaca $1,91 juta, lolos
@@ -522,9 +520,9 @@ seklaster; strategi literatur, bukan hukum algoritme):
 4. Jerman — aplikasi/produk dan edukasi.
 5. Belanda — produk dan teknologi. Paling sepi, CPM tinggi,
    views-to-pay rendah.
-6. Prancis — hiburan dan aplikasi.
+6. Prancis — hiburan dan aplikasi. [historis 24 Des; kini watch]
 
-Arab cadangan ketujuh bila pasokan bertahan. Indonesia bukan 5 besar
+Arab cadangan ketujuh bila pasokan bertahan. [historis; kini Arab masuk struktur aktif, lihat setup-akun-clipper.md] Indonesia bukan 5 besar
 cuan, tapi berguna sebagai papan payout lokal tanpa relay. Platform
 login yang perlu dikejar 5-7 saja (Content Rewards utama, Clipster,
 Ssemble, satu papan Indonesia, satu papan bahasa target; Vyro dan

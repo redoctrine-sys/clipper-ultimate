@@ -82,7 +82,7 @@ def main():
         assert {r["nama"]:r["earn_usd"] for r in e1["per_media"]}=={"tiktok":35.0,"youtube":12.5,"instagram":0.0}
         assert e1["jadwal_cair"][0]["jadwal_cair"]=="2026-01-14"
         assert a1["total_akun"]==2 and a1["per_media"]["tiktok"]==1 and a1["per_media"]["facebook"]==1
-        assert a1["followers_per_media"]["tiktok"]==120 and "Page per niche" in a1["aturan"]["facebook"]
+        assert a1["followers_per_media"]["tiktok"]==120 and "Page per klaster" in a1["aturan"]["facebook"]
         de=ch.diff_earnings(e0,e1)
         assert de["total_berubah_usd"]==47.5 and de["cair_baru_usd"]==35.0 and de["submission_baru"]==3
         assert de["approved_baru"]==2 and de["rejected_baru"]==1

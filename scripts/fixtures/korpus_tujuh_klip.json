@@ -1,0 +1,48 @@
+{
+  "_catatan": "Ringkasan EDL tujuh klip uji 27 Des 2026 (4 v0.18, 3 editor-v2): angka potongan dan fade saja, tanpa video, teks, atau data akun. seg = [materi, src_in, dur, tinggi_crop|null]; audio = [materi, src_in, at, dur, fade_in, fade_out]. Batas: tanpa waveform, tanpa ASR, tanpa cut resmi; lubang di sini = prediksi dari data.",
+  "_cacat": "lubang = detik sambungan audio berlubang; menerus = di antaranya yang memecah sumber menerus; loncat = lompatan sumber >= 20 dtk; bingkai = tinggi crop berganti; mundur = urutan sumber mundur; offset = J/L nyata [detik, offset]. klip v2c juga tertandai loncat (26,7 dtk): datanya serupa klip-4, apakah sebabnya hilang belum dinilai.",
+  "klip": {
+    "v018-1": {
+      "end_card": 13.67,
+      "seg": [["trailer", 19.75, 13.67, null], ["trailer", 87.167, 2.583, null]],
+      "audio": [["trailer", 19.75, 0, 13.67, 0, 0.08], ["trailer", 87.167, 13.67, 2.583, 0.08, 0]],
+      "harap": {"lubang": [13.67], "menerus": 0, "loncat": [], "bingkai": [], "mundur": [], "offset": []}
+    },
+    "v018-2": {
+      "end_card": 25.905,
+      "seg": [["meet", 31.92, 16.455, null], ["meet", 51.3, 9.45, null], ["trailer", 87.25, 2.5, null]],
+      "audio": [["meet", 31.92, 0, 16.455, 0, 0.08], ["meet", 51.3, 16.455, 9.45, 0.08, 0.2], ["trailer", 87.25, 25.905, 2.5, 0.2, 0]],
+      "harap": {"lubang": [16.455, 25.905], "menerus": 0, "loncat": [], "bingkai": [], "mundur": [], "offset": []}
+    },
+    "v018-3": {
+      "end_card": 17.133,
+      "seg": [["singing", 11.417, 1.625, 1080], ["singing", 13.042, 1.916, 804], ["singing", 14.958, 1.959, 1080], ["singing", 16.917, 3.5, 804], ["singing", 20.417, 4.791, 804], ["singing", 25.208, 1.375, 1080], ["singing", 26.583, 1.967, 1080], ["trailer", 87.167, 2.583, null]],
+      "audio": [["singing", 11.417, 0, 17.133, 0, 0.15], ["trailer", 87.167, 17.133, 2.583, 0.15, 0]],
+      "harap": {"lubang": [17.133], "menerus": 0, "loncat": [], "bingkai": [1.625, 3.541, 5.5, 13.791], "mundur": [], "offset": []}
+    },
+    "v018-4": {
+      "end_card": 19.0,
+      "seg": [["flying", 8.625, 2.0, 1080], ["flying", 17.417, 3.5, 1080], ["flying", 24.167, 3.416, 1080], ["flying", 35.583, 1.959, null], ["flying", 62.917, 1.666, 1080], ["flying", 64.583, 2.209, 1080], ["flying", 66.792, 0.916, 1080], ["flying", 67.708, 1.375, 1080], ["flying", 69.083, 1.959, 1080], ["trailer", 87.167, 2.583, null]],
+      "audio": [["flying", 8.625, 0, 2.167, 0, 0.12], ["flying", 17.417, 2.0, 3.5, 0.12, 0.12], ["flying", 24.167, 5.5, 3.416, 0.12, 0.12], ["flying", 35.583, 8.916, 1.959, 0.12, 0.12], ["flying", 62.917, 10.875, 1.666, 0.12, 0.12], ["flying", 64.583, 12.541, 2.209, 0.12, 0.12], ["flying", 66.792, 14.75, 0.916, 0.12, 0.12], ["flying", 67.708, 15.666, 1.375, 0.12, 0.12], ["flying", 69.083, 17.041, 1.959, 0.12, 0.12], ["trailer", 87.167, 19.0, 2.583, 0.12, 0]],
+      "harap": {"lubang": [5.5, 8.916, 10.875, 12.541, 14.75, 15.666, 17.041, 19.0], "menerus": 4, "loncat": [10.875], "bingkai": [], "mundur": [], "offset": [[2.0, 0.167]]}
+    },
+    "v2-a": {
+      "end_card": 22.95,
+      "seg": [["meet", 85.05, 3.05, null], ["meet", 81.0, 4.05, null], ["meet", 88.05, 15.85, null], ["trailer", 87.25, 2.5, null]],
+      "audio": [["meet", 85.05, 0, 3.05, 0, 0.08], ["meet", 81.0, 3.05, 4.05, 0.08, 0.08], ["meet", 88.05, 7.1, 15.85, 0.08, 0.2], ["trailer", 87.25, 22.95, 2.5, 0.2, 0]],
+      "harap": {"lubang": [3.05, 7.1, 22.95], "menerus": 0, "loncat": [], "bingkai": [], "mundur": [3.05], "offset": []}
+    },
+    "v2-b": {
+      "end_card": 19.65,
+      "seg": [["singing", 64.65, 2.75, 804], ["singing", 41.3, 1.7, 804], ["singing", 43.0, 0.7, 804], ["singing", 46.0, 1.9, 804], ["singing", 47.9, 3.5, 804], ["singing", 51.4, 5.2, 804], ["singing", 70.5, 3.9, 804], ["trailer", 87.167, 2.583, null]],
+      "audio": [["singing", 64.65, 0, 2.75, 0, 0.15], ["singing", 41.3, 2.75, 2.4, 0.15, 0.15], ["singing", 46.0, 5.15, 10.6, 0.15, 0.15], ["singing", 70.5, 15.75, 3.9, 0.15, 0.15], ["trailer", 87.167, 19.65, 2.583, 0.15, 0]],
+      "harap": {"lubang": [2.75, 5.15, 15.75, 19.65], "menerus": 0, "loncat": [], "bingkai": [], "mundur": [2.75], "offset": []}
+    },
+    "v2-c": {
+      "end_card": 22.9,
+      "seg": [["flying", 62.35, 2.55, null], ["flying", 5.3, 5.55, null], ["flying", 17.6, 3.0, null], ["flying", 24.2, 3.0, null], ["flying", 35.4, 2.8, null], ["flying", 64.9, 6.0, null], ["trailer", 87.167, 2.583, null]],
+      "audio": [["flying", 62.35, 0, 2.55, 0, 0.12], ["flying", 5.3, 2.55, 5.55, 0.12, 0.12], ["flying", 17.6, 8.1, 3.0, 0.12, 0.12], ["flying", 24.2, 11.1, 3.0, 0.12, 0.12], ["flying", 35.4, 14.1, 2.8, 0.12, 0.12], ["flying", 64.9, 16.9, 6.0, 0.12, 0.12], ["trailer", 87.167, 22.9, 2.583, 0.12, 0]],
+      "harap": {"lubang": [2.55, 8.1, 11.1, 14.1, 16.9, 22.9], "menerus": 0, "loncat": [16.9], "bingkai": [], "mundur": [2.55], "offset": []}
+    }
+  }
+}

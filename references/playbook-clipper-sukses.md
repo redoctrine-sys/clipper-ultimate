@@ -17,7 +17,7 @@
 
 - Median clipping murni Content Rewards **$1,00–$1,10/1k views**
   (beberapa sampel 700-an campaign, Nov–Des 2026). Fee 10% khusus
-  Content Rewards (Clipster 5% withdrawal; Vyro prorata saat budget
+  Content Rewards (belum tuntas: laporan lain 7% [T]) (Clipster 5% withdrawal; Vyro prorata saat budget
   menipis, bio-code −25%). Floor median ±$2, cap median $175–200,
   payout median **$7,45–7,80/klip approved** (bukan per submission),
   ±$22–25/clipper/campaign. $1.000 bersih ≈ 1 juta approved payable
@@ -37,9 +37,9 @@
 ## 2. Nilai campaign = expected value
 
 ```
-EV = peluang lewat floor × peluang approved
-     × min(views/1k × CPM, cap) × (1 − fee)
-     × peluang budget masih ada saat settlement
+EV bersih kanonik (payout-papan.md / scripts/papan.py):
+EV = bruto × lewat floor × approval × geo × budget × (1 − fee) × (1 − relay)
+bruto = min(views/1k × CPM, cap). Bentuk tanpa geo/relay = historis.
 ```
 
 Filter urut sebelum produksi:
@@ -97,8 +97,9 @@ Patokan hasil review sumber Inggris (klaim lama "hook median 1,5 dtk,
   tiap 2–4 dtk (cut/zoom/reaction/caption change/beat/info baru),
   dead air dibuang, eskalasi naik; akhir 2–5 dtk payoff tepat di
   ujung lalu berhenti/loop. Durasi mulai dari momen lengkap terpendek
-  (15–34 dtk momen tunggal); lebih panjang hanya bila retention graph
-  akun sendiri membuktikan.
+  (15–34 dtk momen tunggal); lebih panjang bila kelengkapan cerita
+  menuntutnya (menang atas condong pendek, editing §3c.5) atau retention
+  graph akun sendiri membuktikan.
 - Diagnosa kurva: cliff 0–3 = hook salah; slide dari dtk 10 = tengah
   datar; drop di timestamp = pause/joke gagal/context gap; flat+bump
   akhir = rewatch, buat lagi mirip.

@@ -8,12 +8,15 @@
 
 ## Ringkasan
 
+Kolom "niche" di bawah membahas aturan/sinyal platform. Aturan kerja kita:
+satu akun satu bahasa, multi-niche seklaster audiens (bagian "Setup akun").
+
 | Media | Akun per orang | Satu akun satu niche? | Gerbang monetisasi platform | Risiko clipping utama |
 |---|---|---|---|---|
 | TikTok | Tanpa batas terpublikasi [S]; 1 email/nomor = 1 akun [S] | Tidak diwajibkan resmi; sinyal akun per topik [K] | Campaign tidak butuh monetisasi TikTok; Creator Rewards terpisah [T] | Unoriginal/reused tanpa tambahan = tidak layak FYP [S] |
 | YouTube | Banyak channel per akun Google [S] | Tidak diwajibkan; review per channel utuh [R] | YPP: 1.000 subs + 4.000 jam/12 bln atau 10 jt Shorts views/90 hari [R] | Reused content: izin pemilik tidak cukup [S]; monetisasi mati se-channel [S] |
 | Instagram | Tanpa batas terpublikasi; maks 10 login bersamaan, 1 email maks 5 akun [S] | Tidak diwajibkan; rekomendasi per akun [S] | Partner/Content Monetization Policies [R] | Unoriginal tanpa enhancement bermakna tidak bisa dimonetisasi [R]; tidak direkomendasikan [S] |
-| Facebook | **1 akun personal per orang** [S]; klaster lewat Page [S] | Page per niche [K] | Content Monetization invite-only [S]; Page/professional mode [S] | Unoriginal: stitching/watermark bukan enhancement; demonetisasi + distribusi turun [S] |
+| Facebook | **1 akun personal per orang** [S]; klaster lewat Page [S] | Page per klaster [K] | Content Monetization invite-only [S]; Page/professional mode [S] | Unoriginal: stitching/watermark bukan enhancement; demonetisasi + distribusi turun [S] |
 | X | **Maks 10 akun**, tujuan berbeda non-duplikatif [S] | Ya secara efek: tujuan harus beda [S] | Original Content Rewards: Premium, 500 verified followers, 500 rb impresi verified/90 hari, 18+, akun ≥3 bulan [S] | Repost klip orang lain tidak dibayar program X [S]; konten identik antar akun dilarang [S] |
 
 ## TikTok
@@ -24,8 +27,9 @@
   campaign ini berarti views (yang dibayar) bisa nol walau klip lolos brief.
 - Sound: campaign musik mewajibkan sound resmi; tidak bisa ditempel lewat API,
   risiko Content ID (lock #38–#44) [R internal].
-- [K] Satu akun = satu niche/bahasa agar sinyal penonton bersih; akun kedua hanya
-  bila niche/bahasa benar-benar beda dan sanggup diisi tiap minggu.
+- [K] Satu akun = satu bahasa, multi-niche seklaster audiens, agar sinyal
+  penonton bersih; akun kedua hanya bila bahasa/klaster benar-benar beda dan
+  sanggup diisi tiap minggu.
 
 ## YouTube
 - YPP [R]: 1.000 subs + 4.000 qualified watch hours/12 bulan ATAU 10 juta
@@ -37,7 +41,7 @@
   masuk revenue sharing [S]. Ini aturan monetisasi, bukan hak cipta [S].
 - Campaign papan tidak mensyaratkan YPP [S]; tapi channel clipping murni hampir
   pasti gagal review YPP, jadi jangan jadikan YPP target channel campaign [K].
-- [K] Channel per niche/bahasa; jangan campur klip campaign dengan konten
+- [K] Channel per bahasa/klaster; jangan campur klip campaign dengan konten
   orisinal yang mau dimonetisasi YPP dalam satu channel.
 
 ## Instagram
@@ -47,11 +51,11 @@
   atau menampilkan kreatornya; unoriginal/reproduksi tanpa meaningful
   enhancement (komentar, parodi, creative editing) tidak bisa dimonetisasi.
 - Konten identik di beberapa akun: hanya yang orisinal direkomendasikan [S].
-- [K] Akun per niche; klip yang sama jangan diposting ke dua akun IG.
+- [K] Akun per bahasa/klaster; klip yang sama jangan diposting ke dua akun IG.
 
 ## Facebook
 - Satu akun personal per orang menurut ToS Meta; additional profiles dihentikan
-  dan dihapus sesudah 15 Jan 2027 [S]. Klaster niche = **Page** per niche dari
+  dan dihapus sesudah 15 Jan 2027 [S]. Klaster = **Page** per klaster dari
   satu akun personal [S][K]. Ini penting karena celah media terkuat kita
   Facebook: jalurnya Page, bukan akun personal tambahan.
 - Original = difilmkan/diproduksi pemilik Page/profil; remix/overlay pihak
@@ -60,8 +64,8 @@
   dideprioritaskan dan bisa demonetisasi [S]. Konten sama boleh dibagikan antar
   Page/profil sendiri [S], tapi video duplikat terdeteksi distribusinya turun [S].
 - Content Monetization invite-only; nyatakan minat via Professional Dashboard [S].
-- [K] Satu akun personal Skipper + Page per niche/bahasa (mis. film Spanyol,
-  musik Belanda). Jangan buat akun personal kedua untuk monetisasi.
+- [K] Satu akun personal Skipper + Page per bahasa/klaster (mis. hiburan
+  Inggris, Spanyol). Jangan buat akun personal kedua untuk monetisasi.
 
 ## X
 - Maks 10 akun tujuan berbeda non-duplikatif; dilarang akun-akun saling
@@ -96,13 +100,13 @@
   risiko penolakan/demonetisasi di semua media di atas [K].
 
 ## Rekomendasi struktur akun kita [K]
-1. Mulai ramping: 1 akun TikTok + 1 IG + 1 channel YouTube untuk niche/bahasa
-   pertama yang dipilih dari celah Hunter (mis. Spanyol), 1 akun personal
-   Facebook + 1 Page niche sama, 1 akun X. Semua atas nama/identitas Skipper,
-   2FA aktif, statistik publik.
-2. Akun kedua per media hanya untuk niche/bahasa kedua yang terbukti dari
-   tracking Hunter (mis. Belanda/musik), bukan untuk menggandakan klip sama.
-3. Facebook selalu Page per niche; X maks 2–3; TikTok/IG/YT tambah akun hanya
+1. Mulai ramping: 1 akun TikTok + 1 IG + 1 channel YouTube untuk klaster
+   pertama di tabel aktif `setup-akun-clipper.md` (hiburan Inggris), 1 akun
+   personal Facebook + 1 Page klaster sama, 1 akun X. Semua atas
+   nama/identitas Skipper, 2FA aktif, statistik publik.
+2. Akun kedua per media hanya untuk bahasa/klaster berikutnya di tabel aktif
+   dan terbukti dari tracking Hunter, bukan untuk menggandakan klip sama.
+3. Facebook selalu Page per klaster; X maks 2–3; TikTok/IG/YT tambah akun hanya
    bila akun pertama konsisten posting dan views realistisnya terukur.
 4. Pisahkan channel/akun campaign dari aset orisinal jangka panjang (YPP,
    monetisasi Meta) agar reused-content tidak membunuh keduanya.
@@ -139,5 +143,7 @@ targetnya:
   bukan hashtag umum.
 - Jam posting mengikuti jam aktif audiens target, bukan jam lokal kita.
 - Konsisten satu klaster/bahasa; bahasa/klaster kedua = akun kedua.
-- Email khusus clipper terpisah dari email pribadi, satu identitas per niche;
-  pendaftaran dan verifikasi di tangan Skipper, password tidak lewat chat.
+- Email khusus clipper terpisah dari email pribadi, satu identitas per
+  bahasa/klaster; login dan kelola akun oleh agen atas perintah Skipper (lock
+  #13: Google dulu, baru vault); OTP telepon, CAPTCHA tak terlewati, dokumen
+  identitas, persetujuan payout tangan Skipper; password tidak lewat chat.

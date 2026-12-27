@@ -294,7 +294,7 @@ def kategori_utama(c):
         if k: return str(k).replace("CAMPAIGN_CATEGORY_","").replace("CAMPAIGN_TYPE_","").strip().title()
     return "tidak diketahui"
 
-# --- Klasifikasi niche [T]: satu akun satu niche, jadi ranking dikelompokkan
+# --- Klasifikasi niche [T]: akun disusun per klaster audiens, jadi ranking dikelompokkan
 # per niche. Urutan bukti: niche papan (bila spesifik) -> kategori papan ->
 # heuristik kata kunci nama+deskripsi+kategori. Sumbernya dicatat per campaign
 # (niche_sumber) supaya tebakan tidak terbaca sebagai data papan.
@@ -872,14 +872,14 @@ MEDIA_DARI_HOST = (("tiktok.","tiktok"),("youtube.","youtube"),("youtu.be","yout
 STATUS_KLIP = ("belum_submit","pending","tracking","review_required","approved","rejected","deleted","paid")
 MEDIA_AKUN = ("tiktok","youtube","instagram","facebook","x")
 ATURAN_AKUN = {
- "tiktok":"Tanpa batas akun terpublikasi [S]; 1 email/nomor = 1 akun; satu akun satu niche/bahasa [K].",
- "youtube":"Banyak channel boleh; channel per niche/bahasa [K]; jangan campur aset orisinal YPP.",
- "instagram":"Maks 10 login bersamaan, 1 email maks 5 akun [S]; akun per niche [K].",
- "facebook":"1 akun personal per orang [S]; klaster niche lewat Page per niche [K], bukan akun kedua.",
+ "tiktok":"Tanpa batas akun terpublikasi [S]; 1 email/nomor = 1 akun; satu akun satu bahasa multi-niche seklaster [K].",
+ "youtube":"Banyak channel boleh; channel per bahasa/klaster [K]; jangan campur aset orisinal YPP.",
+ "instagram":"Maks 10 login bersamaan, 1 email maks 5 akun [S]; akun per bahasa/klaster [K].",
+ "facebook":"1 akun personal per orang [S]; klaster lewat Page per klaster [K], bukan akun kedua.",
  "x":"Maks 10 akun tujuan berbeda non-duplikatif [S]; rekomendasi maks 2-3 niche beda [K].",
 }
 REKOMENDASI_AKUN = ("Berjalan: 1 klaster Inggris hiburan. Rencana 6 akun TikTok: Inggris hiburan, Inggris edukasi/keuangan, "
-  "Jerman, Belanda, Arab, Spanyol; Prancis watch. Facebook 1 personal + Page per niche; X maks 2-3; tidak menggandakan "
+  "Jerman, Belanda, Arab, Spanyol; Prancis watch. Facebook 1 personal + Page per klaster; X maks 2-3; tidak menggandakan "
   "klip yang sama antar akun. Tabel aktif: references/setup-akun-clipper.md")
 
 def media_dari_url(url):

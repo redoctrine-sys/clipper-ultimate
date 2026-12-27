@@ -15,11 +15,13 @@ targetnya. Bahasa atau klaster kedua berarti akun kedua, tidak dicampur.
 ## Langkah setup
 
 1. **Email khusus clipper** terpisah dari email pribadi, satu identitas per
-   niche. Pendaftaran dan verifikasi di tangan Skipper; password tidak
-   pernah lewat chat, hanya halaman aman.
+   bahasa/klaster. Akun baru tidak dibuat diam-diam; login dan kelola akun
+   oleh agen atas perintah Skipper (lock #13: Google dulu, baru vault); OTP
+   telepon, CAPTCHA tak terlewati, dokumen identitas, persetujuan payout
+   tangan Skipper; password tidak pernah lewat chat, hanya halaman aman.
 2. **Akun papan campaign** (Content Rewards/Clipster/papan lain) memakai
    email itu; hubungkan akun media sendiri.
-3. **Akun media per niche**: TikTok dulu, lalu Facebook Page per niche,
+3. **Akun media per bahasa/klaster**: TikTok dulu, lalu Facebook Page per klaster,
    Instagram, YouTube, X terakhir (urutan di aturan-akun-clipper.md).
    Username, bio, foto profil, caption, hashtag, dan teks klip semua dalam
    bahasa target.
@@ -51,7 +53,7 @@ targetnya. Bahasa atau klaster kedua berarti akun kedua, tidak dicampur.
 
 Cloud Girl Movie Clipping (23 Des 2026): akun TikTok niche film/
 entertainment bahasa Inggris penuh, pemanasan dengan klip film Inggris,
-posting mengikuti jam penonton Inggris. Paketnya di
+posting mengikuti jam penonton AS (gerbang views AS campaign ini). Paketnya di
 `campaign-pertama-cloud-girl.md`.
 
 ## Dasar literatur: satu niche/satu bahasa bukan kewajiban algoritme (23 Des 2026)
@@ -88,8 +90,9 @@ Keputusan Skipper 23 Des 2026: Skipper bisa menyiapkan **5 akun** klaster —
 hiburan Inggris, keuangan/edukasi Inggris, Spanyol, Jerman, Belanda —
 dibuat bertahap dengan urutan prioritas itu; Belanda terakhir karena payout
 relay Payoneer dan inventaris papan Belandanya belum terbaca Hunter.
-Pendaftaran dan verifikasi di tangan Skipper; private mencatat akunnya ke
-dashboard Hunter sesudah jadi.
+Akun baru tidak dibuat diam-diam; login dan kelola mengikuti lock #13 (OTP
+telepon, dokumen identitas, dan payout tetap tangan Skipper). private
+mencatat akunnya ke dashboard Hunter sesudah jadi.
 
 Keputusan Skipper 23 Des 2026 malam: pantau dulu 3 hari data tracking
 harian sebelum membuat akun bahasa Spanyol/Jerman/Belanda, karena sampel

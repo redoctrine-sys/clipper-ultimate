@@ -6,7 +6,7 @@
 > Yang diambil hanya metodenya; memori operasional pemilik asli (nama channel/akun,
 > cron, dashboard, aturan bertanggal) TIDAK disalin. Status seluruh lapisan ini
 > **[T]**: campaign pertama sudah di-join 26 Des 2026 dan klip pertama
-> diposting+disubmit 27 Des 2026 (pending review, earnings masih $0) — lapisan
+> diposting+disubmit 27 Des 2026, lalu submission dihapus pemilik sore itu juga (klip yang sama tidak bisa disubmit ulang; earnings $0) — lapisan
 > ini belum terbukti cair; angka platform di bawah catatan sumber Nov–Des 2026,
 > **wajib diverifikasi ulang di halaman platform pada hari dipakai**.
 >
@@ -29,10 +29,9 @@ di skill asal:
    persetujuan eksplisit Skipper per batch/campaign (G-HUMAN lock #11 tetap
    berlaku untuk tiap klip). "No approval gate" milik sumber ditolak.
 2. **Tidak menyimpan API key/kredensial dari chat**, tidak menulisnya ke `.env`
-   atau file mana pun. Kredensial hanya lewat Secure Vault / login yang Skipper
-   lakukan sendiri (lock #12, #13).
+   atau file mana pun. Kredensial hanya lewat Secure Vault/connector aman; login agen Google dulu baru vault (lock #12, #13).
 3. **Tidak membuat akun/channel diam-diam**, tidak menghubungkan akun ke platform
-   tanpa perintah Skipper, tidak login/OAuth/CAPTCHA atas nama Skipper.
+   tanpa perintah Skipper. Login papan/akun dikerjakan agen atas perintah pemilik, Continue with Google dulu, vault/email-password hanya bila Google tidak ada/gagal, kelola akun tanpa konfirmasi berulang (lock #13); OTP telepon, CAPTCHA tak terlewati, dokumen identitas, persetujuan payout tetap tangan pemilik.
 4. Campaign yang mensyaratkan **aksi Skipper** — link di bio, join Discord/
    Telegram/komunitas, toggle di studio platform, channel khusus/baru, verifikasi
    channel, aplikasi/interview, facecam/suara sendiri/rekam pakai HP (UGC klasik) —
@@ -52,8 +51,8 @@ minimum payout, dan dukungan payout Indonesia bisa berubah.
 
 | Platform | Peran | Catatan sumber |
 |---|---|---|
-| **Whop Content Rewards** (contentrewards.com) | Papan utama, volume terbesar | campaign aktif berubah harian (806 terverifikasi 23 Des 2026); median clipping murni **$1,00–1,10/1k** (playbook 127 sumber; angka $1,25 lama tanpa universum dinyatakan, jangan dipakai); fee clipper ±10% (laporan lain 7% belum tuntas — verifikasi hari dipakai, EV selalu bersih); payout dari ±$1 sesudah masa earn + hold |
-| **Clipster** (clipster.com) | Papan kedua | 117 campaign terverifikasi 23 Des 2026 (berubah harian), sebagian menerima YouTube; median ±$1/1k; fee ±5% saat withdraw; minimum payout ±$50; ada transfer bank IDR (menurut sumber — verifikasi). Batas submit harian dihitung **per akun yang terhubung** dalam jendela bergulir 24 jam; submit berstatus *Eligible* yang dihapus membebaskan jatah itu [T]. Sekitar dua pertiga campaign berupa musik (butuh sound resmi) dan campaign ber-logo tampaknya semuanya gambling/CS2 → praktis tersaring §3 butir 5 [T]. Syarat minimum followers dan wilayah ada di `geo_rules`/field minimum followers — baca sebelum menghubungkan akun |
+| **Whop Content Rewards** (contentrewards.com) | Papan utama, volume terbesar | campaign aktif berubah harian (snapshot historis 806 pada 23 Des 2026, bukan angka kini); median clipping murni **$1,00–1,10/1k** (playbook 127 sumber; angka $1,25 lama tanpa universum dinyatakan, jangan dipakai); fee clipper belum tuntas 10% lawan laporan 7% [T] — EV memakai 10% sampai terverifikasi di halaman papan hari dipakai; payout dari ±$1 sesudah masa earn + hold |
+| **Clipster** (clipster.com) | Papan kedua | snapshot historis 117 campaign pada 23 Des 2026 (berubah harian), sebagian menerima YouTube; median ±$1/1k; fee ±5% saat withdraw; minimum payout ±$50; ada transfer bank IDR (menurut sumber — verifikasi). Batas submit harian dihitung **per akun yang terhubung** dalam jendela bergulir 24 jam; submit berstatus *Eligible* yang dihapus membebaskan jatah itu [T]. Sekitar dua pertiga campaign berupa musik (butuh sound resmi) dan campaign ber-logo tampaknya semuanya gambling/CS2 → praktis tersaring §3 butir 5 [T]. Syarat minimum followers dan wilayah ada di `geo_rules`/field minimum followers — baca sebelum menghubungkan akun |
 | **Vyro** | Papan kedua Inggris | Median floor ±5.000 views/post (bukan minimum semua campaign; floor spesifik brief yang berlaku) — akun kecil hampir tidak pernah cair; payout lewat Whop |
 | **Whop Bounties** | Bayaran tetap per klip diterima | Listing sangat berisik (±97% noise menurut sumber): saring lokal: status open, slot tersisa > 0, negara yang diizinkan. Peluang disetujui terlihat di halaman post (contoh sumber: penerima hanya puluhan berbanding penolakan ribuan) dan sebagian besar bounty menuntut bukti livestream — cek kedua hal itu sebelum menaruh waktu produksi [T] |
 | **Papan Indonesia**: konten.com, TernakKlip, Lynk | Campaign lokal | konten.com sudah jadi jalur produksi kita (brief → K1/K2/K7, submit ≤24 jam, `templates/posting-checklist.md`); papan lain belum teruji di sini [T] |
@@ -120,10 +119,7 @@ Pelajaran sumber: klip awal mereka rata-rata puluhan views dan ambang bayar
 per klip tidak pernah tercapai; yang mengubah hasil adalah memilih campaign
 berdasarkan dua angka ini.
 
-- **Expected value (gerbang ranking, playbook v0.12.4)** = peluang lewat floor
-  × peluang approved × min(views/1k × CPM, cap) × (1 − fee papan) × peluang
-  budget masih ada saat settlement. Approval pemula bisa 2–4%; jangan pakai
-  rata-rata klip approved sebagai janji.
+- **Expected value kanonik** = rumus EV bersih `payout-papan.md`/`scripts/papan.py`: bruto × lewat floor × approval × geo × budget × (1 − fee) × (1 − relay). Rumus tanpa geo/relay di dokumen lama adalah bentuk dasar historis, bukan yang dipakai ranking. Approval pemula bisa 2–4%; jangan pakai rata-rata klip approved sebagai janji.
 - **Gross conditional $/approved clip** (rumus lama, BUKAN expected value) =
   (rata-rata views klip yang **disetujui** ÷ 1.000) × CPM — bruto, kondisional
   bila sudah approved, sebelum fee/cap/geo.
@@ -212,7 +208,9 @@ diposting "sambil menunggu" — perbaiki atau batalkan, lalu cek ulang dari awal
 ## 7. Multi-channel per klaster niche + pola kuota/stok
 
 Model sumber: satu channel per klaster penonton (mis. podcast/bisnis, gaming,
-health/lifestyle, streamer/viral), berhenti di **±4 channel**. Alasannya:
+health/lifestyle, streamer/viral), berhenti di **±4 channel**. Ini model
+sumber; jumlah dan susunan akun kita mengikuti tabel aktif di
+`setup-akun-clipper.md` (tabel itu yang menang). Alasan model sumber:
 
 1. **Niche tidak dicampur** — campaign beda dunia dalam satu channel menjatuhkan
    retention, padahal bayaran dihitung dari views.
@@ -243,16 +241,21 @@ campaign, di atas doktrin hook kita (lock #34–#37, `naskah-hook.md`):
 
 - Hook/judul membuka pertanyaan yang hanya dijawab di akhir; payoff tidak
   dibocorkan di judul. Payoff diletakkan di 3–5 detik terakhir, klip berhenti
-  tepat di punchline — tanpa ekor basa-basi/outro.
+  tepat di punchline — tanpa ekor basa-basi/outro. Yang wajib menang atas
+  pola ini: end card (lock #7/#27), CTA brief (lock #37), dan tahan reaksi
+  payoff (`editing-hook-cut-transisi.md` §3c.6).
 - Nol dead air: buang filler dan segmen yang tidak menaikkan taruhan; jeda
-  > ±0,3 dtk dibuang KECUALI hold reaksi QC taste (0,5–1,5 dtk) dan lock
+  > ±0,3 dtk dibuang KECUALI tahan reaksi (dicek minimal 0,3 dtk, editing
+  §3c.6; rentang uji 0,5–1,5 dtk, `taste-sambungan-qc.md` §2.5) dan lock
   yang berlaku — hierarki: lock + brief > playbook > pola sumber. Durasi
   mengikuti brief; patokan playbook momen tunggal lengkap terpendek 15–34 dtk,
   lebih panjang hanya bila brief/retention graph membuktikan (pola lama
-  30–60 dtk bukan patokan).
+  30–60 dtk bukan patokan). Kelengkapan cerita menang atas condong pendek
+  (editing §3c.5).
 - Akhir yang mengalir balik ke awal (loop) bila materi memungkinkan.
-- QA sebelum antre: tonton sebagai penonton dingin — "ada detik yang membuat
-  saya swipe?" Ada = potong.
+- QA sebelum antre: uji internal agen/pemilik (tidak ada uji tonton dingin,
+  orang asing, atau uji buta) — cari detik yang tidak menaikkan taruhan atau
+  tidak membawa informasi baru; ada = potong.
 
 ## 8a. Bukti operator, BUKAN bukti kita [T]
 
@@ -261,8 +264,7 @@ Angka berikut berasal dari catatan operator skill sumber, tidak bisa kita audit,
 kita sendiri (K3/K5), dan brief campaign selalu menang atas semuanya:
 
 - Klip > ±35 dtk ditonton sampai habis ±51–54%, klip < ±25 dtk ±64–75% [A]. Untuk
-  campaign yang durasinya fleksibel, condong ke yang pendek; durasi min brief tetap
-  batasnya.
+  campaign yang durasinya fleksibel, statistik ini hanya pemecah seri: durasi mengikuti kelengkapan cerita menang atas condong pendek (`editing-hook-cut-transisi.md` §3c.5); durasi min/maks brief tetap batasnya.
 - Hook berupa narator beku/TTS di awal malah menurunkan views di sumber (narasi
   dimatikan → views naik beberapa kali lipat pada sampel kecil mereka) [T]. Selaras
   dengan arah lock kita (#42 + doktrin hook), tidak mengubahnya.
@@ -279,7 +281,7 @@ kita sendiri (K3/K5), dan brief campaign selalu menang atas semuanya:
    (konten.com ≤24 jam [D]; platform lain ikuti brief-nya — sumber mencatat
    sebagian platform meminta submit cepat sesudah posting). Views sebelum submit
    bisa tidak dihitung; jangan menunda tanpa alasan. Untuk **Content Rewards** jendela
-   submit tercatat ±**30 menit** setelah posting [T] — jauh lebih sempit dari "jendela
+   submit tercatat ±**30 menit** setelah posting [T, belum terverifikasi dari brief tertulis; verifikasi per campaign, bukan gerbang keras lintas papan] — jauh lebih sempit dari "jendela
    brief", jadi siapkan klip dan persetujuan Skipper **sebelum** menekan posting.
    `campaign_tracker.py remind` menghitung sisa jendela dari waktu tayang.
 3. Catat per klip di log produksi: campaign, platform, channel, URL, waktu
@@ -318,7 +320,7 @@ kita sendiri (K3/K5), dan brief campaign selalu menang atas semuanya:
 Tanpa login/token/cookie, tanpa posting/submit; suite uji terpisah per berkas
 (`SKILL.md` §8). `campaign_hunter.py` satu-satunya yang mengambil jaringan
 (discovery publik §2; endpoint terverifikasi hidup 23 Des 2026 — Content Rewards
-16 halaman/806 campaign, Clipster 3 halaman/117 campaign, semua HTTP 200).
+snapshot historis 23 Des: 16 halaman/806 campaign, Clipster 3 halaman/117 campaign, semua HTTP 200; papan ter-onboarding 26 Des: Content Rewards, Vyro, Clipster, Ssemble, Game of Creators, Clipeamos, ClipHub, Whop — status kini di campaign-hunter.md §3.6).
 Catatan field 23 Des 2026: `budgetProgressBps` Content Rewards ada di dalam
 `metrics` (bukan level atas) dan `configuration` tidak muncul di respons summary;
 Clipster `rate_per_one_thousand_views` berupa string, `allowed_platforms` enum

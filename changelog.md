@@ -1,5 +1,21 @@
 # Changelog — clipper-ultimate
 
+## v0.23.1 — 27 Des 2026 (Peta sambungan pada audio menerus, audit aturan bertentangan — PATCH; lock dan klaim validasi K1–K9 tidak berubah)
+- **Perbaikan `peta_sambungan`:** satu item audio yang tidak mengikuti gambar segmen baru dan menutup seluruh segmen itu = loncatan gambar saja, tidak lagi WARN "sumber meloncat". Audio yang mengikuti gambar, L-cut pendek, dan J-cut tetap WARN (tiga tes balik baru di `test_taste.py`). `lubang_audio` tidak diubah. `editing-hook-cut-transisi.md` §6.6 ditulis sesuai.
+- **Keputusan pemilik yang masih dilanggar dokumen:** QA "penonton dingin" (`campaign-rewards.md` §8) dan "dinilai orang selain pembuat draf" (`SKILL.md` S10) → uji internal; sisa premis ≤10 dtk untuk klip campaign di K5, K7, `naskah-hook.md`; sisa "login hanya user/Skipper" di checklist posting, K9, setup/aturan akun, paket Cloud Girl; "satu akun per niche" → per bahasa/klaster (dokumen, `campaign_hunter.py`, `dashboard/server.py`, dua tes).
+- **Aturan yang bertabrakan:** submit ≤24 jam vs Content Rewards ±30 menit; end card/CTA/tahan reaksi vs "berhenti di punchline"; angka tahan reaksi (0,3 lantai cek, 0,5–1,5 rentang uji); durasi kelengkapan vs condong pendek; ±4 channel model sumber vs tabel aktif; Spanyol pertama vs Inggris hiburan berjalan; fee 10% ditandai belum tuntas di playbook; batas freeze teknik vs end card.
+- **Klaim otomasi:** konten.com dan TernakKlip ditandai belum terotomatisasi di hunter; papan ter-onboarding dibaca agen, bukan script.
+- **Tes (dijalankan private):** test_taste 102/102, selftest --render 491/491, test_campaign_hunter SEMUA PASS, dashboard 36/36.
+
+## v0.23.0 — 27 Des 2026 (Suara di sambungan, peta sambungan, katalog dari masalah — MINOR; lock dan klaim validasi K1–K9 tidak berubah)
+Dasar: `riset/pendalaman-teknik-opus-2026-12-27.md` dan `riset/audit-keputusan-basi-2026-12-27.md` (lokal). Semua angka **[T]**; semua cek taste baru hanya WARN.
+- **Aturan sambungan suara** (`editing-hook-cut-transisi.md` §6.6, `SKILL.md` S6, K1): sumber menerus = satu item audio; sambungan rakitan memakai overlap pendek. `render.py` tidak diubah.
+- **`taste_check.py`:** `lubang_audio` (dip ≥20 dB dari `audio.items` dan waveform hasil, hening terdeklarasi dikecualikan); `kata_tumpuk` (ASR atau overlap >0,5 dtk); `peta_sambungan` (offset J/L nyata, urutan mundur, lompatan sumber ≥20 dtk, tinggi crop berganti, klaim log yang tidak cocok data). `efek_tambahan` kini melihat segmen `freeze` (FAIL bila brief melarang; freeze di end card = WARN).
+- **Katalog §3e** ditulis ulang dari masalah → coba dulu → alternatif → jangan. `j_cut`/`l_cut` boleh di blok `teknik` (blok `jl_cut` lama tetap dibaca). Cek `teknik` WARN tanpa `masalah`/`kalah`/`biaya_dtk`, jadi decision log lama akan mendapat WARN itu. `motivated_cut` = pertanyaan semua cut, `sound_bridge` = payung, `speed_ramp` (WARN) dan `whip_pan` lampiran nonaktif. `brief.schema.json`: `prohibitions.jl_cut` dan `prohibitions.teknik`.
+- **Korpus regresi** `scripts/fixtures/korpus_tujuh_klip.json`: angka EDL tujuh klip, tanpa video. Batas: tanpa waveform dan ASR klip asli, tanpa data cut resmi (kontrolnya sintetis). Satu klip editor-v2 juga tertandai lompatan 26,7 dtk; belum dinilai.
+- **Audit basi (sisa):** premis K1 dua lapis, lembar buta K5 ditandai arsip, angka selftest dicabut dari `SKILL.md`.
+- **Tes:** lihat v0.23.1, dijalankan private sesudah perbaikan peta sambungan.
+
 ## v0.22.0 — 27 Des 2026 (J/L-cut opsi setara, bukan teknik baku — MINOR; klaim validasi K1–K9 tidak berubah)
 Dasar: koreksi pemilik 27 Des 2026 — J/L-cut adalah salah satu opsi teknik yang tingkatannya sama dengan teknik lain. Fungsinya sama: memecah masalah cut yang susah, substitusi pesan yang tidak cukup dideliver oleh suara saja, atau menguatkan kesan video.
 - **`editing-hook-cut-transisi.md` §3d/§3e/§6.4/§10:** J/L-cut diturunkan dari teknik baku menjadi opsi setara di katalog teknik. Fungsi bersama semua teknik ditulis eksplisit; semua teknik dipilih per masalah (cut susah, pesan tidak cukup oleh suara saja, menguatkan kesan, bridge, sebab-akibat, durasi). Default tetap clean cut; teknik apa pun hanya bila masalahnya menuntut.
