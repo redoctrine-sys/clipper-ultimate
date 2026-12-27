@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""taste_check.py — cek dan alat bantu EDITING (hook, cut, transisi, subtitle, bunyi, retensi) — v0.13.0 [T].
+"""taste_check.py — cek dan alat bantu EDITING (hook, cut, transisi, subtitle, bunyi, retensi) — v0.19.0 [T].
 Aturan + rujukan: references/editing-hook-cut-transisi.md. Dipanggil qc_all.py (bila --project ada); bukan pipeline kedua.
 
 STATUS HASIL. Semua cek taste = PASS/WARN, tidak pernah FAIL. Dua cek bukan taste melainkan larangan BRIEF, dan FAIL hanya bila
@@ -42,7 +42,15 @@ KONTRAS_NAIK = 3
 # [T] v0.15.0 rubrik hook tiga kanal 0-100 (editing-hook-cut-transisi.md §2a): bobot usulan, belum dikalibrasi retensi.
 KANAL_MAKS = {"seen": 35, "said": 30, "text": 20, "selaras": 15}
 KANAL_MIN = {"seen": 12, "said": 10, "text": 8, "selaras": 8}   # di bawah ini kanal dianggap kosong/lemah -> WARN
-HOOK_TOTAL_MIN = 55   # pita: <55 miss, 55-74 sedang, >=75 kuat [T]          # pasangan kontras minimum sebelum aturan boleh DIUSULKAN jadi FAIL
+HOOK_TOTAL_MIN = 55   # pita: <55 miss, 55-74 sedang, >=75 kuat [T]
+# [T] v0.19.0 kelengkapan cerita (editing-hook-cut-transisi.md §3c, masukan pemilik 27 Des 2026 atas 4 klip Cloud Girl v0.18):
+PREMIS_SAMPAI = 3.0   # premis tokoh+taruhan terbaca dalam 3 dtk pertama
+NAPAS_END_CARD = 0.25 # napas audio-visual sebelum end card bersuara
+TAHAN_REAKSI = 0.3    # reaksi tokoh lain sesudah payoff ditahan minimal ini
+JL_OFFSET = (0.1, 1.0)  # besar offset J/L-cut [T]; tanda: J negatif, L positif
+TEKNIK = ("match_cut", "cutaway_reaksi", "insert_shot", "parallel_cut", "speed_ramp", "freeze_frame", "crossfade_audio", "cold_open_flashback")
+TEKNIK_EFEK = ("speed_ramp", "freeze_frame")  # efek visual: kalah oleh prohibitions.efek_tambahan
+FREEZE_MAKS = 1.0  # freeze frame singkat [T]
 # px pada 1080x1920. Angka dari dua repo skill, BUKAN dokumen resmi platform; nama platform memakai gabungan terketat
 # sampai dikalibrasi dengan tangkapan layar asli.
 AREA = {"gabungan": dict(atas=270, bawah=480, kanan=173, kiri=60), "claude-shorts": dict(atas=154, bawah=480, kanan=173, kiri=0),
@@ -183,6 +191,83 @@ def cek_sambungan(log, pj):
     for i, x in enumerate(entri):
         if i not in dipakai: bad.append(f"entri log di {x.get('di')}s tidak cocok dengan sambungan project")
     return _vonis("sambungan", bad, f"{len(batas)} sambungan beralasan", jumlah=len(batas))
+
+def cek_kelengkapan(log, pj, t_end, d, brief=None):
+    """Enam aturan kelengkapan cerita §3c [T]: bridge judul, premis awal, transisi end card,
+    sebab-akibat tiap sambungan, durasi mengikuti cerita, tahan reaksi payoff. Hanya WARN."""
+    k = _d(log.get("kelengkapan")); out = []
+    def na(x): return _isi(_d(x).get("tidak_berlaku_alasan"))
+    b = _d(k.get("bridge_judul")); bad = []
+    if not na(b):
+        if not (_isi(b.get("beat")) and _isi(b.get("pengenal"), 3) and _num(b.get("mulai")) and _num(b.get("selesai"))):
+            bad.append("bridge_judul belum dicatat (beat + pengenal tokoh/judul + mulai + selesai sebelum end card; atau tidak_berlaku_alasan untuk bukan campaign film)")
+        elif not 0 <= b["mulai"] < b["selesai"] <= t_end + 1 / FPS:
+            bad.append(f"beat bridge {b['mulai']}–{b['selesai']}s tidak selesai sebelum end card ({t_end:.2f}s)")
+    out.append(_vonis("bridge_judul", bad, "beat pengenal tokoh/judul tercatat sebelum end card" if not na(b) else "tidak berlaku: " + b["tidak_berlaku_alasan"]))
+    pr = _d(k.get("premis")); bad = []
+    if not (_isi(pr.get("tokoh"), 3) and _isi(pr.get("taruhan")) and _num(pr.get("terbaca_sampai"))):
+        bad.append("premis belum dicatat (tokoh + taruhan + terbaca_sampai detik)")
+    elif not 0 < pr["terbaca_sampai"] <= PREMIS_SAMPAI + 1 / FPS:
+        bad.append(f"premis baru terbaca {pr['terbaca_sampai']}s (maks {PREMIS_SAMPAI:.0f}s pertama: siapa tokohnya dan apa taruhannya, baru hook)")
+    out.append(_vonis("premis_awal", bad, f"premis tokoh+taruhan terbaca ≤{PREMIS_SAMPAI:.0f}s"))
+    ec = _d(k.get("end_card")); bad = []; ada_end = t_end < d - 1 / FPS
+    if ada_end and not na(ec):
+        if not (_isi(ec.get("cara")) and _num(ec.get("napas_dtk"))):
+            bad.append("transisi end card belum dicatat (cara napas audio-visual + napas_dtk)")
+        elif ec["napas_dtk"] < NAPAS_END_CARD - 1e-9:
+            bad.append(f"napas sebelum end card {ec['napas_dtk']}s < {NAPAS_END_CARD}s [T]: end card bersuara jangan mengejutkan, jangan potong tengah energi adegan")
+    elif not ada_end and not na(ec) and not _isi(ec.get("cara")):
+        bad.append("tidak ada end card terdeteksi; catat tidak_berlaku_alasan atau cara transisi penutup")
+    out.append(_vonis("transisi_end_card", bad, "napas sebelum end card tercatat" if ada_end and not na(ec) else "tidak berlaku/penutup tercatat"))
+    entri = _l(log.get("sambungan")); bad = [f"sambungan {x.get('di')}s tanpa sebab_akibat (kenapa adegan berikutnya terjadi)" for x in entri if not _isi(x.get("sebab_akibat"))]
+    if not entri and batas_segmen(pj): bad.append("tidak ada entri sambungan; rantai sebab-akibat belum dicatat")
+    out.append(_vonis("sebab_akibat", bad, f"{len(entri)} sambungan punya sebab-akibat", jumlah=len(entri)))
+    du = _d(k.get("durasi")); bad = [] if _isi(du.get("alasan")) else ["alasan durasi belum dicatat: durasi mengikuti kelengkapan cerita (premis, bridge, sebab, payoff, reaksi muat), bukan target pendek"]
+    out.append(_vonis("durasi_cerita", bad, "durasi dipilih dari kelengkapan cerita"))
+    rx = _d(k.get("reaksi_payoff")); pay = _d(_d(log.get("hook")).get("payoff")); bad = []
+    if not na(rx):
+        if not (_isi(rx.get("tokoh"), 3) and _num(rx.get("mulai")) and _num(rx.get("selesai"))):
+            bad.append("reaksi payoff belum dicatat (tokoh lain + mulai + selesai; atau tidak_berlaku_alasan bila materi tak punya reaksi)")
+        else:
+            if rx["selesai"] - rx["mulai"] < TAHAN_REAKSI - 1e-9: bad.append(f"reaksi payoff ditahan {rx['selesai'] - rx['mulai']:.2f}s < {TAHAN_REAKSI}s [T]: tahan sebentar agar momen selesai")
+            if _num(pay.get("mulai")) and rx["mulai"] < pay["mulai"] - 1 / FPS: bad.append(f"reaksi mulai {rx['mulai']}s sebelum payoff mulai {pay['mulai']}s")
+            if rx["selesai"] > t_end + 1 / FPS: bad.append(f"reaksi selesai {rx['selesai']}s sesudah end card mulai {t_end:.2f}s")
+    out.append(_vonis("reaksi_payoff", bad, "reaksi tokoh lain sesudah payoff ditahan" if not na(rx) else "tidak berlaku: " + rx["tidak_berlaku_alasan"]))
+    jl = _d(log.get("jl_cut")); dipakai = _l(jl.get("dipakai")); bad = []
+    tegak = _d(_d(brief).get("prohibitions")).get("jl_cut") is True
+    if dipakai and tegak:
+        out.append(chk("jl_cut", "FAIL", "brief melarang J/L-cut (prohibitions.jl_cut) tetapi decision log memakainya", aktif=True, jumlah=len(dipakai)))
+    else:
+        for x in dipakai:
+            lab = f"J/L-cut {x.get('di')}s"
+            if x.get("jenis") not in ("j_cut", "l_cut") or not _num(x.get("di")) or not _num(x.get("offset_dtk")) or not _isi(x.get("tujuan")):
+                bad.append(f"{lab}: jenis j_cut/l_cut + di + offset_dtk + tujuan wajib"); continue
+            if x["jenis"] == "j_cut" and x["offset_dtk"] >= 0: bad.append(f"{lab}: j_cut offset harus negatif (suara masuk sebelum gambar)")
+            if x["jenis"] == "l_cut" and x["offset_dtk"] <= 0: bad.append(f"{lab}: l_cut offset harus positif (suara bertahan sesudah gambar)")
+            if not JL_OFFSET[0] - 1e-9 <= abs(x["offset_dtk"]) <= JL_OFFSET[1] + 1e-9: bad.append(f"{lab}: besar offset {abs(x['offset_dtk'])}s di luar {JL_OFFSET[0]}–{JL_OFFSET[1]}s [T]")
+            if x.get("sumber_sama") is not True or not _isi(str(x.get("sumber") or ""), 3): bad.append(f"{lab}: sumber berkas resmi yang sama wajib (sumber + sumber_sama true)")
+            if x.get("makna_utuh") is not True: bad.append(f"{lab}: makna_utuh belum true (makna dialog tidak boleh berubah)")
+        if not dipakai and not _isi(jl.get("tidak_dipakai_alasan")):
+            bad.append("J/L-cut teknik baku belum dipertimbangkan: catat jl_cut.dipakai atau tidak_dipakai_alasan")
+        out.append(_vonis("jl_cut", bad, f"{len(dipakai)} J/L-cut dari materi resmi tercatat" if dipakai else "J/L-cut tidak dipakai, beralasan", jumlah=len(dipakai)))
+    tk = _l(_d(log.get("teknik")).get("dipakai")); bad = []; larang = _d(_d(brief).get("prohibitions"))
+    dilarang = [x for x in tk if x.get("teknik") in (larang.get("teknik") or []) or (larang.get("efek_tambahan") is True and x.get("teknik") in TEKNIK_EFEK)]
+    if dilarang:
+        out.append(chk("teknik", "FAIL", "brief melarang teknik ini: " + _ring([str(x.get("teknik")) for x in dilarang]), aktif=True, jumlah=len(tk)))
+    else:
+        for x in tk:
+            lab = f"teknik {x.get('teknik')} {x.get('di')}s"
+            if x.get("teknik") not in TEKNIK: bad.append(f"{lab}: tidak dikenal (katalog §3e: {'/'.join(TEKNIK)})"); continue
+            if not (_num(x.get("di")) and _isi(x.get("alasan"))): bad.append(f"{lab}: di + alasan when-to-use wajib")
+            if x.get("sumber_sama") is not True: bad.append(f"{lab}: hanya materi resmi yang sama (sumber_sama true)")
+            if x.get("makna_utuh") is not True: bad.append(f"{lab}: makna_utuh belum true")
+            if x["teknik"] == "speed_ramp" and x.get("di_dialog") is not False: bad.append(f"{lab}: speed ramp hanya di luar dialog/lagu (di_dialog false)")
+            if x["teknik"] == "freeze_frame" and not (_num(x.get("durasi_dtk")) and 0 < x["durasi_dtk"] <= FREEZE_MAKS): bad.append(f"{lab}: freeze singkat butuh durasi_dtk ≤{FREEZE_MAKS}s [T]")
+            if x["teknik"] == "cold_open_flashback" and not (_num(x.get("kembali_di")) and _num(x.get("di")) and x["kembali_di"] > x["di"]): bad.append(f"{lab}: flashback butuh kembali_di sesudah cold open")
+        out.append(_vonis("teknik", bad, f"{len(tk)} teknik opsi tercatat" if tk else "tidak ada teknik opsi; clean cut + J/L-cut baku", jumlah=len(tk)))
+    return out
+
+
 
 def cek_log(log, t_end):
     """Uji tonton, kelas bocor, sebelum/sesudah, A/B subtitle, pasangan kontras."""
@@ -355,7 +440,7 @@ def semua(pj, brief, cards, pj_dir=".", video=None, d=None, exc=()):
     log, galat = muat_log(pj, pj_dir)
     if is_k9(pj, brief): r.append(chk("decision_log", "PASS", "tidak berlaku: K9 (hook dan naskah milik script-forge; transisi milik rencana shot)", aktif=False))
     elif log is None: r.append(chk("decision_log", "WARN", "[T] " + (galat or "TIDAK ADA — hook, sambungan, uji tonton, dan bocor belum tercatat (project.json `decision_log`, templates/decision-log.example.json)"), aktif=False))
-    else: r += [cek_hook(log, cards, t_end), cek_hook_kanal(log), cek_sambungan(log, pj), cek_log(log, t_end)]
+    else: r += [cek_hook(log, cards, t_end), cek_hook_kanal(log), cek_sambungan(log, pj)] + cek_kelengkapan(log, pj, t_end, d, brief) + [cek_log(log, t_end)]
     if cards: r += [cek_area(cards, pj, brief), cek_sinyal(cards)]
     r.append(cek_potong_kata(pj, pj_dir))
     if video:

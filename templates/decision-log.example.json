@@ -130,7 +130,8 @@
         6
       ],
       "dipilih_frame": -6,
-      "faktor_kalah": "rhythm"
+      "faktor_kalah": "rhythm",
+      "sebab_akibat": "karena penjaga berlari keluar, maka kucing terlihat menyelinap ke kandang"
     },
     {
       "di": 12.0,
@@ -144,7 +145,8 @@
       "mata_b": [
         0.45,
         0.42
-      ]
+      ],
+      "sebab_akibat": "karena malam berganti pagi, maka kandang kosong ditemukan penjaga"
     },
     {
       "di": 18.0,
@@ -157,10 +159,64 @@
       "mata_b": [
         0.5,
         0.5
-      ]
+      ],
+      "sebab_akibat": "karena payoff selesai dan reaksi penjaga terbaca, maka end card resmi masuk"
     }
   ],
-  "_catatan_sambungan": "Potong di lagu resmi: tambah \"lagu\": true dan \"frasa_s\" (akhir frasa/downbeat, maks 2 frame dari potongan). rasio_kecepatan (opsional) = kecepatan masuk dibagi keluar.",
+  "_catatan_sambungan": "Potong di lagu resmi: tambah \"lagu\": true dan \"frasa_s\" (akhir frasa/downbeat, maks 2 frame dari potongan). rasio_kecepatan (opsional) = kecepatan masuk dibagi keluar. Tiap sambungan wajib sebab_akibat satu kalimat (§3c.4).",
+  "kelengkapan": {
+    "_catatan": "Enam aturan kelengkapan cerita §3c [T] v0.19.0; cek bridge_judul/premis_awal/transisi_end_card/sebab_akibat/durasi_cerita/reaksi_payoff hanya WARN.",
+    "bridge_judul": {
+      "beat": "penjaga menyebut nama kebun binatang di papan gerbang",
+      "pengenal": "judul film di papan gerbang",
+      "mulai": 10.0,
+      "selesai": 11.5
+    },
+    "premis": {
+      "tokoh": "penjaga kandang",
+      "taruhan": "kandangnya kosong dan ia yang disalahkan",
+      "terbaca_sampai": 2.5
+    },
+    "end_card": {
+      "bersuara": true,
+      "napas_dtk": 0.4,
+      "cara": "reaksi penjaga selesai dan audio sumber mereda sebelum kartu judul"
+    },
+    "durasi": {
+      "alasan": "20 dtk dipilih agar premis, bridge, rantai sebab, payoff, dan reaksi muat; versi 14 dtk memotong bridge"
+    },
+    "reaksi_payoff": {
+      "tokoh": "penjaga",
+      "mulai": 17.6,
+      "selesai": 18.0
+    }
+  },
+  "jl_cut": {
+    "_catatan": "J/L-cut teknik baku §3d [T]: offset J negatif, L positif, 0,1-1,0 dtk; hanya materi resmi sama, makna utuh, brief melarang = tidak dipakai.",
+    "dipakai": [
+      {
+        "di": 18.0,
+        "jenis": "l_cut",
+        "offset_dtk": 0.4,
+        "sumber": "b.mp4",
+        "sumber_sama": true,
+        "makna_utuh": true,
+        "tujuan": "napas transisi end card: suara adegan mereda di atas awal kartu judul"
+      }
+    ]
+  },
+  "teknik": {
+    "_catatan": "Katalog teknik opsi §3e [T]: match_cut/cutaway_reaksi/insert_shot/parallel_cut/speed_ramp (di_dialog false)/freeze_frame (durasi_dtk <=1)/crossfade_audio/cold_open_flashback (kembali_di). Hanya materi resmi, makna utuh, brief melarang menang.",
+    "dipakai": [
+      {
+        "teknik": "cutaway_reaksi",
+        "di": 17.6,
+        "alasan": "reaksi penjaga membuktikan payoff dan ditahan sebelum end card",
+        "sumber_sama": true,
+        "makna_utuh": true
+      }
+    ]
+  },
   "hening": [
     {
       "dari": 14.4,
