@@ -54,7 +54,9 @@ Kebijakan: **tidak ada kode atau teks README yang disalin** dari repo di bawah. 
 | 39 | unslop (Nishchay-Bhudia) references/psychology.md | **TIDAK TERLIHAT** saat dibaca 27 Des 2026 | **metode saja**, diparafrase (curiosity gap spesifik, arousal dan sharing) di §2a | Tidak ada teks disalin |
 | 40 | trimer-clip highlight-scanner (akrindev) | **TIDAK TERLIHAT** saat dibaca 27 Des 2026 | **sinyal saja** (tawa/emosi/scene sebagai penanda kandidat momen) di §2a | Bobot persennya TIDAK dipakai; tidak ada kode disalin |
 | 41 | PySceneDetect 0.7.4 | BSD-3-Clause | **alat eksternal**, dipanggil `scripts/shots_detect.py` bila terpasang; tidak dibundel | Pasang sendiri: pip install scenedetect |
-| 42 | LeanScene (lucasjacks0n) | MIT | **belum dipakai**: paket gagal cek risiko eksekusi di mesin ini, menunggu persetujuan pemilik | Jangan jalankan sebelum disetujui |
+| 42 | LeanScene 0.2.0 (lucasjacks0n) | MIT | **alat eksternal**, backend ONNX bobot resmi dipanggil `scripts/shots_detect.py` bila terpasang; tidak dibundel | Pasang sendiri: pip install --no-deps leanscene==0.2.0 onnxruntime |
 | — | Pustaka musik/SFX (Pixabay, Mixkit, Incompetech CC-BY 4.0, Uppbeat, Bensound, FMA, YouTube Audio Library, Zapsplat, Freesound, Sonniss GDC, Kenney CC0) | Lisensi konten masing-masing (dibaca Nov 2026) | dipakai sebagai sumber aset, bukan kode; lisensi dicatat per aset di production.json (lock #43) | **Cek ulang lisensi pada hari unduh — lisensi bisa berubah.** |
 
 Catatan: nama model/font/musik yang dipakai produksi punya lisensi sendiri; catat sumber tiap aset di `sources.json`.
+| 43 | librosa 1.0.1 | ISC | **alat eksternal**, beat/onset `scripts/cut_signals.py` bila terpasang; tidak dibundel | Pasang sendiri: pip install librosa |
+| 44 | OpenCV | Apache-2.0 | **alat eksternal**, optical flow `scripts/cut_signals.py`; tidak dibundel | Pasang sendiri: pip install opencv-python |

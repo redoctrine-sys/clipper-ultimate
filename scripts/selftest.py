@@ -401,6 +401,20 @@ def main():
         import test_hook_kanal
         for _nama, _seen, _said, _text, _sel, _harap in test_hook_kanal.KALIBRASI:
             expect(f"HOOK-KANAL {_nama[:40]}", test_hook_kanal.pita(_seen+_said+_text+_sel), _harap)
+        # --- SHOTS DETECT (v0.17.0): union tiga engine, sumber per batas, gradual, sepihak cek visual
+        import shots_detect as _sd
+        _h = _sd.gabung({"leanscene": [(1.0, "cut"), (5.0, "gradual")],
+                         "pyscenedetect": [(1.1, None), (7.0, None)],
+                         "ffmpeg": [(1.05, None), (5.1, None)]})
+        expect("SHOTS union tiga engine + gradual + sepihak",
+               ([x["detik"] for x in _h], _h[0]["sumber"], _h[1]["jenis"], _h[2]["perlu_cek_visual"]),
+               ([1.0, 5.0, 7.0], ["ffmpeg", "leanscene", "pyscenedetect"], "gradual", True))
+        # --- CUT SIGNALS (v0.18.0): parser ASR, akhir frasa, terdekat
+        import cut_signals as _cs
+        _kata = [(0.0, 0.4, "halo"), (0.5, 1.0, "dunia"), (2.0, 2.5, "lagi")]
+        expect("CUT-SIGNALS akhir frasa + terdekat",
+               ([f["selesai"] for f in _cs.frasa_dari_kata(_kata)], _cs.terdekat([1.0, 2.5], 2.4)),
+               ([1.0, 2.5], {"detik": 2.5, "selisih": 0.1}))
         # --- (opsional) render
         if a.render:
             test_k9.run_render(os.path.join(w, "k9"), expect)

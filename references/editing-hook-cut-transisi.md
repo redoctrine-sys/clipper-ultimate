@@ -94,33 +94,58 @@ uji buta dua versi hook. Bobot hanya diubah dari data itu dan dicatat di changel
 
 Cek: `sambungan`, `potong_kata`.
 
-## 3a. Pendeteksi batas shot: gabungan dua mesin [T] (v0.16.0)
+## 3a. Pendeteksi batas shot: tiga engine [T] (v0.17.0)
 `scripts/shots_detect.py video.mp4 --out shots.json` menghasilkan batas shot dari union
-PySceneDetect detect-content (BSD-3-Clause) dan ffmpeg `select gt(scene,0.3)`, toleransi
-penyatuan 0,15 dtk. Batas disepakati dua mesin = yakin; batas sepihak ditandai
-`perlu_cek_visual` dan wajib diverifikasi frame sebelum dipakai sebagai titik potong.
-Render tetap ffmpeg frame-accurate. Tanpa PySceneDetect, skrip jatuh ke ffmpeg saja
-dengan peringatan tertulis. LeanScene (MIT, model 0,39M parameter, cut/dissolve/fade)
-**belum dijalankan**: paket npm-nya gagal cek risiko eksekusi di mesin ini; menjalankannya
-butuh persetujuan pemilik. Sampai itu, transisi gradual ditandai dari batas sepihak.
+tiga engine, toleransi penyatuan 0,15 dtk, tiap batas ditandai `sumber` per engine dan
+`jenis` cut/gradual: **LeanScene** (MIT, model 0,39M parameter) pendeteksi utama lewat
+backend ONNX bobot resmi (torch tidak dipasang; paket mengimpor torch di level modul,
+jadi di-stub hanya untuk import, inferensi di onnxruntime), **PySceneDetect
+detect-adaptive** (BSD-3-Clause) pelengkap wajib, **ffmpeg `select gt(scene,0.3)`**
+pemeriksa silang. Batas sepihak ditandai `perlu_cek_visual` dan wajib pair-check frame
+sebelum dipakai sebagai titik potong. Render tetap ffmpeg frame-accurate. Fallback
+berjenjang dengan peringatan tertulis bila engine tidak tersedia; skrip re-exec ke venv
+persisten `~/workspace/tools/cutengines` bila engine belum ada di python yang menjalankan.
+Perintah ffmpeg memakai `-fps_mode vfr`, bukan `-vsync` (dihapus di ffmpeg 9.1, perintah
+lama diam-diam nol batas).
 
-Uji 27 Des 2026, enam materi resmi Cloud Girl (jumlah batas; sepakat = dalam 0,15 dtk):
+Pasang persisten: `python3 -m venv ~/workspace/tools/cutengines`, lalu
+`pip install --no-deps leanscene==0.2.0 onnxruntime` dan `pip install scenedetect`
+di venv itu.
 
-| Materi | Durasi | PySceneDetect | ffmpeg 0,3 | ffmpeg 0,1 | PSD∩ff0,3 |
+Uji 27 Des 2026, enam materi resmi Cloud Girl (jumlah batas):
+
+| Materi | Durasi | LeanScene | PyScene adaptive | ffmpeg 0,3 | ffmpeg 0,1 |
 |---|---|---|---|---|---|
-| trailer-9x16 | 89,8 | 68 | 79 | 159 | 65 |
-| meet-providence-9x16 | 104,3 | 56 | 46 | 98 | 39 |
-| singing | 75,9 | 29 | 15 | 42 | 15 |
-| flying | 72,1 | 22 | 17 | 35 | 16 |
-| faith-recording | 58,2 | 11 | 0 | 4 | 0 |
-| meme | 11,2 | 3 | 3 | 4 | 3 |
+| trailer-9x16 | 89,8 | 77 | 64 | 79 | 159 |
+| meet-providence-9x16 | 104,3 | 52 | 44 | 46 | 98 |
+| singing | 75,9 | 28 | 25 | 15 | 42 |
+| flying | 72,1 | 26 | 28 | 17 | 35 |
+| faith-recording | 58,2 | 4 | 16 | 0 | 4 |
+| meme | 11,2 | 3 | 3 | 3 | 4 |
 
-Verifikasi visual perbedaan: batas ffmpeg-saja di trailer 9,04 dtk adalah cut montage
-nyata yang terlewat PySceneDetect; batas PSD-saja di meet-providence 10,58 dtk adalah
-whip pan dalam satu shot (false cut); batas PSD di faith-recording adalah isi layar
-proyektor yang berganti, bukan cut kamera. ffmpeg 0,1 terlalu sensitif (159 batas di
-trailer). Kesimpulan: tidak ada mesin tunggal yang cukup; union + tanda cek visual
-adalah kombinasi yang dipakai.
+Verifikasi visual batas solo: solo LeanScene semuanya cut asli dan satu-satunya yang
+melabeli gradual (3 fade); 12 solo adaptive di faith-recording semuanya cut asli di
+layar proyeksi yang LeanScene lewatkan (kelemahan layar-dalam-frame); solo ffmpeg 0,3
+di trailer 4 cut asli rangkaian rewind cepat dan 2 false flash/zoom. Kesimpulan:
+tidak ada engine tunggal yang cukup; union tiga engine + tanda cek visual yang dipakai.
+ffmpeg 0,1 terlalu bising, hanya daftar kandidat bila engine utama sepakat nol.
+
+## 3b. Laporan sinyal cut presisi [T] (v0.18.0)
+`scripts/cut_signals.py video.mp4 --asr transkrip.json --out sinyal.json` menggabungkan
+semua sinyal titik cut dalam satu laporan untuk decision log: batas shot tiga engine
+(§3a), timestamp kata ASR dan akhir frasa (jeda antar kata ≥0,35 dtk), silence/jeda
+ffmpeg `silencedetect`, beat/onset/frasa kasar lagu librosa (ISC; frasa kasar = onset
+kuat berjarak ≥2 dtk [T]), dan optical flow OpenCV Farneback (Apache-2.0) arah gerak
+0,4 dtk sebelum/sesudah tiap kandidat dari piksel yang benar-benar bergerak. Tiap
+kandidat diperkaya akhir kata/frasa, beat, frasa lagu, dan jeda terdekat beserta
+selisihnya, supaya geser ±6/±12 frame (§3.4) dipilih dari angka, bukan tebakan.
+Sinyal yang tidak tersedia ditulis sebagai peringatan; beat di materi dialog bukan
+lagu adalah derau dan tidak dipakai. Pasang: venv `~/workspace/tools/cutengines`
+(§3a) + `pip install librosa` di venv itu.
+
+Uji 27 Des 2026: singing 28 batas, tempo 95,7 BPM, 119 beat, 3 frasa kasar, arah
+gerak sebelum kandidat terbaca di 28/28; flying 29 batas, 70 kata ASR, 8 akhir frasa,
+3 jeda, arah gerak 29/29, contoh batas 3,125 dtk akhir kata/frasa +0,015 dtk.
 
 ## 4. Transisi
 1. **Default clean cut.** Kunci assembly tanpa transisi dulu. [06]

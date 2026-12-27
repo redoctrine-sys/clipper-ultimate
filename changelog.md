@@ -1,5 +1,15 @@
 # Changelog — clipper-ultimate
 
+## v0.18.0 — 27 Des 2026 (Laporan sinyal cut presisi — MINOR; lock dan klaim validasi K1–K9 tidak berubah)
+Dasar: perintah pemilik melengkapi sinyal cut presisi semuanya.
+- **`scripts/cut_signals.py` (baru):** satu laporan JSON per materi untuk decision log: batas shot tiga engine (§3a), timestamp kata ASR + akhir frasa, silence/jeda ffmpeg, beat/onset/frasa kasar librosa (ISC), optical flow OpenCV Farneback (Apache-2.0) arah gerak sebelum/sesudah kandidat. Tiap kandidat diperkaya sinyal terdekat + selisih. Sinyal hilang = peringatan jujur.
+- **Uji:** singing tempo 95,7 BPM, 119 beat, 3 frasa kasar, arah gerak 28/28 kandidat; flying 70 kata ASR, 8 akhir frasa, 3 jeda, arah gerak 29/29. Dokumentasi `editing-hook-cut-transisi.md` §3b; atribusi #43–#44; tes `test_cut_signals.py` ikut selftest.
+
+## v0.17.0 — 27 Des 2026 (LeanScene pendeteksi utama cut engine — MINOR; lock dan klaim validasi K1–K9 tidak berubah)
+Dasar: laporan uji tiga engine enam materi Cloud Girl (`riset/uji-cut-engine-2026-12-27.md`, lokal) dan perintah pemilik.
+- **`scripts/shots_detect.py`:** LeanScene 0.2.0 (MIT) utama lewat backend ONNX bobot resmi tanpa torch (stub import saja), PySceneDetect detect-adaptive pelengkap wajib union, ffmpeg scene 0,3 pemeriksa silang; `sumber` per batas, `jenis` cut/gradual, sepihak `perlu_cek_visual`. Perintah ffmpeg `-fps_mode vfr` menggantikan `-vsync` yang dihapus ffmpeg 9.1. Fallback berjenjang + peringatan; re-exec ke venv persisten `~/workspace/tools/cutengines`.
+- **Regresi enam materi:** union menangkap semua batas uji tiga engine, total union 212 batas, 3 gradual; faith-recording 16 (adaptive menutup kelemahan layar-dalam-frame LeanScene), trailer 83. Dokumentasi §3a diperbarui; atribusi #42; tes `test_shots_detect.py` ikut selftest.
+
 ## v0.16.0 — 27 Des 2026 (Pendeteksi batas shot gabungan — MINOR; lock dan klaim validasi K1–K9 tidak berubah)
 Dasar: perintah pemilik menguji LeanScene, PySceneDetect, dan ffmpeg scene di enam materi resmi Cloud Girl.
 - **Hasil uji:** trailer PSD 68 / ffmpeg0,3 79 / ffmpeg0,1 159 batas; meet-providence 56/46/98; singing 29/15/42; flying 22/17/35; faith-recording 11/0/4; meme 3/3/4. Verifikasi visual: ffmpeg-saja menangkap cut montage nyata yang terlewat PSD, PSD-saja memberi false cut whip pan dan isi layar berganti. ffmpeg 0,1 terlalu sensitif.
