@@ -79,6 +79,7 @@ def run(w, expect, skip):
     cacat("L-cut dari berkas lain", "jl_cut", lambda p, l, c: l["jl_cut"]["dipakai"][0].update(sumber_sama=False))
     expect("TASTE J/L-cut dipakai padahal brief melarang -> FAIL; tidak dipakai beralasan -> PASS", [baris(f, {"prohibitions": {"jl_cut": True}})["jl_cut"] for f in (None, lambda p, l, c: l.update(jl_cut={"tidak_dipakai_alasan": "brief melarang"}))], ["FAIL", "PASS"])
     cacat("teknik tak dikenal", "teknik", lambda p, l, c: l["teknik"]["dipakai"][0].update(teknik="zoom_punch"))
+    cacat("whip pan blur buatan", "teknik", lambda p, l, c: l["teknik"]["dipakai"].append({"teknik": "whip_pan", "di": 6.0, "alasan": "pindah tempat cepat", "sumber_sama": True, "makna_utuh": True}))
     cacat("speed ramp di dialog", "teknik", lambda p, l, c: l["teknik"]["dipakai"].append({"teknik": "speed_ramp", "di": 6.0, "alasan": "aksen gerak lari", "sumber_sama": True, "makna_utuh": True, "di_dialog": True}))
     cacat("freeze frame kelamaan", "teknik", lambda p, l, c: l["teknik"]["dipakai"].append({"teknik": "freeze_frame", "di": 17.6, "durasi_dtk": 2.0, "alasan": "tahan reaksi", "sumber_sama": True, "makna_utuh": True}))
     expect("TASTE teknik efek dipakai padahal brief melarang efek tambahan -> FAIL", baris(lambda p, l, c: l["teknik"]["dipakai"].append({"teknik": "freeze_frame", "di": 17.6, "durasi_dtk": 0.5, "alasan": "tahan reaksi", "sumber_sama": True, "makna_utuh": True}), {"prohibitions": {"efek_tambahan": True}})["teknik"], "FAIL")

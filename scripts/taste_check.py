@@ -48,7 +48,7 @@ PREMIS_SAMPAI = 3.0   # premis tokoh+taruhan terbaca dalam 3 dtk pertama
 NAPAS_END_CARD = 0.25 # napas audio-visual sebelum end card bersuara
 TAHAN_REAKSI = 0.3    # reaksi tokoh lain sesudah payoff ditahan minimal ini
 JL_OFFSET = (0.1, 1.0)  # besar offset J/L-cut [T]; tanda: J negatif, L positif
-TEKNIK = ("match_cut", "cutaway_reaksi", "insert_shot", "parallel_cut", "speed_ramp", "freeze_frame", "crossfade_audio", "cold_open_flashback")
+TEKNIK = ("match_cut", "cutaway_reaksi", "insert_shot", "parallel_cut", "speed_ramp", "freeze_frame", "crossfade_audio", "cold_open_flashback", "smash_cut", "jump_cut", "whip_pan", "motivated_cut", "eyeline_match", "action_match", "sound_bridge")  # v0.20.0 katalog diperdalam dari artikel [T]
 TEKNIK_EFEK = ("speed_ramp", "freeze_frame")  # efek visual: kalah oleh prohibitions.efek_tambahan
 FREEZE_MAKS = 1.0  # freeze frame singkat [T]
 # px pada 1080x1920. Angka dari dua repo skill, BUKAN dokumen resmi platform; nama platform memakai gabungan terketat
@@ -263,6 +263,7 @@ def cek_kelengkapan(log, pj, t_end, d, brief=None):
             if x.get("makna_utuh") is not True: bad.append(f"{lab}: makna_utuh belum true")
             if x["teknik"] == "speed_ramp" and x.get("di_dialog") is not False: bad.append(f"{lab}: speed ramp hanya di luar dialog/lagu (di_dialog false)")
             if x["teknik"] == "freeze_frame" and not (_num(x.get("durasi_dtk")) and 0 < x["durasi_dtk"] <= FREEZE_MAKS): bad.append(f"{lab}: freeze singkat butuh durasi_dtk ≤{FREEZE_MAKS}s [T]")
+            if x["teknik"] == "whip_pan" and x.get("dari_footage") is not True: bad.append(f"{lab}: whip pan hanya yang sudah ada di footage resmi (dari_footage true), bukan blur buatan")
             if x["teknik"] == "cold_open_flashback" and not (_num(x.get("kembali_di")) and _num(x.get("di")) and x["kembali_di"] > x["di"]): bad.append(f"{lab}: flashback butuh kembali_di sesudah cold open")
         out.append(_vonis("teknik", bad, f"{len(tk)} teknik opsi tercatat" if tk else "tidak ada teknik opsi; clean cut + J/L-cut baku", jumlah=len(tk)))
     return out

@@ -206,7 +206,7 @@
     ]
   },
   "teknik": {
-    "_catatan": "Katalog teknik opsi §3e [T]: match_cut/cutaway_reaksi/insert_shot/parallel_cut/speed_ramp (di_dialog false)/freeze_frame (durasi_dtk <=1)/crossfade_audio/cold_open_flashback (kembali_di). Hanya materi resmi, makna utuh, brief melarang menang.",
+    "_catatan": "Katalog teknik opsi §3e [T]: match_cut/cutaway_reaksi/insert_shot/parallel_cut/speed_ramp (di_dialog false)/freeze_frame (durasi_dtk <=1)/crossfade_audio/cold_open_flashback (kembali_di)/smash_cut/jump_cut/whip_pan (dari_footage true)/motivated_cut/eyeline_match/action_match/sound_bridge. Hanya materi resmi, makna utuh, brief melarang menang.",
     "dipakai": [
       {
         "teknik": "cutaway_reaksi",

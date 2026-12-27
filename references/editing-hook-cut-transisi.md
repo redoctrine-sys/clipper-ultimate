@@ -1,4 +1,4 @@
-# Editing: hook, cut, transisi, subtitle, bunyi, QC retensi [T] (v0.13.0; §2a rubrik hook tiga kanal v0.15.0; §3c kelengkapan cerita + §3d J/L-cut baku + §3e katalog teknik v0.19.0)
+# Editing: hook, cut, transisi, subtitle, bunyi, QC retensi [T] (v0.13.0; §2a rubrik hook tiga kanal v0.15.0; §3c kelengkapan cerita + §3d J/L-cut baku + §3e katalog teknik v0.19.0, diperdalam v0.20.0)
 
 > **Status: [T], belum teruji produksi.** Ditulis 27 Des 2026 dari sintesis skill editing (§10), dengan kata sendiri.
 > Tidak ada lock §3 SKILL.md yang berubah. Dokumen ini memperdalam `taste-sambungan-qc.md` (beat map, ending, loop
@@ -223,6 +223,25 @@ Batas kerasnya:
    dipakai sama sekali, tulis `jl_cut.tidak_dipakai_alasan`; kosong tanpa alasan
    = WARN, karena teknik baku yang dilewati harus keputusan, bukan kelupaan.
 
+Timing lazim menurut artikel [T, bukan standar, belum tervalidasi produksi kita]:
+serah-terima dialog cepat 6–12 frame (0,2–0,4 dtk); split dialog biasa 0,5–2 dtk;
+pre-lap ganti adegan bisa 1–3 dtk; shot trailer/sosial di bawah ±2 dtk cukup
+2–4 frame atau tidak sama sekali. Batas kita tetap 0,1–1,0 dtk karena klip
+pendek; offset di bawah ±4 frame terbaca hanya sebagai cut yang melunak.
+Titik gambar dipilih dulu, angka mengikuti: di mana mata penonton memang akan
+berpindah, frame pertama reaksi pendengar mulai, atau 1–2 frame sebelum kedip
+tokoh [T]. Kesalahan umum: offset terlalu panjang sampai penonton mencari
+pembicara di shot yang salah; suara tidak jelas milik adegan mana; J/L dipakai
+di tiap sambungan sampai ritme terasa mengambang. Butuh handle: J-cut perlu
+frame sesudah ekor shot keluar, L-cut perlu frame sebelum kepala shot masuk;
+materi resmi yang sudah terpotong rapat membatasi teknik ini.
+Contoh klip pendek: suara marmut tertawa masuk 0,3 dtk sebelum wajahnya
+tampil (J), atau kalimat tokoh bertahan 0,5 dtk di atas wajah pendengar yang
+bereaksi (L). Keduanya suara asli materi resmi, digeser saja.
+Istilah terkait: **split edit** = nama payung J/L; **pre-lap** = istilah
+naskah/suara untuk J-cut ganti adegan; **sound bridge** = payung yang lebih
+luas, suara menyeberangi cut dua arah termasuk sound match (lihat §3e).
+
 Cek: `jl_cut` (WARN; FAIL hanya bila brief melarang).
 
 ## 3e. Katalog teknik opsi [T] (v0.19.0)
@@ -239,18 +258,163 @@ tidak berubah; tiap pemakaian dicatat di decision log blok `teknik.dipakai`
 khusus di bawah). Cek `teknik` WARN untuk catatan tidak lengkap/tidak dikenal;
 FAIL bila brief melarang efek tambahan dan tekniknya efek visual
 (`speed_ramp`, `freeze_frame`) atau brief menyebut teknik itu di
-`prohibitions.teknik`.
+`prohibitions.teknik`. `whip_pan` hanya dari footage resmi
+(`dari_footage: true`), bukan blur buatan.
 
-| Teknik | When to use | When not to use | Batas brief |
-|---|---|---|---|
-| `match_cut` | bentuk/gerak/arah dua shot mirip, menyambung tempat atau waktu tanpa penjelasan (§4.4: beda pusat ≤2%, arah ≤15°) | kemiripan dipaksakan, penonton mencari subjek baru, atau menutup sebab-akibat yang putus (§3c.4) | hanya footage resmi; bukan alasan menambah efek |
-| `cutaway_reaksi` | reaksi tokoh lain membuktikan emosi payoff (§3c.6) atau memberi napas sebelum informasi berikut | reaksi tidak berhubungan, mengulang beat yang sama, atau mencuri payoff sebelum dibayar | reaksi dari materi resmi yang sama; jangan mengarang reaksi dari adegan lain yang mengubah makna |
-| `insert_shot` | detail benda/tangan/tanda yang menjelaskan sebab atau taruhan dan tidak terbaca di shot lebar | detail tidak menambah info, atau insert dari konteks lain yang menyesatkan | insert resmi; teks/logo di insert tidak boleh tertutup kartu |
-| `parallel_cut` | dua aksi bersamaan yang saling menaikkan taruhan, penonton perlu membandingkan keduanya | urutan waktu jadi kabur, atau satu jalur tidak dibayar di klip | kedua jalur materi resmi; rantai sebab tiap jalur tetap utuh |
-| `speed_ramp` | aksen gerak di luar dialog: mulai/berhenti lari, lompat, jatuh; ringan saja | **di dialog atau lagu jangan** (§4.5); jangan menutup konflik arah gerak; jangan mengubah timing lelucon | efek visual: brief `efek_tambahan` melarang = tidak dipakai; catat `di_dialog: false` |
-| `freeze_frame` | tahan singkat reaksi/payoff agar terbaca, atau penanda sebelum end card | freeze lama terasa gambar rusak, menahan sebelum payoff dibayar, atau menggantikan reaksi bergerak yang tersedia | efek visual: brief melarang = tidak dipakai; singkat ≤1,0 dtk [T], catat `durasi_dtk`; deklarasikan ke `frame_beku` bila ≥0,5 dtk |
-| `crossfade_audio` | menyambung ambience/musik resmi antar adegan, napas transisi end card, menghindari potong audio kasar | menutup kata terpotong, menyambung dua ucapan jadi kalimat baru, atau menambah musik di atas dialog | hanya audio resmi yang sama; bukan musik/SFX tambahan; brief audio ketat tetap hanya sumber resmi |
-| `cold_open_flashback` | cold open momen terkuat lalu flashback pendek memberi premis/bridge, kembali ke momen itu untuk payoff | flashback panjang, penonton kehilangan urutan sebab, atau cold open membocorkan payoff habis | semua potongan resmi; premis tetap terbaca ≤3 dtk (§3c.2) atau flashback langsung sesudahnya; catat `kembali_di` detik kembali ke cold open |
+### Per teknik (diperdalam v0.20.0 dari artikel; angka = [T])
+
+Format tiap teknik: definisi; when to use; when not to use; timing lazim
+sumber [T]; kesalahan umum; cara dengan materi resmi saja; contoh klip pendek.
+
+**`match_cut`** — dua shot berbeda disambung kemiripan bentuk, posisi,
+gerakan, warna, atau bunyi di tempat frame yang sama.
+Use: menjembatani tempat/waktu/ide tanpa penjelasan, rima visual hook ke
+payoff. Not: kemiripan dipaksakan, penonton harus mencari subjek baru, atau
+menutup sebab-akibat putus (§3c.4). Timing: cut di momen kemiripan terbesar;
+beda pusat ≤2% dan arah ≤15° (§4.4, opini editor [T]); reposisi/skala shot
+masuk seperlunya saja, jangan menggeser logo/teks wajib. Kesalahan: bentuk
+mirip tapi arah gerak berlawanan; skala beda jauh terasa lompat. Resmi saja:
+pilih pasangan frame dari footage resmi, tanpa efek morph. Contoh: lingkaran
+awan di hook menjadi lingkaran bulan di payoff.
+
+**`cutaway_reaksi`** — meninggalkan aksi utama sebentar ke shot terkait
+(reaksi tokoh lain, pendengar), lalu kembali.
+Use: membuktikan emosi payoff (§3c.6), memberi napas, menutup lompatan waktu
+kecil. Not: reaksi tak berhubungan, mengulang beat sama, mencuri payoff
+sebelum dibayar, reaksi dari adegan lain yang mengubah makna. Timing: sumber
+menyebut 2–4 dtk untuk cutaway b-roll [T]; klip pendek pakai sesingkat reaksi
+terbaca, tahan ≥0,3 dtk sesudah payoff (§3c.6). Kesalahan: kembali ke aksi
+yang sudah berubah tanpa sebab; reaksi lebih besar dari pemicunya. Resmi saja:
+reaksi dari materi yang sama, audio aksi utama boleh bertahan (L-cut).
+Contoh: lelucon selesai, potong ke wajah pendengar menahan tawa, kembali.
+
+**`insert_shot`** — close detail di dalam adegan yang sama (tangan, benda,
+tanda), beda dari cutaway yang keluar adegan.
+Use: detail menjelaskan sebab/taruhan dan tak terbaca di shot lebar: tangan
+menangkap pergelangan kaki sebelum gigitan. Not: detail tak menambah info,
+insert konteks lain menyesatkan, teks/logo tertutup kartu. Timing: 1–3 dtk
+menurut sumber [T], di klip pendek tepat di momen detail penting. Kesalahan:
+insert sesudah payoff sehingga sebab datang terlambat. Resmi saja: detail
+dari footage resmi adegan itu; urutan sebab tetap (§3c.4). Contoh: insert
+jari polisi mencengkeram, baru marmut menggigit.
+
+**`parallel_cut`** (cross-cutting) — dua aksi bergantian, biasanya bersamaan
+di tempat berbeda, saling menaikkan taruhan; parallel editing kadang untuk
+jalur yang tak bersamaan tapi berima tema.
+Use: kejar-kejaran, penyelamatan, perbandingan dua nasib. Not: urutan waktu
+kabur, satu jalur tak dibayar, penonton lupa jalur pertama. Timing: tiap
+potongan menaikkan pertanyaan; segmen memendek saat dua aksi bertemu [T].
+Kesalahan: berganti sebelum beat satu jalur selesai; dua jalur sama kuat
+tanpa titik temu. Resmi saja: kedua jalur footage resmi, sebab tiap jalur
+utuh, sound bridge boleh mengikat. Contoh: Providence terbang, polisi
+mendekat, bergantian makin cepat sampai tangkapan.
+
+**`speed_ramp`** — kecepatan shot berubah di tengah: melambat masuk momen
+puncak, normal di puncak, mempercepat keluar.
+Use: aksen gerak di luar dialog/lagu: lompat, jatuh, mendarat. Not: di dialog
+atau lagu (§4.5), menutup konflik arah, mengubah timing lelucon, preset kurva
+tanpa isi terasa karet. Timing: ramp di bawah ±0,5 dtk tiap sisi momen [T];
+lebih lama terbaca slow-motion, bukan transisi. Kesalahan: ramp di tengah
+kata; kecepatan masuk/keluar tak kembali normal. Resmi saja: hanya ubah
+kecepatan footage resmi; efek visual, brief `efek_tambahan` melarang = tidak
+dipakai; catat `di_dialog: false`. Contoh: terbang melambat sesaat sebelum
+tangan menangkap, lalu normal saat gigitan.
+
+**`freeze_frame`** — gerak berhenti, shot menjadi foto sesaat.
+Use: menahan reaksi/payoff agar terbaca, tombol lelucon, penanda sebelum end
+card. Not: lama terasa gambar rusak, menahan sebelum payoff, mengganti reaksi
+bergerak yang tersedia. Timing: singkat ≤1,0 dtk [T] batas kita; deklarasikan
+`frame_beku` bila ≥0,5 dtk. Kesalahan: freeze di frame mata tertutup/blur;
+audio ikut berhenti tanpa alasan. Resmi saja: frame dari footage resmi;
+audio asli boleh lanjut (L) atau hening terdeklarasi; efek visual tunduk
+larangan brief. Contoh: wajah kaget ditahan 0,5 dtk, lalu end card bernapas.
+
+**`crossfade_audio`** — dua audio resmi tumpang tindih memudar, termasuk
+ambience bridge dan sound match (bunyi mirip berubah jadi bunyi berikut).
+Use: menyambung ambience/musik resmi antar adegan, napas end card, menghindari
+potong audio kasar. Not: menutup kata terpotong, menyambung ucapan jadi
+kalimat baru, menambah musik di atas dialog. Timing: sound match 2–10 frame
+[T]; ambience masuk 0,5–3 dtk lebih awal [T]; latar dua sisi punya crossfade
+sendiri agar tak berlubang. Kesalahan: dua dialog bertumpuk tak terbaca;
+level jembatan tenggelam di mix akhir. Resmi saja: hanya audio resmi sama,
+tanpa EQ/pitch yang mengubah identitas bunyi bila brief ketat. Contoh: dengung
+helikopter memudar ke dengung kipas/end card.
+
+**`cold_open_flashback`** — membuka di momen terkuat, mundur pendek memberi
+premis/bridge, kembali ke momen itu untuk payoff.
+Use: hook visual kuat tapi premis belum terbaca; sebab perlu ditunjukkan
+sesudah pertanyaan dibuka. Not: flashback panjang, urutan sebab hilang, cold
+open membocorkan payoff habis. Timing: premis tetap ≤3 dtk (§3c.2) atau
+flashback langsung sesudah hook; catat `kembali_di`. Kesalahan: kembali ke
+titik yang sama persis terasa mengulang; penanda waktu tak ada. Resmi saja:
+semua potongan resmi, sound bridge menandai mundur/kembali. Contoh: ankle
+grab di frame-0, mundur ke penolakan mendarat, kembali ke gigitan.
+
+**`smash_cut`** (baru) — sambungan mendadak dua shot berenergi/volume
+berlawanan: tenang ke kacau, lembut ke keras.
+Use: kejutan komedi/horor, bangun dari mimpi, payoff kontras. Not: tiap
+sambungan, sesudahnya tak ada bayaran, menabrak napas end card (§3c.3) tanpa
+alasan. Timing: tanpa overlap, kontras maksimum di frame cut; satu kali per
+klip pendek biasanya cukup [T]. Kesalahan: keras hanya karena level audio
+melonjak, bukan isi; penonton kaget tapi tak paham. Resmi saja: kontras dari
+materi resmi, level tetap loudnorm lock. Contoh: awan tenang, cut ke sirene
+polisi dan teriakan.
+
+**`jump_cut`** (baru) — cut di setup sama, waktu terloncat, subjek tampak
+melompat posisi.
+Use: memadatkan proses/perjalanan, kegelisahan, membuang jeda mati. Not:
+adegan naratif yang butuh kontinuitas halus, lompatan kecil terbaca kesalahan,
+memotong sebab-akibat. Timing: lompatan harus jelas terbaca sebagai waktu
+lewat, bukan 2–3 frame; frame ramai bergerak lebih memaafkan [T]. Kesalahan:
+posisi mata berubah tanpa motivasi; dialog terpotong di tengah kata. Resmi
+saja: buang bagian tengah shot resmi yang sama; catat waktu yang dibuang di
+alasan. Contoh: tiga lompatan Providence makin tinggi di awan.
+
+**`whip_pan`** (baru) — pan sangat cepat, blur arah menjadi sambungan ke shot
+berikut yang mulai bergerak searah.
+Use: energi tinggi, pindah tempat cepat, reveal komedi. Not: adegan tenang/
+emosional, lebih dari 1–2 kali per menit menurut sumber [T], blur dibuat
+efek padahal brief melarang. Timing: potong di titik blur maksimum, arah dan
+kecepatan dua sisi sama. Kesalahan: arah berbalik terasa menabrak; whoosh
+tambahan melanggar brief audio. Resmi saja: hanya whip yang sudah ada di
+footage resmi (`dari_footage: true`); tanpa SFX tambahan. Contoh: kamera
+menyapu mengikuti terbang, blur, masuk shot polisi.
+
+**`motivated_cut`** (baru) — cut terjadi karena sesuatu di shot menuntutnya:
+kepala menoleh, pintu menutup, benda menutupi frame, bunyi memanggil.
+Use: default berpikir tiap sambungan; membuat cut tak terlihat. Not: motivasi
+dikarang sesudahnya, gerakan kecil tak terbaca di layar ponsel. Timing: cut
+di puncak motivasi atau tepat sesudahnya; benda menutup frame penuh ≥2 frame
+bila jadi wipe alami [T]. Kesalahan: cut sebelum motivasi terbaca. Resmi saja:
+motivasi dari aksi/bunyi resmi. Contoh: Providence menoleh ke suara sirene,
+cut ke helikopter.
+
+**`eyeline_match`** (baru) — tokoh melihat keluar frame, cut ke yang dilihat,
+arah pandang dan sudut konsisten.
+Use: menunjukkan sasaran tatapan, membangun geografi, reaksi sebab-akibat.
+Not: arah pandang berlawanan dengan posisi objek, objek tak penting. Timing:
+tahan tatapan cukup terbaca sebelum cut; kembali ke reaksi bila perlu.
+Kesalahan: melanggar sumbu 180° sampai tokoh bertukar sisi. Resmi saja: pasangan
+shot resmi; catat arah di alasan. Contoh: marmut menatap ke bawah, cut ke
+jari polisi di pergelangan kaki.
+
+**`action_match`** / cut on action (baru) — aksi mulai di shot A, selesai di
+shot B, cut di tengah gerakan searah dan secepat.
+Use: menyembunyikan ganti sudut, menjaga energi, menyambung dua potongan
+resmi. Not: arah/kecepatan beda, aksi diulang dua kali, cut di diam. Timing:
+potong di tengah gerakan; sumber menyarankan memangkas 2–3 frame shot masuk
+agar gerak tak dobel [T]. Kesalahan: tangan sudah sampai lalu mengulang
+gerakan. Resmi saja: dua sudut resmi; optical flow §3b memeriksa arah.
+Contoh: tangan meraih di shot lebar, selesai mencengkeram di close-up.
+
+**`sound_bridge`** (baru sebagai nama payung) — suara menyeberangi cut:
+pre-lap/J, lag/L, ambience, musik resmi, sound match.
+Use: mengikat dua adegan, bridge judul, flashback, cross-cutting. Not: suara
+tak jelas milik adegan mana, jembatan beberapa detik membingungkan di klip
+pendek. Timing: offset umum 6–48 frame (0,25–2 dtk) [T], batas klip kita
+mengikuti §3d 0,1–1,0 dtk. Kesalahan: latar berlubang, dialog jembatan
+tenggelam. Resmi saja: suara asli materi resmi digeser/dipudar, bukan
+ditambah. Contoh: tawa marmut menyeberang dari hook ke judul film.
 
 Memilih teknik tanpa alasan yang bisa diuji di uji tonton = hiasan; default tetap
 clean cut (§4.1) dan J/L-cut (§3d).
@@ -322,7 +486,7 @@ Cek: `sambungan`, `efek_tambahan`, `transisi_end_card` (§3c).
 
 ## 11. Rujukan
 Nomor dalam kurung siku = skill di repo `beegnyc-editing-taste`: 01 power-of-simple-editing, 02 only-5-editing-secrets, 04 know-when-to-cut, 05 launch-videos-beats-not-cuts, 06 transisi bertujuan, 07 match cut, 08 flow/speed ramp, 15 radio edit, 17 payoff dan drop, 18 peta titik bosan, 20 video breakdown, 24 beban kognitif/signaling, 26 forensik retensi, 27 ukur referensi, 28 performance multicam, 29 shoot-to-edit continuity, 31 dialogue integrity, 34 silence/ambience, 37 taste model. Beberapa berstatus "hati-hati" di registry repo itu.
-Rubrik tiga kanal §2a: metode ditulis ulang dari short-form-clip-system (MIT, hook score berbobot + kalibrasi), instagram-tiktok-agent-skill (MIT, Said/Seen/Text + penyelarasan), unslop psychology (lisensi tak terlihat, curiosity gap/arousal), trimer-clip highlight-scanner (lisensi tak terlihat, sinyal tawa/emosi/scene); atribusi `THIRD_PARTY_LICENSES.md` #37–#40. Jeda 0,30 dan area aman: `claude-shorts-skills`; jeda 0,60, area aman, dan kontras 4,5:1: `reel-skills`. Atribusi: `THIRD_PARTY_LICENSES.md` #34–#36.
+Rubrik tiga kanal §2a: metode ditulis ulang dari short-form-clip-system (MIT, hook score berbobot + kalibrasi), instagram-tiktok-agent-skill (MIT, Said/Seen/Text + penyelarasan), unslop psychology (lisensi tak terlihat, curiosity gap/arousal), trimer-clip highlight-scanner (lisensi tak terlihat, sinyal tawa/emosi/scene); atribusi `THIRD_PARTY_LICENSES.md` #37–#40. Katalog teknik §3d/§3e diperdalam v0.20.0 dari artikel web (Nolan Labs, Valmera, AxiomStory, Grain Photo, EditAtlas, Domer, Nikon Europe, MovieLang, FlashBoards, SceneOS; URL dan status lisensi di `THIRD_PARTY_LICENSES.md` #45–#54), ditulis ulang, angka [T]. Jeda 0,30 dan area aman: `claude-shorts-skills`; jeda 0,60, area aman, dan kontras 4,5:1: `reel-skills`. Atribusi: `THIRD_PARTY_LICENSES.md` #34–#36.
 
 ## 12. Batas yang diketahui
 - Mesin memeriksa bahwa keputusan **tercatat dan konsisten**, bukan bahwa keputusan itu bagus. Koordinat mata, skor, dan alasan diisi manusia atau agen dan bisa salah.
