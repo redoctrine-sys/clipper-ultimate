@@ -15,7 +15,12 @@
   "url": "<URL_HALAMAN_CAMPAIGN>",
   "views_to_pay": 0,
   "budget_terpakai_persen": 0,
-  "pre_approval": false
+  "pre_approval": false,
+  "_deadline_bentuk": "Tanggal 'YYYY-MM-DD', ATAU 'tanpa deadline' + bukti_tanpa_deadline (kutipan/lokasi di halaman campaign, >=10 karakter) bila memang tidak ada batas waktu. 'tidak diketahui'/kosong = FAIL DITAHAN (keputusan pemilik 29 Des 2026). Hapus kunci bukti_* yang tidak dipakai (isian templat tersisa = ditahan).",
+  "_budget_bentuk": "sisa_budget_usd angka > 0, ATAU 'tanpa batas' + bukti_tanpa_batas_budget bila memang tidak ada batas budget; budget_terpakai_persen angka 0-100 (>=98 = FAIL), ATAU 'tanpa batas' hanya bila sisa_budget_usd juga 'tanpa batas'. Papan menampilkan sisa+total tetapi bukan persentase: hitung persentasenya (atau isi total_budget_usd, mesin menghitung), jangan biarkan kosong. 'tidak diketahui'/kosong = FAIL DITAHAN.",
+  "bukti_tanpa_deadline": "<kutipan/lokasi halaman campaign bila deadline='tanpa deadline'>",
+  "bukti_tanpa_batas_budget": "<kutipan/lokasi halaman campaign bila sisa_budget_usd='tanpa batas'>",
+  "total_budget_usd": 0
  },
  "_boleh_pengecualian": "false (bawaan) = flag --tanpa-qc/--tanpa-brief-audit/--geo-risiko-diterima tidak berlaku, tetap DITAHAN. true hanya bila pemilik mengizinkan pengecualian untuk campaign ini; alasan flag wajib '<Nama pemberi izin> YYYY-MM-DD: <alasan>' >= 20 karakter, selain itu FAIL pengecualian_tidak_sah.",
  "boleh_pengecualian": false,

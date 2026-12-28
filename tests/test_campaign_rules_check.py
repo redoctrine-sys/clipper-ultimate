@@ -22,7 +22,7 @@ def rules_ok():
     return {
         "campaign": {"butuh_aksi_user": [], "cpm_usd": 1.2, "deadline": "2027-01-31", "expected_usd_per_clip": 3.0,
                      "id": "c-001", "min_payout_usd": 1, "nama": "Contoh Fiktif", "platform": "content-rewards",
-                     "sisa_budget_usd": 800, "status_terakhir_dicek": "aktif", "tanggal_cek": "2026-12-21",
+                     "sisa_budget_usd": 800, "budget_terpakai_persen": 40, "status_terakhir_dicek": "aktif", "tanggal_cek": "2026-12-21",
                      "url": "https://example.invalid/c/c-001", "views_to_pay": 900},
         "channel_tujuan": "ch-uji", "dur_min_s": 30, "dur_max_s": 60, "hook_maks_persen": 20,
         "manual": [{"butir": "logo tampil", "cara_verifikasi": "lihat frame", "id": "logo_tampil"}],
@@ -184,7 +184,33 @@ def main():
         if crc.verdict(run(rr, clip_ok())) != "LOLOS": tolak.append(p)
     expect("semua papan yang dikenal Hunter diterima", tolak, [])
     rr = rules_ok(); rr["campaign"].update(deadline="tidak diketahui", sisa_budget_usd="tidak diketahui")
-    expect("KONTROL deadline + budget 'tidak diketahui' -> WARN, tetap lolos", (st(rr, "campaign.deadline"), st(rr, "campaign.sisa_budget_usd"), crc.verdict(run(rr, clip_ok()))), ("WARN", "WARN", "LOLOS"))
+    expect("N5 deadline + budget 'tidak diketahui' -> FAIL DITAHAN (keputusan pemilik 29 Des 2026, dulu WARN)",
+           (st(rr, "campaign.deadline"), st(rr, "campaign.sisa_budget_usd"), crc.verdict(run(rr, clip_ok()))), ("FAIL", "FAIL", "DITAHAN"))
+
+    # N5 langkah 5: bedakan "tidak diketahui" (FAIL) dari "memang tidak ada" (eksplisit + bukti).
+    for nama, mut, kunci in [
+        ("deadline kosong", lambda r: r["campaign"].pop("deadline"), "campaign.deadline"),
+        ("sisa_budget kosong", lambda r: r["campaign"].pop("sisa_budget_usd"), "campaign.sisa_budget_usd"),
+        ("budget_terpakai_persen tidak ada", lambda r: r["campaign"].pop("budget_terpakai_persen"), "campaign.budget_terpakai_persen"),
+        ("budget_terpakai_persen tidak diketahui", lambda r: r["campaign"].update(budget_terpakai_persen="tidak diketahui"), "campaign.budget_terpakai_persen"),
+        ("tanpa deadline tanpa bukti", lambda r: r["campaign"].update(deadline="tanpa deadline"), "campaign.deadline"),
+        ("tanpa batas budget tanpa bukti", lambda r: r["campaign"].update(sisa_budget_usd="tanpa batas", budget_terpakai_persen="tanpa batas"), "campaign.sisa_budget_usd"),
+        ("budget_terpakai tanpa batas tetapi sisa angka", lambda r: r["campaign"].update(budget_terpakai_persen="tanpa batas"), "campaign.budget_terpakai_persen"),
+    ]:
+        rr = rules_ok(); mut(rr); res = run(rr, clip_ok())
+        expect("NEGATIF N5 " + nama + " -> DITAHAN", (kunci in fails(res), crc.verdict(res)), (True, "DITAHAN"))
+    rr = rules_ok(); rr["campaign"].update(
+        deadline="tanpa deadline", bukti_tanpa_deadline="halaman campaign: 'no end date, rolling submissions'",
+        sisa_budget_usd="tanpa batas", budget_terpakai_persen="tanpa batas",
+        bukti_tanpa_batas_budget="halaman campaign: 'unlimited budget for approved clips'")
+    expect("N5 tanpa deadline/batas eksplisit + bukti -> LOLOS dengan catatan",
+           (crc.verdict(run(rr, clip_ok())), st(rr, "campaign.deadline"), st(rr, "campaign.sisa_budget_usd"),
+            st(rr, "campaign.budget_terpakai_persen")), ("LOLOS", "PASS", "PASS", "PASS"))
+    rr = rules_ok(); rr["campaign"].pop("budget_terpakai_persen"); rr["campaign"]["total_budget_usd"] = 2000
+    expect("N5 persen terpakai dihitung dari sisa+total budget -> LOLOS",
+           (crc.verdict(run(rr, clip_ok())), st(rr, "campaign.budget_terpakai_persen")), ("LOLOS", "PASS"))
+    expect("N5 kontrol positif tanggal valid + sisa 500 + terpakai 40 -> LOLOS",
+           crc.verdict(run(dict(rules_ok(), campaign=dict(rules_ok()["campaign"], sisa_budget_usd=500)), clip_ok())), "LOLOS")
     rr = rules_ok(); rr["campaign"].update(deadline="entah", sisa_budget_usd="entah")
     expect("NEGATIF nilai ngawur tetap FAIL", (st(rr, "campaign.deadline"), st(rr, "campaign.sisa_budget_usd")), ("FAIL", "FAIL"))
     US = {"negara": ["US"], "min_persen": 40}

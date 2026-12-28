@@ -187,7 +187,7 @@ Sebelum klip campaign dinyatakan siap posting, cek terakhir bersifat
 diteruskan dengan catatan. Yang dicek, di atas G-AUTO + G-HUMAN + brief_audit
 yang sudah ada:
 
-- campaign masih aktif, budget belum habis, deadline belum lewat;
+- campaign masih aktif, budget belum habis, deadline belum lewat; deadline/budget **tidak diketahui = ditahan** (keputusan pemilik 29 Des 2026), sedangkan **memang tidak ada** dinyatakan eksplisit di berkas aturan (`deadline: "tanpa deadline"` + `bukti_tanpa_deadline`, `sisa_budget_usd`/`budget_terpakai_persen: "tanpa batas"` + `bukti_tanpa_batas_budget`, bukti = kutipan/lokasi di halaman campaign); persen terpakai kosong juga ditahan — hitung dari sisa+total budget bila papan menampilkan keduanya;
 - platform tujuan diterima campaign dan akun tujuan memang yang direncanakan;
 - durasi, teks wajib/terlarang, spec (logo/watermark/end card) sesuai
   `campaign-rules.json`; semua butir `manual` sudah di-ack terverifikasi;

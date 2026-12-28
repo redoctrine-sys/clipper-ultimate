@@ -16,7 +16,7 @@ Contoh:
   python3 campaign_rules_check.py --rules campaign-rules.json --video final.mp4 --title "..." \\
       --caption caption_tiktok.txt --platform youtube --transcript work/transcript.json \\
       --hook-s 4.9 --ack ack.json [--submit-hari-ini 1]
-v0.14.0 [T]: semua papan di papan.py dikenal; deadline/sisa budget boleh "tidak diketahui" (WARN, ditulis sadar; nilai ngawur tetap FAIL);
+v0.14.0 [T]: semua papan di papan.py dikenal; deadline/sisa budget "tidak diketahui" = FAIL sejak N5 keputusan pemilik 29 Des 2026 (dulu WARN); "tanpa deadline"/"tanpa batas" eksplisit + bukti = PASS;
 `geo` {negara, min_persen} + `engagement_min_persen` dibandingkan dengan --geo-persen/--engagement akun (di bawah syarat = FAIL, belum
 terukur = WARN); `caption_must` = token utuh di CAPTION saja; jendela submit = yang terpendek antara berkas aturan dan papan;
 --qc qc_report.json: sha256 video final harus sama dengan --video, tanpa FAIL/PENDING (`wajib_qc: true` = laporan wajib ada).
@@ -30,6 +30,8 @@ import papan as papan_data
 SUBMIT_MODES = ("tempel_url", "picker_akun_terhubung", "wizard_platform")
 PLATFORMS_CAMPAIGN = tuple(papan_data.PAPAN)
 TAK_TAHU = papan_data.TAK_TAHU
+TANPA_DEADLINE = papan_data.TANPA_DEADLINE
+TANPA_BATAS = papan_data.TANPA_BATAS
 PLACEHOLDER = re.compile(r"<[^<>]+>|YYYY-MM-DD")
 BUKTI_MIN_CHARS = 10  # ambang jaga-jaga terhadap ack "ok"/"-" [T]
 SPEC_KEYS = ("logo", "watermark", "end_card", "larangan_ai_voice")
@@ -80,6 +82,15 @@ def _num(v):
 
 def _tak_tahu(v):
     return isinstance(v, str) and v.strip().casefold() == TAK_TAHU
+
+
+def _khusus(v, nilai):
+    return isinstance(v, str) and v.strip().casefold() == nilai
+
+
+def _bukti_khusus(camp, kunci):
+    v = camp.get(kunci)
+    return v.strip() if isinstance(v, str) and len(v.strip()) >= 10 and not PLACEHOLDER.search(v) else None
 
 
 def sha256_berkas(path):
@@ -247,22 +258,59 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
         add("FAIL", "campaign.status", f"status_terakhir_dicek={camp.get('status_terakhir_dicek')!r}, harus 'aktif'")
     else:
         add("PASS", "campaign.status", "aktif")
+    # N5 keputusan pemilik 29 Des 2026: deadline/budget "tidak diketahui" = FAIL;
+    # "memang tidak ada" = nilai eksplisit + bukti kutipan/lokasi di halaman campaign.
     dl = _parse_date(camp.get("deadline"))
-    if _tak_tahu(camp.get("deadline")):
-        add("WARN", "campaign.deadline", "tidak diketahui (halaman campaign tidak menampilkannya); cek status aktif lagi tepat sebelum posting")
+    if _tak_tahu(camp.get("deadline")) or camp.get("deadline") in (None, ""):
+        add("FAIL", "campaign.deadline", "tidak diketahui/kosong = ditahan (keputusan pemilik 29 Des 2026); isi tanggal YYYY-MM-DD, atau 'tanpa deadline' + bukti_tanpa_deadline bila halaman campaign memang menyatakan tidak ada batas waktu")
+    elif _khusus(camp.get("deadline"), TANPA_DEADLINE):
+        bukti = _bukti_khusus(camp, "bukti_tanpa_deadline")
+        if bukti:
+            add("PASS", "campaign.deadline", f"tanpa deadline (bukti: {bukti})")
+        else:
+            add("FAIL", "campaign.deadline", "'tanpa deadline' wajib bukti_tanpa_deadline >=10 karakter (kutipan/lokasi di halaman campaign)")
     elif dl is None:
-        add("FAIL", "campaign.deadline", f"tanggal tidak terbaca ({camp.get('deadline')!r}); format YYYY-MM-DD atau {TAK_TAHU!r}")
+        add("FAIL", "campaign.deadline", f"tanggal tidak terbaca ({camp.get('deadline')!r}); format YYYY-MM-DD atau 'tanpa deadline' + bukti")
     elif dl < today:
         add("FAIL", "campaign.deadline", f"{dl} sudah lewat (hari ini {today})")
     else:
         add("PASS", "campaign.deadline", str(dl))
     sb = camp.get("sisa_budget_usd")
-    if _tak_tahu(sb):
-        add("WARN", "campaign.sisa_budget_usd", "tidak diketahui (papan tidak menampilkannya); risiko budget habis sebelum klip dinilai")
+    if _tak_tahu(sb) or sb in (None, ""):
+        add("FAIL", "campaign.sisa_budget_usd", "tidak diketahui/kosong = ditahan (keputusan pemilik 29 Des 2026); isi angka > 0, atau 'tanpa batas' + bukti_tanpa_batas_budget bila halaman campaign memang menyatakan tidak ada batas budget")
+    elif _khusus(sb, TANPA_BATAS):
+        bukti = _bukti_khusus(camp, "bukti_tanpa_batas_budget")
+        if bukti:
+            add("PASS", "campaign.sisa_budget_usd", f"tanpa batas (bukti: {bukti})")
+        else:
+            add("FAIL", "campaign.sisa_budget_usd", "'tanpa batas' wajib bukti_tanpa_batas_budget >=10 karakter (kutipan/lokasi di halaman campaign)")
     elif not _num(sb) or sb <= 0:
         add("FAIL", "campaign.sisa_budget_usd", f"{sb!r}: habis atau belum diisi")
     else:
         add("PASS", "campaign.sisa_budget_usd", str(sb))
+    btp = camp.get("budget_terpakai_persen")
+    if _khusus(btp, TANPA_BATAS):
+        if _khusus(sb, TANPA_BATAS):
+            add("PASS", "campaign.budget_terpakai_persen", "tanpa batas (sisa_budget_usd juga tanpa batas)")
+        else:
+            add("FAIL", "campaign.budget_terpakai_persen", "'tanpa batas' hanya sah bila sisa_budget_usd juga 'tanpa batas'")
+    elif _num(btp) and 0 <= btp <= 100:
+        if _khusus(sb, TANPA_BATAS):
+            add("FAIL", "campaign.budget_terpakai_persen", "persentase angka tidak konsisten dengan sisa_budget_usd 'tanpa batas'")
+        elif btp >= 98:
+            add("FAIL", "campaign.budget_terpakai_persen", f"{btp:g}% terpakai ≥98%: ditahan (T8)")
+        else:
+            add("PASS", "campaign.budget_terpakai_persen", f"{btp:g}% terpakai")
+    elif (btp is None or _tak_tahu(btp) or btp == "") and _num(sb) and _num(camp.get("total_budget_usd")) and camp["total_budget_usd"] > 0:
+        hitung = max(0.0, (camp["total_budget_usd"] - sb) / camp["total_budget_usd"] * 100)
+        if hitung >= 98:
+            add("FAIL", "campaign.budget_terpakai_persen", f"{hitung:.1f}% terpakai (dihitung dari sisa+total budget) ≥98%: ditahan (T8)")
+        else:
+            add("PASS", "campaign.budget_terpakai_persen", f"{hitung:.1f}% terpakai (dihitung dari sisa {sb:g} + total {camp['total_budget_usd']:g} USD)")
+    elif btp is None or _tak_tahu(btp) or btp == "":
+        add("FAIL", "campaign.budget_terpakai_persen", "tidak diketahui/kosong = ditahan (keputusan pemilik 29 Des 2026); isi angka 0-100 (hitung dari sisa+total budget bila papan menampilkan keduanya), atau 'tanpa batas' bila sisa_budget_usd juga 'tanpa batas'")
+    else:
+        add("FAIL", "campaign.budget_terpakai_persen", f"{btp!r} tidak sah (angka 0-100 atau 'tanpa batas')")
     tc = _parse_date(camp.get("tanggal_cek"))
     if tc is None:
         add("FAIL", "campaign.tanggal_cek", "tidak terbaca; status campaign wajib dicek ulang di halaman platform hari dipakai")
@@ -422,11 +470,6 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
         else:
             if cap is None or n >= cap: add("FAIL", "klip.pending", f"pending {n}/{cap}: {pesan}")
             else: add("PASS", "klip.pending", f"pending {n}/{cap}: {pesan}")
-    btp = camp.get("budget_terpakai_persen")
-    if btp is not None:
-        if not _num(btp) or not 0 <= btp <= 100: add("FAIL", "campaign.budget_terpakai_persen", f"{btp!r} tidak sah")
-        elif btp >= 98: add("FAIL", "campaign.budget_terpakai_persen", f"{btp:g}% terpakai ≥98%: ditahan (T8)")
-        else: add("PASS", "campaign.budget_terpakai_persen", f"{btp:g}% terpakai")
     if camp.get("pre_approval") is True or rules.get("pre_approval") is True:
         if clip.get("draft_id"): add("PASS", "klip.draft_id", str(clip["draft_id"]))
         else: add("FAIL", "klip.draft_id", "campaign draft-first (pre_approval) tanpa --draft-id: ditahan (T8)")

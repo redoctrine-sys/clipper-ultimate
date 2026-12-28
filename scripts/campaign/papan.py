@@ -14,6 +14,10 @@ EV bersih per klip (USD), semua faktor ikut dilaporkan:
 import re, sys
 
 TAK_TAHU = "tidak diketahui"
+# N5 keputusan pemilik 29 Des 2026: "tidak diketahui" deadline/budget = FAIL di gerbang;
+# "memang tidak ada" dinyatakan eksplisit dengan nilai khusus ini + bukti di berkas aturan.
+TANPA_DEADLINE = "tanpa deadline"
+TANPA_BATAS = "tanpa batas"
 APPROVAL_PEMULA = 0.03      # tengah rentang teramati 2–4% (playbook §2) [T]; ganti dengan approval sendiri begitu ada data
 FEE_TAK_TAHU = 0.10         # asumsi [A] saat fee papan tidak diketahui; selalu ditulis di `asumsi`
 RELAY_PERSEN = 2.0          # margin relay ±2% [T]
