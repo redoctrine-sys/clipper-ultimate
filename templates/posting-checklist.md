@@ -15,6 +15,11 @@ Sumber aturan: pengalaman produksi dua campaign [D]. Login dan OAuth dikerjakan 
 ☐ Catat waktu tayang (WIB) dan tautan di `production-log.md` (tanpa menyimpan kredensial)
 ☐ Bila ada kesalahan fatal: hapus dan unggah versi baru (preseden: versi tanpa VO dihapus) — jangan unggah ulang tanpa G-HUMAN
 
+## Posting Instagram (Reels, sesudah persetujuan pemilik)
+☐ **Agar tidak pecah terkompres (catatan pemilik 28 Des 2026):** unggah file **1080×1920** (9:16) dengan **bitrate tinggi** — jangan unggah file kecil/bitrate rendah, Instagram mengompres ulang Reel dan file yang sudah tipis hasilnya pecah, apalagi diunggah dari web
+☐ Aktifkan **upload kualitas tertinggi** di aplikasi Instagram (Settings → Media quality / Upload at highest quality) sebelum posting dari aplikasi; unggahan web tidak punya pengaturan itu, jadi file-nya yang harus sudah 1080×1920 bitrate tinggi
+☐ Sesudah publish, cek Reel-nya visual: teks banner/subtitle masih terbaca tajam; pecah = catat di `production-log.md`, perbaiki file (resolusi/bitrate) untuk posting berikutnya, jangan hapus-repost tanpa persetujuan pemilik
+
 ## Edit bio/profil (bila diminta brief)
 Pengisian form secara programatik bisa gagal diam-diam; ketikan per karakter yang berhasil [D]. Verifikasi hasilnya di halaman profil.
 

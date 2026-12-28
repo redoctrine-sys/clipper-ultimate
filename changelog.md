@@ -1,5 +1,16 @@
 # Changelog — clipper-ultimate
 
+## v0.33.10 — 28 Des 2026 malam
+Catatan upload Instagram (perintah pemilik sesudah Reel malam itu
+terlihat pecah: "Mengapa ketika posting di instagram itu pecah ya?"
+→ "Agar tidak terkompres?" → "Jadikan catatan untuk upload
+instagram selanjutnya"): unggah 1080×1920 bitrate tinggi dan
+aktifkan upload kualitas tertinggi di aplikasi, karena Instagram
+mengompres ulang Reel dan unggahan web tidak punya pengaturan
+kualitas itu. `templates/posting-checklist.md` bagian Posting
+Instagram baru + cek visual sesudah publish. PATCH,
+lock/validasi K1–K10 tidak berubah.
+
 ## v0.33.9 — 28 Des 2026 malam
 Caption membantu algoritma (perintah pemilik: "Cari knowledge-nya
 gimana agar caption membantu algoritma. Lalu serap update repo lalu
