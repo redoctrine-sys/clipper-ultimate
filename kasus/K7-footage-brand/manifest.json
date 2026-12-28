@@ -38,9 +38,9 @@
   ],
   "status_validasi": {
     "kutipan": "cabang REPURPOSE = \"K7-repurpose partially validated\" (F4 klip A + F4b klip Shinzui, 25 Nov 2026",
-    "sumber": "references/K7-footage-brand.md"
+    "sumber": "kasus/K7-footage-brand/K7-footage-brand.md"
   },
-  "resep": "references/K7-footage-brand.md",
+  "resep": "kasus/K7-footage-brand/K7-footage-brand.md",
   "baca": [
     {
       "file": "SKILL.md",
@@ -208,7 +208,7 @@
       "G-HUMAN",
       "G-FINAL"
     ],
-    "khusus": "references/K7-footage-brand.md QC khusus K7 manual_items",
+    "khusus": "kasus/K7-footage-brand/K7-footage-brand.md QC khusus K7 manual_items",
     "lolos_bila": [
       "qc_all 0 FAIL dan 0 PENDING",
       "sub_voice_check lapis A 0 FAIL",
@@ -232,7 +232,7 @@
   "belum_pasti": [
     {
       "butir": "cabang UGC rekam-sendiri belum tervalidasi [A]",
-      "bukti": "references/K7-footage-brand.md Status"
+      "bukti": "kasus/K7-footage-brand/K7-footage-brand.md Status"
     },
     {
       "butir": "speaker_crop.py di K7 adalah dugaan plan, belum disebut resep",
@@ -240,7 +240,7 @@
     },
     {
       "butir": "ASR kedua faster-whisper base audio sumber vs stable-ts tiny VO bersih",
-      "bukti": "references/K7-footage-brand.md S3 vs SKILL.md §6 S3"
+      "bukti": "kasus/K7-footage-brand/K7-footage-brand.md S3 vs SKILL.md §6 S3"
     }
   ]
 }

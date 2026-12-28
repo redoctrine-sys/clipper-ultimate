@@ -1,6 +1,6 @@
 # K9 — Edutainment / dokumenter naratif (YouTube 16:9, 3–20 menit)
 
-> **Editing v0.13.0 [T]:** hanya alat ukur referensi dan contact sheet yang dipakai (`editing-hook-cut-transisi.md` §7.2, §9). Hook dan naskah tetap milik script-forge, jadi decision log tidak diminta.
+> **Editing v0.13.0 [T]:** hanya alat ukur referensi dan contact sheet yang dipakai (`references/editing-hook-cut-transisi.md` §7.2, §9). Hook dan naskah tetap milik script-forge, jadi decision log tidak diminta.
 
 Tanda: **[D]** terverifikasi · **[T]** butuh tes · **[A]** asumsi umum. **STATUS: SEMUA ISI RESEP INI [T] (BELUM DIUJI PRODUKSI) kecuali yang ditandai lain.** Tidak ada satu pun video K9 yang pernah dibuat, di-G-HUMAN, atau ditayangkan dengan resep ini. Yang ada hanya **bukti kode**: skrip + uji sintetis lulus (`tests/test_k9.py`, `tests/k9_smoke.py` — bagian 11). **Dilarang menyebut K9 "production grade", "tervalidasi", atau "aman dari kebijakan YouTube".** Heuristik kebijakan (bagian 5–6) adalah tebakan terinformasi dari ringkasan kebijakan, bukan jaminan lolos tinjauan.
 
@@ -65,7 +65,7 @@ Dasar: ringkasan kebijakan YouTube (inauthentic content, reused content). **Heur
 - **Tugas produser per shot (mengisi `shot_plan.json`):** `aset` = id di `aset_ledger.json` · `narasi_menambah` (bagian 5) · `label_layar` bila AI realistis · `src_in` bila klip video · `gerak` (`ken_burns` | `diam`).
 - **Durasi shot:** maks 8 dtk (`--max-shot-s`); ID yang lebih panjang dari jumlah visual yang ditulis → peringatan "butuh N shot, niat visual hanya M" → **kembali ke script-forge atau tambah visual berbeda**; jangan menggandakan satu gambar.
 - **Gambar mulai di detik 0:** shot pertama menutup jeda awal VO (`--lead`, default 0,5 dtk); VO tetap mulai di offset.
-- **Still / Ken Burns:** `render.py` segmen `still` (selalu cover; pra-potong ke 16:9 bila rasio sangat beda). Gerak: `zoom: [z0,z1]` + `focus: [x,y]` (lama) atau `focus: {"from":[x,y],"to":[x,y]}` = **pan linear** (baru v0.9.0; butuh zoom > 1). `k9_tools project` memutar 4 pola (zoom masuk, pan kiri→kanan, zoom keluar, pan kanan→kiri). **Teks kunci/wajah di gambar harus punya margin dari tepi** pada frame AKHIR (pelajaran F11, K2-statis.md). Panel beda aspek: pra-potong 16:9 (lock #28/#29).
+- **Still / Ken Burns:** `render.py` segmen `still` (selalu cover; pra-potong ke 16:9 bila rasio sangat beda). Gerak: `zoom: [z0,z1]` + `focus: [x,y]` (lama) atau `focus: {"from":[x,y],"to":[x,y]}` = **pan linear** (baru v0.9.0; butuh zoom > 1). `k9_tools project` memutar 4 pola (zoom masuk, pan kiri→kanan, zoom keluar, pan kanan→kiri). **Teks kunci/wajah di gambar harus punya margin dari tepi** pada frame AKHIR (pelajaran F11, kasus/K2-statis/K2-statis.md). Panel beda aspek: pra-potong 16:9 (lock #28/#29).
 - **Klip video stok** (`type: clip`, `mode: cover`) boleh; tutup narasi; hindari >8 dtk tanpa narasi.
 - **Kartu teks/label/kutipan** = gambar buatan sendiri (PNG 1920×1080) masuk ledger `buatan-sendiri`. Kartu teks **tanpa suara** (script-forge §4.6): celah G9 lama (caption teks-saja) **masih terbuka** [T] — jangan dibuat panjang.
 - **Peta/diagram/grafis angka** buatan sendiri (tidak butuh lisensi pihak ketiga; data tetap dikutip di narasi).
@@ -90,7 +90,7 @@ Keluaran `pengungkapan_ai_youtube`: `MANUAL` bila ada aset AI realistis → **ce
 ## 9. Audio dan loudness [T] — keputusan per-proyek, BUKAN perubahan lock
 - **VO:** satu berkas per unit (`vo/<unit>.wav`), dibuat `scripts/k9/tts_batch.py`. **Perintah TTS dapat diatur** (urutan: argumen CLI → env `CLIPPER_TTS_CMD`/`CLIPPER_TTS_CMD_JSON` → `project.json` `vo.tts_cmd` → default Helio **hanya bila `/opt/hatch/bin/tts` ada**). Penampung `{text} {text_file} {out} {lang} {voice} {unit}`; teks via stdin bila `--stdin`/`vo.tts_stdin`/`--text-stdin` ada; tanpa shell. Di Windows pakai daftar JSON. Suara non-Helio → aturan override lock #45 berlaku (alasan, tanggal, **pace terukur dari `vo_ukur.json`**, status [T] sampai G-HUMAN); pace sah bila ≥ 20 unit.
 - **Pelafalan:** daftar pelafalan script-forge §2.5 diterapkan pada **teks yang dikirim ke TTS** (ejaan fonetik) **tanpa** mengubah `naskah.txt` kanon; kartu/SRT memakai ejaan kanon (K6 §ejaan TTS vs kartu). Take TTS nondeterministik (lock #45): ukur dan pilih.
-- **Bed musik/room tone di bawah seluruh video** (tier 1: `anoisesrc brown → lowpass 300 → volume 0.2`, musik-sfx.md §1) + ducking terhadap VO — mencegah **hening digital** pada jeda `[HENING]` (`qc_all` digital_silence FAIL ≥ 0,3 dtk; teruji di smoke). Musik tier 2 mengikuti lock #38–#44 (tercatat di ledger, kelas audio).
+- **Bed musik/room tone di bawah seluruh video** (tier 1: `anoisesrc brown → lowpass 300 → volume 0.2`, references/musik-sfx.md §1) + ducking terhadap VO — mencegah **hening digital** pada jeda `[HENING]` (`qc_all` digital_silence FAIL ≥ 0,3 dtk; teruji di smoke). Musik tier 2 mengikuti lock #38–#44 (tercatat di ledger, kelas audio).
 - **Loudness — KEPUTUSAN (per proyek, perlu persetujuan pemilik, dicatat `production.json` `loudness_keputusan{I, TP, alasan, tanggal, oleh}`):**
   - Lock #3/#42 (−18 LUFS, TP −3,5; angka −14/−16 dari skill lain "tidak dipakai") **tetap berlaku untuk K1–K8 dan TIDAK diubah**. Lock #3 sendiri menyatakan konflik angka per-proyek dicatat dan diputuskan di gerbang masuk (G-BRIEF); untuk K9 gerbang itu = **G-SCRIPT-IN**.
   - **Usulan K9: −16 LUFS integrated, TP −1,5 dBTP** (`project.json` `loudness`; `k9_tools project --lufs -16 --tp -1.5`; QC: `qc_all --target-lufs -16 --tp-max -1.0`; `qc_all` default tetap −18/−3,0).
@@ -153,7 +153,7 @@ Aturan lock yang tetap berlaku: #1, #2 (dengan 1920×1080/30), #9/#18, #11, #12 
 | K9-S4 | Konversi ulang dengan `--vo-dir`; `pause_anchor` → kartu → SRT/VTT; chapter | `naskah_to_clipper.py`, `pause_anchor.py`, `k9_tools srt/chapters` |
 | K9-S5 | Bed musik; rakit `project.json`; render draf | `k9_tools project`, `render.py` |
 | K9-S6 | QC otomatis; G-HUMAN (tonton utuh) | `qc_all.py`, `sub_voice_check.py` |
-| K9-S7 | Revisi (K8) → render final → G-FINAL | `K8-revisi.md` |
+| K9-S7 | Revisi (K8) → render final → G-FINAL | `kasus/K8-revisi/K8-revisi.md` |
 | K9-S8 | Unggah manual: SRT, chapter, deskripsi+atribusi, **centang pengungkapan AI bila perlu**, thumbnail; publik → verifikasi tayang | pemilik, atau agen atas perintahnya (lock #13); unggah hanya sesudah persetujuan (lock #11) |
 
 ## 16. Yang BELUM teruji dan syarat validasi nyata

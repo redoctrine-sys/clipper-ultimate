@@ -1,6 +1,6 @@
 # K3 — Video panjang, 1 pembicara → klip highlight
 
-> **Editing v0.13.0 [T]:** mulai di klaim dengan konteks minimum, ujung potongan di luar kata, peta bocor: `editing-hook-cut-transisi.md` §2.5, §3.5, §7.4.
+> **Editing v0.13.0 [T]:** mulai di klaim dengan konteks minimum, ujung potongan di luar kata, peta bocor: `references/editing-hook-cut-transisi.md` §2.5, §3.5, §7.4.
 
 > **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
 
@@ -12,7 +12,7 @@ Frekuensi di campaign nyata: belum ada contoh [D via riset].
 Asal metode: sebagian ide (rubrik momen, verifikasi gambar vs transkrip, kata kunci berwarna, laporan per klip) didistilasi dari sebuah skill luar berlisensi tidak diketahui; **tidak ada teks/kode yang disalin**, ditulis ulang dan dipasangkan ke gate skill ini (lihat `THIRD_PARTY_LICENSES.md`).
 
 ## 1. Definisi & input
-Satu sumber panjang (VOD, podcast video, wawancara, siaran ulang) dengan **satu pembicara dominan** → N klip rasio brief/target market (9:16 default) (default 20–60 dtk, ikuti `duration` brief). Dua pembicara atau lebih → K4 (`K4-dialog.md`, TERVALIDASI SEBAGIAN (F5)).
+Satu sumber panjang (VOD, podcast video, wawancara, siaran ulang) dengan **satu pembicara dominan** → N klip rasio brief/target market (9:16 default) (default 20–60 dtk, ikuti `duration` brief). Dua pembicara atau lebih → K4 (`kasus/K4-dialog/K4-dialog.md`, TERVALIDASI SEBAGIAN (F5)).
 Input: tautan/berkas sumber **yang diizinkan brief** · (opsional) daftar timestamp/poin dari user · jumlah klip · durasi · bahasa · larangan (AI? reupload? "sensitive branding"?) · apakah overlay diizinkan (default: **tidak**).
 
 ## 2. Keputusan terkunci yang berlaku (ringkas; sumber: SKILL.md §3)
@@ -102,7 +102,7 @@ Pembicara tunggal mirip narasi, tetapi ucapan alami: tempo bervariasi, jeda tak 
 - "Cari sendiri" dan sumber > 20 menit: **sebut estimasi waktu ke user dulu**, tawarkan: (a) jalur §15 (sinyal → potongan → transkrip per potongan), (b) user menjalankan transkripsi di PC GPU (instruksi manual, [T]), (c) user memberi daftar poin.
 - Hasil = segmen kalimat (bukan word-level) → cukup untuk pencarian; jangan dipakai sebagai teks kartu.
 - **Serialkan ASR berat antar produksi paralel [D n=1, F9-18]:** whisper.cpp small melambat ~10× saat dua produksi klip berjalan paralel di VM (k8: kalimat RTF 10,6 / kata-level RTF 13,1, vs k1 RTF 1,08 dan F9.0 RTF 0,975 pada VM yang sama; load average 5,63 pada 1,5 vCPU + proses whisper k6 terlihat bersamaan; CPU time k8 hanya ~0,77 core rata-rata — kelaparan CPU, bukan lambat sendiri). Jalankan job ASR berat berurutan, atau terima wall time ~10×.
-- Detail lingkungan: `lingkungan-dan-routing.md`.
+- Detail lingkungan: `references/lingkungan-dan-routing.md`.
 
 ## 10. S5 — crop wajah pembicara
 - Default K3: crop 9:16 yang mengikuti pembicara (deteksi wajah Haar/YuNet → rencana crop; verifikasi **tiap shot** di frame lebar penuh; lock #10, Haar pernah salah 3 dari 12 shot [D]). Pan linear `{from,to}` untuk pembicara bergerak; stabilisasi (Norfair) opsional [T].

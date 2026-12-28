@@ -643,7 +643,7 @@ if __name__ == "__main__":
     ap.add_argument("--cuts", default=""); ap.add_argument("--frames-dir"); ap.add_argument("--out", default="qc_report.json"); ap.add_argument("--exceptions")
     ap.add_argument("--zones", help="file JSON list [start,end] zona panel/xfade (satu kartu = satu panel; kartu yang melewatinya = FAIL)")
     ap.add_argument("--project", help="project.json: style (font/wrap/size/boxborderw) + size dipakai kartu_lint untuk cek lebar baris (F8.2-b); tanpa ini cek lebar dilewati")
-    ap.add_argument("--target-lufs", type=float, default=-18.0, help="target loudness (default -18 = lock #3; K9 YouTube: keputusan per-proyek, lihat references/K9-edutainment.md §9)")
+    ap.add_argument("--target-lufs", type=float, default=-18.0, help="target loudness (default -18 = lock #3; K9 YouTube: keputusan per-proyek, lihat kasus/K9-edutainment/K9-edutainment.md §9)")
     ap.add_argument("--duration-range", help="MIN,MAX detik — pengganti batas durasi brief bila tanpa --brief (K9)")
     ap.add_argument("--bitrate", type=float, default=3.4); ap.add_argument("--tol-bitrate", type=float, default=0.10)
     ap.add_argument("--tol-lufs", type=float, default=1.0); ap.add_argument("--tp-max", type=float, default=-3.5)

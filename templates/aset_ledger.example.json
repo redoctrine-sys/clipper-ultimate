@@ -1,5 +1,5 @@
 {
-  "_catatan": "CONTOH aset_ledger.json K9 (fiktif; semua nilai placeholder). Diperiksa: python3 -I scripts/k9/k9_tools.py ledger --ledger aset_ledger.json --root aset. Lihat references/K9-edutainment.md §4, §6, §8. Hapus kunci berawalan '_' bila mau.",
+  "_catatan": "CONTOH aset_ledger.json K9 (fiktif; semua nilai placeholder). Diperiksa: python3 -I scripts/k9/k9_tools.py ledger --ledger aset_ledger.json --root aset. Lihat kasus/K9-edutainment/K9-edutainment.md §4, §6, §8. Hapus kunci berawalan '_' bila mau.",
   "proyek": {
     "judul": "<judul kerja>",
     "bahasa": "id",

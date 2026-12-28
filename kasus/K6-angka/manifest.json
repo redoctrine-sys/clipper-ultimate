@@ -18,9 +18,9 @@
   ],
   "status_validasi": {
     "kutipan": "Resep TERPAKAI nyata, bukan sekadar draf — tetapi tidak pernah divalidasi sendirian.",
-    "sumber": "references/K6-angka.md"
+    "sumber": "kasus/K6-angka/K6-angka.md"
   },
-  "resep": "references/K6-angka.md",
+  "resep": "kasus/K6-angka/K6-angka.md",
   "baca": [
     {
       "file": "SKILL.md",
@@ -135,7 +135,7 @@
       "G-HUMAN",
       "G-FINAL"
     ],
-    "khusus": "references/K6-angka.md QC gate khusus K6: layar, ucapan, dan sumber dicocokkan per angka",
+    "khusus": "kasus/K6-angka/K6-angka.md QC gate khusus K6: layar, ucapan, dan sumber dicocokkan per angka",
     "lolos_bila": [
       "frame insert menampilkan tampil persis",
       "ucapan sama dengan nilai",
@@ -158,15 +158,15 @@
   "belum_pasti": [
     {
       "butir": "OCR otomatis belum ada/diputuskan [T]; agen membaca frame visual",
-      "bukti": "references/K6-angka.md Status K6"
+      "bukti": "kasus/K6-angka/K6-angka.md Status K6"
     },
     {
       "butir": "tabel ejaan TTS universal per jenis angka belum teruji [T]",
-      "bukti": "references/K6-angka.md"
+      "bukti": "kasus/K6-angka/K6-angka.md"
     },
     {
       "butir": "ambang materialitas selisih HUD [T]",
-      "bukti": "references/K6-angka.md Status K6"
+      "bukti": "kasus/K6-angka/K6-angka.md Status K6"
     },
     {
       "butir": "facts.json belum punya templat di templates/",

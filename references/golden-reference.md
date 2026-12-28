@@ -58,7 +58,7 @@ Kode yang diuji golden tidak berubah selain `render.py` (segmen `color`, preflig
 3. (Opsional) `python3 scripts/render-qc/pause_anchor.py --list-pauses <trailer.mp4> --src-in 64 --dur 8 --offset 9.74` pada satu grup dialog GR-2 → bandingkan kandidat jeda dengan jeda ucapan asli (kartu GR-2 asli); catat berapa jeda asli yang tertangkap sebagai kandidat (informasi, bukan gate).
 
 ## Validasi K3 (BUKAN golden — tidak ada final lama) [T]
-K3 (video panjang 1 pembicara → klip highlight; resep DRAF `references/K3-panjang.md`) tidak punya produksi lama yang diterima user, jadi tidak bisa direproduksi. Pengganti: **validasi pada materi baru**, dijalankan **setelah K7** (urutan keputusan Richy 22 Nov 2026). Kriteria **DIKUNCI sebelum uji** dan tidak boleh dilonggarkan setelah melihat hasil (aturan yang sama dengan golden):
+K3 (video panjang 1 pembicara → klip highlight; resep DRAF `kasus/K3-panjang/K3-panjang.md`) tidak punya produksi lama yang diterima user, jadi tidak bisa direproduksi. Pengganti: **validasi pada materi baru**, dijalankan **setelah K7** (urutan keputusan Richy 22 Nov 2026). Kriteria **DIKUNCI sebelum uji** dan tidak boleh dilonggarkan setelah melihat hasil (aturan yang sama dengan golden):
 | # | Kriteria | Ambang |
 |---|---|---|
 | V1 | QC (`qc_all`) pada tiap klip | **0 FAIL** (WARN boleh, tiap WARN ada alasan/pengecualian terdeklarasi) |

@@ -51,7 +51,7 @@
 
 > S2 K7: deteksi scene ffmpeg (ambang mengikuti K1, `gt(scene,0.3)`, sampai ambang K7 terkalibrasi di F4 — [T]) → `shots.json` + contact sheet 1 fps (seperti K1 S2). Tambahan K7: tiap shot ditandai manual `produk: true/false` dan `logo: true/false` di `shots.json`, berdasarkan contact sheet — agen yang menandai, bukan alat (tidak ada deteksi produk/logo otomatis di skill). G-CROP (lock §3.10): tiap shot dengan `produk: true` dicek visual di frame lebar penuh SEBELUM render — produk tidak boleh terpotong, tidak boleh tertutup kartu/teks, dan harus terbaca sebagai produk itu (bukan blur/warna saja). Shot yang produknya terpotong di crop 9:16 → ubah mode reframe (`cover`/`blurpad`) atau pilih shot lain; jangan memaksa `crop`.
 
-**Sumber:** K1-trailer.md S2 + S5 (scene detect 0,3 [T]; Haar salah 3/12 → verifikasi visual, lock §3.10) [D] · `qc_all.py` (tidak ada cek produk/logo — jadi penandaan manual adalah satu-satunya cara saat ini) [D] · `render.py` (mode `crop`/`cover`/`fit`/`blurpad` sudah ada) [D].
+**Sumber:** kasus/K1-trailer/K1-trailer.md S2 + S5 (scene detect 0,3 [T]; Haar salah 3/12 → verifikasi visual, lock §3.10) [D] · `qc_all.py` (tidak ada cek produk/logo — jadi penandaan manual adalah satu-satunya cara saat ini) [D] · `render.py` (mode `crop`/`cover`/`fit`/`blurpad` sudah ada) [D].
 
 ---
 
@@ -69,7 +69,7 @@
 >
 > Angle dipilih SATU per klip, diputuskan di G-STORY (agen mengusulkan dari daftar angle brief, user menyetujui). Satu klip jangan mencampur dua angle. Batas beat dicatat untuk `--cuts` (lock §3.17: batas beat, bukan tiap ganti shot).
 
-**Sumber:** PDF Teh Pucuk (8 angle + kunci pesan rasa dari brief) [D] · SKILL.md §3.6/§3.7/§3.17 + `brief_audit.py` cek `hook` [D] · K1-trailer.md beat map (pola tabelnya dipinjam; isinya K7) [D]. **Status [A]:** struktur ini belum pernah diuji pada klip K7 nyata — F4 membuktikan atau merevisi.
+**Sumber:** PDF Teh Pucuk (8 angle + kunci pesan rasa dari brief) [D] · SKILL.md §3.6/§3.7/§3.17 + `brief_audit.py` cek `hook` [D] · kasus/K1-trailer/K1-trailer.md beat map (pola tabelnya dipinjam; isinya K7) [D]. **Status [A]:** struktur ini belum pernah diuji pada klip K7 nyata — F4 membuktikan atau merevisi.
 
 ---
 
@@ -78,12 +78,12 @@
 **Teks instruksi yang diusulkan:**
 
 > Pilih jalur caption K7 dari jenis audionya — jangan satu jalur untuk semua:
-> 1. **UGC rekam-sendiri / ucapan alami 1 pembicara, audio relatif bersih** → ikuti K3-panjang.md §7: grup per frasa-napas; `timing: prop` hanya untuk grup pendek (±1–3 kartu) dengan `audio` + `src_in` + `dur` + `offset` (noise −50 dB, `hold` per grup default 0); bila musik/latar ramai atau hasil `prop` meleset saat didengar → jalur manual.
+> 1. **UGC rekam-sendiri / ucapan alami 1 pembicara, audio relatif bersih** → ikuti kasus/K3-panjang/K3-panjang.md §7: grup per frasa-napas; `timing: prop` hanya untuk grup pendek (±1–3 kartu) dengan `audio` + `src_in` + `dur` + `offset` (noise −50 dB, `hold` per grup default 0); bila musik/latar ramai atau hasil `prop` meleset saat didengar → jalur manual.
 > 2. **Dialog/talent di atas musik** (footage repurpose, TVC) → K1 S7 jalur manual (default dialog, lock §3.4): `pause_anchor.py --list-pauses` hanya kandidat jeda; dengar/lihat waveform, tulis `cards.json` eksplisit (teks verbatim 2–7 kata, celah 0,04); G-HUMAN putar ulang bagian dialog.
 > 3. **VO bersih (narasi TTS/rekaman studio, bila brief mengizinkan)** → `timing: prop` (lock §3.4; kalibrasi K2 berlaku).
 > Dilarang untuk semua jalur: teks kartu dari transkripsi bebas whisper; timestamp kata whisper mentah; `island`/`words` tanpa koreksi manual + G-HUMAN (lock §3.4–3.5, §9). Metode timing tiap grup dicatat di `production-log.md` (pola K3 §7 butir 4).
 
-**Sumber:** SKILL.md §3.4/§3.5/§9 (lock) [D] · K1-trailer.md S7 (manual dialog; lembah RMS palsu di atas musik) [D] · K3-panjang.md §7 (aturan ucapan alami — statusnya [T], jadi routing ini pun ikut [T] sampai F4) [D] · K2-statis.md (noise −50 dB hanya terkalibrasi pada VO TTS bersih) [D].
+**Sumber:** SKILL.md §3.4/§3.5/§9 (lock) [D] · kasus/K1-trailer/K1-trailer.md S7 (manual dialog; lembah RMS palsu di atas musik) [D] · kasus/K3-panjang/K3-panjang.md §7 (aturan ucapan alami — statusnya [T], jadi routing ini pun ikut [T] sampai F4) [D] · kasus/K2-statis/K2-statis.md (noise −50 dB hanya terkalibrasi pada VO TTS bersih) [D].
 
 ---
 

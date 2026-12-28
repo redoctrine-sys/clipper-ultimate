@@ -14,9 +14,9 @@
   ],
   "status_validasi": {
     "kutipan": "Status: diturunkan dari 4 iterasi GR-2 dan 2 iterasi GR-1 [D]; target kecepatan belum terbukti [T].",
-    "sumber": "references/K8-revisi.md"
+    "sumber": "kasus/K8-revisi/K8-revisi.md"
   },
-  "resep": "references/K8-revisi.md",
+  "resep": "kasus/K8-revisi/K8-revisi.md",
   "baca": [
     {
       "file": "SKILL.md",
@@ -144,7 +144,7 @@
       "G-HUMAN",
       "G-FINAL"
     ],
-    "khusus": "references/K8-revisi.md: regresi keluhan lama tiap versi; berhenti setelah dua penolakan",
+    "khusus": "kasus/K8-revisi/K8-revisi.md: regresi keluhan lama tiap versi; berhenti setelah dua penolakan",
     "lolos_bila": [
       "keluhan sama tidak muncul lagi",
       "diff per butir ditunjukkan dengan bukti frame/audio",
@@ -168,7 +168,7 @@
   "belum_pasti": [
     {
       "butir": "target kecepatan diterima <=2 iterasi belum terbukti [T]",
-      "bukti": "references/K8-revisi.md Target [T]"
+      "bukti": "kasus/K8-revisi/K8-revisi.md Target [T]"
     },
     {
       "butir": "taste_check.py di K8 [T] bahan QC internal",

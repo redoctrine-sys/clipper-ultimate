@@ -1,6 +1,6 @@
 # K4 — Dialog multi-orang (≥2 pembicara) → klip highlight
 
-> **Editing v0.13.0 [T]:** potongan tidak mengubah makna atau lawan bicara (`makna_utuh`), reaksi sesudah pikiran inti mendarat, tanpa speed ramp di dialog: `editing-hook-cut-transisi.md` §2.5, §3, §4.5.
+> **Editing v0.13.0 [T]:** potongan tidak mengubah makna atau lawan bicara (`makna_utuh`), reaksi sesudah pikiran inti mendarat, tanpa speed ramp di dialog: `references/editing-hook-cut-transisi.md` §2.5, §3, §4.5.
 
 > **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
 
@@ -9,7 +9,7 @@ Tanda: **[D]** terverifikasi · **[T]** butuh tes · **[A]** asumsi.
 
 **STATUS: TERVALIDASI SEBAGIAN — partially validated (F5, 25 Nov 2026, n=4 klip, V3b saja; V3a tidak diukur).** Klaim FINAL diputus review Opus FINAL F5.7 (25 Nov 2026): SETUJU — partially validated (85%); PATCH v0.7.0 → v0.7.1 (85%) diterapkan di F5.8 (SKILL.md v0.7.1). Tidak ada contoh campaign K4 nyata dan tidak ada final lama untuk dibandingkan (bukan golden). Komponen yang dipakai ulang dari K1/K2/K3 terbukti; **yang spesifik K4 kini ditulis lengkap sebagai resep** — sebagian diputuskan dari bukti produksi (TERJAWAB penuh: T1, T2, T3, T4, T5, T6, T8, T9, T11, T12 — T9/T12 disetujui user 24 Nov 2026 06:52, lihat §15; T7: yang disetujui user hanya default manualnya, bukan terbuktinya `prop` pada ucapan alami; TERJAWAB sebagian: T10 — validasi F5, lihat §16), tersisa [T] K4-T7 (`prop` pada ucapan alami — V3a tidak diukur di F5, lihat §16).
 Frekuensi di campaign nyata: belum ada contoh [D via riset].
-Asal metode: resep ini disusun dari preseden produksi skill ini (jalur dialog manual K1 yang terbukti di GR-2 dan F2; pencarian momen + contact sheet K3; validasi K3 F9 pada VOD Windah Basudara) dan pemetaan alat dari `repo-map.md` (whisper.cpp #08, stable-ts #09, pyannote.audio #10, pysubs2 #15, libass #16); **tidak ada teks/kode skill luar yang disalin**. Prinsip penulisan dialog mengikuti `dialogue-and-audio`: tulis untuk telinga, satu suara per pembicara, subtitle semua, mute-test.
+Asal metode: resep ini disusun dari preseden produksi skill ini (jalur dialog manual K1 yang terbukti di GR-2 dan F2; pencarian momen + contact sheet K3; validasi K3 F9 pada VOD Windah Basudara) dan pemetaan alat dari `references/repo-map.md` (whisper.cpp #08, stable-ts #09, pyannote.audio #10, pysubs2 #15, libass #16); **tidak ada teks/kode skill luar yang disalin**. Prinsip penulisan dialog mengikuti `dialogue-and-audio`: tulis untuk telinga, satu suara per pembicara, subtitle semua, mute-test.
 
 ## 1. Definisi & input
 Satu sumber panjang (VOD, podcast video, wawancara, talk show, diskusi panel, siaran ulang) dengan **dua pembicara atau lebih** → N klip rasio brief/target market (9:16 default) (default 20–60 dtk, ikuti `duration` brief). Nilai klip K4 ada pada **pertukarannya** (tanya-jawab, klaim + sanggahan, lelucon + tanggapan) — bukan pada monolog satu orang.
@@ -126,7 +126,7 @@ Dialog multi-orang mirip dialog K1, tetapi giliran bicara berganti dan tempo tia
 - "Cari sendiri" dan sumber > 20 menit: **sebut estimasi waktu ke user dulu**, tawarkan: (a) jalan penuh di VM, (b) user menjalankan transkripsi di PC GPU (instruksi manual, [T]), (c) user memberi daftar poin.
 - Hasil = segmen kalimat (bukan word-level) → cukup untuk pencarian; jangan dipakai sebagai teks kartu. Jangan pakai tepi segmen whisper mentah untuk batas beat/kartu (F7-11) — verifikasi onset dengan pita ucap (300–3000 Hz, RMS per 50 ms) atau align word.
 - **Whisper.cpp tidak memberi label pembicara** — atribusi dikerjakan manual (§6); pyannote hanya kandidat yang tidak diuji di F5 (K4-T4).
-- Detail lingkungan: `lingkungan-dan-routing.md`.
+- Detail lingkungan: `references/lingkungan-dan-routing.md`.
 
 ## 10. S5 — crop multi-pembicara
 - Default K4: crop 9:16 yang **mengikuti pembicara yang sedang berbicara** (K4-T3 TERJAWAB, lihat §15). Aturan default: **ikut-pembicara bila kedua pembicara tidak muat bersama dalam satu crop 9:16 tanpa wajah mengecil di bawah ukuran terbaca**; **wide dua-shot bila mereka duduk/berdiri berdekatan dan keduanya muat dalam satu crop 9:16** (crop statis; kartu menandai pembicara). Produser memutuskan dari contact sheet di G-CROP dan mencatat alasannya di `crop_plan.json`; default bila ragu = ikut-pembicara (wide yang memuat dua wajah kecil lebih sering gagal dibaca daripada pan yang mulus). Deteksi wajah Haar/YuNet → rencana crop; verifikasi **tiap shot** di frame lebar penuh; lock #10, Haar pernah salah 3 dari 12 shot [D]. Bila lebar crop <500 px (F7-5): pertimbangkan pan untuk shot panorama dan fit untuk grafis full-width.
@@ -262,7 +262,7 @@ Total: 4 klip, 202 dtk, 88 kartu. qc_all per klip 0 FAIL (W3/W2: 7 PASS + 1 MANU
 
 ## Catatan integrasi
 Perubahan SKILL.md yang diperlukan — **untuk dilipat koordinator F6 nanti; JANGAN dikerjakan di batch draf ini** (draf ini tidak mengubah berkas lain):
-1. **§4 tabel kasus, baris K4:** `belum (F5)` → `references/K4-dialog.md` — **TERVALIDASI SEBAGIAN — partially validated (F5, n=4 klip, V3b saja)** (uji sintetis awalan nama + keyword angka LULUS EG-3, F5.0; klaim FINAL diputus Opus FINAL F5.7, 25 Nov 2026 — SETUJU partially validated; diterapkan di F5.8, SKILL.md v0.7.1).
+1. **§4 tabel kasus, baris K4:** `belum (F5)` → `kasus/K4-dialog/K4-dialog.md` — **TERVALIDASI SEBAGIAN — partially validated (F5, n=4 klip, V3b saja)** (uji sintetis awalan nama + keyword angka LULUS EG-3, F5.0; klaim FINAL diputus Opus FINAL F5.7, 25 Nov 2026 — SETUJU partially validated; diterapkan di F5.8, SKILL.md v0.7.1).
 2. **§4 pohon cepat:** sudah mengarahkan ≥2 pembicara → K4 (tidak ada perubahan isi); tambahkan penunjuk ke `K4-dialog.md`.
 3. **§6 tabel pipeline, baris S4:** tambah "(K4: `moments.json` + atribusi pembicara)" di samping "(K3: `moments.json`)".
 4. **§6 tabel pipeline, baris S7:** sudah menyebut dialog → manual `cards.json` (lock #4 sudah mencakup K4); tambahkan penunjuk ke `K4-dialog.md` §7–§8.
@@ -272,4 +272,4 @@ Perubahan SKILL.md yang diperlukan — **untuk dilipat koordinator F6 nanti; JAN
 8. **Blok STATUS di kepala SKILL.md:** tambah kalimat bahwa `K4-dialog.md` sudah TERVALIDASI SEBAGIAN (10/12 [T] terjawab penuh + T10 terjawab (sebagian) — tersisa [T] T7; uji sintetis awalan nama + keyword angka LULUS EG-3, F5.0).
 9. **Lock §3 #4:** sudah mencakup K4 (manual = default dialog) — tidak ada perubahan; keputusan T7: `prop` per grup pendek → manual, DISETUJUI user 24 Nov 2026 (yang diputus adalah default manualnya; pertanyaan apakah `prop` bekerja pada ucapan alami tetap [T] — V3a tidak diukur di F5, §7 butir 3).
 10. **Daftar [T] F6/F5:** K4-T7 TETAP [T] — tetap masuk daftar [T] yang dikelola koordinator (yang disetujui user 24 Nov 2026 hanya default manualnya, bukan terbuktinya `prop` pada ucapan alami); K4-T10 TERJAWAB (sebagian) dan KELUAR dari daftar [T]; K4-T9/T12 disetujui user 24 Nov 2026 dan tidak lagi masuk daftar [T]; K4-T1–T6, T8, T11 sudah terjawab dan tidak lagi masuk daftar [T].
-11. **Koreksi silang (SEJARAH — pelipatan K47):** `K3-panjang.md` §1 saat itu diperbarui menjadi "→ K4 (`K4-dialog.md`, resep lengkap, BELUM tervalidasi)". Teks itu kini basi — status K4 sudah berubah (TERVALIDASI SEBAGIAN, F5) dan `K3-panjang.md` §1 HARUS diselaraskan dalam commit yang sama dengan perubahan SKILL.md (F5.8).
+11. **Koreksi silang (SEJARAH — pelipatan K47):** `kasus/K3-panjang/K3-panjang.md` §1 saat itu diperbarui menjadi "→ K4 (`K4-dialog.md`, resep lengkap, BELUM tervalidasi)". Teks itu kini basi — status K4 sudah berubah (TERVALIDASI SEBAGIAN, F5) dan `kasus/K3-panjang/K3-panjang.md` §1 HARUS diselaraskan dalam commit yang sama dengan perubahan SKILL.md (F5.8).

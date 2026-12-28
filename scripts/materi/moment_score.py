@@ -5,7 +5,7 @@ Sadur KONSEP dari AutoClip (repo-map #23): gerbang ambang dengan hierarki overri
 dan langkah clustering/dedupe kandidat yang tumpang tindih — DITULIS ULANG mandiri.
 Tidak ada kode AutoClip yang disalin, dan skrip ini TIDAK memanggil LLM apa pun.
 
-Doktrin (references/K3-panjang.md §5): skor adalah penilaian agen yang dicatat sebagai DATA.
+Doktrin (kasus/K3-panjang/K3-panjang.md §5): skor adalah penilaian agen yang dicatat sebagai DATA.
 Skrip ini hanya (1) menormalkan skor rubrik 6 butir x 0-2 (total 12) ke 0..1,
 (2) membuang kandidat di bawah ambang (gerbang), (3) menggabung kandidat yang
 tumpang tindih >50% (clustering/dedupe), (4) mengurutkan hasil menurut skor.

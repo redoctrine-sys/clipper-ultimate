@@ -1,6 +1,6 @@
 # K6 — Modul angka/fakta (ditempel ke kasus lain)
 
-> **Editing v0.13.0 [T]:** angka menjadi satu-satunya sinyal saat tampil: `editing-hook-cut-transisi.md` §5.1.
+> **Editing v0.13.0 [T]:** angka menjadi satu-satunya sinyal saat tampil: `references/editing-hook-cut-transisi.md` §5.1.
 
 Tanda: **[D]** terverifikasi · **[T]** butuh tes · **[A]** asumsi. Status resep: dari produksi GR-1 (verifikasi angka/teks pada materi) [D]; OCR otomatis belum ada [T].
 Frekuensi: ada contoh campaign nyata (campaign finansial) [D via riset].

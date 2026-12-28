@@ -28,7 +28,7 @@
     "kutipan": "klaim production grade K1+K2 boleh diumumkan dengan batasnya (v0.5.2-F8: bukan submission-valid; K1 hanya bersandar pada F7 K1 v2)",
     "sumber": "SKILL.md"
   },
-  "resep": "references/K1-trailer.md",
+  "resep": "kasus/K1-trailer/K1-trailer.md",
   "baca": [
     {
       "file": "SKILL.md",
@@ -177,7 +177,7 @@
       "G-HUMAN",
       "G-FINAL"
     ],
-    "khusus": "references/K1-trailer.md, QC gate khusus K1",
+    "khusus": "kasus/K1-trailer/K1-trailer.md, QC gate khusus K1",
     "lolos_bila": [
       "qc_all 0 FAIL dan 0 PENDING",
       "sub_voice_check lapis A 0 FAIL",
@@ -200,11 +200,11 @@
   "belum_pasti": [
     {
       "butir": "ASR kedua: stable-ts tiny (resep) atau faster-whisper base (SKILL.md §6 S3)",
-      "bukti": "references/K1-trailer.md S3 vs SKILL.md §6 S3"
+      "bukti": "kasus/K1-trailer/K1-trailer.md S3 vs SKILL.md §6 S3"
     },
     {
       "butir": "YuNet untuk crop [T] vs Haar terbukti di venv-opencv4",
-      "bukti": "references/K1-trailer.md S5"
+      "bukti": "kasus/K1-trailer/K1-trailer.md S5"
     }
   ]
 }

@@ -12,7 +12,7 @@ Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus d
 
 **Sumber video di atas 720p v0.33.1 ([T]):** aturan umum semua use case (K1–K10) — cari/ambil format resmi tertinggi yang tersedia, target di atas 720p (≥1080 diutamakan), jangan terima default 720p bila format lebih tinggi ada; `ffprobe` sebelum edit, faktor upscale tercatat, hanya ≤720p = deviasi tercatat dan upscale >2× TAHAN/blurpad (`SKILL.md` §2 Prinsip 9 + S1 + §6a).
 
-**Klip musik K10 v0.33.0 ([T], belum divalidasi produksi):** `references/K10-musik.md` — audio-first, jendela hook lagu dipilih dulu, mode audio brief, banner janji persisten.
+**Klip musik K10 v0.33.0 ([T], belum divalidasi produksi):** `kasus/K10-musik/K10-musik.md` — audio-first, jendela hook lagu dipilih dulu, mode audio brief, banner janji persisten.
 
 **Rekomendasi 60 kandidat Hunter + target 10 post/hari v0.33.3, diperbaiki v0.33.4 ([T]):** gate saring 2.000 terpisah dari median EV 1.000; penyusun rekomendasi `scripts/campaign/rekomendasi_hunter.py`. **Rincian:** `references/campaign-hunter.md` §3.8 — laporan harian Hunter memuat 10 campaign berbeda per kombinasi top 6 klaster niche × bahasa (target 60); saringan dilonggarkan terbatas (sisa budget ≥$150, views-to-pay ≤2.000) dan slot kosong karena kombinasi top 6 kurang ditutup pengisi niche/bahasa lain berlabel jelas, kekurangan kombinasi tetap dilaporkan; pengulangan antarhari maksimal 4 hari berturut-turut; target eksekusi 10 klip berbeda terposting+tersubmit per hari, stok siap minimum 20.
 
@@ -51,7 +51,7 @@ Tentukan tipe di `SKILL.md` §4, lalu `python3 scripts/cek_manifest.py tampil <K
 
 Rincian bukti, cakupan, dan daftar yang belum teruji untuk tiap klaim ada di blok STATUS `SKILL.md` dan di header tiap berkas resep di `references/`. **Catatan:** klaim [D] pada K1–K8 merujuk arsip bukti (`evidence.md`, laporan fase, `f2-run/…`) yang **berada di luar repo ini** dan tidak ikut dikirim — tidak dapat diperiksa dari sini.
 
-**Rasio:** mengikuti brief atau target market (`rasio_target` + alasan; 9:16 default, 16:9 YouTube, 1:1/4:5 feed, atau ukuran eksplisit brief — v0.21.0). Jalur landscape 16:9 (1920×1080, 30 fps) **tervalidasi n=1** untuk K2 materi statis dari sumber landscape (F11, v0.8.0) — bukan production grade; rasio/kasus lain belum divalidasi produksi [T]. Lihat `references/K2-statis.md` bagian "Format & orientasi".
+**Rasio:** mengikuti brief atau target market (`rasio_target` + alasan; 9:16 default, 16:9 YouTube, 1:1/4:5 feed, atau ukuran eksplisit brief — v0.21.0). Jalur landscape 16:9 (1920×1080, 30 fps) **tervalidasi n=1** untuk K2 materi statis dari sumber landscape (F11, v0.8.0) — bukan production grade; rasio/kasus lain belum divalidasi produksi [T]. Lihat `kasus/K2-statis/K2-statis.md` bagian "Format & orientasi".
 
 ## Struktur folder
 
@@ -78,7 +78,7 @@ Rincian bukti, cakupan, dan daftar yang belum teruji untuk tiap klaim ada di blo
 - **ffmpeg + ffprobe** (libx264, aac, drawtext, loudnorm, sidechaincompress, libass, xfade) — render, probe, QC audio/video.
 - **Font tebal** (TTF/OTF) untuk kartu: set `CAPTION_FONT`, atau biarkan selftest mencari (DejaVu/Liberation di Linux, Arial/Verdana/Segoe di Windows, Arial di macOS).
 - **whisper.cpp** (`whisper-cli` + model) — transkripsi dan verifikasi lapis C; **tidak wajib untuk K9**.
-- **TTS** — perintah dapat diatur (`CLIPPER_TTS_CMD_JSON`, atau `project.json` `vo.tts_cmd`); Helio (`/opt/hatch/bin/tts`) hanya default terakhir bila ada. Lihat `references/K9-edutainment.md` §9.
+- **TTS** — perintah dapat diatur (`CLIPPER_TTS_CMD_JSON`, atau `project.json` `vo.tts_cmd`); Helio (`/opt/hatch/bin/tts`) hanya default terakhir bila ada. Lihat `kasus/K9-edutainment/K9-edutainment.md` §9.
 - **Windows:** bisa dipakai dengan catatan jalur, `setsid`, font, venv di `references/lingkungan-dan-routing.md` §9 (render K9 belum diuji di Windows [T]).
 
 ## Menjalankan selftest

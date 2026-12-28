@@ -353,7 +353,7 @@
     },
     "k3": {
       "type": "object",
-      "description": "OPSIONAL, hanya untuk K3 (video panjang 1 pembicara → klip highlight). Lihat references/K3-panjang.md. Kunci di sini bersifat catatan intake S0; tidak dibaca skrip (belum ada skrip yang memakainya).",
+      "description": "OPSIONAL, hanya untuk K3 (video panjang 1 pembicara → klip highlight). Lihat kasus/K3-panjang/K3-panjang.md. Kunci di sini bersifat catatan intake S0; tidak dibaca skrip (belum ada skrip yang memakainya).",
       "properties": {
         "clip_count": {
           "type": "integer",
@@ -397,7 +397,7 @@
     },
     "k7": {
       "type": "object",
-      "description": "OPSIONAL, hanya untuk K7 (footage brand/UGC). Lihat references/K7-footage-brand.md. Kunci di sini bersifat catatan intake S0; tidak dibaca skrip (belum ada skrip yang memakainya).",
+      "description": "OPSIONAL, hanya untuk K7 (footage brand/UGC). Lihat kasus/K7-footage-brand/K7-footage-brand.md. Kunci di sini bersifat catatan intake S0; tidak dibaca skrip (belum ada skrip yang memakainya).",
       "properties": {
         "angle": {
           "type": "object",

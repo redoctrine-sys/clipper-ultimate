@@ -1,6 +1,6 @@
 # K8 — Protokol revisi (proses, bukan sumber)
 
-> **Editing v0.13.0 [T]:** tiap putaran menulis satu baris `sebelum_sesudah` (tuas, sebelum, sesudah, alasan) di `decision-log.json`; versi ditolak lawan diterima yang hanya beda satu hal dicatat sebagai `pasangan_kontras`: `editing-hook-cut-transisi.md` §7.6, §8.
+> **Editing v0.13.0 [T]:** tiap putaran menulis satu baris `sebelum_sesudah` (tuas, sebelum, sesudah, alasan) di `decision-log.json`; versi ditolak lawan diterima yang hanya beda satu hal dicatat sebagai `pasangan_kontras`: `references/editing-hook-cut-transisi.md` §7.6, §8.
 
 > **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
 

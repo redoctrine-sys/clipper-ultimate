@@ -28,7 +28,7 @@
     "kutipan": "klaim production grade K1+K2 boleh diumumkan dengan batasnya (v0.5.2-F8: bukan submission-valid)",
     "sumber": "SKILL.md"
   },
-  "resep": "references/K2-statis.md",
+  "resep": "kasus/K2-statis/K2-statis.md",
   "baca": [
     {
       "file": "SKILL.md",
@@ -56,7 +56,7 @@
       "kapan": "S6"
     },
     {
-      "file": "references/K6-angka.md",
+      "file": "kasus/K6-angka/K6-angka.md",
       "bagian": "bila ada angka/fakta",
       "kapan": "S4-S9"
     },
@@ -195,7 +195,7 @@
       "G-HUMAN",
       "G-FINAL"
     ],
-    "khusus": "references/K2-statis.md, QC gate khusus K2: teks/angka persis, --zones, larangan AI",
+    "khusus": "kasus/K2-statis/K2-statis.md, QC gate khusus K2: teks/angka persis, --zones, larangan AI",
     "lolos_bila": [
       "qc_all 0 FAIL dan 0 PENDING",
       "sub_voice_check lapis A 0 FAIL",
@@ -222,7 +222,7 @@
     },
     {
       "butir": "rasio selain portrait/landscape-F11 dan sumber vertikal di canvas landscape belum divalidasi [T]",
-      "bukti": "references/K2-statis.md Format & orientasi"
+      "bukti": "kasus/K2-statis/K2-statis.md Format & orientasi"
     }
   ]
 }

@@ -100,7 +100,7 @@ sebelum momen dipilih.
 ### Kelas produksi
 
 Materi trailer/klip film → **K1 (klip trailer film)**, resep
-`references/K1-trailer.md`, pipeline S0–S13. Bila ternyata yang dipakai
+`kasus/K1-trailer/K1-trailer.md`, pipeline S0–S13. Bila ternyata yang dipakai
 making-of/footage brand, cabangnya K7-repurpose. K1 production grade dengan
 batasnya (bukan submission-valid) — klip pertama ini sekaligus uji submission
 nyata pertama lapisan campaign [T].

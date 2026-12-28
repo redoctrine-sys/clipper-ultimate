@@ -30,9 +30,9 @@
   ],
   "status_validasi": {
     "kutipan": "STATUS: resep lengkap, TERVALIDASI — production grade n=1, F10 (2026-11-24, Diablo IV Co-Op, lihat §17).",
-    "sumber": "references/K5-gameplay.md"
+    "sumber": "kasus/K5-gameplay/K5-gameplay.md"
   },
-  "resep": "references/K5-gameplay.md",
+  "resep": "kasus/K5-gameplay/K5-gameplay.md",
   "baca": [
     {
       "file": "SKILL.md",
@@ -45,7 +45,7 @@
       "kapan": "S4-S10"
     },
     {
-      "file": "references/K3-panjang.md",
+      "file": "kasus/K3-panjang/K3-panjang.md",
       "bagian": "pola pencarian momen + contact sheet",
       "kapan": "S4"
     },
@@ -189,7 +189,7 @@
       "G-HUMAN",
       "G-FINAL"
     ],
-    "khusus": "references/K5-gameplay.md §11 QC khusus K5: HUD di frame penuh, risiko musik game tercatat",
+    "khusus": "kasus/K5-gameplay/K5-gameplay.md §11 QC khusus K5: HUD di frame penuh, risiko musik game tercatat",
     "lolos_bila": [
       "qc_all 0 FAIL dan 0 PENDING",
       "sub_voice_check lapis A 0 FAIL",
@@ -214,15 +214,15 @@
   "belum_pasti": [
     {
       "butir": "mode stack belum ada di render.py; default satu-satunya blurpad",
-      "bukti": "references/K5-gameplay.md §7.1"
+      "bukti": "kasus/K5-gameplay/K5-gameplay.md §7.1"
     },
     {
       "butir": "vod_signals.py sudah menulis catatan_k5 tetapi resep mencatat script sinyal sebagai pekerjaan menunggu",
-      "bukti": "plan tata repo §3; references/K5-gameplay.md"
+      "bukti": "plan tata repo §3; kasus/K5-gameplay/K5-gameplay.md"
     },
     {
       "butir": "stable-ts tiny kosong pada audio game; ASR-2 divalidasi per materi",
-      "bukti": "references/K5-gameplay.md ASR"
+      "bukti": "kasus/K5-gameplay/K5-gameplay.md ASR"
     }
   ]
 }

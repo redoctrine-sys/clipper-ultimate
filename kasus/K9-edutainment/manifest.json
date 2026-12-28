@@ -22,9 +22,9 @@
   ],
   "status_validasi": {
     "kutipan": "STATUS: SEMUA ISI RESEP INI [T] (BELUM DIUJI PRODUKSI) kecuali yang ditandai lain.",
-    "sumber": "references/K9-edutainment.md"
+    "sumber": "kasus/K9-edutainment/K9-edutainment.md"
   },
-  "resep": "references/K9-edutainment.md",
+  "resep": "kasus/K9-edutainment/K9-edutainment.md",
   "baca": [
     {
       "file": "SKILL.md",
@@ -179,7 +179,7 @@
       "G-HUMAN",
       "G-FINAL"
     ],
-    "khusus": "references/K9-edutainment.md §14 pemetaan gerbang QC [T]",
+    "khusus": "kasus/K9-edutainment/K9-edutainment.md §14 pemetaan gerbang QC [T]",
     "lolos_bila": [
       "k9_tools ledger 0 FAIL",
       "k9_tools coverage final 0 FAIL",
@@ -199,7 +199,7 @@
   "belum_pasti": [
     {
       "butir": "seluruh K9 [T] belum ada produksi nyata; hanya bukti kode sintetis",
-      "bukti": "references/K9-edutainment.md STATUS"
+      "bukti": "kasus/K9-edutainment/K9-edutainment.md STATUS"
     },
     {
       "butir": "taste_check.py K9 hanya ukur dan lembar",
@@ -207,7 +207,7 @@
     },
     {
       "butir": "loudness K9 keputusan per proyek: usulan -16 LUFS/TP -1,5, tanpa persetujuan pemilik pakai -18/TP -3,5; perintah pintu mewajibkan angka eksplisit karena default k9_tools -16/-1,5",
-      "bukti": "references/K9-edutainment.md §9"
+      "bukti": "kasus/K9-edutainment/K9-edutainment.md §9"
     }
   ]
 }

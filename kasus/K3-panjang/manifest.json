@@ -26,9 +26,9 @@
   ],
   "status_validasi": {
     "kutipan": "STATUS: Tervalidasi sebagian [D n=1, F9, 23 Nov 2026] — BUKAN \"production grade\" penuh.",
-    "sumber": "references/K3-panjang.md"
+    "sumber": "kasus/K3-panjang/K3-panjang.md"
   },
-  "resep": "references/K3-panjang.md",
+  "resep": "kasus/K3-panjang/K3-panjang.md",
   "baca": [
     {
       "file": "SKILL.md",
@@ -211,7 +211,7 @@
       "G-HUMAN",
       "G-FINAL"
     ],
-    "khusus": "references/K3-panjang.md: bukti contact sheet per momen, V3 tidak diukur, F9-19 terbuka",
+    "khusus": "kasus/K3-panjang/K3-panjang.md: bukti contact sheet per momen, V3 tidak diukur, F9-19 terbuka",
     "lolos_bila": [
       "qc_all 0 FAIL dan 0 PENDING",
       "sub_voice_check lapis A 0 FAIL",
@@ -235,15 +235,15 @@
   "belum_pasti": [
     {
       "butir": "moment_score.py opt-in [T] vs resep yang tidak menyebut script skor; rubrik menyebut K3/K4",
-      "bukti": "references/rubrik-skor-momen.md vs references/K3-panjang.md"
+      "bukti": "references/rubrik-skor-momen.md vs kasus/K3-panjang/K3-panjang.md"
     },
     {
       "butir": "ASR kedua: stable-ts tiny atau faster-whisper base, divalidasi per materi",
-      "bukti": "references/K3-panjang.md ASR-2 vs SKILL.md §6 S3"
+      "bukti": "kasus/K3-panjang/K3-panjang.md ASR-2 vs SKILL.md §6 S3"
     },
     {
       "butir": "timing caption prop ucapan alami [T] semua kelas",
-      "bukti": "references/K3-panjang.md STATUS"
+      "bukti": "kasus/K3-panjang/K3-panjang.md STATUS"
     }
   ]
 }

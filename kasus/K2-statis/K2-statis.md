@@ -1,6 +1,6 @@
 # K2 — Klip dari materi statis (+VO)
 
-> **Editing v0.13.0 [T]:** tiap xfade panel punya alasan + hasil uji tanpa transisi, dan satu sinyal per ide: `editing-hook-cut-transisi.md` §2, §4, §5. Resep fade GR-1 di bawah tidak berubah.
+> **Editing v0.13.0 [T]:** tiap xfade panel punya alasan + hasil uji tanpa transisi, dan satu sinyal per ide: `references/editing-hook-cut-transisi.md` §2, §4, §5. Resep fade GR-1 di bawah tidak berubah.
 
 > **Catatan v0.9.0 — rujukan di luar repo:** berkas yang disebut di sini tetapi tidak ada di repo (`evidence.md`, `rencana-perbaikan-ronde-*.md`, `rencana-pelipatan-K3.md`, `LAPORAN_F*.md`, `laporan-final-F11.md`, `f2/review-opus-*.md`, `f2-run/…`, `_internal/`, `log-celah`) = **arsip di luar repo** (tidak ikut dikirim). Tanda **[D]** yang bersandar padanya tidak bisa diperiksa independen dari repo ini; perlakukan sebagai klaim penulis sampai arsipnya disertakan.
 
@@ -69,7 +69,7 @@ jumlah & durasi panel · `zoom:[z0,z1]`, `focus:[x,y]` · `vo_source` · `at` ti
 4. Zoom tidak bergetar (jitter): periksa frame berurutan [T].
 5. Frame tidak terlihat tempelan (G-HUMAN).
 6. `sub_voice_check` lapis A: kartu = naskah. (Offset lapis C pada beberapa kartu boleh besar — artefak timestamp whisper, ada di final asli juga [D ronde 3].)
-7. Cek naskah (lock #35–#37, `naskah-hook.md` §6): premis substansi ≤10 dtk (film/campaign: awal tokoh+taruhan ≤3 dtk, lock #35) + 4 kegagalan + janji hook dibayar + 3 varian pembuka — di G-STORY dan review-sheet.
+7. Cek naskah (lock #35–#37, `references/naskah-hook.md` §6): premis substansi ≤10 dtk (film/campaign: awal tokoh+taruhan ≤3 dtk, lock #35) + 4 kegagalan + janji hook dibayar + 3 varian pembuka — di G-STORY dan review-sheet.
 
 ## Kegagalan khas
 | Kegagalan | Sumber |

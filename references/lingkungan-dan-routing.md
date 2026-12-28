@@ -59,7 +59,7 @@ Hasil dicatat di `evidence.md` §D no.4.
 - whisper.cpp small di VM ≈ **RTF 0,975** (F9.0, n=1, sampel 297 dtk) → **VOD 5 jam penuh ≈ 4,9 jam** transkripsi. Angka lama "0,51× realtime → 1 jam ≈ 2 jam" (ronde 3) TIDAK terulang dan DIHAPUS. **Serialkan ASR berat antar produksi paralel** — whisper melambat ~10× saat paralel (F9-18: k8 RTF 10,6/13,1 vs 0,975).
 - Ada timestamp/poin dari user → ekstrak dan transkripsikan **hanya jendela ±60 dtk** di sekitar tiap poin (`ffmpeg -ss/-t` → WAV 16 kHz mono).
 - "Cari sendiri" dan sumber > 20 menit → **sebut estimasi waktu ke user dulu**; tawarkan: (a) jalur K3 §15 (sinyal → potongan → transkrip per potongan), (b) user menjalankan transkripsi di PC GPU (instruksi manual, model lebih besar [T], mengikuti §6–§7), (c) user memberi daftar poin. Transkripsi penuh di VM hanya dengan izin eksplisit + estimasi (lock #46 [D n=1]).
-- Hasil = segmen kalimat untuk **mencari momen** (bukan teks kartu, bukan word-level). Caption K3 mengikuti `references/K3-panjang.md` §7.
+- Hasil = segmen kalimat untuk **mencari momen** (bukan teks kartu, bukan word-level). Caption K3 mengikuti `kasus/K3-panjang/K3-panjang.md` §7.
 - Jangan memasang openai-whisper/faster-whisper untuk ini di VM (faster-whisper gagal dipasang [D]; torch dilarang di venv utama §3).
 
 ### 4b1. Rute unduh YouTube + QA potongan [D n=1, F9]
@@ -108,7 +108,7 @@ Skill ditulis dan diuji di Linux. Yang diketahui perlu disesuaikan (tidak ada uj
 | Render panjang terlepas dari sesi | `setsid nohup python3 render.py … &` | PowerShell: `Start-Process -NoNewWindow -FilePath py -ArgumentList '-3','scripts\render.py','--config','project.json' -RedirectStandardOutput render.log -RedirectStandardError render.err` (atau jalankan di terminal biasa dan biarkan terbuka). Tidak ada `setsid`/`nohup` |
 | Hak akses bekukan berkas | `chmod a-w manual_audit.json` | `attrib +R manual_audit.json` (atau Properties → Read-only); `icacls` untuk lebih ketat |
 | Variabel lingkungan | `export CAPTION_FONT=…` | PowerShell: `$env:CAPTION_FONT="C:/Windows/Fonts/arialbd.ttf"`; permanen: `setx CAPTION_FONT …` |
-| Perintah TTS | `/opt/hatch/bin/tts` (Helio, hanya di lingkungan penulis) | **Tidak ada.** Atur sendiri: `$env:CLIPPER_TTS_CMD_JSON='["C:/jalur/tts.exe","--out","{out}","--text-file","{text_file}"]'` atau `project.json` `vo.tts_cmd` (`references/K9-edutainment.md` §9, `scripts/k9/tts_batch.py`). Gunakan daftar JSON, bukan string, agar tanda kutip/spasi aman |
+| Perintah TTS | `/opt/hatch/bin/tts` (Helio, hanya di lingkungan penulis) | **Tidak ada.** Atur sendiri: `$env:CLIPPER_TTS_CMD_JSON='["C:/jalur/tts.exe","--out","{out}","--text-file","{text_file}"]'` atau `project.json` `vo.tts_cmd` (`kasus/K9-edutainment/K9-edutainment.md` §9, `scripts/k9/tts_batch.py`). Gunakan daftar JSON, bukan string, agar tanda kutip/spasi aman |
 | whisper.cpp | `~/workspace/whisper.cpp/build/bin/whisper-cli` | `whisper-cli.exe` dari rilis whisper.cpp; tambahkan ke `PATH`; model `ggml-small.bin`. Tidak wajib untuk K9 |
 | Akhir baris | LF | tulis berkas teks (naskah.txt, SRT) dengan LF/UTF-8 tanpa BOM; skrip K9 menulis `newline="\n"` |
 | `ffprobe`/`ffmpeg` terlihat? | `which` | `where ffmpeg` |

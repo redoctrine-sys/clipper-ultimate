@@ -26,12 +26,12 @@
   ],
   "status_validasi": {
     "kutipan": "[T] use case baru v0.33.0, belum divalidasi produksi; dua klip pertama SHAB/Weeknd ditahan menunggu penilaian pemilik, belum join/posting/submit",
-    "sumber": "references/K10-musik.md"
+    "sumber": "kasus/K10-musik/K10-musik.md"
   },
-  "resep": "references/K10-musik.md",
+  "resep": "kasus/K10-musik/K10-musik.md",
   "baca": [
     {
-      "file": "references/K10-musik.md",
+      "file": "kasus/K10-musik/K10-musik.md",
       "bagian": "semua",
       "kapan": "sebelum S0"
     },
@@ -177,7 +177,7 @@
       "G-HUMAN",
       "G-FINAL"
     ],
-    "khusus": "references/K1-trailer.md, QC gate khusus K1",
+    "khusus": "kasus/K1-trailer/K1-trailer.md, QC gate khusus K1",
     "lolos_bila": [
       "qc_all 0 FAIL dan 0 PENDING",
       "sub_voice_check lapis A 0 FAIL",
@@ -201,11 +201,11 @@
   "belum_pasti": [
     {
       "butir": "mode audio per campaign (mute-klip vs volume-0 vs audio MV) hanya terbaca brief lengkap terkunci join",
-      "bukti": "references/K10-musik.md §0-§1"
+      "bukti": "kasus/K10-musik/K10-musik.md §0-§1"
     },
     {
       "butir": "durasi/jendela hook optimal per genre belum terkalibrasi data sendiri",
-      "bukti": "references/K10-musik.md §2"
+      "bukti": "kasus/K10-musik/K10-musik.md §2"
     }
   ]
 }

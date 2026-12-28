@@ -53,7 +53,7 @@ v0.9.0 (K9, YouTube 16:9 naratif): (1) still: `focus` boleh {"from":[x,y],"to":[
 (3) kunci proyek `chunk_segments: N` (opt-in): render video per kelompok N segmen + concat stream-copy; wajib untuk video panjang (satu graf besar dibunuh OOM ~52 dtk pada 70+ segmen); batas kelompok = potong keras; tanpa kartu burned-in.
 (2) kunci proyek `still_fast: true` (opt-in; default tidak berubah) = skala 2x sekali + loop (bukan per-frame), keluaran frame identik jalur lama (diuji di test_k9.py: PSNR antar-render ≥ 50 dB, jumlah frame sama).
 Tidak ada perubahan perilaku untuk project lama. BATAS YANG DIKETAHUI: satu perintah ffmpeg dengan semua segmen sebagai masukan — video >~10 menit / >~80 segmen BELUM diukur [T]
-(lihat references/K9-edutainment.md §11). Lihat templates/project.example.json.
+(lihat kasus/K9-edutainment/K9-edutainment.md §11). Lihat templates/project.example.json.
 v5.1-F6 (perbaikan tahap 3 Sonnet B1/B3, 2026-12-03): (1) segmen `type:"parallax"` {layers:[{src,depth}]} —
 lapis belakang->depan, tiap lapis zoompan dengan laju menurut depth (depan bergerak lebih besar), dikomposit
 overlay; masukan ffmpeg kini dihitung dengan penomor berjalan (label keluaran segmen tetap indeks segmen,

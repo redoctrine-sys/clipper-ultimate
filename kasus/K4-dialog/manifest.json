@@ -26,9 +26,9 @@
   ],
   "status_validasi": {
     "kutipan": "STATUS: TERVALIDASI SEBAGIAN — partially validated (F5, 25 Nov 2026, n=4 klip, V3b saja; V3a tidak diukur).",
-    "sumber": "references/K4-dialog.md"
+    "sumber": "kasus/K4-dialog/K4-dialog.md"
   },
-  "resep": "references/K4-dialog.md",
+  "resep": "kasus/K4-dialog/K4-dialog.md",
   "baca": [
     {
       "file": "SKILL.md",
@@ -199,7 +199,7 @@
       "G-HUMAN",
       "G-FINAL"
     ],
-    "khusus": "references/K4-dialog.md: 0 giliran salah atribusi, atribusi manual sambil mendengar",
+    "khusus": "kasus/K4-dialog/K4-dialog.md: 0 giliran salah atribusi, atribusi manual sambil mendengar",
     "lolos_bila": [
       "qc_all 0 FAIL dan 0 PENDING",
       "sub_voice_check lapis A 0 FAIL",
@@ -227,11 +227,11 @@
     },
     {
       "butir": "ASR kedua faster-whisper base teruji Q&A Zoom vs stable-ts tiny default VO bersih; per materi",
-      "bukti": "references/K4-dialog.md ASR-ganda vs SKILL.md §6 S3"
+      "bukti": "kasus/K4-dialog/K4-dialog.md ASR-ganda vs SKILL.md §6 S3"
     },
     {
       "butir": "follow-crop dan ancang 0,5 dtk belum teruji di F5 (semua blurpad/fit)",
-      "bukti": "references/K4-dialog.md STATUS dan §crop"
+      "bukti": "kasus/K4-dialog/K4-dialog.md STATUS dan §crop"
     }
   ]
 }
