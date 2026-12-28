@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""taste_check.py — cek dan alat bantu EDITING (hook, cut, transisi, subtitle, bunyi, retensi, skor empat kanal) — v0.25.0 [T].
+"""taste_check.py — cek dan alat bantu EDITING (hook, cut, transisi, subtitle, bunyi, retensi, skor empat kanal) — v0.28.0 [T].
 Aturan + rujukan: references/editing-hook-cut-transisi.md. Dipanggil qc_all.py (bila --project ada); bukan pipeline kedua.
 
 STATUS HASIL. Semua cek taste = PASS/WARN, tidak pernah FAIL. Dua cek bukan taste melainkan larangan BRIEF, dan FAIL hanya bila
@@ -49,6 +49,7 @@ NAPAS_END_CARD = 0.25 # napas audio-visual sebelum end card bersuara
 TAHAN_REAKSI = 0.3    # §7a.7(b): di bawah ini TAHAN reaksi payoff
 REAKSI_WARN = 1.0     # §7a.7(b) [T, satu contoh]: 0,3-<1,0 WARN wajib alasan+bukti emosi selesai
 SELISIH_CATAT = 1.0   # §7a.7(d): selisih sumber di atas ini wajib catatan selisih_sumber
+NAPAS_SAMBUNGAN = 0.30  # §7a.7(e) [T, satu contoh pemilik klip-4 revisi verdict]: jeda antar kalimat dari sumber tak menerus
 JL_OFFSET = (0.1, 1.0)  # besar offset J/L-cut [T]; tanda: J negatif, L positif
 TEKNIK = ("match_cut", "cutaway_reaksi", "insert_shot", "parallel_cut", "speed_ramp", "freeze_frame", "crossfade_audio", "cold_open_flashback", "smash_cut", "jump_cut", "whip_pan", "motivated_cut", "eyeline_match", "action_match", "sound_bridge", "j_cut", "l_cut")  # v0.23.0: J/L setara di blok teknik (blok jl_cut lama tetap dibaca)
 # [T] v0.23.0 sambungan audio dan peta sambungan. Belum dikalibrasi ke penonton; semuanya WARN.
@@ -752,6 +753,156 @@ def cek_lubang_audio(pj, log, video=None, exc=()):
     return _vonis("lubang_audio", [m for _, m in data + gel], f"{len(titik)} sambungan tanpa lubang ≥{LUBANG_DB:.0f} dB ({'data + waveform' if db else 'data project saja'})",
                   lubang=sorted({t for t, _ in data + gel}), data=[t for t, _ in data], waveform=[t for t, _ in gel])
 
+def cek_napas_sambungan(pj, pj_dir="."):
+    """Napas antar kalimat di sambungan yang kita buat [T v0.26.0 §7a.7(e)]. Hanya WARN.
+    Untuk tiap pergantian item audio sumber yang TIDAK menerus (berkas beda, atau delta
+    sumber beda >1 frame — label montase/insert/J/L tidak mengecualikan), jeda diukur
+    dari akhir kata terakhir kalimat keluar ke awal kata pertama kalimat masuk, waktu
+    kata dua ASR (transkrip_qc) dipetakan lewat audio.items; kartu/catatan log bukan
+    bukti dan lama crossfade bukan napas. WARN bila >=2 ASR sepakat jeda <0,30 dtk
+    (termasuk negatif = kalimat bertumpuk) dan tidak ada L-cut reaksi yang sah: batas
+    gambar >=0,30 dtk sebelum kalimat masuk mulai, kalimat keluar selesai di atas
+    gambar reaksi itu, dan tidak ada tumpang tindih ucapan. Tanpa dua ASR yang bisa
+    dipetakan di kedua sisi, sambungan itu TIDAK DIPERIKSA (disebut di pesan), bukan lolos diam-diam."""
+    tq = {os.path.normpath(str(x.get("src"))): x for x in _l(pj.get("transkrip_qc"))}
+    def kata_per_asr(it):
+        x = tq.get(os.path.normpath(str(it.get("src")))); out = []
+        for f in (x or {}).get("berkas") or []:
+            q = next((q for q in (os.path.join(pj_dir, str(f)), str(f)) if os.path.isfile(q)), None)
+            try: iv = qc_all.asr_baca(q)[0] if q else None
+            except (ValueError, OSError): iv = None
+            if iv is None: continue
+            geser = it.get("at", 0) - it.get("src_in", 0) + x.get("mulai", 0)
+            out.append([(s + geser, e + geser) for s, e in iv if e - s <= 1.5
+                        and e + geser > it.get("at", 0) - 0.05 and s + geser < _akhir(it) + 0.05])
+        return out
+    batas_gambar = [t for t, _, _ in batas_segmen(pj)]
+    bad, n, tanpa = [], 0, 0
+    for p, q, e in sambungan_audio(pj):
+        if p.get("src") == q.get("src") and abs(_delta(p) - _delta(q)) <= 1 / FPS: continue  # sumber menerus: jeda alami, bukan sambungan kita
+        ka, kb = kata_per_asr(p), kata_per_asr(q)
+        jeda = []
+        for i in range(min(len(ka), len(kb))):
+            keluar = [w for w in ka[i] if w[0] < e and w[1] <= e + 0.35]  # kata terakhir bisa selesai sesudah item berakhir (fade/L-cut)
+            masuk = [w for w in kb[i] if w[0] >= q.get("at", 0) - 0.05]  # ekor kata sebelum src_in bukan kalimat masuk
+            if keluar and masuk: jeda.append((masuk[0][0] - keluar[-1][1], keluar[-1][1], masuk[0][0]))
+        if len(jeda) < 2: tanpa += 1; continue
+        n += 1
+        sempit = [j for j in jeda if j[0] < NAPAS_SAMBUNGAN - 1e-9]
+        if len(sempit) < 2: continue
+        # L-cut reaksi sah: gambar sudah berganti >=0,30 dtk sebelum kalimat masuk,
+        # kalimat keluar selesai di atas gambar itu, ucapan tidak bertumpuk.
+        if all(j[0] >= -1e-9 and any(t <= j[2] - NAPAS_SAMBUNGAN + 1e-9 and t <= j[1] + 1e-9 for t in batas_gambar) for j in sempit): continue
+        g = min(j[0] for j in jeda)
+        bad.append(f"{q.get('at', 0):.2f}s: jeda antar kalimat {g:+.2f}s < {NAPAS_SAMBUNGAN:.2f}s di sambungan sumber tak menerus "
+                   f"(akhir kata keluar {min(j[1] for j in jeda):.2f}s, awal kata masuk {min(j[2] for j in jeda):.2f}s, dua ASR sepakat) §7a.7(e); "
+                   "beri napas/reaksi asli atau L-cut reaksi, crossfade dan kartu bukan napas")
+    return _vonis("napas_sambungan", bad,
+                  f"{n} sambungan antar kalimat bernapas >={NAPAS_SAMBUNGAN:.2f}s atau L-cut reaksi sah"
+                  + (f" ({tanpa} sambungan tanpa dua ASR terpetakan, tidak diperiksa)" if tanpa else ""),
+                  diperiksa=n, tanpa_asr=tanpa)
+
+
+def cek_perintah_aksi(log):
+    """Perintah tanpa eksekusi terlihat [T v0.27.0 §7a.7(c) dua arah]. Hanya WARN.
+    Mesin hanya mengukur entri pemicu tercatat di rantai_sebab dan jendelanya
+    (aksi mulai -0,2 s/d +1,0 dtk dari kata kunci, terbaca >=0,5 dtk, bukti frame);
+    apakah itu benar aksinya/subjeknya tetap vonis mata. Tanpa entri pemicu bukan lolos."""
+    entri=[x for x in _l(_d(log).get("rantai_sebab")) if isinstance(x,dict) and x.get("pemicu")]
+    bad=[]
+    for x in entri:
+        pm=_d(x.get("pemicu")); mulai,selesai,aksi=pm.get("mulai"),pm.get("selesai"),x.get("aksi_mulai_dtk")
+        jalan=x.get("jalan_sah")
+        if not (_num(mulai) and _num(selesai)): bad.append(f"pemicu {pm.get('kata','?')}: detik kata kunci dua ASR belum tercatat (§7a.7(c))"); continue
+        if jalan in ("ditolak","ditunda","luar_frame","cold_open"):
+            if not _isi(x.get("bukti_frame"),3): bad.append(f"pemicu {pm.get('kata')} jalan sah {jalan} tanpa bukti_frame (§7a.7(c))")
+            continue
+        if not _num(aksi): bad.append(f"pemicu {pm.get('kata')} {mulai:.2f}-{selesai:.2f}s: aksi_mulai_dtk kosong, perintah tanpa eksekusi tercatat (§7a.7(c))"); continue
+        if aksi < mulai-0.2-1e-9 or aksi > selesai+1.0+1e-9:
+            bad.append(f"pemicu {pm.get('kata')} {mulai:.2f}-{selesai:.2f}s: aksi mulai {aksi:.2f}s di luar jendela -0,2/+1,0 dtk (§7a.7(c))")
+        if _num(x.get("aksi_terbaca_dtk")) and x["aksi_terbaca_dtk"] < 0.5-1e-9:
+            bad.append(f"pemicu {pm.get('kata')}: aksi terbaca {x['aksi_terbaca_dtk']:.2f}s < 0,5s (§7a.7(c))")
+        if not _isi(x.get("bukti_frame"),3): bad.append(f"pemicu {pm.get('kata')}: tanpa bukti_frame, TIDAK TERVERIFIKASI (§7a.7(c))")
+        if not _isi(x.get("subjek"),3): bad.append(f"pemicu {pm.get('kata')}: subjek yang diperintah belum tercatat (§7a.7(c))")
+    return _vonis("perintah_aksi", bad, f"{len(entri)} pemicu perintah/janji/penunjuk dibayar eksekusi dalam jendela" if entri else "tidak ada entri pemicu tercatat, tidak diperiksa bukan lolos", pemicu=len(entri))
+
+def cek_ritme_shot(log):
+    """Ritme potong terbaca [T v0.27.0 §7a.7(f)]. Hanya WARN.
+    Membaca daftar shot tercatat ritme_shot.shot [{dari,sampai,info_baru?,montase?}]
+    yang dihitung termasuk cut bawaan sumber; durasi segmen project bukan shot.
+    Tanpa daftar disebut tidak diperiksa, bukan lolos."""
+    rs=_d(_d(log).get("ritme_shot")); shot=[x for x in _l(rs.get("shot")) if isinstance(x,dict) and _num(x.get("dari")) and _num(x.get("sampai"))]
+    if not shot: return _vonis("ritme_shot", [], "daftar shot ritme_shot.shot kosong, tidak diperiksa bukan lolos (§7a.7(f))", shot=0)
+    bad=[]; dur=[x["sampai"]-x["dari"] for x in shot]
+    for x,d in zip(shot,dur):
+        if d < 0.25-1e-9 and not x.get("kilatan_disengaja"):
+            bad.append(f"shot {x['dari']:.2f}-{x['sampai']:.2f}s {d:.2f}s <0,25s kilatan/potongan yatim (§7a.7(f)1)")
+        elif d < 1.0-1e-9 and x.get("info_baru") and not x.get("montase"):
+            bad.append(f"shot {x['dari']:.2f}-{x['sampai']:.2f}s {d:.2f}s <1,0s membawa informasi baru, wajib bukti terbaca (§7a.7(f)2)")
+    run=0
+    for d in dur+[9]:
+        run=run+1 if d<1.0 else 0
+        if run==2: bad.append("deret shot <1,0s berurutan dinilai satu gugus (§7a.7(f)4)")
+    import statistics as _st
+    return _vonis("ritme_shot", bad, f"{len(shot)} shot ASL {sum(dur)/len(dur):.2f}s median {_st.median(dur):.2f}s", shot=len(shot), asl=round(sum(dur)/len(dur),2))
+
+def cek_payoff_utuh(log, pj, pj_dir="."):
+    """Payoff utuh/proses beat kontak [T v0.28.0 §7a.7(c)]. Hanya WARN.
+    Mesin hanya mengukur: kelengkapan entri inventaris_beat, cakupan rentang sumber
+    beat di segments project, bukti_detik di dalam rentang_final, status uji mundur,
+    dan berkas bukti_strip beat kontak ada. Mesin TIDAK membuktikan kontak/tangan/
+    keterbacaan — itu vonis mata atas strip >=8 fps. Tanpa inventaris bukan lolos."""
+    inv=_l(_d(log).get("inventaris_beat"))
+    if not inv: return _vonis("payoff_utuh", [], "inventaris_beat kosong, tidak diperiksa bukan lolos (§7a.7(c) proses beat)", beat=0)
+    segs=_l(_d(pj).get("segments")); bad=[]; ids=set(); cakupan={}
+    JALAN=("elipsis_transit","awal_tidak_ada","payoff_diganti_pemilik","redundan")
+    for x in inv:
+        lab=str(x.get("id") or "?")
+        if lab in ids: bad.append(f"beat {lab}: id inventaris ganda")
+        ids.add(lab)
+        for k in ("pelaku","aksi","sasaran"):
+            if not _isi(x.get(k),3): bad.append(f"beat {lab}: {k} belum tercatat (satu pelaku, satu aksi, satu sasaran)")
+        sm=_d(x.get("sumber")); dari,sampai=sm.get("dari"),sm.get("sampai")
+        jalan=x.get("jalan_sah")
+        if jalan is not None and jalan not in JALAN: bad.append(f"beat {lab}: jalan_sah {jalan!r} tidak dikenal ({'/'.join(JALAN)})")
+        if jalan and not _isi(x.get("alasan")): bad.append(f"beat {lab}: jalan_sah {jalan} tanpa alasan tertulis")
+        if not (_num(dari) and _num(sampai) and sampai>dari):
+            bad.append(f"beat {lab}: sumber {{berkas,dari,sampai}} belum lengkap")
+        else:
+            berkas=os.path.basename(str(sm.get("berkas") or ""))
+            iv=[]
+            for g in segs:
+                if g.get("type")!="clip" or os.path.basename(str(g.get("src") or ""))!=berkas: continue
+                a=g.get("src_in",g.get("start",0)); iv.append((a,a+_dur(g)))
+            tutup=0.0; cur=dari
+            for a,b in sorted(iv):
+                if b<=cur: continue
+                if a>cur: break
+                cur=min(b,sampai); tutup=cur-dari
+                if cur>=sampai: break
+            # cakupan total (boleh dari beberapa segmen) untuk angka laporan
+            total=sum(max(0.0,min(b,sampai)-max(a,dari)) for a,b in iv)
+            pct=100.0*min(total,sampai-dari)/(sampai-dari); cakupan[lab]=round(pct,1)
+            if pct<100.0-1e-6 and not jalan:
+                bad.append(f"beat {lab}: cakupan sumber {dari}-{sampai}s hanya {pct:.0f}% di segments (kehilangan {(sampai-dari)-min(total,sampai-dari):.3f}s sumber); shot pembawa beat tidak boleh dibuang/dipotong demi ritme/durasi (§7a.7(c))")
+        rf=x.get("rentang_final"); bd=x.get("bukti_detik")
+        if not (isinstance(rf,(list,tuple)) and len(rf)==2 and all(_num(v) for v in rf) and rf[0]<rf[1]):
+            bad.append(f"beat {lab}: rentang_final [dari,sampai] detik final belum tercatat")
+        elif not _num(bd):
+            bad.append(f"beat {lab}: bukti_detik belum tercatat (field tersendiri, nama berkas tidak dipercaya)")
+        elif not rf[0]-1/FPS <= bd <= rf[1]+1/FPS:
+            bad.append(f"beat {lab}: bukti_detik {bd}s di luar rentang_final {rf[0]}-{rf[1]}s: bukti salah waktu, tidak menunjukkan klaim beat")
+        if x.get("kontak") is True:
+            st=x.get("bukti_strip")
+            if not _isi(str(st or ""),3): bad.append(f"beat kontak {lab}: tanpa bukti_strip >=8 fps render final; satu frame hanya keadaan (§7a.7(c))")
+            elif not os.path.isfile(os.path.join(pj_dir,str(st))): bad.append(f"beat kontak {lab}: bukti_strip {st} tidak ada di disk, TIDAK TERVERIFIKASI")
+        stt=x.get("status_uji_mundur")
+        if stt not in ("utuh","berkurang","hilang","diganti"):
+            bad.append(f"beat {lab}: status_uji_mundur belum divonis vs versi terbaik (utuh/berkurang/hilang/diganti)")
+        elif stt in ("berkurang","hilang") and not jalan:
+            bad.append(f"beat {lab}: uji mundur {stt} vs versi terbaik = TAHAN editorial (§7a.7(c)); hanya pemilik menerima tertulis")
+    return _vonis("payoff_utuh", bad, f"{len(inv)} beat inventaris cakupan sumber penuh, bukti_detik di rentang, uji mundur utuh/diganti sah (kontak tetap vonis mata atas strip)", beat=len(inv), cakupan=cakupan)
+
 def cek_kata_tumpuk(pj, pj_dir="."):
     """Pasangan cek lubang: overlap tidak boleh membuat dua ucapan bertabrakan. ASR bila ada; tanpa ASR, overlap panjang = dengar ulang."""
     tq = {os.path.normpath(str(x.get("src"))): x for x in _l(pj.get("transkrip_qc"))}; bad, tanpa, n_ov = [], 0, 0
@@ -931,7 +1082,8 @@ def semua(pj, brief, cards, pj_dir=".", video=None, d=None, exc=()):
     if cards: r += [cek_area(cards, pj, brief), cek_sinyal(cards)]
     r.append(cek_potong_kata(pj, pj_dir))
     if not is_k9(pj, brief): r.append(cek_peta(pj, log, brief))
-    r += [cek_lubang_audio(pj, log, video, exc), cek_kata_tumpuk(pj, pj_dir)]
+    r += [cek_lubang_audio(pj, log, video, exc), cek_kata_tumpuk(pj, pj_dir), cek_napas_sambungan(pj, pj_dir)]
+    if log is not None and not is_k9(pj, brief): r += [cek_perintah_aksi(log), cek_ritme_shot(log), cek_payoff_utuh(log, pj, pj_dir)]
     if video:
         if cards: r.append(cek_kontras(cards, pj, video, d))
         r.append(cek_hook_piksel(cards, pj, video))

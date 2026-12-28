@@ -1,4 +1,4 @@
-# Editing: hook, cut, transisi, subtitle, bunyi, QC retensi [T] (v0.13.0; §2a rubrik hook tiga kanal v0.15.0; §3c kelengkapan cerita + §3d/§3e katalog teknik opsi setara v0.19.0, diperdalam v0.20.0, J/L-cut diturunkan jadi opsi setara v0.22.0; §3e ditulis ulang dari masalah + §6.6 sambungan suara v0.23.0; §7a skor empat kanal v0.24.0; §7a.7 pengetatan reframe/reaksi/sebab/selisih sumber v0.25.0)
+# Editing: hook, cut, transisi, subtitle, bunyi, QC retensi [T] (v0.13.0; §2a rubrik hook tiga kanal v0.15.0; §3c kelengkapan cerita + §3d/§3e katalog teknik opsi setara v0.19.0, diperdalam v0.20.0, J/L-cut diturunkan jadi opsi setara v0.22.0; §3e ditulis ulang dari masalah + §6.6 sambungan suara v0.23.0; §7a skor empat kanal v0.24.0; §7a.7 pengetatan reframe/reaksi/sebab/selisih sumber v0.25.0, napas sambungan v0.26.0; sebab dua arah + ritme potong v0.27.0; payoff utuh/proses beat kontak v0.28.0)
 
 > **Status: [T], belum teruji produksi.** Ditulis 27 Des 2026 dari sintesis skill editing (§10), dengan kata sendiri.
 > Tidak ada lock §3 SKILL.md yang berubah. Dokumen ini memperdalam `taste-sambungan-qc.md` (beat map, ending, loop
@@ -562,7 +562,8 @@ Cek: `sambungan`, `efek_tambahan`, `transisi_end_card` (§3c).
    dikecualikan) berpasangan dengan `kata_tumpuk` (ASR `transkrip_qc`; tanpa ASR,
    overlap >0,5 dtk = dengar ulang). Keduanya hanya WARN. Data project tujuh klip
    uji memprediksi lubang di 21 dari 22 sambungan gambar; bahwa itu penyebab rasa
-   awkward belum dibuktikan telinga pemilik.
+   awkward belum dibuktikan telinga pemilik. (d) Overlap pendek itu untuk ambience,
+   bukan untuk menelan jeda antar kalimat: napas sambungan §7a.7(e).
    `peta_sambungan` juga WARN bila sumber meloncat ≥20 dtk tanpa
    `lompatan_alasan` di entri sambungan (kecuali satu item audio yang tidak
    mengikuti gambar baru menutup seluruh segmen itu: hanya gambarnya yang
@@ -675,7 +676,7 @@ skor total**.
    (merusak geografi cerita, tertangkap butir sebab terlihat), false positive langit/
    kabut/shot terbang jauh (kandidat dilihat, bukan otomatis gagal).
 
-7. **Penerapan veto: reframe, reaksi, sebab, selisih sumber [T] (v0.25.0).**
+7. **Penerapan veto: reframe, reaksi, sebab dua arah, selisih sumber, napas sambungan, ritme potong [T] (v0.25.0; butir (e) v0.26.0; sebab dua arah + butir (f) v0.27.0).**
    Ini memperketat §3c.4, §3c.6, §5.3 dan veto §7a; bukan pola baru yang berdiri
    sendiri. Daftar ini **tidak lengkap**: semua aturan dan veto lain tetap berlaku.
    Pelanggaran memberi vonis **TAHAN posting** pada kanal terkait (editorial, bukan
@@ -722,6 +723,75 @@ skor total**.
      bayarnya). Entri yang tidak menyebut kejadian konkret, atau berbunyi sama
      antar sambungan, dihitung kosong (cek WARN `sebab_akibat`: teks berulang
      sesudah angka dibuang, atau frasa templat generik, dihitung kosong).
+     **Dua arah [T, v0.27.0]:** selain bertanya ke belakang (akibat ini sebabnya
+     apa), periksa ke depan — cacatnya *perintah tanpa eksekusi terlihat*
+     (ketidakselarasan ucapan–aksi). **Pemicu:** ucapan yang membuat penonton
+     menunggu perubahan fisik tertentu sekarang: perintah aksi ("go", "jump"),
+     janji aksi konkret, penunjuk ("look", "now"). Basa-basi, kiasan, lirik,
+     kisah lampau, seruan tanpa aksi spesifik bukan pemicu (alasan dicatat bila
+     dikecualikan). **Wajib tampak:** subjek yang diperintah/berjanji (atau objek
+     yang ditunjuk) mulai melakukan aksi itu; aksi tokoh lain bukan bayaran,
+     ucapan pemicu bukan bukti eksekusi, keadaan sesudahnya bukan momen mulai.
+     **Jendela [T, satu contoh]:** aksi mulai paling awal 0,2 dtk sebelum kata
+     kunci mulai dan paling lambat 1,0 dtk sesudah kata kunci selesai, terbaca
+     ≥0,5 dtk menerus pada lebar 360 px; gerak kamera/pan crop bukan aksi.
+     **Bukti** di entri `rantai_sebab`: `pemicu` {kata, mulai, selesai dari dua
+     ASR terpetakan}, `subjek`, `aksi_mulai_dtk`, frame sebelum/sesudah, strip
+     ≥4 fps −0,5 s/d +1,5 dtk. TAHAN bila aksi tidak ada, di luar jendela, atau
+     subjek salah; tanpa bukti frame TIDAK TERVERIFIKASI. **Sah** tercatat detik
+     + bukti: ditolak/diabaikan (reaksi sasaran dalam jendela); ditunda sebagai
+     cerita (ragu/persiapan dalam jendela lalu momen mulai aksi tampil di klip);
+     di luar frame (bunyi khas DAN reaksi yang melihatnya dalam jendela); cold
+     open/cliffhanger dibayar di klip. Memperbaiki napas (e) tidak boleh
+     menggeser/membuang eksekusi: keduanya wajib, tiap perubahan sambungan
+     diukur ulang untuk dua-duanya; bertabrakan = ganti titik potong/materi,
+     tetap tidak bisa = TAHAN tanya pemilik. Mesin WARN `perintah_aksi` hanya
+     mengukur entri pemicu dan jendelanya, bukan membuktikan aksi.
+     **Proses, bukan keadaan; tidak boleh mundur [T, v0.28.0, satu contoh].**
+     Dasar: pemilik atas klip-4 revisi aksi — "proses polisi memegang kaki
+     Providence lalu digigit" hilang lagi sesudah shot tangkapan 0,72 dtk
+     dibuang demi ritme (f), dan bukti frame yang diklaim hanya menunjukkan
+     keadaan sesudahnya tanpa tangan. Pengetatan butir ini, bukan pola baru:
+     (1) **Inventaris dibekukan sebelum mengubah `project.json`**: daftar beat
+     rantai payoff (perubahan fisik yang bila dicabut membuat payoff tak
+     terjelaskan; satu beat = satu pelaku, satu aksi, satu sasaran) dari
+     gabungan `rantai_sebab` **semua versi sebelumnya** + keluhan pemilik
+     verbatim + contoh gagal tercatat; versi pertama dari frame sumber sebelum
+     render. Tiap entri `inventaris_beat`: `id`, `pelaku`, `aksi`, `sasaran`,
+     `kontak`, `sumber` {berkas, dari, sampai}, `rentang_final` [dari, sampai],
+     `bukti_detik`, `bukti_strip` (beat kontak), `status_uji_mundur`.
+     Menghapus/mengubah entri butuh alasan tertulis + persetujuan pemilik;
+     entri lama tidak boleh hilang diam-diam. (2) **Beat kontak**
+     (menangkap/menyentuh/memukul/menggigit) wajib tampak **sebelum** (kontak
+     belum selesai, ≥0,2 dtk [T]), **perubahan**, dan **hasil** (≥0,5 dtk [T])
+     dalam satu shot atau gerak yang diteruskan, terbaca lebar 360 px;
+     buktinya strip ≥8 fps dari render final, mulai 0,5 dtk sebelum sampai
+     0,5 dtk sesudah kontak, dan strip itu **diperiksa visual** — satu frame
+     hanya membuktikan keadaan, bukan proses. (3) **Shot pembawa satu-satunya**
+     sebuah beat tidak boleh dibuang/dipotong demi ritme (f) atau durasi:
+     perpanjang gerak sumber asli dulu, lalu terima WARN ritme dengan bukti;
+     penggantian hanya sah bila strip pengganti, dibuat **sebelum** membuang,
+     menunjukkan pelaku, aksi, sasaran yang sama lengkap perubahannya.
+     Perlindungan hanya rantai payoff — kilatan/langit kosong/duplikat tetap
+     boleh dibuang; durasi membengkak dipotong dari luar rantai dulu, batas
+     brief tetap menang. (4) **Uji mundur tiap revisi**: per beat, strip versi
+     baru disandingkan dengan versi **terbaik yang pernah ada** (bukan hanya
+     terakhir); status `utuh`/`berkurang`/`hilang`/`diganti`, vonis penilai
+     bukan konteks penyunting, keputusan akhir pemilik. (5) **Vonis**:
+     hilang, berkurang, atau bukti tidak menunjukkan klaimnya = **TAHAN**;
+     utuh tetapi pendek = WARN. Pengecualian sempit tercatat: (a) elipsis
+     transit/pengulangan asal awal dan hasil tetap terbaca; (b) awal aksi
+     memang tidak ada di materi, rentang pencarian dicatat, = WARN; (c) payoff
+     diganti utuh dengan persetujuan tertulis pemilik; (d) shot redundan asal
+     shot tersisa sendirian lolos butir (2). Hanya pemilik menerima
+     pelanggaran tertulis; agen tidak menerima pelanggarannya sendiri.
+     Bertabrakan: brief/lock > sebab dua arah + aksi tuntas + §3c.5 termasuk
+     proses beat > napas (e) + reaksi (b) > ritme (f) > klip pendek; bila
+     (b)/(e) mendesak sampai beat harus hilang = TAHAN, tanya pemilik. Mesin
+     WARN `payoff_utuh` hanya mengukur cakupan rentang `sumber` beat di
+     `segments`, `bukti_detik` di dalam `rentang_final`, kelengkapan entri/
+     status/strip tercatat — mesin **tidak** membuktikan ada kontak, tangan,
+     atau keterbacaan; itu vonis mata atas strip.
    - **(d) Suara dan gambar.** Selisih sumber >1,0 dtk di bawah dialog atau
      teriakan yang merujuk kejadian wajib dicatat rentangnya di `selisih_sumber`
      decision log (`rentang`, `selisih_dtk`, `alasan` mengapa ucapan itu tetap
@@ -731,6 +801,81 @@ skor total**.
      berselisih dan alasannya tertulis; label teknik saja tidak membungkam.
      J/L-cut sah yang tercatat (offset dalam batas §3d, rentang cocok data)
      tidak ikut ditahan butir ini.
+
+   - **(e) Napas sambungan antar kalimat (kanal audio/gabungan) [T, v0.26.0].**
+     Dasar: pemilik atas klip-4 revisi verdict — "I need to do first" langsung
+     disusul "Right, fellas, go" tanpa napas; terukur jeda **−0,20 dtk** (kalimat
+     masuk mulai sebelum kalimat keluar selesai). Ini memperketat §3.5 (jangan
+     menyambung dua ucapan sehingga maknanya berubah), §6.6 sambungan suara, dan
+     veto audio §7a; bukan pola baru. Berlaku untuk tiap sambungan yang **kita
+     buat** antara dua kalimat/ucapan yang sumbernya tidak menerus (berkas beda,
+     atau lompatan di berkas yang sama) — label montase, insert, J/L-cut, atau
+     crossfade tidak mengecualikan. Jeda alami di dalam sumber menerus bukan
+     sambungan kita dan tidak diatur butir ini.
+     **Ukuran:** jeda = awal kata pertama kalimat masuk − akhir kata terakhir
+     kalimat keluar, diukur dari waveform hasil render atau timestamp kata dua
+     ASR yang dipetakan lewat `audio.items`. Kartu subtitle, catatan log, dan
+     lama crossfade **bukan** bukti napas; crossfade yang menelan akhir kata
+     keluar atau awal kata masuk adalah cacat, bukan napas. **TAHAN** bila jeda
+     **<0,30 dtk [T, satu contoh]** — termasuk jeda negatif (ucapan bertumpuk) —
+     kecuali salah satu jalan sah ini terbukti di render: (1) **napas/reaksi
+     asli** ≥0,30 dtk tanpa ucapan dari kedua sisi, gambar reaksi/ambience
+     sumber asli yang meneruskan adegan (bukan freeze, loop, layar hitam,
+     bidang kosong, atau shot tokoh lain yang tidak bereaksi); (2) **L-cut
+     reaksi**: gambar sudah berganti ke pendengar/reaksi ≥0,30 dtk sebelum
+     kalimat masuk mulai, kalimat keluar selesai utuh di atas gambar itu, dan
+     ucapan tidak bertumpuk. J-cut saja tidak memenuhi butir ini bila jeda
+     ucapannya tetap <0,30 dtk.
+     **Pengecualian sempit, dicatat per sambungan** (`sambungan[].napas`:
+     `jeda_dtk` terukur + `jalan`: `napas`/`reaksi`/`l_cut_reaksi`/
+     `pengecualian` + alasan konkret): interupsi yang memang ceritanya (tokoh
+     masuk memotong, dan reaksi tokoh yang dipotong terlihat); pembicara yang
+     sama meneruskan kalimat yang sama melewati cutaway (bukan dua kalimat);
+     frasa lagu/chant yang menerus menurut §3.6. Alasan generik "pace",
+     "durasi", atau "sudah biasa di trailer" bukan pengecualian; agen tidak
+     menerima pelanggarannya sendiri, hanya pemilik tertulis (§7a.7 pembuka).
+     **Celah yang ditutup:** memanjangkan jeda dengan freeze/loop/hening buatan,
+     musik/SFX tambahan pengisi (juga tunduk larangan brief), memperlambat
+     ucapan, memotong ekor kata keluar atau awal kata masuk supaya jeda tampak
+     cukup, mengklaim jeda dari timing kartu, dan reaksi dari adegan/tokoh yang
+     salah. Jeda yang terlalu panjang dinilai bocor `datar` (§7), bukan butir ini.
+     Mesin: cek WARN `napas_sambungan` memetakan kata dua ASR lewat
+     `audio.items` dan menandai jeda <0,30 dtk yang disepakati dua ASR tanpa
+     L-cut reaksi sah; sambungan tanpa dua ASR terpetakan disebut tidak
+     diperiksa, bukan lolos. Vonis TAHAN tetap editorial, bukan FAIL mesin (§8).
+   - **(f) Ritme potong terbaca [T, v0.27.0].** Dasar: pemilik atas klip-4
+     revisi napas — potongan visual terasa "potong 1 detik"; shot sebenarnya
+     (termasuk cut bawaan sumber) ada kilatan 0,05 dtk, polisi wingsuit 0,66,
+     marmut 0,72, ASL zona padat 1,27. Pengetatan §3.3, §7a.4, §7a.7(c); §9
+     tetap kalibrasi, bukan gerbang. **Shot** = rentang antara dua pergantian
+     gambar terlihat di render: cut kita DAN cut bawaan sumber di dalam segmen,
+     termasuk loncatan crop; segmen bersebelahan yang sumber+framingnya menerus
+     satu shot; end card tidak dihitung. Durasi segmen project bukan durasi shot.
+     1. Shot <0,25 dtk [T]: TAHAN, kecuali kilatan disengaja tertulis.
+     2. Shot 0,25–<1,0 dtk membawa subjek/tempat/keadaan baru: WARN, tulis
+        informasinya + bukti frame awal/tengah/akhir; TAHAN bila tidak terbaca
+        pada lebar 360 px.
+     3. Aksi tuntas: hasil/keadaan akhir terlihat di shot itu atau geraknya
+        diteruskan shot berikut; sumber masih melanjutkan aksi dan kita
+        memotong sebelum hasilnya terlihat = TAHAN (per aksi, walau shot panjang).
+     4. Dua+ shot berurutan kena butir 2 dinilai satu gugus: TAHAN bila
+        urutannya tidak bisa diceritakan ulang sekali putar tanpa suara.
+     5. Perbaikan berurutan: tambah gerak sumber asli, buang shot tak menambah
+        apa-apa, ganti shot. Shot pembawa satu-satunya beat rantai payoff tidak
+        boleh dibuang/dipotong demi ritme ini — perpanjang gerak sumber dulu,
+        lalu terima WARN (§7a.7(c) proses beat kontak). Freeze, loop, perlambatan, bidang kosong, pan
+        lambat bukan penahan. Tidak ada target ASL; klip membengkak dinilai
+        bocor `datar`.
+     Sah tetap terbaca: montase dideklarasikan sebelum render (rentang+alasan),
+     insert subjek sudah dikenal, reaksi tokoh dikenal, smash cut; reaksi
+     payoff tetap butir (b). Prioritas bertabrakan: brief/lock > sebab-akibat
+     dua arah + aksi tuntas + §3c.5 > napas (e) + reaksi (b) > ritme (f) >
+     keinginan klip pendek. Mesin WARN `ritme_shot` membaca daftar shot
+     tercatat `ritme_shot.shot` (dari `shots_detect` per sumber diiriskan ke
+     rentang segmen, digabung yang menerus; deteksi render pemeriksa silang)
+     dan menandai <0,25, <1,0, deret berurutan <1,0, ASL/median; tanpa daftar
+     shot disebut tidak diperiksa, bukan lolos. Keterbacaan dan ketuntasan
+     tetap vonis mata.
 
 ## 8. Kapan sebuah aturan boleh FAIL
 - **Sekarang FAIL**: hanya `audio_tambahan` dan `efek_tambahan`, dan hanya bila brief menyatakannya `true`.

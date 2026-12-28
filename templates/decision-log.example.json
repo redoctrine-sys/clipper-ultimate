@@ -162,7 +162,12 @@
    ],
    "dipilih_frame": -6,
    "faktor_kalah": "rhythm",
-   "sebab_akibat": "karena penjaga berlari keluar, maka kucing terlihat menyelinap ke kandang (bukti terlihat/terdengar di 6.0s)"
+   "sebab_akibat": "karena penjaga berlari keluar, maka kucing terlihat menyelinap ke kandang (bukti terlihat/terdengar di 6.0s)",
+   "napas": {
+    "jeda_dtk": 0.5,
+    "jalan": "napas",
+    "alasan": "kalimat keluar selesai 5,8s, kalimat masuk mulai 6,3s menurut dua ASR terpetakan; ambience sumber asli, bukan freeze/crossfade"
+   }
   },
   {
    "di": 12.0,
@@ -194,7 +199,7 @@
    "sebab_akibat": "karena payoff selesai dan reaksi penjaga terbaca, maka end card resmi masuk (bukti terlihat/terdengar di 18.0s)"
   }
  ],
- "_catatan_sambungan": "Potong di lagu resmi: tambah \"lagu\": true dan \"frasa_s\" (akhir frasa/downbeat, maks 2 frame dari potongan). rasio_kecepatan (opsional) = kecepatan masuk dibagi keluar. Tiap sambungan wajib sebab_akibat satu kalimat (§3c.4).",
+ "_catatan_sambungan": "Potong di lagu resmi: tambah \"lagu\": true dan \"frasa_s\" (akhir frasa/downbeat, maks 2 frame dari potongan). rasio_kecepatan (opsional) = kecepatan masuk dibagi keluar. Tiap sambungan wajib sebab_akibat satu kalimat (§3c.4). Sambungan antar kalimat dari sumber tak menerus: catat napas {jeda_dtk terukur dari waveform/dua ASR terpetakan, jalan napas/reaksi/l_cut_reaksi/pengecualian, alasan konkret} (§7a.7(e)); jeda <0,30 dtk tanpa jalan sah = TAHAN, kartu/crossfade bukan bukti.",
  "kelengkapan": {
   "_catatan": "Enam aturan kelengkapan cerita §3c [T]; lama tahan reaksi + syarat alasan/bukti: §7a.7(b). Cek bridge_judul/premis_awal/transisi_end_card/sebab_akibat/durasi_cerita/reaksi_payoff hanya WARN.",
   "bridge_judul": {
@@ -398,5 +403,28 @@
  ],
  "_catatan_rantai_sebab": "§7a.7(c) [T]: susun dari menonton render per shot; tiap perubahan keadaan: akibat+detik, sebab+detik, terlihat/terdengar, bukti frame. Entri templat/berbunyi sama antar sambungan dihitung kosong.",
  "_catatan_selisih_sumber": "§7a.7(d) [T]: selisih sumber suara-gambar di atas batas §7a.7(d) wajib entri {rentang:[dari,sampai], selisih_dtk, alasan ucapan tetap milik adegan yang tampak}; montase/insert audio menerus tanpa catatan = WARN peta_sambungan. Kosong = tidak ada selisih sebesar itu.",
- "selisih_sumber": []
+ "selisih_sumber": [],
+ "inventaris_beat": [
+  {
+   "id": "kucing-menyelinap-kandang",
+   "pelaku": "kucing",
+   "aksi": "menyelinap masuk",
+   "sasaran": "kandang",
+   "kontak": true,
+   "sumber": {
+    "berkas": "a.mp4",
+    "dari": 2.0,
+    "sampai": 3.0
+   },
+   "rentang_final": [
+    1.0,
+    2.0
+   ],
+   "bukti_detik": 1.5,
+   "bukti_strip": "work/bukti-beat/beat-1.jpg",
+   "status_uji_mundur": "utuh",
+   "versi_terbaik": "versi pertama dari frame sumber"
+  }
+ ],
+ "_catatan_inventaris_beat": "§7a.7(c) [T v0.28.0]: dibekukan SEBELUM mengubah project.json dari gabungan rantai_sebab semua versi sebelumnya + keluhan pemilik verbatim + contoh gagal; satu beat = satu pelaku/aksi/sasaran. Beat kontak wajib sebelum/perubahan/hasil dibuktikan strip >=8 fps render final yang diperiksa visual (satu frame hanya keadaan). Shot pembawa satu-satunya tidak boleh dibuang/dipotong demi ritme/durasi: perpanjang gerak sumber dulu, lalu terima WARN. Tiap revisi uji mundur per beat vs versi terbaik: hilang/berkurang/bukti tak menunjukkan klaim = TAHAN; pengecualian sempit jalan_sah elipsis_transit/awal_tidak_ada/payoff_diganti_pemilik/redundan + alasan; hanya pemilik menerima pelanggaran tertulis. Cek WARN payoff_utuh hanya cakupan sumber + bukti_detik di rentang_final, tidak membuktikan kontak."
 }

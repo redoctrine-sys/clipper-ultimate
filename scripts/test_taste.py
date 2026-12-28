@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_taste.py — regresi cek editing v0.25.0 (taste_check.py + sambungannya di qc_all/brief_audit). Ikut selftest.py.
+"""test_taste.py — regresi cek editing v0.28.0 (taste_check.py + sambungannya di qc_all/brief_audit). Ikut selftest.py.
 Tiap cacat mengubah SATU hal dari kontrol yang lolos: cek yang dituju harus menangkapnya dan cek lain tidak boleh ikut berubah.
 Cacat taste -> WARN (qc_all tetap exit 0); cacat larangan brief -> FAIL (exit 1)."""
 import copy, json, os, subprocess, sys, tempfile
@@ -34,7 +34,7 @@ def run(w, expect, skip):
         if ubah: ubah(pj, log, cards)
         pj["decision_log"] = log; return {c["id"]: c["status"] for c in T.semua(pj, brief or {}, cards, w, d=20.0, **k)}
     dasar = baris()
-    expect("TASTE KONTROL templat decision log + project contoh: semua cek PASS", dasar, {k: "PASS" for k in ("audio_tambahan", "efek_tambahan", "hook_kandidat", "hook_kanal", "sambungan", "bukti_beat", "bridge_judul", "premis_awal", "transisi_end_card", "sebab_akibat", "durasi_cerita", "reaksi_payoff", "jl_cut", "teknik", "log_taste", "kanal_lengkap", "kanal_gagal", "segmen_visual", "area_aman", "sinyal_tunggal", "potong_kata", "peta_sambungan", "lubang_audio", "kata_tumpuk")})
+    expect("TASTE KONTROL templat decision log + project contoh: semua cek PASS", dasar, {k: "PASS" for k in ("audio_tambahan", "efek_tambahan", "hook_kandidat", "hook_kanal", "sambungan", "bukti_beat", "bridge_judul", "premis_awal", "transisi_end_card", "sebab_akibat", "durasi_cerita", "reaksi_payoff", "jl_cut", "teknik", "log_taste", "kanal_lengkap", "kanal_gagal", "segmen_visual", "area_aman", "sinyal_tunggal", "potong_kata", "peta_sambungan", "lubang_audio", "kata_tumpuk", "napas_sambungan", "perintah_aksi", "ritme_shot", "payoff_utuh")})
     def cacat(nama, cid, f, status="WARN", brief=None):
         got = baris(f, brief); dasar_b = baris(None, brief)
         expect(f"TASTE cacat | {nama}", {k: v for k, v in got.items() if v != dasar_b.get(k)}, {c: status for c in ([cid] if isinstance(cid, str) else cid)})
@@ -74,6 +74,29 @@ def run(w, expect, skip):
     cacat("sambungan tanpa sebab-akibat (klip-4 v0.18)", "sebab_akibat", lambda p, l, c: S(l, 0).pop("sebab_akibat"))
     cacat("durasi tanpa alasan kelengkapan cerita", "durasi_cerita", lambda p, l, c: KEL(l).pop("durasi"))
     cacat("reaksi payoff tidak ditahan", "reaksi_payoff", lambda p, l, c: KEL(l)["reaksi_payoff"].update(selesai=17.7))
+    # v0.26.0 §7a.7(e): napas sambungan antar kalimat (klip-4 revisi verdict jeda -0,20 dtk)
+    def napas_pj(at_masuk, src_masuk=20.0):
+        pj = proyek(); pj["audio"]["items"][1].update(at=at_masuk, src_in=src_masuk, dur=6.0)
+        return T.cek_napas_sambungan(pj, w)["status"]
+    # kontrol proyek(): kalimat keluar selesai 5,8s, masuk mulai 6,3s -> jeda 0,5 PASS (di daftar kontrol)
+    expect("TASTE napas sambungan jeda negatif kalimat bertumpuk WARN (§7a.7(e))", napas_pj(5.5), "WARN")
+    expect("TASTE napas sambungan jeda 0,15 dtk tanpa L-cut reaksi WARN (§7a.7(e))", napas_pj(5.7), "WARN")
+    # v0.27.0 §7a.7(c) dua arah + (f) ritme shot
+    expect("TASTE perintah tanpa eksekusi tercatat WARN (§7a.7(c))", T.cek_perintah_aksi({"rantai_sebab":[{"pemicu":{"kata":"go","mulai":4.2,"selesai":5.4},"subjek":"polisi"}]})["status"], "WARN")
+    expect("TASTE perintah dibayar aksi dalam jendela PASS (§7a.7(c))", T.cek_perintah_aksi({"rantai_sebab":[{"pemicu":{"kata":"go","mulai":4.2,"selesai":5.4},"subjek":"polisi","aksi_mulai_dtk":5.7,"aksi_terbaca_dtk":0.8,"bukti_frame":"work/go.jpg"}]})["status"], "PASS")
+    expect("TASTE perintah eksekusi telat 8 dtk WARN (§7a.7(c))", T.cek_perintah_aksi({"rantai_sebab":[{"pemicu":{"kata":"go","mulai":4.2,"selesai":5.4},"subjek":"polisi","aksi_mulai_dtk":13.4,"bukti_frame":"work/go.jpg"}]})["status"], "WARN")
+    expect("TASTE ritme kilatan 0,05 + shot pendek berurutan WARN (§7a.7(f))", T.cek_ritme_shot({"ritme_shot":{"shot":[{"dari":0,"sampai":0.05},{"dari":0.05,"sampai":0.71,"info_baru":True},{"dari":0.71,"sampai":2.5}]}})["status"], "WARN")
+    expect("TASTE ritme shot terbaca PASS (§7a.7(f))", T.cek_ritme_shot({"ritme_shot":{"shot":[{"dari":0,"sampai":1.5},{"dari":1.5,"sampai":3.2}]}})["status"], "PASS")
+    # v0.28.0 §7a.7(c) payoff utuh: cakupan sumber beat + bukti_detik + uji mundur (WARN; kontak vonis mata)
+    def beat(**kw):
+        b={"id":"tangan-pegang-kaki","pelaku":"polisi","aksi":"memegang","sasaran":"kaki Providence","kontak":True,
+           "sumber":{"berkas":"a.mp4","dari":2.0,"sampai":3.0},"rentang_final":[1.0,2.0],"bukti_detik":1.5,
+           "bukti_strip":"work/bukti-beat/beat-1.jpg","status_uji_mundur":"utuh"}; b.update(kw); return {"inventaris_beat":[b]}
+    expect("TASTE payoff utuh cakupan penuh PASS (§7a.7(c))", T.cek_payoff_utuh(beat(), proyek(), w)["status"], "PASS")
+    expect("TASTE payoff beat sumber dibuang cakupan 0% WARN (§7a.7(c))", T.cek_payoff_utuh(beat(sumber={"berkas":"a.mp4","dari":61.9,"sampai":62.917}), proyek(), w)["status"], "WARN")
+    expect("TASTE payoff bukti_detik di luar rentang WARN (§7a.7(c))", T.cek_payoff_utuh(beat(bukti_detik=12.5), proyek(), w)["status"], "WARN")
+    expect("TASTE payoff uji mundur hilang WARN (§7a.7(c))", T.cek_payoff_utuh(beat(status_uji_mundur="hilang"), proyek(), w)["status"], "WARN")
+    expect("TASTE payoff beat kontak tanpa strip WARN (§7a.7(c))", T.cek_payoff_utuh(beat(bukti_strip=""), proyek(), w)["status"], "WARN")
     # v0.25.0 §7a.7(b): pita WARN reaksi wajib alasan+bukti emosi selesai
     cacat("reaksi pita WARN tanpa alasan/bukti emosi selesai (§7a.7(b))", "reaksi_payoff",
           lambda p, l, c: (KEL(l)["reaksi_payoff"].pop("alasan"), KEL(l)["reaksi_payoff"].pop("bukti_emosi_selesai")))
@@ -125,7 +148,7 @@ def run(w, expect, skip):
         p["segments"]=[{"type":"clip","src":"a.mp4","src_in":35.125,"dur":0.85},{"type":"clip","src":"a.mp4","src_in":41.6,"dur":8.6}]
         p["audio"]["items"]=[{"role":"source","src":"a.mp4","src_in":35.125,"at":0,"dur":1.6,"fade_out":0.15},{"role":"source","src":"a.mp4","src_in":41.6,"at":1.55,"dur":8.05,"fade_in":0.15}]
         l["sambungan"]=[dict(l["sambungan"][0], di=0.85, alasan="selisih audio disengaja untuk tes ini", lompatan_alasan="selisih audio disengaja untuk tes ini")]
-        l.pop("jl_cut",None)
+        l.pop("jl_cut",None); l.pop("inventaris_beat",None)  # project diganti utuh: beat templat tidak berlaku
     cacat("selisih menetap 0,7 per segmen, alasan tidak menghapus (klip-1 ronde-3)", "peta_sambungan", selisih_menetap)
     def selisih_jujur(p,l,c):
         selisih_menetap(p,l,c); l["jl_cut"]={"dipakai":[{"di":0.85,"jenis":"l_cut","offset_dtk":0.7,"rentang":[0.85,9.45],"sumber":"a.mp4","sumber_sama":True,"makna_utuh":True,"tujuan":"tes rentang selisih jujur"}]}
@@ -134,7 +157,7 @@ def run(w, expect, skip):
         p["segments"]=[{"type":"clip","src":"a.mp4","src_in":11.417,"dur":3.583},{"type":"clip","src":"a.mp4","src_in":15.5,"dur":3.5}]
         p["audio"]["items"]=[{"role":"source","src":"a.mp4","src_in":11.417,"at":0,"dur":7.083}]
         l["sambungan"]=[dict(l["sambungan"][0], di=3.583, alasan="jump buang gambar kosong, selisih audio dicatat di sini")]
-        l.pop("jl_cut",None)
+        l.pop("jl_cut",None); l.pop("inventaris_beat",None)
     cacat("jump 0,5 audio menerus, kata selisih di alasan tidak membungkam (klip-3 ronde-3)", "peta_sambungan", lompat_audio)
     log_t = lambda skor, alasan: {"hook":{"kandidat":[{"id":"H2","putusan":"tolak","skor_kanal":skor,"alasan":alasan}]},"sambungan":[]}
     sk = {"seen":14,"said":12,"text":10,"selaras":7}

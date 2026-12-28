@@ -124,6 +124,20 @@ berbunyi sama antar sambungan dihitung kosong. Salin ke decision log `rantai_seb
 |---|---|---|---|
 | | | | |
 
+### Inventaris beat rantai payoff + uji mundur — §7a.7(c) [T v0.28.0]
+Dibekukan sebelum mengubah `project.json` dari gabungan `rantai_sebab` semua versi
+sebelumnya + keluhan pemilik verbatim + contoh gagal. Beat kontak wajib
+sebelum/perubahan/hasil pada strip ≥8 fps render final yang diperiksa visual (satu
+frame hanya keadaan); shot pembawa satu-satunya tidak boleh dibuang/dipotong demi
+ritme/durasi. Hilang/berkurang/bukti tak menunjukkan klaim vs versi terbaik = TAHAN;
+hanya pemilik menerima pelanggaran tertulis. Salin ke decision log `inventaris_beat`.
+
+| ID beat | Pelaku–aksi–sasaran | Sumber {berkas,dari,sampai} | Rentang final + bukti_detik | Strip ≥8 fps (kontak) | Uji mundur vs versi terbaik |
+|---|---|---|---|---|---|
+| | | | | | utuh/berkurang/hilang/diganti |
+
+Napas sambungan antar kalimat — §7a.7(e): tiap sambungan sumber tak menerus catat jeda terukur (waveform/dua ASR terpetakan, bukan kartu/crossfade) + jalan sahnya (napas/reaksi asli, L-cut reaksi, atau pengecualian sempit beralasan konkret); jeda <0,30 dtk tanpa itu = TAHAN. Cek mesin `napas_sambungan` hanya WARN.
+
 Selisih sumber suara-gambar yang wajib dicatat menurut §7a.7(d): tulis rentang + selisih +
 alasan ucapan tetap milik adegan yang tampak di decision log `selisih_sumber` (dan baris
 disposisi §4b bila mesin WARN). Tanpa catatan = TAHAN posting editorial.
