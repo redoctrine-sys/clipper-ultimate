@@ -32,3 +32,6 @@ __pycache__/
 # Produksi/riset lokal: materi campaign, paket posting, riset mentah
 produksi/
 riset/
+
+# Spesifikasi mesin lokal
+env_report*.json

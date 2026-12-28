@@ -9,7 +9,7 @@
   "bukan_bila": [
     {
       "jika": "produksi klip campaign terpilih",
-      "ke": "kasus K1-K8 + lapisan campaign"
+      "ke": "kasus K1-K10 + lapisan campaign"
     },
     {
       "jika": "posting/submit/join",
@@ -56,19 +56,25 @@
       "tahap": "harian",
       "status": "inti",
       "syarat": "tracking snapshot + diff; tanpa join/posting/submit",
-      "perintah": "python3 {S}/campaign_hunter.py --tracking --base-dir campaign-hunter --platform tiktok --views-realistis 1000"
+      "perintah": "python3 {S}/campaign_hunter.py --tracking --base-dir campaign-hunter --platform tiktok"
     },
     {
       "tahap": "sekali",
       "status": "inti",
       "syarat": "discovery sekali jalan ke folder keluaran",
-      "perintah": "python3 {S}/campaign_hunter.py --platform tiktok --views-realistis 1000 --out-dir <folder_snapshot>"
+      "perintah": "python3 {S}/campaign_hunter.py --platform tiktok --out-dir <folder_snapshot>"
     },
     {
       "tahap": "tracking",
       "status": "inti",
       "syarat": "ringkasan earnings lokal",
       "perintah": "python3 {S}/campaign_tracker.py --ledger campaign-hunter/ledger.json summary"
+    },
+    {
+      "tahap": "rekomendasi",
+      "status": "inti",
+      "syarat": "susun rekomendasi 60 kandidat §3.8 dari shortlist lolos + riwayat; tanpa join/posting/submit",
+      "perintah": "python3 {S}/rekomendasi_hunter.py --input <hasil-normalisasi.json> --riwayat campaign-hunter/rekomendasi-harian.json --out <rekomendasi.json>"
     }
   ],
   "jangan_pakai": [
@@ -93,14 +99,19 @@
     "gate": [
       "validitas campaign",
       "ranking EV bersih",
-      "tracking harian"
+      "tracking harian",
+      "rekomendasi 60 kandidat §3.8"
     ],
     "khusus": "references/campaign-hunter.md protokol tracking harian + summary kumulatif",
     "lolos_bila": [
       "snapshot + diff tersimpan",
       "gugur dihitung per sebab",
       "angka platform diverifikasi ulang hari dipakai",
-      "keputusan ambil campaign oleh pemilik"
+      "keputusan ambil campaign oleh pemilik",
+      "rekomendasi: 10 campaign berbeda per kombinasi top 6, kekurangan kombinasi dilaporkan apa adanya",
+      "rekomendasi: slot kosong menuju 60 hanya pengisi niche/bahasa lain berlabel 'pengisi di luar top 6', surplus top 6 tidak menutup kekurangan kombinasi lain",
+      "rekomendasi: pengulangan maks 4 hari berturut-turut dicek dari campaign-hunter/rekomendasi-harian.json",
+      "ambang saring views-to-pay 2000 terpisah dari median views EV 1000; sisa budget minimum $150"
     ]
   },
   "larangan": [

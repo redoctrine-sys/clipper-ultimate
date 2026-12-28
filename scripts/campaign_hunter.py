@@ -422,10 +422,13 @@ def selisih_hari(prev, meta):
         except (KeyError,ValueError,TypeError): pass
     return None
 
-DEFAULT_VIEWS_REALISTIS=2000  # Skipper 28 Des 2026: longgar terbatas dari 1000
+DEFAULT_VIEWS_GATE=2000  # Skipper 28 Des 2026: ambang saring views-to-pay, longgar terbatas dari 1000
+DEFAULT_VIEWS_MEDIAN_EV=papan_data.MEDIAN_VIEWS_EV  # 1000: asumsi median EV, TIDAK ikut dilonggarkan
+DEFAULT_VIEWS_REALISTIS=DEFAULT_VIEWS_GATE  # alias lama = gate, bukan median EV
 DEFAULT_MIN_BUDGET_USD=150  # Skipper 28 Des 2026: longgar terbatas dari $300
 
-def evaluate(c, platform, views_realistis=DEFAULT_VIEWS_REALISTIS, min_budget_usd=DEFAULT_MIN_BUDGET_USD, approval=None, geo_akun=None):
+def evaluate(c, platform, views_realistis=DEFAULT_VIEWS_GATE, min_budget_usd=DEFAULT_MIN_BUDGET_USD, approval=None, geo_akun=None, views_gate=None, views_median_ev=DEFAULT_VIEWS_MEDIAN_EV):
+    gate = views_gate if views_gate is not None else views_realistis  # views_realistis lama = gate saring
     alasan, label = [], []
     if not c["aktif"]: alasan.append("tidak aktif")
     if c["private"]: alasan.append("private")
@@ -442,7 +445,7 @@ def evaluate(c, platform, views_realistis=DEFAULT_VIEWS_REALISTIS, min_budget_us
     vtp = mp/cpm*1000 if isinstance(cpm,(int,float)) and cpm>0 and isinstance(mp,(int,float)) else None
     if not isinstance(cpm,(int,float)) or cpm<=0: alasan.append("CPM kosong/0")
     if mp is None: alasan.append("min payout kosong")
-    if vtp is not None and vtp > views_realistis: alasan.append(f"views-to-pay > views realistis {views_realistis:.0f}")
+    if vtp is not None and vtp > gate: alasan.append(f"views-to-pay > ambang saring {gate:.0f}")
     exp = None; tv, ap = c["total_views"], c["approved_count"]
     if isinstance(tv,(int,float)) and isinstance(ap,(int,float)) and ap>0 and isinstance(cpm,(int,float)):
         exp = tv/ap/1000*cpm
@@ -471,7 +474,7 @@ def evaluate(c, platform, views_realistis=DEFAULT_VIEWS_REALISTIS, min_budget_us
                 "kategori_utama":kategori_utama(c),"durasi_min_detik":c.get("durasi_min_detik"),"niche":c.get("niche") or [],
                 "niche_utama":klasifikasi_niche(c)[0],"niche_sumber":klasifikasi_niche(c)[1]})
     # v0.14.0: payment_score = EV bersih (papan.ev_bersih). Rumus lama tidak menghitung approval, cap, fee, geo.
-    out["ev_masukan"]={"papan":c["papan"],"cpm":cpm if c["tipe_payout"] in (None,"cpm") else None,"views_to_pay":vtp,"views_realistis":views_realistis,"cap":c["max_payout_usd"],
+    out["ev_masukan"]={"papan":c["papan"],"cpm":cpm if c["tipe_payout"] in (None,"cpm") else None,"views_to_pay":vtp,"views_median_ev":views_median_ev,"cap":c["max_payout_usd"],
                        "rata_views":tv/ap if exp is not None else None,"approved":ap,"approval":approval,"geo":geo,"geo_akun":geo_akun,
                        "terpakai_persen":bps/100 if isinstance(bps,(int,float)) else None,"hari_sisa":None}
     _pasang_ev(out)
@@ -533,7 +536,7 @@ def _tambah(grup,nama,h,lolos,cpm=None,vtp=None,expected=None):
     if cpm: g["cpm"].append(cpm)
     if expected is not None: g["expected"].append(expected)
     if vtp: g["vtp"].append(vtp)
-def analisis_celah_media(hasil, views_realistis=DEFAULT_VIEWS_REALISTIS):
+def analisis_celah_media(hasil, views_realistis=DEFAULT_VIEWS_GATE):
     """Celah media [T]: platform, format, kategori, durasi. Kepadatan approved/creator
     adalah angka level campaign (papan tidak memecahnya per platform) — dibaca sebagai
     kepadatan campaign yang menerima platform itu, bukan clipper khusus platform itu."""
@@ -797,7 +800,8 @@ URUTAN_PAPAN = ("content-rewards","clipster","cliperclip","clippo","ssemble","tr
 def _nama_norm(nama):
     t=re.sub(r"\|\s*\$?[\d.,]+\s*cpm.*$","",str(nama or "").casefold())
     return re.sub(r"[^a-z0-9]+","",t)
-def hunt(cr_items, clipster_items, platform="tiktok", views_realistis=DEFAULT_VIEWS_REALISTIS, min_budget_usd=DEFAULT_MIN_BUDGET_USD, cliperclip_items=None, kurs_idr=KURS_IDR_DEFAULT, papan_items=None, approval=None, geo_akun=None):
+def hunt(cr_items, clipster_items, platform="tiktok", views_realistis=DEFAULT_VIEWS_GATE, min_budget_usd=DEFAULT_MIN_BUDGET_USD, cliperclip_items=None, kurs_idr=KURS_IDR_DEFAULT, papan_items=None, approval=None, geo_akun=None, views_gate=None, views_median_ev=DEFAULT_VIEWS_MEDIAN_EV):
+    gate = views_gate if views_gate is not None else views_realistis
     hasil, seen, nama_seen, duplikat = [], set(), {}, []
     sumber = {"content-rewards":cr_items,"clipster":clipster_items,"cliperclip":cliperclip_items or []}
     sumber.update(papan_items or {})
@@ -816,25 +820,25 @@ def hunt(cr_items, clipster_items, platform="tiktok", views_realistis=DEFAULT_VI
                 duplikat.append({"nama":c.get("nama"),"papan_dibuang":papan,"papan_dipakai":nama_seen[kunci_nama]})
                 continue
             if kunci_nama: nama_seen.setdefault(kunci_nama,papan)
-            hasil.append(evaluate(c,platform,views_realistis,min_budget_usd,approval,geo_akun))
+            hasil.append(evaluate(c,platform,gate,min_budget_usd,approval,geo_akun,views_median_ev=views_median_ev))
     shortlist = sorted([h for h in hasil if h["lolos"]], key=_urut_ev)
     sebab = Counter()
     for h in hasil:
         for a in h["alasan_gugur"]: sebab[a.split(" (")[0].split(":")[0]] += 1
-    return {"parameter":{"platform":platform,"views_realistis":views_realistis,"min_budget_usd":min_budget_usd,"approval":approval if approval is not None else papan_data.APPROVAL_PEMULA,"geo_akun":geo_akun or {},
+    return {"parameter":{"platform":platform,"views_gate":gate,"views_median_ev":views_median_ev,"views_realistis":gate,"min_budget_usd":min_budget_usd,"approval":approval if approval is not None else papan_data.APPROVAL_PEMULA,"geo_akun":geo_akun or {},
              "kurs_idr_per_usd":kurs_idr,"catatan":"ambang [T]; kurs IDR/USD kasar [T] hanya untuk ranking lintas papan, mata uang asli dicatat; keputusan mengambil campaign = Skipper; tanpa join/posting/submit"},
             "total_unik":len(hasil),"lolos":len(shortlist),"gugur":len(hasil)-len(shortlist),
             "gugur_per_sebab":dict(sebab.most_common()),
             "per_papan":{p:{"total":sum(1 for h in hasil if h["papan"]==p),
                             "lolos":sum(1 for h in hasil if h["papan"]==p and h["lolos"])}
                          for p in URUTAN_PAPAN if any(h["papan"]==p for h in hasil)},
-            "duplikat_antar_papan":duplikat,"bahasa_total":dict(Counter(h["bahasa_terdeteksi"] for h in hasil).most_common()),"bahasa_lolos":dict(Counter(h["bahasa_terdeteksi"] for h in shortlist).most_common()),"celah_bahasa":analisis_celah(hasil),"celah_media":analisis_celah_media(hasil,views_realistis),"ranking_niche":ranking_per_niche(hasil),"shortlist":shortlist,"semua":hasil}
+            "duplikat_antar_papan":duplikat,"bahasa_total":dict(Counter(h["bahasa_terdeteksi"] for h in hasil).most_common()),"bahasa_lolos":dict(Counter(h["bahasa_terdeteksi"] for h in shortlist).most_common()),"celah_bahasa":analisis_celah(hasil),"celah_media":analisis_celah_media(hasil,gate),"ranking_niche":ranking_per_niche(hasil),"shortlist":shortlist,"semua":hasil}
 
 search = hunt  # alias lama
 
 def markdown(res, meta):
     p=res["parameter"]; lines=[f"# Campaign Hunter — {meta['tanggal']}","[T] belum divalidasi produksi. Discovery publik tanpa login; tidak ada join/posting/submit.",
-      f"Platform tujuan: {p['platform']} · views realistis: {p['views_realistis']:.0f} · ambang sisa budget: ${p['min_budget_usd']:.0f}","",
+      f"Platform tujuan: {p['platform']} · ambang saring views-to-pay: {p.get('views_gate',p['views_realistis']):.0f} · median views EV: {p.get('views_median_ev',1000):.0f} · ambang sisa budget: ${p['min_budget_usd']:.0f}","",
       f"Total unik: {res['total_unik']} · lolos: {res['lolos']} · gugur: {res['gugur']}","Bahasa tidak disaring; bahasa_terdeteksi heuristik dari nama+deskripsi+guidelines [T].","",
       "## Per papan (total / lolos)",""]+[f"- {pp}: {v['total']} / {v['lolos']}" for pp,v in res.get("per_papan",{}).items()]+(
       [f"- duplikat antar-papan dibuang: {len(res['duplikat_antar_papan'])}"] if res.get("duplikat_antar_papan") else [])+["",
@@ -1185,7 +1189,7 @@ def snapshot_sebelumnya(base_dir, tanggal):
 
 def main(argv=None):
     ap=argparse.ArgumentParser(description="Campaign Hunter: discovery publik + shortlist + tracking harian [T].")
-    ap.add_argument("--platform",default="tiktok"); ap.add_argument("--views-realistis",type=float,default=DEFAULT_VIEWS_REALISTIS)
+    ap.add_argument("--platform",default="tiktok"); ap.add_argument("--views-gate",type=float,default=DEFAULT_VIEWS_GATE,help="ambang saring views-to-pay (bawaan 2000)"); ap.add_argument("--views-median-ev",type=float,default=DEFAULT_VIEWS_MEDIAN_EV,help="asumsi median views untuk EV (bawaan 1000, terpisah dari gate)"); ap.add_argument("--views-realistis",type=float,default=None,help="alias lama --views-gate")
     ap.add_argument("--min-budget-usd",type=float,default=DEFAULT_MIN_BUDGET_USD)
     ap.add_argument("--kurs-idr",type=float,default=KURS_IDR_DEFAULT,help="kurs kasar IDR/USD [T] untuk papan rupiah (CliperClip)")
     ap.add_argument("--out-dir",help="folder keluaran sekali jalan (tanpa tracking)")
@@ -1234,7 +1238,7 @@ def main(argv=None):
     meta["content_rewards"]=meta["papan"].get("content-rewards")
     meta["clipster"]=meta["papan"].get("clipster"); meta["cliperclip"]=meta["papan"].get("cliperclip")
     res=hunt(papan_items.get("content-rewards",[]),papan_items.get("clipster",[]),
-             a.platform,a.views_realistis,a.min_budget_usd,
+             a.platform,a.views_realistis if a.views_realistis is not None else a.views_gate,a.min_budget_usd,views_median_ev=a.views_median_ev,
              cliperclip_items=papan_items.get("cliperclip",[]),kurs_idr=a.kurs_idr,
              papan_items={k:v for k,v in papan_items.items()
                           if k not in ("content-rewards","clipster","cliperclip")},approval=a.approval,geo_akun=geo_akun)

@@ -1,58 +1,36 @@
 [
   {
-    "bahasa": "inggris",
-    "bahasa_pengaturan": "English (US)",
-    "catatan": "Akun utama klaster Inggris hiburan; campaign pertama Cloud Girl Movie Clipping, 4 klip terposting + tersubmit 2026-12-28. Rekomendasi klip akun ini = rekomendasi Hunter hiburan x Inggris, tanpa UGC wajah. Region akun Indonesia (terbaca di Settings > Account information 2026-12-28, awalnya ditetapkan dari waktu/tempat registrasi) walau bahasa English (US): audiens tes awal condong Indonesia, gerbang geo AS belum terbukti. Follow warming tidak persisten (following 0, follow uji balik sendiri sesudah reload tanpa pemberitahuan pembatasan, dicek 2026-12-28).",
-    "email": "richyclipster@gmail.com",
-    "followers": 1,
-    "following": 0,
-    "klaster": "inggris-hiburan",
-    "kombinasi_rekomendasi": "hiburan x inggris",
     "media": "tiktok",
     "nama": "richeez11",
-    "niche": "hiburan (film/musik)",
-    "pembelajaran_region": "Region TikTok ditentukan tempat/lokasi IP saat registrasi, bukan SIM/email/bahasa pengaturan, dan tidak ada menu menggantinya. Akun ini Indonesia karena daftar tanpa VPN (perintah catat Skipper 2026-12-28). Setup akun berikutnya: putuskan VPN negara target sebelum daftar, lalu cek dan catat region_akun sesudah akun jadi (setup-akun-clipper.md langkah 0).",
-    "region_akun": "Indonesia",
-    "status": "aktif, pemanasan 4x sehari",
-    "tanggal_dibuat": "2026-12-23"
-  },
-  {
     "bahasa": "inggris",
-    "catatan": "Instagram profesional Creator klaster Inggris hiburan. Rekomendasi klip akun ini = rekomendasi Hunter hiburan x Inggris, tanpa UGC wajah.",
-    "email": "richyclipster@gmail.com",
-    "followers": 0,
+    "niche": "hiburan (film/musik)",
     "klaster": "inggris-hiburan",
     "kombinasi_rekomendasi": "hiburan x inggris",
+    "region_akun": "Indonesia",
+    "bahasa_pengaturan": "English (US)"
+  },
+  {
     "media": "instagram",
     "nama": "richyclipster",
+    "bahasa": "inggris",
     "niche": "hiburan (film/musik)",
-    "status": "aktif, pemanasan 4x sehari",
-    "tanggal_dibuat": "2026-12-26"
+    "klaster": "inggris-hiburan",
+    "kombinasi_rekomendasi": "hiburan x inggris"
   },
   {
-    "bahasa": "inggris",
-    "catatan": "Facebook mode profesional klaster Inggris hiburan, belum ada Page. Rekomendasi klip akun ini = rekomendasi Hunter hiburan x Inggris, tanpa UGC wajah.",
-    "email": "richyclipster@gmail.com",
-    "followers": 0,
-    "klaster": "inggris-hiburan",
-    "kombinasi_rekomendasi": "hiburan x inggris",
     "media": "facebook",
     "nama": "Richy Clipster",
+    "bahasa": "inggris",
     "niche": "hiburan (film/musik)",
-    "status": "aktif, pemanasan 4x sehari",
-    "tanggal_dibuat": "2026-12-26"
+    "klaster": "inggris-hiburan",
+    "kombinasi_rekomendasi": "hiburan x inggris"
   },
   {
-    "bahasa": "inggris",
-    "catatan": "YouTube klaster Inggris hiburan; subscriber tidak terlihat di halaman channel sendiri. Rekomendasi klip akun ini = rekomendasi Hunter hiburan x Inggris, tanpa UGC wajah.",
-    "email": "richyclipster@gmail.com",
-    "followers": null,
-    "klaster": "inggris-hiburan",
-    "kombinasi_rekomendasi": "hiburan x inggris",
     "media": "youtube",
     "nama": "Clipster Richy @richyclipster",
+    "bahasa": "inggris",
     "niche": "hiburan (film/musik)",
-    "status": "aktif, pemanasan 4x sehari",
-    "tanggal_dibuat": "2026-12-26"
+    "klaster": "inggris-hiburan",
+    "kombinasi_rekomendasi": "hiburan x inggris"
   }
 ]

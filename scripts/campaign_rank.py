@@ -18,7 +18,7 @@ import papan as papan_data
 NORMAL_KEYS = ("papan", "cap_usd", "id","nama", "platform_diterima", "cpm_usd", "min_payout_usd", "views_to_pay", "sisa_budget_usd",
                "budget_terpakai_persen", "total_views", "approved_count", "butuh_aplikasi", "draft_first", "budget_progress_bps",
                "min_followers", "geo", "teks", "tipe_payout")
-DEF_MIN_BUDGET_USD = 300      # sumber memakai ±$300–500 [T]; catat ambang yang Anda pakai
+DEF_MIN_BUDGET_USD = 150      # longgar terbatas Skipper 28 Des 2026 dari $300, sama dengan Hunter
 DEF_BANNED_WORDS = ("gambling", "casino", "betting", "judi", "togel", "slot gacor", "adult", "18+", "porn")  # heuristik [T]
 SAMPEL_KECIL = 20             # approved < ±20 = tidak andal (§4)
 BPS_TUTUP = 9800              # budgetProgressBps ≥ 9800 = hampir tutup (v0.12.2 [T])
@@ -77,7 +77,7 @@ def norm_normal(it, platform):
 NORMALIZERS = {"cr": norm_cr, "clipster": norm_clipster, "normal": norm_normal}
 
 
-def rank(data, fmt, platform, views_realistis, min_budget_usd=DEF_MIN_BUDGET_USD, banned_words=DEF_BANNED_WORDS, followers=None, approval=None, geo_akun=None):
+def rank(data, fmt, platform, views_realistis, min_budget_usd=DEF_MIN_BUDGET_USD, banned_words=DEF_BANNED_WORDS, followers=None, approval=None, geo_akun=None, views_median_ev=papan_data.MEDIAN_VIEWS_EV):
     """-> {"shortlist": [...], "ditolak": [{id, alasan}], "di_luar_ranking": [...], "parameter": {...}}. Dedupe per id."""
     if not isinstance(views_realistis, (int, float)) or views_realistis <= 0:
         raise ValueError("views_realistis wajib angka > 0 (p75 channel tujuan, atau angka konservatif + asumsinya) — tanpa nilai bawaan")
@@ -145,7 +145,7 @@ def rank(data, fmt, platform, views_realistis, min_budget_usd=DEF_MIN_BUDGET_USD
         geo = papan_data.geo_dari_aturan(c["geo"]) or papan_data.geo_dari_teks(c["teks"])
         if pt is None and isinstance(bps, (int, float)):
             pt = bps / 100
-        ev = papan_data.ev_bersih(c["papan"], cpm, vtp, views_realistis, c["cap_usd"], tv / ap if exp is not None else None, ap,
+        ev = papan_data.ev_bersih(c["papan"], cpm, vtp, views_median_ev, c["cap_usd"], tv / ap if exp is not None else None, ap,
                                   approval, geo, geo_akun, pt)
         shortlist.append({"id": c["id"], "nama": c["nama"], "papan": c["papan"], "ev_bersih_usd": ev["ev_usd"], "ev_faktor": ev["faktor"],
                           "ev_asumsi": ev["asumsi"], "cpm_usd": cpm, "min_payout_usd": mp,
@@ -153,7 +153,7 @@ def rank(data, fmt, platform, views_realistis, min_budget_usd=DEF_MIN_BUDGET_USD
                           "expected_usd_per_clip": round(exp, 4) if exp is not None else None,
                           "sisa_budget_usd": sisa, "flag": flag})
     shortlist.sort(key=lambda r: (r["ev_bersih_usd"] is None, -(r["ev_bersih_usd"] or 0), r["views_to_pay"] or 0))
-    return {"parameter": {"format": fmt, "platform": platform, "views_realistis": views_realistis, "min_budget_usd": min_budget_usd,
+    return {"parameter": {"format": fmt, "platform": platform, "views_gate": views_realistis, "views_median_ev": views_median_ev, "views_realistis": views_realistis, "min_budget_usd": min_budget_usd,
                           "ambang_bps_tutup": BPS_TUTUP, "catatan": "semua ambang [T]; keputusan mengambil campaign = Skipper"},
             "shortlist": shortlist, "ditolak": ditolak, "di_luar_ranking": luar}
 
@@ -163,7 +163,8 @@ def main(argv=None):
     ap.add_argument("--input", required=True, help="JSON daftar campaign yang Anda simpan sendiri")
     ap.add_argument("--format", choices=sorted(NORMALIZERS), required=True)
     ap.add_argument("--platform", required=True, help="platform tujuan klip, mis. youtube / tiktok")
-    ap.add_argument("--views-realistis", type=float, required=True, help="views realistis per klip (mis. p75 channel); wajib")
+    ap.add_argument("--views-realistis", type=float, required=True, help="ambang saring views-to-pay (gate, mis. 2000); wajib — bukan asumsi median EV")
+    ap.add_argument("--views-median-ev", type=float, default=papan_data.MEDIAN_VIEWS_EV, help="asumsi median views EV (bawaan 1000, terpisah dari gate)")
     ap.add_argument("--min-budget-usd", type=float, default=DEF_MIN_BUDGET_USD)
     ap.add_argument("--followers", type=int); ap.add_argument("--out")
     ap.add_argument("--approval", type=float, help="approval kita sendiri 0-1 (bawaan 0,03 = pemula [T])")
@@ -172,7 +173,7 @@ def main(argv=None):
     if a.approval is not None and not 0 <= a.approval <= 1:
         print("GAGAL: --approval harus 0-1", file=sys.stderr); return 1
     try:
-        res = rank(json.load(open(a.input, encoding="utf-8")), a.format, a.platform, a.views_realistis, a.min_budget_usd, followers=a.followers,
+        res = rank(json.load(open(a.input, encoding="utf-8")), a.format, a.platform, a.views_realistis, a.min_budget_usd, followers=a.followers, views_median_ev=a.views_median_ev,
                    approval=a.approval, geo_akun=papan_data.baca_geo_akun(a.geo_akun))
     except (ValueError, OSError) as e:
         print(f"GAGAL: {e}", file=sys.stderr); return 1

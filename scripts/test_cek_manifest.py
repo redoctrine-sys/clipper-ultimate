@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test_cek_manifest.py — uji peta manifest (fase 2 semua pintu). Tanpa jaringan.
 
-Positif: peta repo ini hijau, tampil K1-K9/campaign/hunter berjalur absolut.
+Positif: peta repo ini hijau, tampil K1-K10/campaign/hunter berjalur absolut.
 Negatif (harus merah): script palsu, flag palsu, kutipan status diubah,
 script di scripts/ yang tidak terdaftar di katalog.
   python3 test_cek_manifest.py   (exit 1 bila ada FAIL)
@@ -64,8 +64,8 @@ def main():
     expect("tampil K1 memuat belum_pasti [T]", "Belum pasti" in teks)
     root_m = json.load(open(os.path.join(ROOT, "manifest.json"), encoding="utf-8"))
     aktif = [p["id"] for p in root_m["pintu"] if p["status"] == "aktif"]
-    expect("semua pintu aktif K1-K9+campaign+hunter",
-           aktif == ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8", "K9",
+    expect("semua pintu aktif K1-K10+campaign+hunter",
+           aktif == ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8", "K9", "K10",
                      "campaign", "hunter"], str(aktif))
     for pid in aktif:
         t = cm.tampil(ROOT, pid)

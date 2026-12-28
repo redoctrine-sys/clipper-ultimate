@@ -13,8 +13,8 @@ EV    = bruto × lewat floor × approval × geo × budget × (1 − fee) × (1 �
 
 | Faktor | Cara hitung | Bila tidak diketahui |
 |---|---|---|
-| views per klip | rata-rata views klip approved campaign itu, bila approved ≥20 | views realistis kita (`--views-realistis`) |
-| lewat floor | 1 ÷ (1 + views-to-pay ÷ views realistis); floor = median kita → 50% [T] | EV tidak dihitung |
+| views per klip | rata-rata views klip approved campaign itu, bila approved ≥20 | median views EV kita 1.000 (`--views-median-ev`; terpisah dari ambang saring views-to-pay 2.000) |
+| lewat floor | 1 ÷ (1 + views-to-pay ÷ median views EV 1.000); floor = median kita → 50% [T] | EV tidak dihitung |
 | approval | approval kita sendiri (`--approval`) | 3%, tengah rentang pemula 2–4% [T] |
 | geo | % views akun kita ÷ % syarat campaign, maks 1 (`--geo-akun US=45`) | 0,5 bila campaign mensyaratkan geo; 1 bila tidak ada syarat terbaca |
 | budget | 1 sampai 80% terpakai, turun lurus ke 0 di 98%; dibatasi sisa hari budget ÷ 7 | 0,5 |

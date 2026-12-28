@@ -8,12 +8,14 @@
 > dan **engagement ≥0,20%**, caption wajib #CloudGirl, hanya footage Drive
 > resmi, end card utuh. Angka $3,50/714 views/$18.152 di bawah adalah snapshot
 > 23 Des 2026, bukan gerbang aktif.
-> **Status kini 27 Des 2026:** sudah join; klip pertama diposting+disubmit
-> lalu submission dihapus pemilik sore itu juga — klip yang sama tidak bisa
-> disubmit ulang, earnings $0, bukan pending review. Login/akun dikelola agen
-> atas perintah pemilik (Google dulu baru vault, lock #13); posting/submit
-> berikutnya hanya sesudah persetujuan Skipper. §3–§5 di bawah adalah arsip
-> rencana pra-join 23 Des 2026, bukan langkah aktif.
+> **Status kini 28 Des 2026:** sudah join; klip pertama diposting+disubmit
+> 27 Des lalu submission dihapus pemilik sore itu juga — klip yang sama tidak
+> bisa disubmit ulang. Empat klip pengganti diposting ke TikTok dan
+> disubmit 28 Des 2026 atas perintah Skipper, status Pending (belum
+> approved/rejected, gerbang 40%+ views AS belum terbukti). Login/akun
+> dikelola agen atas perintah pemilik (Google dulu baru vault, lock #13);
+> posting/submit berikutnya hanya sesudah persetujuan Skipper. §3–§5 di
+> bawah adalah arsip rencana pra-join 23 Des 2026, bukan langkah aktif.
 
 Campaign: **Cloud Girl Movie Clipping** — Content Rewards
 `https://contentrewards.com/c/campaigns/97fc912b-9c74-4b32-91cf-6e944f87f878`

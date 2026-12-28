@@ -13,6 +13,10 @@ Pakai:
 import argparse, json, os, re, shlex, subprocess, sys
 
 STATUS_SCRIPT = {"inti", "opt-in", "uji", "modul", "warisan"}
+# Nilai flag ambang Hunter yang wajib sama dengan bawaan script (review Sonnet
+# 28 Des 2026: cek nama flag saja tidak menangkap angka basi 1000 di manifest).
+NILAI_FLAG_WAJIB = {"--views-gate": "2000", "--views-realistis": "2000",
+                    "--views-median-ev": "1000", "--min-budget-usd": "150"}
 FIELD_PINTU = ["id", "nama", "jenis", "pakai_bila", "bukan_bila", "status_validasi",
                "resep", "baca", "teknik", "script", "jangan_pakai", "templat",
                "qc", "larangan", "belum_pasti"]
@@ -91,6 +95,13 @@ def _cek_perintah(root, katalog, perintah, label, galat, cache_help):
     if flag_sah is None:
         galat.append(f"{label}: --help {nama} gagal dijalankan, flag tidak bisa diverifikasi")
         return
+    for i, t in enumerate(token):
+        if t.startswith("--"):
+            flag_n, _, nilai = t.partition("=")
+            if flag_n in NILAI_FLAG_WAJIB:
+                v = nilai or (token[i + 1] if i + 1 < len(token) else "")
+                if v != NILAI_FLAG_WAJIB[flag_n]:
+                    galat.append(f"{label}: nilai {flag_n} {v!r} != bawaan {NILAI_FLAG_WAJIB[flag_n]} (angka basi?)")
     for t in token:
         if t.startswith("--"):
             flag = t.split("=")[0]

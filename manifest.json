@@ -74,7 +74,7 @@
     },
     {
       "id": "campaign",
-      "nama": "Lapisan campaign berbayar (di atas K1-K8)",
+      "nama": "Lapisan campaign berbayar (di atas K1-K10)",
       "jenis": "lapisan",
       "manifest": "lapisan/campaign/manifest.json",
       "status": "aktif"
@@ -172,6 +172,11 @@
       "peran": "gate otomatis G-AUTO file final (termasuk taste bila --project ada)",
       "status": "inti",
       "venv": "sistem; Pillow opsional untuk ukur teks (requirements.txt)"
+    },
+    "rekomendasi_hunter.py": {
+      "peran": "penyusun rekomendasi 60 kandidat Hunter §3.8 (kuota top 6, pengisi, batas 4 hari)",
+      "status": "inti",
+      "venv": "sistem (pustaka standar)"
     },
     "render.py": {
       "peran": "satu-satunya renderer: project.json ke video final via ffmpeg",
@@ -272,6 +277,11 @@
       "peran": "uji regresi QC P0, ikut selftest",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
+    },
+    "test_rekomendasi_hunter.py": {
+      "peran": "uji rekomendasi_hunter",
+      "status": "uji",
+      "venv": "sistem (pustaka standar)"
     },
     "test_shots_detect.py": {
       "peran": "uji union tiga engine shots_detect",

@@ -101,6 +101,17 @@ beralasan, bukan dikosongkan.
    tambahan menjawab "apa yang rusak bila ini dibuang?" Kosong = buang.
 6. **Sambungan**: tidak ada lompatan mata/gerak yang tidak tercatat di
    decision log (§2).
+7. **Audit checklist brief (wajib, v0.33.5)**: tiap butir checklist
+   brief lengkap yang diekstrak sebelum produksi (playbook §2
+   langkah 0 butir 4) diaudit satu per satu terhadap file final —
+   lane/format, durasi, sumber footage, teks overlay, official
+   sound + mode, hashtag/tag, larangan. Buktinya per butir
+   (detik/frame/field), bukan kesan umum "sudah sesuai brief".
+   Butir gagal atau belum terbukti = TAHAN; brief lengkap belum
+   pernah dibaca = QC ini tidak bisa jalan dan klip tidak boleh
+   disebut siap/posting. Dasar: XG/Womack/Weeknd Performance
+   28 Des 2026 diproduksi dari brief publik, pelanggaran lane/
+   sumber footage baru ketahuan sesudah join + baca brief lengkap.
 
 Checklist ini kertas: `brief_audit.py` tidak membacanya (ia hanya membaca
 §2a pertanyaan dengar). Sejak v0.13.0 `qc_all` memberi WARN bila hasil

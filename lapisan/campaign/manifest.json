@@ -4,7 +4,7 @@
   "nama": "Lapisan campaign berbayar",
   "jenis": "lapisan",
   "pakai_bila": [
-    "klip K1-K8 untuk campaign berbayar: aturan, gate pra-upload, earnings"
+    "klip K1-K10 untuk campaign berbayar: aturan, gate pra-upload, earnings"
   ],
   "bukan_bila": [
     {

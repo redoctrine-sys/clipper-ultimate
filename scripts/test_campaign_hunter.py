@@ -20,7 +20,7 @@ CL=[{"id":"d","name":"Music Edit","status":"CAMPAIGN_STATUS_ACTIVE","type":"CAMP
      "allowed_platforms":["SOCIAL_MEDIA_PLATFORM_TIKTOK"],"rate_per_one_thousand_views":"2","minimum_views_for_earnings":10000,
      "guidelines":[],"statistics":{"approved_view_count":0,"approved_submissions":0}}]
 def main():
-    assert ch.DEFAULT_VIEWS_REALISTIS==2000 and ch.DEFAULT_MIN_BUDGET_USD==150
+    assert ch.DEFAULT_VIEWS_GATE==2000 and ch.DEFAULT_VIEWS_MEDIAN_EV==1000 and ch.DEFAULT_MIN_BUDGET_USD==150
     r=ch.hunt(CR,CL,"tiktok",1000,300)
     assert r["total_unik"]==5, r["total_unik"]
     names=[x["nama"] for x in r["shortlist"]]

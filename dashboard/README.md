@@ -43,7 +43,7 @@ Klik **Jalankan Hunter** di dashboard, atau dari terminal:
 
 ```bash
 python3 scripts/campaign_hunter.py --tracking --base-dir campaign-hunter \
-  --platform tiktok --views-realistis 1000
+  --platform tiktok
 ```
 
 Snapshot tersimpan lokal di `campaign-hunter/<YYYY-MM-DD>/`

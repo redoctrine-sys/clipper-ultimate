@@ -214,12 +214,15 @@ terlalu ketat kelihatan angkanya.
   dipenalti. Sampel kecil (approved < 20) dilabeli tidak andal dan
   didiskon di `payment_score`. Celah media (terutama Facebook) membawa
   faktor probabilitas distribusi/originality, bukan expected mentah.
-- **Views-to-pay** = `min_payout ÷ CPM × 1.000`. Gate: harus ≤ views
-  realistis per klip (bawaan hunter **2.000**, longgar terbatas
-  keputusan Skipper 28 Des 2026 dari 1.000; sesuaikan dengan riwayat
-  channel tujuan dan nyatakan asumsinya). Pelonggaran dua ambang ini
-  hanya saringan kandidat Hunter; gerbang kelayakan sebelum produksi
-  (playbook §2 langkah 0) tidak ikut dilonggarkan.
+- **Views-to-pay** = `min_payout ÷ CPM × 1.000`. Gate saring: harus ≤
+  **2.000** (bawaan `--views-gate`, longgar terbatas keputusan Skipper
+  28 Des 2026 dari 1.000). **Gate terpisah dari asumsi median EV:**
+  median views untuk EV tetap **1.000** (`--views-median-ev`,
+  `papan.MEDIAN_VIEWS_EV`) atau dari riwayat akun — pelonggaran gate
+  tidak boleh ikut menaikkan EV/ranking campaign data-lemah (review
+  Sonnet 28 Des 2026). Pelonggaran dua ambang saring hanya saringan
+  kandidat Hunter; gerbang kelayakan sebelum produksi (playbook §2
+  langkah 0) tidak ikut dilonggarkan.
 - `payment_score`: expected diutamakan, didiskon sampel kecil, dibonus
   sisa budget sehat dan views-to-pay rendah. CPM tinggi sendirian
   bukan alasan memilih.
@@ -729,7 +732,11 @@ tidak submit tanpa keputusan Skipper (§2.1).
    tujuannya sendiri; ia tidak dihitung sebagai isi kombinasi top 6
    mana pun. Bila kolam pengisi pun kurang, total <60 dilaporkan apa
    adanya — ambang tidak dilonggarkan lagi dan gerbang kelayakan
-   tidak diturunkan demi angka 60.
+   tidak diturunkan demi angka 60. **Surplus top 6 tidak menutup
+   kekurangan:** campaign ke-11+ dari kombinasi top 6 yang berlebih
+   bukan pengisi (pengisi hanya dari luar top 6), jadi total bisa
+   <60 walau stok kombinasi berlebih ada — akibat aturan pengisi
+   keputusan Skipper, ditulis apa adanya (review Sonnet 28 Des 2026).
 4. **Isi baris rekomendasi.** Tiap baris memuat: peringkat top 6 +
    kombinasi niche × bahasa, urutan 1–10 di kombinasi itu, campaign +
    papan, `niche_utama` campaign itu, negara target bila terbaca

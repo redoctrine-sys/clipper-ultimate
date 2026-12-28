@@ -22,6 +22,7 @@ BUDGET_TAK_TAHU = 0.5       # sisa/persentase budget tidak tampil di papan [A]
 BUDGET_AMAN, BUDGET_HENTI = 80.0, 98.0   # persen terpakai: ≤80 aman, ≥98 berhenti (playbook §2)
 HARI_SETTLE = 7             # hari sampai klip kita dinilai; budget yang habis lebih cepat = peluang turun [T]
 SAMPEL_KECIL = 20           # approved < 20: rata-rata views campaign tidak dipakai
+MEDIAN_VIEWS_EV = 1000      # asumsi median views kita untuk EV; TERPISAH dari ambang saring views-to-pay (gate 2.000) — pelonggaran gate tidak boleh menaikkan EV (review Sonnet 28 Des 2026)
 TIER1 = ("US", "GB", "CA", "AU", "NZ")
 
 
@@ -119,19 +120,22 @@ def faktor_budget(terpakai_persen=None, hari_sisa=None):
     return min(f), asumsi
 
 
-def ev_bersih(papan, cpm, views_to_pay, views_realistis, cap=None, rata_views=None, approved=None, approval=None,
-              geo=None, geo_akun=None, terpakai_persen=None, hari_sisa=None):
-    """-> {"ev_usd": angka|None, "faktor": {...}, "asumsi": [...]}. CPM/floor tidak diketahui -> None, bukan 0."""
-    if not (_n(cpm) and cpm > 0 and _n(views_to_pay) and _n(views_realistis) and views_realistis > 0):
+def ev_bersih(papan, cpm, views_to_pay, views_realistis=None, cap=None, rata_views=None, approved=None, approval=None,
+              geo=None, geo_akun=None, terpakai_persen=None, hari_sisa=None, views_median_ev=None):
+    """-> {"ev_usd": angka|None, "faktor": {...}, "asumsi": [...]}. CPM/floor tidak diketahui -> None, bukan 0.
+    Median EV = views_median_ev (bawaan MEDIAN_VIEWS_EV=1000), BUKAN ambang saring views-to-pay.
+    views_realistis = nama lama median EV, hanya untuk kompatibilitas pemanggil lama."""
+    median = views_median_ev if views_median_ev is not None else (views_realistis if views_realistis is not None else MEDIAN_VIEWS_EV)
+    if not (_n(cpm) and cpm > 0 and _n(views_to_pay) and _n(median) and median > 0):
         return {"ev_usd": None, "faktor": None, "asumsi": ["CPM atau views-to-pay tidak diketahui: EV tidak dihitung"]}
     a = []
     if _n(rata_views) and _n(approved) and approved >= SAMPEL_KECIL: views = rata_views
     else:
-        views = views_realistis; a.append("rata-rata views campaign tidak andal/tidak ada: dipakai views realistis kita")
+        views = median; a.append(f"rata-rata views campaign tidak andal/tidak ada: dipakai median views EV kita {median:.0f} (terpisah dari ambang saring)")
     bruto = views / 1000 * cpm
     if _n(cap) and cap > 0: bruto = min(bruto, cap)
     else: a.append("cap payout tidak diketahui")
-    floor = 1 / (1 + views_to_pay / views_realistis)   # [T] median kita = views_realistis, ekor panjang: floor = median -> 50%
+    floor = 1 / (1 + views_to_pay / median)   # [T] median kita = views_median_ev, ekor panjang: floor = median -> 50%
     if approval is None: approval = APPROVAL_PEMULA; a.append(f"approval pemula {APPROVAL_PEMULA:.0%}")
     info = PAPAN.get(papan) or _p(); fee = info["fee_persen"]
     if fee is None: a.append(f"fee papan tidak diketahui (dipakai {FEE_TAK_TAHU:.0%})")

@@ -368,7 +368,7 @@ def run_hunter(data_dir):
     def worker():
         cmd = [sys.executable, os.path.join(REPO, "scripts", "campaign_hunter.py"),
                "--tracking", "--base-dir", os.path.abspath(data_dir),
-               "--platform", "tiktok", "--views-realistis", "1000"]
+               "--platform", "tiktok"]  # gate/median/budget ikut bawaan Hunter (2000/1000/$150)
         try:
             p = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True,
                                timeout=1800)

@@ -56,8 +56,8 @@ def main():
             expect(f"NEGATIF views_realistis={bad!r} ditolak", True, True)
 
     # filter budget / bps / platform / gambling
-    expect("NEGATIF sisa budget < $300 ditolak", ids(R([cri("kering", bud=20000, spent=0)]), "ditolak"), ["kering"])
-    expect("ambang budget dapat diubah", ids(R([cri("kering", bud=20000, spent=0)], min_budget_usd=100)), ["kering"])
+    expect("NEGATIF sisa budget < $150 ditolak", ids(R([cri("kering", bud=10000, spent=0)]), "ditolak"), ["kering"])
+    expect("ambang budget dapat diubah", ids(R([cri("kering", bud=10000, spent=0)], min_budget_usd=100)), ["kering"])
     expect("NEGATIF budgetProgressBps ≥ 9800 ditolak", ids(R([cri("hampir", budgetProgressBps=9800)]), "ditolak"), ["hampir"])
     expect("budgetProgressBps 9799 masih lolos", ids(R([cri("masih", budgetProgressBps=9799)])), ["masih"])
     expect("NEGATIF platform tujuan tak diterima", ids(R([cri("tt", platforms=("tiktok",))]), "ditolak"), ["tt"])

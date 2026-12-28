@@ -27,6 +27,13 @@ def main():
     expect("fee tidak diketahui: asumsi ditulis", any("fee papan tidak diketahui" in x for x in ev(papan="vyro")["asumsi"]), True)
     expect("relay ClipHub 2%", (ev(papan="cliphub")["faktor"]["relay"], ev(papan="cliphub")["ev_usd"]), (0.02, 4.41))
     expect("floor 10x views realistis menurunkan peluang", ev(views_to_pay=10000)["faktor"]["lewat_floor"], 0.091)
+    # gate saring 2000 tidak menaikkan EV: median EV tetap 1000 (review Sonnet 28 Des)
+    lemah = dict(papan="content-rewards", cpm=1, views_to_pay=1000, cap=None, rata_views=None, approved=0, approval=0.5, terpakai_persen=50)
+    ev_gate = P.ev_bersih(**lemah, views_median_ev=P.MEDIAN_VIEWS_EV)
+    expect("median EV bawaan 1000, floor vtp=1000 = 0,5, bruto 1000 views",
+           (P.MEDIAN_VIEWS_EV, ev_gate["faktor"]["lewat_floor"], ev_gate["faktor"]["views"]), (1000, 0.5, 1000))
+    expect("median eksplisit menang atas nama lama views_realistis",
+           P.ev_bersih(**lemah, views_realistis=2000, views_median_ev=1000)["ev_usd"], ev_gate["ev_usd"])
     US = {"negara": ["US"], "min_persen": 40}
     expect("geo: terpenuhi 1; separuh ambang 0,5; belum terukur = penalti + asumsi",
            (ev(geo=US, geo_akun={"US": 45})["faktor"]["geo"], ev(geo=US, geo_akun={"US": 20})["faktor"]["geo"], ev(geo=US)["faktor"]["geo"], any("belum terukur" in x for x in ev(geo=US)["asumsi"])), (1.0, 0.5, 0.5, True))

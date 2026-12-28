@@ -63,9 +63,26 @@ urutan waktunya yang beda.
    Followers minimum, umur akun, wilayah audiens, platform yang
    diterima — dicek terhadap angka akun klaster hari itu, bukan
    diasumsikan (kasus ReelFlow).
-4. **Brief dan reference terbaca sebelum produksi.** Bila terkunci
-   join, join dulu (dengan persetujuan pemilik) dan audit briefnya;
-   brief belum terbaca = belum boleh produksi.
+4. **Brief LENGKAP terbaca sebelum produksi — bukan ringkasan
+   publik.** Bila terkunci join, join dulu (dengan persetujuan
+   pemilik) dan baca brief lengkapnya termasuk reference/lampiran
+   (doc/Drive/Dropbox yang dirujuk brief). Ringkasan publik di
+   halaman campaign/API TIDAK cukup: lane/format edit, durasi,
+   teks overlay, sumber footage wajib, mode official sound, dan
+   larangan biasanya hanya ada di brief lengkap. Brief lengkap
+   belum terbaca = belum boleh produksi, tanpa kecuali stok/
+   target harian. Dasar pengetatan 28 Des 2026 malam (perintah
+   pemilik: "Jangan sampai produksi jika belum membaca brief
+   dengan benar. Checklist dan QCnya wajib"): klip XG, Womack
+   Sisters, dan Weeknd Performance diproduksi dari brief publik
+   saja — sesudah join dan brief lengkap dibaca, XG ternyata
+   punya 3 lane edit (15 dtk, teks satu baris 0–2 dtk, banner
+   persisten + lirik kita justru melanggar), Womack mewajibkan
+   footage hanya dari Dropbox approved (sumber MV YouTube kita
+   tidak patuh), Weeknd Performance kepatuhannya belum terbukti
+   karena brief lengkapnya belum dibaca. Ketiganya harus
+   diperbaiki/ditahan sesudah produksi — biaya yang seharusnya
+   tidak keluar.
 5. **Akun bahasa/niche-nya ada.** Campaign bahasa lain hanya
    diproduksi bila akun klaster bahasa itu sudah ditetapkan;
    kalau belum, keputusan akunnya dulu, produksinya sesudah.
@@ -77,6 +94,25 @@ Hasil gerbang dicatat satu baris per campaign (lolos/gugur + sebab)
 di laporan produksi, supaya gugur karena gerbang terlihat sebelum
 biaya produksi keluar, bukan sesudahnya. Filter EV di bawah hanya
 dijalankan untuk campaign yang lolos langkah 0.
+
+**Checklist brief wajib, ditulis SEBELUM produksi (v0.33.5).**
+Dari brief lengkap, ekstrak checklist tertulis per campaign
+(`brief.json` `manual_items` / `brief_audit.md` folder produksi)
+yang memuat sekurang-kurangnya: lane/format edit yang dipilih,
+durasi, rasio/platform, sumber footage yang diwajibkan/dilarang,
+teks overlay (isi, posisi, kapan tampil/hilang), subtitle/lirik,
+official sound + modenya (mute/volume-0/audio video) + offset,
+hashtag dan tag persisnya, caption, geo/engagement/like-rate
+minimum, larangan, dan jendela submit. Konflik antar sumber
+brief (halaman campaign vs creator requirements vs doc brief)
+dicatat apa adanya dan pilihan teraman yang diambil ditulis —
+jangan diam-diam memilih satu. Checklist inilah acuan QC:
+sesudah render, tiap butir diaudit satu per satu terhadap file
+final dengan bukti (`brief_audit`, `taste-sambungan-qc.md` §4);
+butir gagal/belum terbukti = TAHAN, bukan PASS, dan klip tidak
+diajukan ke penilaian pemilik sebagai "siap" sebelum audit itu
+jalan. Checklist kosong/tidak ada = QC brief belum jalan =
+produksi belum boleh mulai, apalagi posting.
 
 Filter urut sebelum produksi (sesudah langkah 0 lolos):
 
@@ -221,7 +257,10 @@ Patokan hasil review sumber Inggris (klaim lama "hook median 1,5 dtk,
   terukur: TikTok 2–5/minggu, Instagram 3–5/minggu, YouTube
   12+/bulan. Ritme campaign 1–3 klip/hari hanya defensible sebagai
   tiket lotere p90 selama budget race dan approval tidak jatuh —
-  bukan target efisien permanen. Volume pasar naik, views/post turun
+  bukan target efisien permanen. **Operasi sekarang: target 10 klip/hari
+  `campaign-hunter.md` §3.8 butir 10 (keputusan Skipper 28 Des 2026)
+  mengalahkan pita efisien ini; pita tetap bacaan risiko, bukan target.**
+  Volume pasar naik, views/post turun
   (Metricool 2026: posting +37%, views/post −48%).
 - Multi-akun boleh per bahasa/niche/audiens berbeda; yang dilarang:
   spam, file identik lintas akun, fake engagement, hindari ban — ban
