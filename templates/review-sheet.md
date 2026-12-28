@@ -136,6 +136,22 @@ hanya pemilik menerima pelanggaran tertulis. Salin ke decision log `inventaris_b
 |---|---|---|---|---|---|
 | | | | | | utuh/berkurang/hilang/diganti |
 
+### Klip produk/generatif — `naskah-produk.md` §9 [T v0.30.0], hapus bila bukan produk
+Salin ke decision log `produk`/`klaim`/`bukti_produk`; cek WARN `naskah_produk`.
+
+| Baris VO/overlay/caption | Kutipan sumber verbatim | Status (PASS/PASS-satu-sumber/NON-FACT/UNVERIFIED) | Lebih kuat dari sumber? |
+|---|---|---|---|
+| | | | tidak (ya = veto kanal naskah) |
+
+| Segmen bukti produk (dari–sampai dtk) | Jenis (produk_asli/reference_resmi/generatif_berlabel/ilustrasi) | Input → hasil terlihat? | Bukti frame + video_sha256 cocok final? |
+|---|---|---|---|
+| | | | |
+
+Tanpa minimal satu segmen input → hasil produk asli/reference resmi = **TAHAN veto visual**;
+generatif/ilustrasi berlabel saja tidak lolos (pengecualian hanya brief eksplisit/pemilik tertulis: ___).
+Gaya visual buatan sendiri: belum_dinilai = TAHAN / dinilai_pemilik atas frame contoh ___ / ditolak_pemilik tetap ditolak.
+Lock #34 tiga kandidat pembuka + lock #37 struktur/napas: ___
+
 Napas sambungan antar kalimat — §7a.7(e): tiap sambungan sumber tak menerus catat jeda terukur (waveform/dua ASR terpetakan, bukan kartu/crossfade) + jalan sahnya (napas/reaksi asli, L-cut reaksi, atau pengecualian sempit beralasan konkret); jeda <0,30 dtk tanpa itu = TAHAN. Cek mesin `napas_sambungan` hanya WARN.
 
 Selisih sumber suara-gambar yang wajib dicatat menurut §7a.7(d): tulis rentang + selisih +

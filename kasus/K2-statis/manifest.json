@@ -41,6 +41,11 @@
       "kapan": "S4"
     },
     {
+      "file": "references/naskah-produk.md",
+      "bagian": "bila klip produk/aplikasi naskah ditulis sendiri: baris klaim, bukti produk input->hasil, veto klaim/visual [T] v0.30.0",
+      "kapan": "S4 bila produk"
+    },
+    {
       "file": "references/editing-hook-cut-transisi.md",
       "bagian": "§2, §4, §5, §7, §7a",
       "kapan": "S4-S10"

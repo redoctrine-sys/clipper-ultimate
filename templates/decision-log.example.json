@@ -37,7 +37,8 @@
    "kalimat": "Kucing itu ternyata yang membuka pintu kandang",
    "mulai": 15.2,
    "selesai": 17.6,
-   "bukti_frame": "work/bukti-beat/beat-1.jpg"
+   "bukti_frame": "work/bukti-beat/beat-1.jpg",
+   "video_sha256": "contoh-hash-render-final"
   },
   "rantai_pertanyaan": [
    {
@@ -389,6 +390,21 @@
    "bukti": "gambar cocok ucapan di 6,0/15,2s; judul tersambung 10,0-11,5s sebelum end card"
   }
  },
+ "video_sha256": "contoh-hash-render-final",
+ "produk": false,
+ "_catatan_produk": "Klip produk/generatif [T v0.30.0 naskah-produk.md]: produk true wajib klaim[] (baris_vo, kutipan_sumber verbatim, status PASS/PASS-satu-sumber/NON-FACT/UNVERIFIED, lebih_kuat_dari_sumber; lebih kuat = veto naskah) dan bukti_produk.segmen[] minimal satu input_hasil true jenis produk_asli/reference_resmi berdetik (generatif/ilustrasi berlabel bukan pengganti = veto visual; pengecualian brief_izinkan_ilustrasi/pemilik_terima_tertulis). gaya_visual.status belum_dinilai = TAHAN, ditolak_pemilik tetap ditolak, dinilai_pemilik wajib frame_contoh. Bukti frame mencatat video_sha256 render final yang sama.",
+ "klaim": [],
+ "bukti_produk": {
+  "segmen": [],
+  "gaya_visual": {
+   "status": "belum_dinilai",
+   "frame_contoh": []
+  },
+  "pengecualian": {
+   "brief_izinkan_ilustrasi": false,
+   "pemilik_terima_tertulis": ""
+  }
+ },
  "rantai_sebab": [
   {
    "beat": "kucing membuka kandang",
@@ -398,7 +414,8 @@
    "sebab_dtk": 6.0,
    "terlihat_terdengar": "terlihat",
    "sebab_akibat": "karena kucing menyelinap masuk kandang 6,0s, maka kandang terbuka dan kosong 15,2s",
-   "bukti_frame": "work/bukti-beat/beat-1.jpg"
+   "bukti_frame": "work/bukti-beat/beat-1.jpg",
+   "video_sha256": "contoh-hash-render-final"
   }
  ],
  "_catatan_rantai_sebab": "§7a.7(c) [T]: susun dari menonton render per shot; tiap perubahan keadaan: akibat+detik, sebab+detik, terlihat/terdengar, bukti frame. Entri templat/berbunyi sama antar sambungan dihitung kosong.",

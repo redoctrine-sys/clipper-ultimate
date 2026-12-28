@@ -339,11 +339,49 @@ def cek_bukti_beat(log, pj_dir="."):
     """Tiap beat rantai_sebab + payoff wajib berkas frame final penuh; tanpa itu TIDAK TERVERIFIKASI [T, Sonnet ronde-2]."""
     bad=[]; pay=_d(_d(log.get("hook")).get("payoff")); rantai=_l(log.get("rantai_sebab"))
     if not rantai: bad.append("rantai_sebab kosong: beat sebab-akibat + bukti_frame wajib (frame final penuh per beat)")
+    vh=str(log.get("video_sha256") or "")
     for lab,x in [("payoff",pay)]+[(f"beat {x.get('beat','?')}",x) for x in rantai]:
         f=x.get("bukti_frame")
         if not _isi(str(f or ""),3): bad.append(f"{lab}: tanpa bukti_frame, status TIDAK TERVERIFIKASI")
         elif not os.path.isfile(os.path.join(pj_dir,str(f))): bad.append(f"{lab}: bukti_frame {f} tidak ada di disk, status TIDAK TERVERIFIKASI")
+        if vh and str(x.get("video_sha256") or "") != vh:
+            bad.append(f"{lab}: video_sha256 bukti frame tidak cocok dengan render final ({vh[:12]}…), status TIDAK TERVERIFIKASI")
     return _vonis("bukti_beat", bad, f"{len(rantai)} beat + payoff berbukti frame final", jumlah=len(rantai))
+
+def cek_naskah_produk(log):
+    """Klip produk/generatif [T v0.30.0, naskah-produk.md §1/§6/§9]. Hanya WARN.
+    Aktif bila decision log `produk: true`. Mesin membaca field klaim/bukti_produk dan
+    veto yang diabaikan; tidak membuktikan produknya asli (vonis mata atas segmen bukti).
+    Label generatif/ilustrasi tidak menggantikan segmen bukti input->hasil asli/reference."""
+    if log.get("produk") is not True:
+        return chk("naskah_produk", "PASS", "bukan klip produk (produk != true), tidak berlaku", aktif=False)
+    bad=[]; klaim=_l(log.get("klaim")); bp=_d(log.get("bukti_produk")); kanal=_kanal4(log)
+    if not klaim: bad.append("klaim[] kosong: tabel baris klaim wajib (baris_vo, kutipan_sumber verbatim, status)")
+    for i,x in enumerate(klaim,1):
+        if not (_isi(x.get("baris_vo"),3) and _isi(x.get("kutipan_sumber"),3) and x.get("status") in ("PASS","PASS-satu-sumber","NON-FACT","UNVERIFIED")):
+            bad.append(f"klaim #{i}: baris_vo + kutipan_sumber verbatim + status PASS/PASS-satu-sumber/NON-FACT/UNVERIFIED wajib")
+        if x.get("status")=="UNVERIFIED": bad.append(f"klaim #{i}: UNVERIFIED tidak boleh masuk naskah")
+        if x.get("lebih_kuat_dari_sumber") is True:
+            bad.append(f"klaim #{i}: klaim lebih kuat dari sumber = veto kanal naskah (naskah-produk §1)"
+                       + ("; tetapi vonis naskah lolos" if _d(kanal.get("naskah")).get("vonis")=="lolos" else ""))
+    seg=_l(bp.get("segmen")); peng=_d(bp.get("pengecualian"))
+    bukti=[x for x in seg if x.get("jenis") in ("produk_asli","reference_resmi") and x.get("input_hasil") is True
+           and _num(x.get("dari")) and _num(x.get("sampai")) and x["sampai"]>x["dari"]]
+    jalan = peng.get("brief_izinkan_ilustrasi") is True or _isi(peng.get("pemilik_terima_tertulis"))
+    if not bukti and not jalan:
+        bad.append("bukti_produk: tanpa segmen input->hasil produk_asli/reference_resmi berdetik = TAHAN veto kanal visual; "
+                   "generatif/ilustrasi berlabel bukan pengganti (pengecualian hanya brief eksplisit/pemilik tertulis)"
+                   + ("; tetapi vonis visual lolos" if _d(kanal.get("visual")).get("vonis")=="lolos" else ""))
+    vh=str(log.get("video_sha256") or "")
+    for x in seg:
+        if vh and _isi(str(x.get("bukti_frame") or ""),3) and str(x.get("video_sha256") or "") != vh:
+            bad.append(f"bukti_produk segmen {x.get('dari')}-{x.get('sampai')}s: video_sha256 bukti frame tidak cocok render final, TIDAK TERVERIFIKASI")
+    gaya=_d(bp.get("gaya_visual")); st=gaya.get("status")
+    if st=="belum_dinilai": bad.append("gaya_visual belum_dinilai = TAHAN sampai pemilik menilai 2-3 frame contoh")
+    elif st=="ditolak_pemilik": bad.append("gaya_visual ditolak_pemilik: tetap ditolak sampai pemilik mengubahnya tertulis")
+    elif st=="dinilai_pemilik" and not [x for x in (gaya.get("frame_contoh") or []) if _isi(str(x),3)]: bad.append("gaya_visual dinilai_pemilik tanpa frame_contoh yang dinilai")
+    elif st not in (None,"dinilai_pemilik"): bad.append(f"gaya_visual.status {st!r} tidak dikenal (belum_dinilai/dinilai_pemilik/ditolak_pemilik)")
+    return _vonis("naskah_produk", bad, f"{len(klaim)} baris klaim, {len(bukti)} segmen bukti produk input->hasil", klaim=len(klaim), bukti=len(bukti))
 
 def cek_log(log, t_end):
     """Uji tonton, kelas bocor, sebelum/sesudah, A/B subtitle, pasangan kontras."""
@@ -1078,7 +1116,7 @@ def semua(pj, brief, cards, pj_dir=".", video=None, d=None, exc=()):
     log, galat = muat_log(pj, pj_dir)
     if is_k9(pj, brief): r.append(chk("decision_log", "PASS", "tidak berlaku: K9 (hook dan naskah milik script-forge; transisi milik rencana shot)", aktif=False))
     elif log is None: r.append(chk("decision_log", "WARN", "[T] " + (galat or "TIDAK ADA — hook, sambungan, uji tonton, dan bocor belum tercatat (project.json `decision_log`, templates/decision-log.example.json)"), aktif=False))
-    else: r += [cek_hook(log, cards, t_end), cek_hook_kanal(log), cek_sambungan(log, pj), cek_bukti_beat(log, pj_dir)] + cek_kelengkapan(log, pj, t_end, d, brief, cards, video) + [cek_log(log, t_end), cek_kanal_lengkap(log), cek_kanal_gagal(log), cek_segmen_visual(pj, log, video, t_end)]
+    else: r += [cek_hook(log, cards, t_end), cek_hook_kanal(log), cek_sambungan(log, pj), cek_bukti_beat(log, pj_dir)] + cek_kelengkapan(log, pj, t_end, d, brief, cards, video) + [cek_log(log, t_end), cek_naskah_produk(log), cek_kanal_lengkap(log), cek_kanal_gagal(log), cek_segmen_visual(pj, log, video, t_end)]
     if cards: r += [cek_area(cards, pj, brief), cek_sinyal(cards)]
     r.append(cek_potong_kata(pj, pj_dir))
     if not is_k9(pj, brief): r.append(cek_peta(pj, log, brief))

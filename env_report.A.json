@@ -1,0 +1,96 @@
+{
+ "env": "A",
+ "venv_aktif": false,
+ "waktu_utc": "2026-12-28T03:27:29Z",
+ "os": "Linux 7.0.0-58-generic",
+ "python": "3.12.3",
+ "cpu_logis": 4,
+ "ram_gb": 7.81,
+ "gpu": {
+  "nvidia_smi": null,
+  "torch": "tidak terpasang",
+  "catatan": "nvidia-smi kosong BUKAN bukti tidak ada GPU (AMD/Intel tidak terdeteksi)."
+ },
+ "ffmpeg": {
+  "ada": true,
+  "ffprobe": true,
+  "versi": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "filter": {
+   "drawtext": true,
+   "loudnorm": true,
+   "sidechaincompress": true,
+   "silencedetect": true,
+   "blackdetect": true,
+   "minterpolate": true,
+   "subtitles": true,
+   "ass": true,
+   "zoompan": true,
+   "tpad": true,
+   "amix": true,
+   "concat": true,
+   "ebur128": true
+  },
+  "encoder": {
+   "libx264": true,
+   "aac": true
+  },
+  "libass": true,
+  "libfreetype": true,
+  "drawtext_text_align": true
+ },
+ "tools": {
+  "bin": {
+   "whisper-cli": false,
+   "yt-dlp": false,
+   "demucs": false,
+   "deepFilter": false,
+   "deep-filter": false,
+   "gdown": false,
+   "node": true,
+   "deno": false
+  },
+  "modul": {
+   "cv2": false,
+   "av": false,
+   "numpy": true,
+   "norfair": false,
+   "supervision": false,
+   "pysubs2": false,
+   "torch": false,
+   "stable_whisper": false,
+   "pyannote.audio": false,
+   "faster_whisper": false,
+   "whisper": false,
+   "demucs": false,
+   "df": false
+  },
+  "versi_paket": {},
+  "opencv": {},
+  "av_butuh_python_3_12_plus": {
+   "python": "3.12.3",
+   "ok": true
+  }
+ },
+ "model_file": {
+  "ggml": [],
+  "yunet_onnx": [
+   "./models/face_detection_yunet_2023mar.onnx"
+  ],
+  "caption_font": {
+   "env": false,
+   "ada": false
+  },
+  "catatan": "ggml di-set via WHISPER_CPP_DIR; YuNet diunduh dari opencv_zoo (BUKAN dari repo opencv); font via CAPTION_FONT."
+ },
+ "core_siap": {
+  "ffmpeg+libx264+aac": true,
+  "filter drawtext/loudnorm/sidechaincompress/silencedetect/blackdetect": true,
+  "whisper-cli": false,
+  "model ggml": false,
+  "OpenCV (cv2)": false,
+  "font kartu": false,
+  "Haar (CascadeClassifier)": false
+ },
+ "core_siap_semua": false,
+ "keputusan_tool_gpu_boleh": false
+}

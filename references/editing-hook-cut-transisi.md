@@ -1,4 +1,4 @@
-# Editing: hook, cut, transisi, subtitle, bunyi, QC retensi [T] (v0.13.0; §2a rubrik hook tiga kanal v0.15.0; §3c kelengkapan cerita + §3d/§3e katalog teknik opsi setara v0.19.0, diperdalam v0.20.0, J/L-cut diturunkan jadi opsi setara v0.22.0; §3e ditulis ulang dari masalah + §6.6 sambungan suara v0.23.0; §7a skor empat kanal v0.24.0; §7a.7 pengetatan reframe/reaksi/sebab/selisih sumber v0.25.0, napas sambungan v0.26.0; sebab dua arah + ritme potong v0.27.0; payoff utuh/proses beat kontak v0.28.0)
+# Editing: hook, cut, transisi, subtitle, bunyi, QC retensi [T] (v0.13.0; §2a rubrik hook tiga kanal v0.15.0; §3c kelengkapan cerita + §3d/§3e katalog teknik opsi setara v0.19.0, diperdalam v0.20.0, J/L-cut diturunkan jadi opsi setara v0.22.0; §3e ditulis ulang dari masalah + §6.6 sambungan suara v0.23.0; §7a skor empat kanal v0.24.0; §7a.7 pengetatan reframe/reaksi/sebab/selisih sumber v0.25.0, napas sambungan v0.26.0; sebab dua arah + ritme potong v0.27.0; payoff utuh/proses beat kontak v0.28.0; veto produk v0.30.0)
 
 > **Status: [T], belum teruji produksi.** Ditulis 27 Des 2026 dari sintesis skill editing (§10), dengan kata sendiri.
 > Tidak ada lock §3 SKILL.md yang berubah. Dokumen ini memperdalam `taste-sambungan-qc.md` (beat map, ending, loop
@@ -11,6 +11,8 @@
 1. Brief campaign (footage resmi, tanpa AI edit, tanpa musik/SFX/VO tambahan, logo dan end card utuh) dan keputusan pemilik.
 2. Lock §3 SKILL.md: verbatim (#5), kartu 2–7 kata (#4), beat bukan tiap shot (#17), tiga pembuka (#34), musik/SFX (#38–#44), loudness.
 3. Dokumen ini.
+4. `naskah-hook.md`.
+5. `naskah-produk.md` (klip produk/aplikasi yang naskahnya ditulis sendiri).
 
 ## 1. Alur kerja singkat
 | Tahap | Dikerjakan | Dicatat di decision log |
@@ -631,9 +633,9 @@ skor total**.
 
    | Kanal | Empat butir | Veto [T] |
    |---|---|---|
-   | naskah | premis, rantai sebab, payoff, berdiri sendiri | tidak ada payoff, atau rantai putus |
+   | naskah | premis, rantai sebab, payoff, berdiri sendiri | tidak ada payoff, rantai putus, atau (klip produk) klaim lebih kuat dari kutipan sumbernya (`naskah-produk.md` §1) |
    | audio | jelas, sambungan, energi, pembicara dikenali | kata terpotong/bertumpuk, lubang tak disengaja |
-   | visual | subjek terbaca, ada peristiwa, sebab terlihat, tanpa ulangan | **segmen menerus ≥0,5 dtk yang tidak menyampaikan apa-apa** (di luar end card) |
+   | visual | subjek terbaca, ada peristiwa, sebab terlihat, tanpa ulangan | **segmen menerus ≥0,5 dtk yang tidak menyampaikan apa-apa** (di luar end card); atau (klip produk yang menunjukkan produk) tanpa segmen bukti input → hasil produk asli/reference resmi — generatif/ilustrasi berlabel bukan pengganti (`naskah-produk.md` §6) |
    | gabungan | gambar↔ucapan, timing, teks terbaca, judul dan payoff | gambar menyesatkan sebab-akibat, atau unsur wajib brief terpotong |
 3. **Visual per segmen + tabel segmen gagal.** Lihat tiap shot tanpa suara pada frame
    penuh (contact sheet 1 fps melewatkan kegagalan 0,7 dtk klip-1). Tiap segmen gagal
@@ -658,7 +660,9 @@ skor total**.
 5. **Catatan decision log** blok `kanal` (templat `templates/decision-log.example.json`):
    per kanal `penilai`, `sampel`, `butir`, `skor`, `vonis`, `bukti` (visual:
    `bukti_frame` + `segmen_gagal`/`kandidat_dilihat`), `disposisi` bila tahan.
-   Cek mesin, semuanya **WARN**: `kanal_lengkap` (kanal belum dinilai, vonis tanpa
+   Cek mesin, semuanya **WARN**: `naskah_produk` (klip produk: field
+   `klaim`/`bukti_produk`, veto klaim/bukti yang diabaikan vonis lolos,
+   gaya belum dinilai/ditolak, hash bukti frame), `kanal_lengkap` (kanal belum dinilai, vonis tanpa
    bukti/frame, butir tidak berjumlah skor, skor <60 vonis lolos, tahan ≥60 tanpa
    veto/alasan, skor total), `kanal_gagal` (ada kanal tahan atau veto diabaikan;
    disposisi wajib), `segmen_visual` (kandidat mesin belum dilihat). FAIL mengikuti

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_taste.py — regresi cek editing v0.28.0 (taste_check.py + sambungannya di qc_all/brief_audit). Ikut selftest.py.
+"""test_taste.py — regresi cek editing v0.30.0 (taste_check.py + sambungannya di qc_all/brief_audit). Ikut selftest.py.
 Tiap cacat mengubah SATU hal dari kontrol yang lolos: cek yang dituju harus menangkapnya dan cek lain tidak boleh ikut berubah.
 Cacat taste -> WARN (qc_all tetap exit 0); cacat larangan brief -> FAIL (exit 1)."""
 import copy, json, os, subprocess, sys, tempfile
@@ -34,7 +34,7 @@ def run(w, expect, skip):
         if ubah: ubah(pj, log, cards)
         pj["decision_log"] = log; return {c["id"]: c["status"] for c in T.semua(pj, brief or {}, cards, w, d=20.0, **k)}
     dasar = baris()
-    expect("TASTE KONTROL templat decision log + project contoh: semua cek PASS", dasar, {k: "PASS" for k in ("audio_tambahan", "efek_tambahan", "hook_kandidat", "hook_kanal", "sambungan", "bukti_beat", "bridge_judul", "premis_awal", "transisi_end_card", "sebab_akibat", "durasi_cerita", "reaksi_payoff", "jl_cut", "teknik", "log_taste", "kanal_lengkap", "kanal_gagal", "segmen_visual", "area_aman", "sinyal_tunggal", "potong_kata", "peta_sambungan", "lubang_audio", "kata_tumpuk", "napas_sambungan", "perintah_aksi", "ritme_shot", "payoff_utuh")})
+    expect("TASTE KONTROL templat decision log + project contoh: semua cek PASS", dasar, {k: "PASS" for k in ("audio_tambahan", "efek_tambahan", "hook_kandidat", "hook_kanal", "sambungan", "bukti_beat", "bridge_judul", "premis_awal", "transisi_end_card", "sebab_akibat", "durasi_cerita", "reaksi_payoff", "jl_cut", "teknik", "log_taste", "kanal_lengkap", "kanal_gagal", "segmen_visual", "area_aman", "sinyal_tunggal", "potong_kata", "peta_sambungan", "lubang_audio", "kata_tumpuk", "napas_sambungan", "perintah_aksi", "ritme_shot", "payoff_utuh", "naskah_produk")})
     def cacat(nama, cid, f, status="WARN", brief=None):
         got = baris(f, brief); dasar_b = baris(None, brief)
         expect(f"TASTE cacat | {nama}", {k: v for k, v in got.items() if v != dasar_b.get(k)}, {c: status for c in ([cid] if isinstance(cid, str) else cid)})
@@ -172,6 +172,21 @@ def run(w, expect, skip):
            ["WARN","PASS"])
     # v0.24.0 skor empat kanal §7a (usul Sonnet disetujui pemilik; semua WARN, tanpa skor total)
     KN = lambda l, n: l["kanal"][n]
+    def produk_ok(p,l,c):
+        l.update(produk=True, klaim=[{"baris_vo":"up to four looks","kutipan_sumber":"up to four complete looks","status":"PASS","lebih_kuat_dari_sumber":False}],
+                 bukti_produk={"segmen":[{"dari":3.0,"sampai":8.0,"jenis":"produk_asli","input_hasil":True,"bukti_frame":"work/bukti-beat/beat-1.jpg","video_sha256":l.get("video_sha256")}],
+                               "gaya_visual":{"status":"dinilai_pemilik","frame_contoh":["work/bukti-beat/beat-1.jpg"]},"pengecualian":{}})
+    expect("TASTE klip produk baris klaim + bukti asli input->hasil -> PASS", baris(produk_ok)["naskah_produk"], "PASS")
+    cacat("produk generatif berlabel saja tanpa bukti asli = veto visual diabaikan", "naskah_produk",
+          lambda p,l,c: (produk_ok(p,l,c), l["bukti_produk"].update(segmen=[{"dari":3.0,"sampai":8.0,"jenis":"generatif_berlabel","input_hasil":True}])))
+    cacat("klaim lebih kuat dari sumber = veto naskah diabaikan", "naskah_produk",
+          lambda p,l,c: (produk_ok(p,l,c), l["klaim"][0].update(lebih_kuat_dari_sumber=True)))
+    cacat("gaya visual belum_dinilai = TAHAN", "naskah_produk",
+          lambda p,l,c: (produk_ok(p,l,c), l["bukti_produk"]["gaya_visual"].update(status="belum_dinilai")))
+    cacat("gaya visual ditolak pemilik tetap ditolak", "naskah_produk",
+          lambda p,l,c: (produk_ok(p,l,c), l["bukti_produk"]["gaya_visual"].update(status="ditolak_pemilik")))
+    cacat("bukti frame hash render lain TIDAK TERVERIFIKASI", "bukti_beat",
+          lambda p,l,c: l["rantai_sebab"][0].update(video_sha256="hash-render-lama"))
     cacat("blok kanal empat kanal hilang", "kanal_lengkap", lambda p, l, c: l.pop("kanal"))
     cacat("kanal audio belum_dinilai bukan lolos", "kanal_lengkap", lambda p, l, c: KN(l, "audio").update(vonis="belum_dinilai"))
     cacat("skor total dilarang, vonis vektor kanal terburuk", "kanal_lengkap", lambda p, l, c: l["kanal"].update(skor_total=78))

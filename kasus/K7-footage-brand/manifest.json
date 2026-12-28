@@ -66,6 +66,11 @@
       "file": "references/taste-sambungan-qc.md",
       "bagian": "beat map S4 + QC tonton S10",
       "kapan": "S4 dan S10"
+    },
+    {
+      "file": "references/naskah-produk.md",
+      "bagian": "naskah produk/aplikasi ditulis sendiri: baris klaim, janji dibayar, bukti produk input->hasil + veto [T] v0.30.0",
+      "kapan": "S4 bila naskah VO/overlay kita tulis"
     }
   ],
   "teknik": {
