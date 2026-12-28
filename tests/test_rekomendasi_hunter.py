@@ -2,7 +2,7 @@
 """test_rekomendasi_hunter.py — uji kuota/pengisi/batas 4 hari §3.8."""
 import os, sys
 from datetime import date
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import _jalur
 import rekomendasi_hunter as R
 FAILS = []
 def expect(nama, got, want):

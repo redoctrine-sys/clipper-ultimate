@@ -2,8 +2,9 @@
 """cek_manifest.py — penjaga peta per use case (manifest.json root + kasus/*/manifest.json).
 
 Plan: riset/plan-tata-repo-per-use-case-opus-2026-12-28.md fase 1 (pilot K1).
-Script TIDAK dipindah; manifest hanya menunjuk scripts/ yang datar. Peta yang
-menyebut file, flag, atau kutipan status yang tidak cocok dengan repo = merah.
+Script produksi ada di scripts/<kelompok>/ dan uji di tests/ (v0.34.0); katalog
+root mencatat `jalur` tiap script, manifest pintu memakai {S}/<kelompok>/<nama>.py.
+Peta yang menyebut file, flag, atau kutipan status yang tidak cocok dengan repo = merah.
 
 Pakai:
   python3 scripts/cek_manifest.py cek            periksa seluruh peta (exit 1 bila ada FAIL)
@@ -33,6 +34,19 @@ def _muat(path, galat, label):
     except Exception as e:
         galat.append(f"{label}: tidak bisa dibaca sebagai JSON ({e})")
         return None
+
+
+def _di_disk(root):
+    """{nama: [jalur relatif]} semua *.py di scripts/ dan tests/ (termasuk subfolder)."""
+    hasil = {}
+    for awal in ("scripts", "tests"):
+        for d, sub, berkas in os.walk(os.path.join(root, awal), followlinks=True):
+            sub[:] = sorted(x for x in sub if x != "__pycache__")
+            for f in sorted(berkas):
+                if f.endswith(".py"):
+                    hasil.setdefault(f, []).append(
+                        os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/"))
+    return hasil
 
 
 def _ada(root, rel):
@@ -68,9 +82,10 @@ def _cek_perintah(root, katalog, perintah, label, galat, cache_help):
     nama = os.path.basename(token[i])
     if nama not in katalog:
         galat.append(f"{label}: script {nama} tidak ada di katalog root manifest")
-    path = os.path.join(root, "scripts", nama)
+    rel = "scripts/" + token[i][len("{S}/"):]
+    path = os.path.join(root, *rel.split("/"))
     if not os.path.isfile(path):
-        galat.append(f"{label}: script {nama} tidak ada di scripts/")
+        galat.append(f"{label}: script {nama} tidak ada di {rel}")
         return
     # subcommand: token kata sesudah script (boleh sesudah flag global, mis.
     # campaign_tracker.py --ledger x pending) yang --help-nya benar-benar jalan;
@@ -119,14 +134,16 @@ def cek(root):
     pintu = root_m.get("pintu") or []
     katalog = root_m.get("katalog_script") or {}
 
-    # katalog: semua scripts/*.py terdaftar, semua entri nyata dan lengkap
-    di_disk = {f for f in os.listdir(os.path.join(root, "scripts")) if f.endswith(".py")} \
-        if os.path.isdir(os.path.join(root, "scripts")) else set()
-    for nama in sorted(di_disk - set(katalog)):
-        galat.append(f"katalog: scripts/{nama} tidak terdaftar di manifest.json root")
+    # katalog: semua *.py di scripts/ + tests/ terdaftar, semua entri nyata dan lengkap
+    di_disk = _di_disk(root)
+    for nama in sorted(set(di_disk) - set(katalog)):
+        galat.append(f"katalog: {di_disk[nama][0]} tidak terdaftar di manifest.json root")
     for nama, info in sorted(katalog.items()):
         if nama not in di_disk:
-            galat.append(f"katalog: {nama} terdaftar tetapi tidak ada di scripts/")
+            galat.append(f"katalog: {nama} terdaftar tetapi tidak ada di scripts/ atau tests/")
+        elif di_disk[nama] != [(info or {}).get("jalur")]:
+            galat.append(f"katalog: {nama} jalur {(info or {}).get('jalur')!r} "
+                         f"!= letak di disk {di_disk[nama]}")
         for field in ("peran", "status", "venv"):
             if not str((info or {}).get(field) or "").strip():
                 galat.append(f"katalog: {nama} field {field} kosong")
@@ -209,7 +226,7 @@ def tampil(root, pid):
     if p.get("status") != "aktif":
         return (f"{pid} {p.get('nama')}: pintu belum dibuat (status {p.get('status')}, "
                 f"rencana {os.path.join(root, p.get('manifest') or '')}). "
-                "Pakai SKILL.md §4 + resep references/ sampai fase berikutnya.")
+                "Pakai SKILL.md §4 + resep kasus/ atau lapisan/ sampai pintunya dibuat.")
     m = json.load(open(os.path.join(root, p["manifest"]), encoding="utf-8"))
     S = os.path.join(root, "scripts")
     abs_ = lambda rel: os.path.join(root, rel)

@@ -4,7 +4,7 @@ Tiap cacat mengubah SATU hal dari kontrol yang lolos: cek yang dituju harus mena
 Cacat taste -> WARN (qc_all tetap exit 0); cacat larangan brief -> FAIL (exit 1)."""
 import copy, json, os, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import _jalur
 import _testkit, brief_audit, qc_all, taste_check as T
 
 FONT = _testkit.find_font()
@@ -327,7 +327,7 @@ def run(w, expect, skip):
     # --- ujung ke ujung lewat qc_all + brief_audit
     vid = _testkit.make_av(P("v.mp4"), dur=20) or P("v.mp4"); pj = proyek(); pj["cards"] = "cards.json"; J("cards.json", {"cards": KARTU}); J("log.json", log0); pj["decision_log"] = "log.json"
     def qc(tag, pj, brief):
-        subprocess_out = P(f"qc_{tag}.json"); p = subprocess.run([sys.executable, os.path.join(HERE, "qc_all.py"), "--video", vid, "--project", J(f"p_{tag}.json", pj), "--brief", J(f"b_{tag}.json", dict(_testkit.mini_brief(), **brief)), "--cards", P("cards.json"), "--tol-lufs", "40", "--tp-max", "0", "--out", subprocess_out], capture_output=True, text=True)
+        subprocess_out = P(f"qc_{tag}.json"); p = subprocess.run([sys.executable, _jalur.S("qc_all.py"), "--video", vid, "--project", J(f"p_{tag}.json", pj), "--brief", J(f"b_{tag}.json", dict(_testkit.mini_brief(), **brief)), "--cards", P("cards.json"), "--tol-lufs", "40", "--tp-max", "0", "--out", subprocess_out], capture_output=True, text=True)
         return p.returncode, {c["id"]: c["status"] for c in json.load(open(subprocess_out, encoding="utf-8"))["cek"]}
     pj_buruk = copy.deepcopy(pj); pj_buruk["decision_log"] = "tidak-ada.json"; pj_musik = copy.deepcopy(pj); musik(pj_musik, None, None)
     with ThreadPoolExecutor(3) as ex:   # tiga qc_all mandiri, berkas keluaran terpisah
@@ -336,7 +336,7 @@ def run(w, expect, skip):
     expect("TASTE qc_all: hook_piksel ikut dilaporkan (WARN/PASS saja, tidak mengubah kode keluar)", ("hook_piksel" in a[1], a[1].get("hook_piksel") in ("PASS", "WARN")), (True, True))
     expect("TASTE qc_all: decision log hilang -> PENDING, exit 2 (T3)", (b[0], b[1]["decision_log"]), (2, "PENDING"))
     expect("TASTE qc_all: musik terlarang -> FAIL, exit 1", (c[0], c[1]["audio_tambahan"]), (1, "FAIL"))
-    au = lambda tag: (subprocess.run([sys.executable, os.path.join(HERE, "brief_audit.py"), "--brief", P(f"b_{tag}.json"), "--qc", P(f"qc_{tag}.json"), "--out", P("au_" + tag)], capture_output=True), {r["id"]: r["hasil"] for r in json.load(open(P(f"au_{tag}.json"), encoding="utf-8"))["item"]})[1]
+    au = lambda tag: (subprocess.run([sys.executable, _jalur.S("brief_audit.py"), "--brief", P(f"b_{tag}.json"), "--qc", P(f"qc_{tag}.json"), "--out", P("au_" + tag)], capture_output=True), {r["id"]: r["hasil"] for r in json.load(open(P(f"au_{tag}.json"), encoding="utf-8"))["item"]})[1]
     expect("TASTE brief_audit: butir larangan musik FAIL; kanal_lengkap/gagal tampil PASS di audit baik (T3)", (au("musik")["B2"], au("baik").get("AUTO-kanal_lengkap"), au("baik").get("AUTO-kanal_gagal")), ("FAIL", "PASS", "PASS"))
     try: import jsonschema
     except ImportError: return skip("TASTE skema brief", "jsonschema tidak terpasang")

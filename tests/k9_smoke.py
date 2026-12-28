@@ -4,7 +4,7 @@ Bukan uji kualitas: isinya gambar uji + nada sinus. Membuktikan RANTAI SKRIP jal
 Pakai (dari luar repo):  python3 -I k9_smoke.py --out DIR [--minutes 3] [--keep]
 Waktu dinding ≈ 1× durasi video pada 2 CPU (still_fast) — 3 menit video ≈ 3–4 menit."""
 import argparse, hashlib, json, os, shutil, subprocess, sys, time
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import _jalur
 import naskah_to_clipper as n2c, k9_tools as k9, qc_all
 
 def sh(cmd, **kw):
@@ -34,8 +34,8 @@ def main():
     for u, g in zip(r["naskah_index.json"], r["script_cards.json"]["groups"]):
         dur = [x for x in r["shot_plan.json"]["ids"] if x["id"] == u["id"]][0]["vo"][0]; du = dur["akhir_s"] - dur["mulai_s"]
         sh(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"sine=f=220:d={du:.3f}:r=24000", "-c:a", "pcm_s16le", os.path.join(vo, u["unit"] + ".wav")])
-    conv = os.path.join(d, "conv"); sh([sys.executable, os.path.join(HERE, "naskah_to_clipper.py"), md, "--out", conv, "--vo-dir", os.path.join(d, "vo"), "--max-shot-s", "5"])
-    sh([sys.executable, os.path.join(HERE, "pause_anchor.py"), "--script", os.path.join(conv, "script_cards.json"), "--out", os.path.join(conv, "cards.json")], cwd=d)
+    conv = os.path.join(d, "conv"); sh([sys.executable, _jalur.S("naskah_to_clipper.py"), md, "--out", conv, "--vo-dir", os.path.join(d, "vo"), "--max-shot-s", "5"])
+    sh([sys.executable, _jalur.S("pause_anchor.py"), "--script", os.path.join(conv, "script_cards.json"), "--out", os.path.join(conv, "cards.json")], cwd=d)
     cards = json.load(open(os.path.join(conv, "cards.json"))); cards = cards["cards"] if isinstance(cards, dict) else cards
     open(os.path.join(conv, "teks.srt"), "w", encoding="utf-8").write(k9.make_srt(cards)); open(os.path.join(conv, "teks.vtt"), "w", encoding="utf-8").write(k9.make_srt(cards, vtt=True))
     tick("naskah->kartu->SRT", t0)
@@ -60,13 +60,13 @@ def main():
     prj["out"] = os.path.join(d, "final.mp4"); prj["work"] = os.path.join(d, "work")
     pj = os.path.join(d, "project.json"); json.dump(prj, open(pj, "w"), indent=1)
     tick("project.json", t0); t0 = time.time()
-    p = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", pj], capture_output=True, text=True, cwd=d)
+    p = subprocess.run([sys.executable, _jalur.S("render.py"), "--config", pj], capture_output=True, text=True, cwd=d)
     tick("render", t0)
     if p.returncode: print(p.stderr[-1500:]); sys.exit(1)
     dur = float(sh(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", prj["out"]]).stdout)
     print(f"  final.mp4: {dur:.1f} dtk; {os.path.getsize(prj['out']) / 1e6:.1f} MB; rasio waktu render/durasi = {T['render'] / dur:.2f}")
     # 4 QC
-    t0 = time.time(); q = subprocess.run([sys.executable, os.path.join(HERE, "qc_all.py"), "--video", prj["out"], "--project", pj, "--duration-range", f"{dur - 5:.0f},{dur + 5:.0f}",
+    t0 = time.time(); q = subprocess.run([sys.executable, _jalur.S("qc_all.py"), "--video", prj["out"], "--project", pj, "--duration-range", f"{dur - 5:.0f},{dur + 5:.0f}",
                                           "--target-lufs", "-16", "--tp-max", "-1.0", "--bitrate", "8", "--out", os.path.join(d, "qc.json")], capture_output=True, text=True)
     print(q.stdout); tick("qc_all", t0)
     ch, probs = k9.make_chapters(plan); print("chapters:\n" + ch, "\nmasalah chapter:", probs)

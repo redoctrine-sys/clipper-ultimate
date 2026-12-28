@@ -13,7 +13,7 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path.insert(0, HERE); import _jalur
 FAILS = []
 
 
@@ -98,7 +98,7 @@ def main():
         cp = os.path.join(td, "cards.json")
         json.dump(cards, open(cp, "w", encoding="utf-8"), ensure_ascii=False)
         out = os.path.join(td, "cards_layout.json")
-        p = subprocess.run([sys.executable, os.path.join(HERE, "caption_layout.py"),
+        p = subprocess.run([sys.executable, _jalur.S("caption_layout.py"),
                             "--cards", cp, "--out", out], capture_output=True, text=True)
         expect("CLI caption_layout: rc 0", p.returncode, 0)
         hasil = json.load(open(out, encoding="utf-8"))
@@ -109,13 +109,13 @@ def main():
                     str(hasil["cards"][1]["tata_letak"]))
         # lapis L opt-in: tanpa --layout laporan tidak punya L; dengan --layout ada dan tidak FAIL
         rep1 = os.path.join(td, "svc1.json")
-        p1 = subprocess.run([sys.executable, os.path.join(HERE, "sub_voice_check.py"),
+        p1 = subprocess.run([sys.executable, _jalur.S("sub_voice_check.py"),
                              "--cards", cp, "--out", rep1], capture_output=True, text=True)
         r1 = json.load(open(rep1, encoding="utf-8"))
         expect_true("lapis L: mati secara bawaan (perilaku lama tidak berubah)",
                     "L_tata_letak" not in r1, str(list(r1.keys())))
         rep2 = os.path.join(td, "svc2.json")
-        p2 = subprocess.run([sys.executable, os.path.join(HERE, "sub_voice_check.py"),
+        p2 = subprocess.run([sys.executable, _jalur.S("sub_voice_check.py"),
                              "--cards", cp, "--layout", "--out", rep2], capture_output=True, text=True)
         r2 = json.load(open(rep2, encoding="utf-8"))
         expect("lapis L: rc tetap 0 (maks WARN, tidak pernah FAIL)", p2.returncode, 0)

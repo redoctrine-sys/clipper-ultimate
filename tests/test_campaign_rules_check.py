@@ -4,7 +4,7 @@ Cara pakai: python3 test_campaign_rules_check.py   (exit 1 bila ada FAIL)."""
 import copy, datetime, json, os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path.insert(0, HERE); import _jalur
 import campaign_rules_check as crc
 
 FAILS = []
@@ -248,7 +248,7 @@ def main():
         ap = os.path.join(w, "ack.json"); json.dump({"rules_ack": ACK}, open(ap, "w"))
         cp = os.path.join(w, "caption.txt"); open(cp, "w").write("Cerita seru? Lihat #promo #iklan #film #musik bersama @merek")
         tp = os.path.join(w, "tr.json"); json.dump({"transcription": [{"text": "Halo, ini"}, {"text": "nama produk kami"}]}, open(tp, "w"))
-        base = [sys.executable, os.path.join(HERE, "campaign_rules_check.py"), "--today", "2026-12-21"]
+        base = [sys.executable, _jalur.S("campaign_rules_check.py"), "--today", "2026-12-21"]
         full = base + ["--rules", rp, "--duration", "45", "--title", "Cerita BRAND seru #iklan", "--caption", cp,
                        "--platform", "youtube", "--transcript", tp, "--hook-s", "5", "--submit-hari-ini", "0", "--ack", ap]
         p = subprocess.run(full, capture_output=True, text=True)

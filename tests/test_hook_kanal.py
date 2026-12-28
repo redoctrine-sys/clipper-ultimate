@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Tes regresi rubrik hook tiga kanal v0.15.0 [T] (editing-hook-cut-transisi.md §2a).
+"""Tes regresi rubrik hook tiga kanal v0.15.0 [T] (references/editing-hook-cut-transisi.md §2a).
 
 Kalibrasi awal dari enam klip nyata 27 Des 2026, dinilai dari frame-0 dan decision log-nya:
 klip lama hook miss (klip-2/3/4) harus di pita miss/sedang, klip editor-v2 (a/b/c) pita kuat.
 Bila rubrik atau ambang berubah sampai tidak membedakan keduanya, tes ini gagal.
 """
+import _jalur
 import taste_check as tc
 
 # (nama, seen/35, said/30, text/20, selaras/15, pita harapan)

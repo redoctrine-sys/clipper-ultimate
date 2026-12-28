@@ -73,7 +73,7 @@ tawa/teriak di audio, perubahan scene, jeda sebelum punchline. Sinyal hanya mena
 yang menentukan tetap penilaian momennya.
 
 **Kalibrasi awal 27 Des 2026** (enam klip nyata, dinilai dari frame-0 dan decision log; tes regresi
-`scripts/test_hook_kanal.py`):
+`tests/test_hook_kanal.py`):
 
 | Klip | Seen/35 | Said/30 | Text/20 | Selaras/15 | Total | Pita |
 |---|---|---|---|---|---|---|

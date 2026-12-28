@@ -2,7 +2,7 @@
 Memeriksa: jumlah frame total, batas segmen tepat di grid frame (tanpa akumulasi 24->30 fps), mode fit (bar hitam, tinggi ganjil 453),
 freeze + crop, xfade, still, kartu berkotak, audio terpisah dari video (musik tidak terpotong saat VO habis), QC 0 FAIL."""
 import json, os, re, subprocess, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import _jalur
 import qc_all
 import render
 import _testkit
@@ -49,7 +49,7 @@ def run(w, cal, expect):
            "cards": cards, "style": {"font": FONT, "size": 46, "border": 3, "box": True, "boxborderw": 20, "y": "h-280"},
            "loudness": {"I": -18, "TP": -3.5, "TP_pass1": -3.0, "LRA": 11}}
     json.dump(cfg, open("rt.json", "w"), indent=1)
-    p = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", "rt.json"], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, _jalur.S("render.py"), "--config", "rt.json"], capture_output=True, text=True)
     expect("render v2 selesai tanpa error", p.returncode, 0)
     if p.returncode: print(p.stderr[-1500:]); return
     # xfade memotong 0,5 dtk: total = 3.2+2.55+4.9+1.22+3.33-0.5+2.0+4.0 = 20.7 -> 621 frame
@@ -85,7 +85,7 @@ def run_audio_regression(w, expect):
            "cards": [], "style": {"font": FONT},
            "loudness": {"I": -18, "TP": -3.5, "TP_pass1": -3.0, "LRA": 11}}
     json.dump(cfg, open("ar.json", "w"), indent=1)
-    p = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", "ar.json"], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, _jalur.S("render.py"), "--config", "ar.json"], capture_output=True, text=True)
     expect("regresi audio: render selesai", p.returncode, 0)
     if p.returncode: print(p.stderr[-800:]); return
     dur = float(sh(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", "ar.mp4"]).stdout.strip())
@@ -119,7 +119,7 @@ def run_color_preflight(w, expect):
            "cards": cards, "style": {"font": FONT},
            "loudness": {"I": -18, "TP": -3.5, "TP_pass1": -3.0, "LRA": 11}}
     json.dump(cfg, open("cl.json", "w"), indent=1)
-    p = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", "cl.json"], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, _jalur.S("render.py"), "--config", "cl.json"], capture_output=True, text=True)
     expect("color: render selesai tanpa berkas hitam", p.returncode, 0)
     if p.returncode: print(p.stderr[-800:]); return
     n = int(sh(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", "cl.mp4"]).stdout.strip())
@@ -130,12 +130,12 @@ def run_color_preflight(w, expect):
     # NEGATIF preflight: berkas hilang -> rc 2 + nama berkas di pesan
     cfg2 = json.loads(json.dumps(cfg)); cfg2["segments"][0]["src"] = "tidak_ada.mp4"; cfg2["audio"]["items"][0]["src"] = "juga_tidak_ada.wav"; cfg2["cards"] = "cards_hilang.json"
     json.dump(cfg2, open("cl2.json", "w"))
-    p = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", "cl2.json"], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, _jalur.S("render.py"), "--config", "cl2.json"], capture_output=True, text=True)
     expect("NEGATIF preflight: berkas hilang -> rc 2", p.returncode, 2)
     expect("NEGATIF preflight: pesan memuat ketiga berkas hilang", all(x in p.stderr for x in ("tidak_ada.mp4", "juga_tidak_ada.wav", "cards_hilang.json")), True)
     cfg3 = json.loads(json.dumps(cfg)); cfg3["segments"][1] = {"type": "color", "dur": 2.0}
     json.dump(cfg3, open("cl3.json", "w"))
-    p = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", "cl3.json", "--print"], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, _jalur.S("render.py"), "--config", "cl3.json", "--print"], capture_output=True, text=True)
     expect("NEGATIF color tanpa kunci 'color' -> rc 2", p.returncode, 2)
 
 
@@ -158,7 +158,7 @@ def run_still_xfade_range(w, expect):
            "cards": [], "style": {"font": FONT},
            "loudness": {"I": -18, "TP": -3.5, "TP_pass1": -3.0, "LRA": 11}}
     json.dump(cfg, open("sx.json", "w"), indent=1)
-    p = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", "sx.json"], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, _jalur.S("render.py"), "--config", "sx.json"], capture_output=True, text=True)
     expect("still->xfade: render selesai", p.returncode, 0)
     if p.returncode: print(p.stderr[-800:]); return
     fmt = sh(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=pix_fmt", "-of", "csv=p=0", "sx.mp4"]).stdout.strip()
@@ -187,7 +187,7 @@ def run_still_mode_preflight(w, expect):
 
     def run_cli(mode):
         json.dump(cfg_for(mode), open(f"sm_{mode or 'nomode'}.json", "w"))
-        p = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", f"sm_{mode or 'nomode'}.json", "--print"], capture_output=True, text=True)
+        p = subprocess.run([sys.executable, _jalur.S("render.py"), "--config", f"sm_{mode or 'nomode'}.json", "--print"], capture_output=True, text=True)
         return p.returncode, p.stderr
     rc, err = run_cli("fit")
     expect("NEGATIF F8.2-a still + mode:fit -> rc 2", rc, 2)
@@ -240,7 +240,7 @@ def run_ass_keywords(w, expect):
            "cards": cards, "style": {"font": FONT, "size": 46, "border": 3, "box": True, "boxborderw": 20, "y": "h-280"},
            "loudness": {"I": -18, "TP": -3.5, "TP_pass1": -3.0, "LRA": 11}}
     json.dump(cfg, open("ass.json", "w"), indent=1)
-    p = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", "ass.json"], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, _jalur.S("render.py"), "--config", "ass.json"], capture_output=True, text=True)
     expect("ASS keywords: render selesai", p.returncode, 0)
     if p.returncode: print(p.stderr[-800:]); return
     apath = os.path.join("work_ass", "captions.ass")
@@ -285,8 +285,8 @@ def run_ass_keywords(w, expect):
     cfg2 = json.loads(json.dumps(cfg)); cfg2["out"] = "ass_nokw.mp4"; cfg2["work"] = "work_nokw"
     for c in cfg2["cards"]: c.pop("keywords", None)
     json.dump(cfg2, open("ass_nokw.json", "w"))
-    p2 = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", "ass_nokw.json", "--print"], capture_output=True, text=True)
-    p3 = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", "ass_nokw.json"], capture_output=True, text=True)
+    p2 = subprocess.run([sys.executable, _jalur.S("render.py"), "--config", "ass_nokw.json", "--print"], capture_output=True, text=True)
+    p3 = subprocess.run([sys.executable, _jalur.S("render.py"), "--config", "ass_nokw.json"], capture_output=True, text=True)
     fn = _scan_band("ass_nokw.mp4", 45) if p3.returncode == 0 else {"yellow": -1}
     expect("ASS kontrol: tanpa keywords -> --print drawtext (bukan ass), render rc 0, kuning=0",
            (p2.returncode, "drawtext=" in p2.stdout, "ass=" not in p2.stdout, p3.returncode,
@@ -315,7 +315,7 @@ def run_ass_escape(w, expect):
            "cards": cards, "style": {"font": FONT, "size": 46, "border": 3, "box": True, "boxborderw": 20, "y": "h-280"},
            "loudness": {"I": -18, "TP": -3.5, "TP_pass1": -3.0, "LRA": 11}}
     json.dump(cfg, open("esc.json", "w"), indent=1)
-    p = subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", "esc.json"], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, _jalur.S("render.py"), "--config", "esc.json"], capture_output=True, text=True)
     expect("ASS escape C1: render selesai", p.returncode, 0)
     if p.returncode: print(p.stderr[-800:]); return
     apath = os.path.join("work_esc", "captions.ass")
@@ -345,9 +345,9 @@ def run_ass_escape(w, expect):
     old_ret = ('return text.replace("' + BS * 2 + '", "' + BS * 4
                + '").replace("{", "' + BS * 2 + '{").replace("}", "' + BS * 2
                + '}").replace("' + BS + 'n", "' + BS * 2 + 'N")')
-    assert new_ret in open(os.path.join(HERE, "render.py"), encoding="utf-8").read(), \
+    assert new_ret in open(_jalur.S("render.py"), encoding="utf-8").read(), \
         "pola ass_escape baru tidak ditemukan di render.py"
-    src = open(os.path.join(HERE, "render.py"), encoding="utf-8").read()
+    src = open(_jalur.S("render.py"), encoding="utf-8").read()
     hacked = os.path.join("work_noesc", "render_noesc.py")
     open(hacked, "w", encoding="utf-8").write(src.replace(new_ret, "return text"))
     cfg2 = json.loads(json.dumps(cfg)); cfg2["out"] = "esc_noesc.mp4"; cfg2["work"] = "work_noesc"

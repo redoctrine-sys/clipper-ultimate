@@ -9,7 +9,7 @@
 > semua aturan di dokumen ini.
 >
 > Alat: `scripts/campaign_hunter.py` (uji fixture lokal:
-> `scripts/test_campaign_hunter.py`). Dokumen ini adalah cara kerja
+> `tests/test_campaign_hunter.py`). Dokumen ini adalah cara kerja
 > hunter; aturan bisnis lengkapnya di `campaign-rewards.md` §0–§11.
 
 ## 1. Cara mencari campaign per papan

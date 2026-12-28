@@ -5,7 +5,7 @@ Fixture sintetis; tanpa jaringan. Cara pakai: python3 test_brief_audit_ketat.py 
 import copy, json, os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path.insert(0, HERE); import _jalur
 import brief_audit
 
 FAILS = []
@@ -216,7 +216,7 @@ def main():
 
         def cli(B, P, cap, manual=None, qc=None):
             out = os.path.join(w, "audit")
-            cmd = [sys.executable, os.path.join(HERE, "brief_audit.py"),
+            cmd = [sys.executable, _jalur.S("brief_audit.py"),
                    "--brief", tulis("brief.json", B), "--qc", tulis("qc.json", qc or qc_ok()),
                    "--svc", tulis("svc.json", SVC_OK)] + ([] if cap is None else ["--caption", tulis("caption.txt", cap)]) + [
                    "--production", tulis("production.json", P),

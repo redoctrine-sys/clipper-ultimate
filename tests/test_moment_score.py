@@ -14,7 +14,7 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path.insert(0, HERE); import _jalur
 FAILS = []
 
 
@@ -114,7 +114,7 @@ def main():
         pp = os.path.join(td, "production.json")
         json.dump({"moment_score": {"min_score": 0.95}}, open(pp, "w", encoding="utf-8"))
         out = os.path.join(td, "moments.json")
-        p = subprocess.run([sys.executable, os.path.join(HERE, "moment_score.py"),
+        p = subprocess.run([sys.executable, _jalur.S("moment_score.py"),
                             "--kandidat", kp, "--scores", sp, "--production", pp,
                             "--out", out], capture_output=True, text=True)
         expect("CLI: rc 0", p.returncode, 0)
@@ -122,7 +122,7 @@ def main():
         expect("CLI: ambang dari production.json tercatat", m["parameter"]["min_score"], 0.95)
         expect("CLI: sumber ambang tercatat", m["parameter"]["sumber_ambang"], "production.json")
         expect("CLI: 0,917 < 0,95 -> tidak ada yang lolos", len(m["momen"]), 0)
-        p2 = subprocess.run([sys.executable, os.path.join(HERE, "moment_score.py"),
+        p2 = subprocess.run([sys.executable, _jalur.S("moment_score.py"),
                              "--kandidat", kp, "--scores", sp, "--min-score", "0.7",
                              "--out", out], capture_output=True, text=True)
         m2 = json.load(open(out, encoding="utf-8"))

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tes cut_signals: parser ASR bentuk produksi, akhir frasa, terdekat."""
 import json, os, tempfile
+import _jalur
 import cut_signals as cs
 
 def run():

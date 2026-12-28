@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test_posting_gate.py — gerbang posting tunggal jadi mesin (T4 review 29 Des). Tanpa jaringan."""
 import copy, os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import _jalur
 import posting_gate as G
 
 FAILS = []

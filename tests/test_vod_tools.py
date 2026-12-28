@@ -15,7 +15,7 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path.insert(0, HERE); import _jalur
 FAILS = []
 
 
@@ -27,7 +27,7 @@ def expect(nama, got, want):
 
 
 def run_cli(mod, args, cwd):
-    return subprocess.run([sys.executable, os.path.join(HERE, mod)] + args,
+    return subprocess.run([sys.executable, _jalur.S(mod)] + args,
                           capture_output=True, text=True, cwd=cwd)
 
 

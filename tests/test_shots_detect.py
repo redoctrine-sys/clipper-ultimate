@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tes union tiga engine shots_detect v0.17.0: sumber per batas, jenis
 gradual LeanScene menang, batas sepihak perlu cek visual, toleransi 0,15."""
+import _jalur
 import shots_detect as sd
 
 def run():

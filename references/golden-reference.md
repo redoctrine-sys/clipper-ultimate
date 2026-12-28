@@ -34,7 +34,7 @@ python3 -m venv ~/venv-clipper && ~/venv-clipper/bin/pip install opencv-python-h
 export WHISPER_MODEL=/path/ke/ggml-small.bin
 export CAPTION_FONT=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
 python3 scripts/env_check.py --env A --bench --venv ~/venv-opencv4 --out ./env_out/ --sample <audio_uji.wav> --model "$WHISPER_MODEL"   # --out = DIREKTORI; --venv = venv-opencv4 (Haar; lihat "Keputusan F6 — G0 dan Haar" di bawah)
-python3 scripts/selftest.py --render        # HARUS 100% sesuai (173/173 di sandbox v0.6.0 (historis; angka kini di changelog versi berjalan))
+python3 tests/selftest.py --render        # HARUS 100% sesuai (173/173 di sandbox v0.6.0 (historis; angka kini di changelog versi berjalan))
 ```
 
 ## Keputusan F6 — G0 dan Haar (22 Nov 2026) [D]
@@ -51,7 +51,7 @@ Aturan G0 yang berlaku: jalankan `env_check --env A --bench --venv ~/venv-opencv
 
 ## Verifikasi v0.4 (ringan; bukan ronde golden penuh)
 Kode yang diuji golden tidak berubah selain `render.py` (segmen `color`, preflight) dan `pause_anchor.py` (jepit antar-grup, `--list-pauses`). Maka cukup:
-1. `python3 scripts/selftest.py --render` di VM → 100% sesuai.
+1. `python3 tests/selftest.py --render` di VM → 100% sesuai.
 2. **Render ulang G3-GR2 dengan segmen `color`.** Di `project_gr2.json` ganti segmen layar hitam:
    `{"type":"still","src":"work_gr2/black.png","dur":D,...}` → `{"type":"color","color":"black","dur":D,...}` (kunci lain — `transition_in`, `at` — tetap). Hapus ketergantungan `black.png`.
    Kriteria **identik dengan ronde 3**: durasi 24,40 dtk (Δ ≤ 0,05), ΔTP 0,17 (≤ 0,5), ΔI ≤ 0,5, luma title/CTA Δ ≤ 10, CTA di frame 645 ±1, QC 0 FAIL, SVC-A 0 FAIL. Catat bila ada selisih frame di bagian yang tadinya `black.png`.

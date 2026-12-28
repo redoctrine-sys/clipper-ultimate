@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test_papan.py — uji data papan + rumus EV bersih (v0.14.0). Tanpa jaringan.  python3 test_papan.py (exit 1 bila ada FAIL)."""
 import ast, os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import _jalur
 import papan as P
 
 FAILS = []
@@ -64,7 +64,7 @@ def main():
     expect("jendela submit per papan; tidak diketahui = None", [P.jendela_submit(x) for x in ("content-rewards", "clipster", "konten.com", "vyro", "entah")], [30, 1440, 1440, None, None])
     dok = open(os.path.join(HERE, "..", "references", "payout-papan.md"), encoding="utf-8").read()
     expect("references/payout-papan.md = keluaran papan.py --markdown", P.markdown_matriks() in dok, True)
-    imp = {(x.name if isinstance(n, ast.Import) else n.module).split(".")[0] for n in ast.walk(ast.parse(open(os.path.join(HERE, "papan.py"), encoding="utf-8").read())) if isinstance(n, (ast.Import, ast.ImportFrom)) for x in n.names}
+    imp = {(x.name if isinstance(n, ast.Import) else n.module).split(".")[0] for n in ast.walk(ast.parse(open(_jalur.S("papan.py"), encoding="utf-8").read())) if isinstance(n, (ast.Import, ast.ImportFrom)) for x in n.names}
     expect("papan.py hanya re + sys (tanpa jaringan)", imp, {"re", "sys"})
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0

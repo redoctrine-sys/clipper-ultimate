@@ -2,7 +2,7 @@
 
 > **Editing v0.13.0 [T]:** hanya alat ukur referensi dan contact sheet yang dipakai (`editing-hook-cut-transisi.md` §7.2, §9). Hook dan naskah tetap milik script-forge, jadi decision log tidak diminta.
 
-Tanda: **[D]** terverifikasi · **[T]** butuh tes · **[A]** asumsi umum. **STATUS: SEMUA ISI RESEP INI [T] (BELUM DIUJI PRODUKSI) kecuali yang ditandai lain.** Tidak ada satu pun video K9 yang pernah dibuat, di-G-HUMAN, atau ditayangkan dengan resep ini. Yang ada hanya **bukti kode**: skrip + uji sintetis lulus (`scripts/test_k9.py`, `scripts/k9_smoke.py` — bagian 11). **Dilarang menyebut K9 "production grade", "tervalidasi", atau "aman dari kebijakan YouTube".** Heuristik kebijakan (bagian 5–6) adalah tebakan terinformasi dari ringkasan kebijakan, bukan jaminan lolos tinjauan.
+Tanda: **[D]** terverifikasi · **[T]** butuh tes · **[A]** asumsi umum. **STATUS: SEMUA ISI RESEP INI [T] (BELUM DIUJI PRODUKSI) kecuali yang ditandai lain.** Tidak ada satu pun video K9 yang pernah dibuat, di-G-HUMAN, atau ditayangkan dengan resep ini. Yang ada hanya **bukti kode**: skrip + uji sintetis lulus (`tests/test_k9.py`, `tests/k9_smoke.py` — bagian 11). **Dilarang menyebut K9 "production grade", "tervalidasi", atau "aman dari kebijakan YouTube".** Heuristik kebijakan (bagian 5–6) adalah tebakan terinformasi dari ringkasan kebijakan, bukan jaminan lolos tinjauan.
 
 Kasus ini ditambahkan di v0.9.0 untuk kanal YouTube pengguna (faceless, narasi AI, bahasa Indonesia **dan** Inggris). Skill ini sebelumnya hanya klip 9:16 campaign (K1–K8); K9 memakai mesin yang sama (`render.py`, `pause_anchor.py`, `qc_all.py`) dengan aturan sendiri. Lock #1–#46 SKILL.md **tidak diubah**; yang berbeda untuk K9 ditulis sebagai **keputusan per-proyek** di sini (bagian 9 dan 13).
 

@@ -4,7 +4,7 @@ Mandiri:  python3 -I test_k9.py [--render]      Dipanggil juga dari selftest.py 
 Uji NEGATIF dulu terbukti gagal sebelum perbaikan dipasang (prinsip 7 SKILL.md): tiap FAIL ledger/coverage punya kasus cacat yang HARUS tetap FAIL.
 Uji ini membuktikan KODE bekerja; tidak membuktikan K9 layak produksi (itu butuh produksi nyata + G-HUMAN — K9 §12)."""
 import copy, hashlib, json, os, re, subprocess, sys, tempfile
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import _jalur
 import naskah_to_clipper as n2c
 import k9_tools as k9
 import qc_all
@@ -83,11 +83,11 @@ def run(w, expect, render=False):
     expect("K9 naskah bersih beda dari tabel -> peringatan (tabel kanon)", any("TIDAK sama" in x for x in r2["konversi_laporan.json"]["peringatan"]), True)
     # integrasi: CLI + VO sintetis terukur + pause_anchor + SRT + QC kartu
     out1 = os.path.join(d, "conv1"); vo = os.path.join(d, "vo"); os.makedirs(vo, exist_ok=True)
-    p = subprocess.run([sys.executable, os.path.join(HERE, "naskah_to_clipper.py"), FIX, "--out", out1], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, _jalur.S("naskah_to_clipper.py"), FIX, "--out", out1], capture_output=True, text=True)
     expect("K9 CLI naskah_to_clipper: rc 0, menulis 5 berkas", (p.returncode, sorted(os.listdir(out1))), (0, ["konversi_laporan.json", "naskah.txt", "naskah_index.json", "script_cards.json", "shot_plan.json"]))
     for u, dur in zip(r["naskah_index.json"], [4.7, 7.3, 2.6, 1.8, 3.0, 14.0, 4.7]): sine(os.path.join(vo, u["unit"] + ".wav"), dur)
     out2 = os.path.join(d, "conv2")
-    p = subprocess.run([sys.executable, os.path.join(HERE, "naskah_to_clipper.py"), FIX, "--out", out2, "--vo-dir", vo], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, _jalur.S("naskah_to_clipper.py"), FIX, "--out", out2, "--vo-dir", vo], capture_output=True, text=True)
     pl2 = json.load(open(os.path.join(out2, "shot_plan.json"))); sc2 = json.load(open(os.path.join(out2, "script_cards.json")))
     expect("K9 --vo-dir: durasi TERUKUR dari wav (bukan estimasi)", (p.returncode, pl2["durasi_terukur"], any(x.get("_estimasi") for x in sc2["groups"])), (0, True, False))
     # TTS dapat diatur (tts_batch.py): TTS palsu = skrip Python yang menulis sinus sepanjang 0,4 dtk/kata (tanpa Helio, tanpa jaringan)
@@ -96,7 +96,7 @@ def run(w, expect, render=False):
         "txt = sys.stdin.read() if '--stdin' in a else open(a[a.index('--text-file') + 1], encoding='utf-8').read()\n"
         "n = len(re.findall(r'\\w+', txt))\nsubprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', f'sine=f=200:d={n * 0.4:.2f}:r=24000', '-c:a', 'pcm_s16le', out], check=True)\n")
     tdir = os.path.join(d, "tts"); idxf = os.path.join(out1, "naskah_index.json")
-    base = [sys.executable, os.path.join(HERE, "tts_batch.py"), "--index", idxf, "--out-dir", tdir, "--lang", "en"]
+    base = [sys.executable, _jalur.S("tts_batch.py"), "--index", idxf, "--out-dir", tdir, "--lang", "en"]
     p = subprocess.run(base + ["--tts-cmd-json", json.dumps([sys.executable, fake, "--out", "{out}", "--text-file", "{text_file}"])], capture_output=True, text=True)
     vu = json.load(open(os.path.join(tdir, "vo_ukur.json"))) if p.returncode == 0 else {}
     expect("K9 tts_batch --tts-cmd-json: 7 wav + vo_ukur.json (pace 2,5 kata/dtk dari fake 0,4 dtk/kata; < 20 unit = belum cukup kalibrasi)", (p.returncode, len([f for f in os.listdir(tdir) if f.endswith(".wav")]), vu.get("pace_kata_per_dtk"), vu.get("cukup_untuk_kalibrasi")), (0, 7, 2.5, False))
@@ -120,7 +120,7 @@ def run(w, expect, render=False):
     p = subprocess.run(base + ["--tts-cmd-json", json.dumps([sys.executable, "-c", "import sys; sys.exit(3)"]), "--only", "S01"], capture_output=True, text=True)
     expect("K9 NEGATIF tts_batch: TTS gagal (rc 3) -> berhenti dengan pesan, rc != 0", (p.returncode != 0, "TTS gagal pada S01" in (p.stderr + p.stdout)), (True, True))
     cards = os.path.join(out2, "cards.json")
-    p = subprocess.run([sys.executable, os.path.join(HERE, "pause_anchor.py"), "--script", os.path.join(out2, "script_cards.json"), "--out", cards], capture_output=True, text=True, cwd=d)
+    p = subprocess.run([sys.executable, _jalur.S("pause_anchor.py"), "--script", os.path.join(out2, "script_cards.json"), "--out", cards], capture_output=True, text=True, cwd=d)
     expect("K9 script_cards.json diterima pause_anchor.py --script (rc 0)", p.returncode, 0)
     cj = json.load(open(cards)); cl = cj["cards"] if isinstance(cj, dict) else cj
     total = pl2["durasi_estimasi_s"]
@@ -243,7 +243,7 @@ def run(w, expect, render=False):
     I = got(-18)["bukti"]["I"]
     expect("K9 qc_all --target-lufs: sinyal terukur lolos pada target-nya sendiri, gagal pada target -18 (default tetap -18)", (got(round(I)).get("status") if abs(I - round(I)) <= 1 else "PASS", got(-18 if abs(I + 18) > 1 else -30)["status"]), ("PASS", "FAIL"))
     pj_ = os.path.join(d, "pj.json"); json.dump({"size": [1920, 1080]}, open(pj_, "w"))
-    pr = subprocess.run([sys.executable, os.path.join(HERE, "qc_all.py"), "--video", vid, "--project", pj_, "--duration-range", "1,10", "--out", os.path.join(d, "q.json"), "--target-lufs", str(round(I)), "--tp-max", "0"], capture_output=True, text=True)
+    pr = subprocess.run([sys.executable, _jalur.S("qc_all.py"), "--video", vid, "--project", pj_, "--duration-range", "1,10", "--out", os.path.join(d, "q.json"), "--target-lufs", str(round(I)), "--tp-max", "0"], capture_output=True, text=True)
     cq = {c["id"]: c["status"] for c in json.load(open(os.path.join(d, "q.json")))["cek"]}
     expect("K9 qc_all tanpa brief: --duration-range -> durasi PASS; format 1920x1080 PASS", (cq["durasi"], cq["format"]), ("PASS", "PASS"))
     if render: run_render(d, expect)
@@ -262,7 +262,7 @@ def run_render(d, expect):
             c = {"schema": 2, "out": f"{name}.mp4", "work": f"w_{name}", "size": [640, 360], "fps": 30, "segments": segs, "audio": {"items": []}, "loudness": {"I": -16, "TP": -1.5, "LRA": 11}}
             if fast: c["still_fast"] = True
             json.dump(c, open(f"{name}.json", "w")); return f"{name}.json"
-        R = lambda cj, *x: subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--config", cj, *x], capture_output=True, text=True)
+        R = lambda cj, *x: subprocess.run([sys.executable, _jalur.S("render.py"), "--config", cj, *x], capture_output=True, text=True)
         def video_only(name, segs, fast=False):
             cj = cfg(name, segs, fast); p = R(cj, "--stage", "video"); return p, os.path.join(f"w_{name}", "video.mp4")
         # pan: kiri (merah) -> kanan (biru); zoom 2 memberi ruang geser

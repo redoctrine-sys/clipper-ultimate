@@ -4,7 +4,7 @@
 Kasus NEGATIF (cacat sengaja) HARUS tetap FAIL; kasus positif/pengecualian harus PASS/WARN. Exit 1 bila ada hasil tak sesuai.
 Ambang tidak boleh dilonggarkan supaya final tertentu lolos: pelonggaran harus lewat alasan teknis + kasus negatif yang tetap FAIL."""
 import argparse, json, os, shutil, subprocess, sys, tempfile, types
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import _jalur
 import qc_all, pause_anchor, brief_audit, sub_voice_check, _testkit
 
 def sh(cmd):
@@ -133,10 +133,10 @@ def main():
         # CLI qc_all --zones (end-to-end pada video `good` 6 dtk; semua cek lain PASS di sana)
         _zc = os.path.join(w, "cards_zona.json"); json.dump([card(1, 0.0, 2.0)], open(_zc, "w"))
         _zz = os.path.join(w, "zones.json"); json.dump([[1.0, 1.5]], open(_zz, "w"))
-        _cli = subprocess.run([sys.executable, os.path.join(HERE, "qc_all.py"), "--video", good, "--cards", _zc, "--zones", _zz, "--out", os.path.join(w, "qc_zona.json")], capture_output=True, text=True)
+        _cli = subprocess.run([sys.executable, _jalur.S("qc_all.py"), "--video", good, "--cards", _zc, "--zones", _zz, "--out", os.path.join(w, "qc_zona.json")], capture_output=True, text=True)
         expect("CLI qc_all --zones: kartu melewati zona -> exit 1", _cli.returncode, 1)
         json.dump([card(1, 0.0, 1.0), card(2, 1.5, 2.5)], open(_zc, "w"))
-        _cli = subprocess.run([sys.executable, os.path.join(HERE, "qc_all.py"), "--video", good, "--cards", _zc, "--zones", _zz, "--out", os.path.join(w, "qc_zona.json")], capture_output=True, text=True)
+        _cli = subprocess.run([sys.executable, _jalur.S("qc_all.py"), "--video", good, "--cards", _zc, "--zones", _zz, "--out", os.path.join(w, "qc_zona.json")], capture_output=True, text=True)
         expect("CLI qc_all --zones: kartu menempel batas zona -> exit 0", _cli.returncode, 0)
         # --- srt_timing (v0.11.3) + perluasan mutu kartu (v0.11.4, re-skor penutup: angka kartu_lint)
         def _srt(nama, isi):
@@ -213,7 +213,7 @@ def main():
         sh(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "aevalsrc='0.5*sin(2*PI*300*t)+0.04*sin(2*PI*110*t)':s=16000:d=5", "-ac", "1", "-c:a", "pcm_s16le", flat])
         expect("NEGATIF list_pauses: audio tanpa lembah -> tidak ada kandidat", pause_anchor.list_pauses(flat, 0.0), [])
         mp4d = os.path.join(w, "dip.mp4"); sh(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=gray:s=320x240:r=30:d=10", "-i", dip, "-filter_complex", "[1:a]apad=whole_dur=10[a]", "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", "-shortest", mp4d])
-        cli = subprocess.run([sys.executable, os.path.join(HERE, "pause_anchor.py"), "--list-pauses", mp4d, "--src-in", "1.0", "--dur", "4.0", "--offset", "20.0"], capture_output=True, text=True)
+        cli = subprocess.run([sys.executable, _jalur.S("pause_anchor.py"), "--list-pauses", mp4d, "--src-in", "1.0", "--dur", "4.0", "--offset", "20.0"], capture_output=True, text=True)
         tt = [float(l.split()[0]) for l in cli.stdout.splitlines() if l and not l.startswith("#")]
         expect("CLI --list-pauses dari MP4 (src_in 1, offset 20): lembah di 21,075 (±0,08) dan TIDAK menulis kartu", cli.returncode == 0 and len(tt) == 1 and abs(tt[0] - 21.075) < 0.08, True)
         beat_ok = qc_all.check_cards([card(1, 1.0, 3.5, "kartu menjangkau potong shot")], [4.0, 9.0], 12.0)["status"]
@@ -245,12 +245,12 @@ def main():
         # CLI --zones-file (end-to-end): script + zones digabung, hasil tanpa pelintas zona
         _zs = os.path.join(w, "script_zona.json"); json.dump({"zones": [[1.0, 1.5]], "groups": [{"span": [0.0, 6.0], "cards": ["satu dua tiga empat lima enam tujuh", "delapan sembilan sepuluh sebelas dua belas"]}]}, open(_zs, "w"))
         _zo = os.path.join(w, "cards_zona_out.json")
-        _cli = subprocess.run([sys.executable, os.path.join(HERE, "pause_anchor.py"), "--script", _zs, "--out", _zo], capture_output=True, text=True)
+        _cli = subprocess.run([sys.executable, _jalur.S("pause_anchor.py"), "--script", _zs, "--out", _zo], capture_output=True, text=True)
         _cz = json.load(open(_zo))["cards"] if _cli.returncode == 0 else []
         expect("CLI --script zones: 3 kartu, tidak ada yang melewati zona", _cli.returncode == 0 and len(_cz) == 3 and crosses(_cz, [[1.0, 1.5]]) == [], True)
         _zf = os.path.join(w, "zones_cli.json"); json.dump([[1.0, 1.5]], open(_zf, "w"))
         _zs2 = os.path.join(w, "script_nozona.json"); json.dump({"groups": [{"span": [0.0, 6.0], "cards": ["satu dua tiga empat lima enam tujuh", "delapan sembilan sepuluh sebelas dua belas"]}]}, open(_zs2, "w"))
-        _cli = subprocess.run([sys.executable, os.path.join(HERE, "pause_anchor.py"), "--script", _zs2, "--zones-file", _zf, "--out", _zo], capture_output=True, text=True)
+        _cli = subprocess.run([sys.executable, _jalur.S("pause_anchor.py"), "--script", _zs2, "--zones-file", _zf, "--out", _zo], capture_output=True, text=True)
         _cz = json.load(open(_zo))["cards"] if _cli.returncode == 0 else []
         expect("CLI --zones-file: zones dari file digabung, hasil sama (3 kartu, tanpa pelintas)", _cli.returncode == 0 and len(_cz) == 3 and crosses(_cz, [[1.0, 1.5]]) == [], True)
         # --- F8.4: brief.schema menerima deviasi_sumber (cek struktural, tanpa dependensi jsonschema)
@@ -300,7 +300,7 @@ def main():
         _mf = os.path.join(w, "manual_cli.json"); json.dump({}, open(_mf, "w"))
         _rsf = os.path.join(w, "review_cli.md"); open(_rsf, "w").write(_rs_tutup)
         def _bacli(prod, extra=()):
-            return subprocess.run([sys.executable, os.path.join(HERE, "brief_audit.py"), "--brief", _bf, "--qc", _qf, "--svc", _sf,
+            return subprocess.run([sys.executable, _jalur.S("brief_audit.py"), "--brief", _bf, "--qc", _qf, "--svc", _sf,
                                    "--production", prod, "--manual", _mf, "--out", os.path.join(w, "audit_cli")] + list(extra), capture_output=True, text=True)
         _c1 = _bacli(_pf_ok, ("--review-sheet", _rsf))
         _j1 = json.load(open(os.path.join(w, "audit_cli.json")))
@@ -319,7 +319,7 @@ def main():
         _svc_cards = os.path.join(w, "svc_cards.json"); json.dump({"cards": [{"id": 1, "text": "lima belas penghargaan", "start": 0.5, "end": 2.0}]}, open(_svc_cards, "w"))
         _svc_align = os.path.join(w, "svc_align.json"); json.dump([{"w": "lima", "start": 0.5, "end": 0.8}, {"w": "belas", "start": 0.8, "end": 1.1}, {"w": "penghargaan", "start": 1.1, "end": 1.9}], open(_svc_align, "w"))
         _svc_out = os.path.join(w, "svc_out.json")
-        _sc = subprocess.run([sys.executable, os.path.join(HERE, "sub_voice_check.py"), "--cards", _svc_cards, "--align", _svc_align, "--out", _svc_out], capture_output=True, text=True)
+        _sc = subprocess.run([sys.executable, _jalur.S("sub_voice_check.py"), "--cards", _svc_cards, "--align", _svc_align, "--out", _svc_out], capture_output=True, text=True)
         _sj = json.load(open(_svc_out)) if os.path.exists(_svc_out) else {}
         expect("F7-12 svc: laporan lapis B memuat catatan 'WARN bukan perintah geser'", "bukan perintah geser" in str(_sj.get("B_timing_alignment", {}).get("catatan", "")), True)
         # --- F11: jalur landscape — 16 kasus dari test_qc_landscape.py (F11.2), dilipat ke selftest atas S2 Opus FINAL F11
@@ -328,7 +328,7 @@ def main():
         _SCHEMA_LS = os.path.join(HERE, "..", "templates", "brief.schema.json")
         def _mkvid_ls(path, size, dur=3): _testkit.make_av(path, size, dur)
         def _runqc_ls(video, extra, out):
-            subprocess.run([sys.executable, os.path.join(HERE, "qc_all.py"), "--video", video, "--out", out] + extra,
+            subprocess.run([sys.executable, _jalur.S("qc_all.py"), "--video", video, "--out", out] + extra,
                            capture_output=True, text=True)
             return {c["id"]: c for c in json.load(open(out))["cek"]}
         _v_ls = os.path.join(_wls, "ls.mp4"); _mkvid_ls(_v_ls, "1920x1080")

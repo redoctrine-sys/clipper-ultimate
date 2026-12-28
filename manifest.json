@@ -1,6 +1,6 @@
 {
   "skema": 1,
-  "catatan": "Peta masuk per use case (plan riset/plan-tata-repo-per-use-case-opus-2026-12-28.md). Fase 2: semua pintu K1-K10 + lapisan campaign/hunter aktif. Fase 4 pindah resep TIDAK dikerjakan sekarang (review Sonnet 28 Des 2026). scripts/ tetap datar, tidak dipindah. Periksa peta: python3 scripts/cek_manifest.py cek; tampilkan pintu: python3 scripts/cek_manifest.py tampil K1.",
+  "catatan": "Peta masuk per use case (plan riset/plan-tata-repo-per-use-case-opus-2026-12-28.md). Fase 2: semua pintu K1-K10 + lapisan campaign/hunter aktif. Fase 4 pindah resep TIDAK dikerjakan sekarang (review Sonnet 28 Des 2026). v0.34.0: uji dipindah ke tests/; tiap entri katalog mencatat `jalur`. Periksa peta: python3 scripts/cek_manifest.py cek; tampilkan pintu: python3 scripts/cek_manifest.py tampil K1.",
   "pintu": [
     {
       "id": "K1",
@@ -89,244 +89,298 @@
   ],
   "katalog_script": {
     "_testkit.py": {
+      "jalur": "tests/_testkit.py",
       "peran": "pembantu bersama selftest: font lintas-OS + fixture sintetis",
       "status": "modul",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "brief_audit.py": {
+      "jalur": "scripts/brief_audit.py",
       "peran": "audit file final terhadap brief.json per item, gate G-FINAL",
       "status": "inti",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "campaign_hunter.py": {
+      "jalur": "scripts/campaign_hunter.py",
       "peran": "Campaign Hunter: discovery publik, validitas, shortlist, tracking harian [T]",
       "status": "inti",
       "venv": "sistem; butuh jaringan untuk discovery papan"
     },
     "campaign_rank.py": {
+      "jalur": "scripts/campaign_rank.py",
       "peran": "WARISAN: saring + ranking campaign dari JSON tersimpan [T]; duplikasi hunter/papan.py, jangan pakai untuk ranking baru",
       "status": "warisan",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "campaign_rules_check.py": {
+      "jalur": "scripts/campaign_rules_check.py",
       "peran": "hard gate aturan campaign pra-upload",
       "status": "inti",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "campaign_tracker.py": {
+      "jalur": "scripts/campaign_tracker.py",
       "peran": "pelacak submission/earnings campaign lokal",
       "status": "inti",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "caption_layout.py": {
+      "jalur": "scripts/caption_layout.py",
       "peran": "mesin tata letak kartu caption (lapis L sub_voice_check)",
       "status": "opt-in",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "cek_manifest.py": {
+      "jalur": "scripts/cek_manifest.py",
       "peran": "penjaga peta manifest per use case: cek + tampil <K>",
       "status": "inti",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "cut_signals.py": {
+      "jalur": "scripts/cut_signals.py",
       "peran": "laporan sinyal cut presisi per materi [T]",
       "status": "inti",
       "venv": "~/workspace/tools/cutengines (librosa; re-exec sendiri)"
     },
     "env_check.py": {
+      "jalur": "scripts/env_check.py",
       "peran": "audit lingkungan VM/PC + venv",
       "status": "inti",
       "venv": "sistem; menguji ~/venv-clipper / ~/venv-opencv4 lewat --venv"
     },
     "k9_smoke.py": {
+      "jalur": "tests/k9_smoke.py",
       "peran": "uji ujung-ke-ujung sintetis jalur K9, manual",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "k9_tools.py": {
+      "jalur": "scripts/k9_tools.py",
       "peran": "pemeriksa + ekspor K9 edutainment 16:9 [T belum divalidasi produksi]",
       "status": "inti",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "moment_score.py": {
+      "jalur": "scripts/moment_score.py",
       "peran": "gerbang ambang skor rubrik + clustering kandidat momen, opt-in [T]",
       "status": "opt-in",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "naskah_to_clipper.py": {
+      "jalur": "scripts/naskah_to_clipper.py",
       "peran": "adaptor script-forge ke clipper untuk K9 [T]",
       "status": "inti",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "papan.py": {
+      "jalur": "scripts/papan.py",
       "peran": "data papan campaign + satu rumus EV bersih [T]; modul, bukan CLI produksi",
       "status": "modul",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "pause_anchor.py": {
+      "jalur": "scripts/pause_anchor.py",
       "peran": "bangun cards.json tertambat ucapan; --list-pauses = kandidat jeda jalur manual dialog",
       "status": "inti",
       "venv": "sistem; --list-pauses butuh whisper.cpp (lihat SKILL S3/S7)"
     },
     "qc_all.py": {
+      "jalur": "scripts/qc_all.py",
       "peran": "gate otomatis G-AUTO file final (termasuk taste bila --project ada)",
       "status": "inti",
       "venv": "sistem; Pillow opsional untuk ukur teks (requirements.txt)"
     },
     "rekomendasi_hunter.py": {
+      "jalur": "scripts/rekomendasi_hunter.py",
       "peran": "penyusun rekomendasi 60 kandidat Hunter §3.8 (kuota top 6, pengisi, batas 4 hari)",
       "status": "inti",
       "venv": "sistem (pustaka standar)"
     },
     "render.py": {
+      "jalur": "scripts/render.py",
       "peran": "satu-satunya renderer: project.json ke video final via ffmpeg",
       "status": "inti",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "selftest.py": {
+      "jalur": "tests/selftest.py",
       "peran": "suite uji skill positif+negatif data sintetis (--render ikut selftest_render)",
       "status": "uji",
       "venv": "sistem; jsonschema+Pillow untuk uji skema/teks (requirements.txt)"
     },
     "selftest_render.py": {
+      "jalur": "tests/selftest_render.py",
       "peran": "uji regresi render, dipanggil selftest.py --render",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "shots_detect.py": {
+      "jalur": "scripts/shots_detect.py",
       "peran": "pendeteksi batas shot tiga engine [T]",
       "status": "inti",
       "venv": "~/workspace/tools/cutengines (leanscene+scenedetect; re-exec sendiri, fallback ffmpeg)"
     },
     "speaker_crop.py": {
+      "jalur": "scripts/speaker_crop.py",
       "peran": "rencana crop potret mengikuti penutur, YuNet [T]",
       "status": "opt-in",
       "venv": "re-exec sendiri ke ~/venv-clipper (opencv); model YuNet bawaan repo"
     },
     "sub_voice_check.py": {
+      "jalur": "scripts/sub_voice_check.py",
       "peran": "QC subtitle<->suara tiga lapis; lapis A gerbang",
       "status": "inti",
       "venv": "sistem; lapis suara butuh whisper.cpp"
     },
     "taste_check.py": {
+      "jalur": "scripts/taste_check.py",
       "peran": "cek editing hook/cut/transisi/subtitle/audio/skor empat kanal [T]",
       "status": "inti",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "test_brief_audit_ketat.py": {
+      "jalur": "tests/test_brief_audit_ketat.py",
       "peran": "uji profil campaign_ketat brief_audit",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "test_campaign_hunter.py": {
+      "jalur": "tests/test_campaign_hunter.py",
       "peran": "uji logika campaign_hunter, fixture lokal",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "test_campaign_rank.py": {
+      "jalur": "tests/test_campaign_rank.py",
       "peran": "uji campaign_rank",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "test_campaign_rules_check.py": {
+      "jalur": "tests/test_campaign_rules_check.py",
       "peran": "uji campaign_rules_check",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "test_campaign_tracker.py": {
+      "jalur": "tests/test_campaign_tracker.py",
       "peran": "uji campaign_tracker",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "test_caption_layout.py": {
+      "jalur": "tests/test_caption_layout.py",
       "peran": "uji caption_layout + lapis L",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "test_cek_manifest.py": {
+      "jalur": "tests/test_cek_manifest.py",
       "peran": "uji cek_manifest termasuk kasus negatif peta",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "test_cut_signals.py": {
+      "jalur": "tests/test_cut_signals.py",
       "peran": "uji cut_signals",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "test_hook_kanal.py": {
+      "jalur": "tests/test_hook_kanal.py",
       "peran": "uji rubrik hook tiga kanal",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "test_k9.py": {
+      "jalur": "tests/test_k9.py",
       "peran": "uji K9, ikut selftest",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "test_moment_score.py": {
+      "jalur": "tests/test_moment_score.py",
       "peran": "uji moment_score",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "test_papan.py": {
+      "jalur": "tests/test_papan.py",
       "peran": "uji data papan + EV + sinkron payout-papan.md",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "test_qc_p0.py": {
+      "jalur": "tests/test_qc_p0.py",
       "peran": "uji regresi QC P0, ikut selftest",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "test_rekomendasi_hunter.py": {
+      "jalur": "tests/test_rekomendasi_hunter.py",
       "peran": "uji rekomendasi_hunter",
       "status": "uji",
       "venv": "sistem (pustaka standar)"
     },
     "test_shots_detect.py": {
+      "jalur": "tests/test_shots_detect.py",
       "peran": "uji union tiga engine shots_detect",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "test_speaker_crop.py": {
+      "jalur": "tests/test_speaker_crop.py",
       "peran": "uji speaker_crop; SKIP di python sistem",
       "status": "uji",
       "venv": "~/venv-clipper (opencv)"
     },
     "test_taste.py": {
+      "jalur": "tests/test_taste.py",
       "peran": "uji taste_check + sambungan qc_all/brief_audit, ikut selftest",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "test_vod_tools.py": {
+      "jalur": "tests/test_vod_tools.py",
       "peran": "uji vod_signals + vod_chunks",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "tts_batch.py": {
+      "jalur": "scripts/tts_batch.py",
       "peran": "TTS per unit suara + ukur pace [T]",
       "status": "opt-in",
       "venv": "sistem; butuh biner TTS Helio /opt/hatch/bin/tts atau perintah TTS lain"
     },
     "vod_chunks.py": {
+      "jalur": "scripts/vod_chunks.py",
       "peran": "manifest kandidat ke perintah yt-dlp + peta waktu (K3)",
       "status": "opt-in",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "vod_signals.py": {
+      "jalur": "scripts/vod_signals.py",
       "peran": "sinyal non-transkrip ke kandidat.json (K3)",
       "status": "opt-in",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },
     "posting_gate.py": {
+      "jalur": "scripts/posting_gate.py",
       "peran": "gerbang posting tunggal fail-closed per klip x platform (T4)",
       "status": "inti",
       "venv": "sistem (pustaka standar + ffprobe)"
     },
     "test_posting_gate.py": {
+      "jalur": "tests/test_posting_gate.py",
       "peran": "uji posting_gate",
       "status": "uji",
       "venv": "sistem"
+    },
+    "_jalur.py": {
+      "jalur": "tests/_jalur.py",
+      "peran": "peta lokasi script untuk uji: sys.path + _jalur.S(nama)",
+      "status": "modul",
+      "venv": "sistem (pustaka standar)"
     }
   }
 }

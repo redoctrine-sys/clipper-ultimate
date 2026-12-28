@@ -9,7 +9,7 @@ Semua kasus memakai video yang sama, jadi keluaran ffmpeg/ffprobe ASLI disimpan 
 tiga kasus kunci juga dijalankan sebagai proses CLI penuh dan kode keluarnya harus sama."""
 import argparse, contextlib, io, json, os, re, runpy, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import _jalur; KODE = os.path.dirname(_jalur.S("qc_all.py"))
 import _testkit, brief_audit, qc_all
 
 LAMA_COMMIT = "9d2d98d"
@@ -155,7 +155,7 @@ def run(w, expect, skip, lama_dir=None):
         except Exception as e: return "CRASH", {"galat": {"status": "CRASH", "detail": repr(e)}}
         finally: sys.argv, subprocess.run = argv, asli; sys.path[:] = jalur
         return rc, {c["id"]: c for c in json.load(open(out, encoding="utf-8"))["cek"]}
-    versi = [(HERE, "baru")] + ([(lama, "lama")] if lama else [])
+    versi = [(KODE, "baru")] + ([(lama, "lama")] if lama else [])
     hasil = {(n, t): qc(n, sk, t) for sk, t in versi for n in range(len(K))}
     penuh_cli = [(i, sk, t) for i, x in enumerate(K) if x[0].startswith(("KONTROL hook + subtitle", "klip 3: celah", "alasan 'ASR")) for sk, t in versi]
     with ThreadPoolExecutor(2) as ex: rcs = list(ex.map(lambda j: asli([sys.executable, os.path.join(j[1], "qc_all.py")] + argumen(j[0], "cli_" + j[2]), capture_output=True).returncode, penuh_cli))
@@ -170,13 +170,13 @@ def run(w, expect, skip, lama_dir=None):
     J("buruk.json", dict(_testkit.mini_brief(), ending="end_card_brief", manual_items=[{"id": "B1", "text": "Hanya footage resmi", "auto": False}]))
     def audit(sk, brief, qcf=None):
         return subprocess.run([sys.executable, os.path.join(sk, "brief_audit.py"), "--brief", brief, "--out", "a"] + (["--qc", qcf] if qcf else []), capture_output=True, text=True, cwd=d)
-    p = audit(HERE, "buruk.json")
+    p = audit(KODE, "buruk.json")
     expect("P0 baru | brief_audit butir `text`: exit 3, pesan skema, tanpa traceback, tanpa laporan", (p.returncode, all(x in p.stderr for x in ("requirement", "`text`", "`auto`", "`ending`", "B1")), "Traceback" in p.stderr, os.path.exists(os.path.join(d, "a.json"))), (3, True, False, False))
     if lama: p = audit(lama, "buruk.json"); expect("P0 LAMA | brief_audit butir `text`: KeyError", "KeyError: 'requirement'" in p.stderr, True)
     J("baik.json", dict(_testkit.mini_brief(), **SEMUA, manual_items=[{"id": "B1", "requirement": "hook", "auto": "hook_frame0"}]))
     baris = lambda: {r["id"]: r["hasil"] for r in json.load(open(os.path.join(d, "a.json"), encoding="utf-8"))["item"]}
-    if audit(HERE, "baik.json").returncode in (1, 2): b = baris(); expect("P0 baru | brief_audit: cek diminta tetapi tak ada di qc_report -> PENDING", (b.get("B1"), b.get("AUTO-celah_kartu"), b.get("AUTO-cakupan_ucapan")), ("PENDING",) * 3)
-    audit(HERE, "baik.json", os.path.join(siap[0][0], "qc_baru.json")); b = baris()
+    if audit(KODE, "baik.json").returncode in (1, 2): b = baris(); expect("P0 baru | brief_audit: cek diminta tetapi tak ada di qc_report -> PENDING", (b.get("B1"), b.get("AUTO-celah_kartu"), b.get("AUTO-cakupan_ucapan")), ("PENDING",) * 3)
+    audit(KODE, "baik.json", os.path.join(siap[0][0], "qc_baru.json")); b = baris()
     expect("P0 baru | brief_audit membaca hasil cek baru dari qc_report", (b.get("B1"), b.get("AUTO-celah_kartu"), b.get("AUTO-cakupan_ucapan"), b.get("AUTO-kartu_sumber")), ("PASS",) * 4)
     skema = json.load(open(os.path.join(HERE, "..", "templates", "brief.schema.json"), encoding="utf-8"))["properties"]
     expect("P0 baru | daftar auto brief_audit = enum skema", sorted(brief_audit.AUTO_IDS), sorted(skema["manual_items"]["items"]["properties"]["auto"]["enum"]))
@@ -187,7 +187,7 @@ def run(w, expect, skip, lama_dir=None):
     ragu = lambda t: bool(qc_all._ASR_RAGU.search(t))
     expect("P0 baru | alasan ASR ragu dikenali; alasan sah yang menyebut ASR tidak", ([ragu(t) for t in ("ASR tak sepakat", "lirik belum pasti", "whisper tiny dan base berbeda", "kata [T]")], [ragu(t) for t in ("instrumental, kedua ASR kosong", "aksi jelas tanpa dialog", "hold reaksi")]), ([True] * 4, [False] * 3))
     J("svc.json", {"cards": [hook(spoken=True, text="KALIMAT INI TIDAK PERNAH DIUCAPKAN", lines=None), sub(2, 0, 2, "halo semua orang")]}); open(os.path.join(d, "naskah.txt"), "w").write("halo semua orang")
-    svc = lambda: subprocess.run([sys.executable, os.path.join(HERE, "sub_voice_check.py"), "--cards", "svc.json", "--script", "naskah.txt"], capture_output=True, text=True, cwd=d).returncode
+    svc = lambda: subprocess.run([sys.executable, _jalur.S("sub_voice_check.py"), "--cards", "svc.json", "--script", "naskah.txt"], capture_output=True, text=True, cwd=d).returncode
     a = svc(); J("svc.json", {"cards": [hook(), sub(2, 0, 2, "halo semua orang")]})
     expect("P0 baru | sub_voice_check: hook spoken:true palsu FAIL; hook spoken:false dilewati", (a, svc()), (1, 0))
 

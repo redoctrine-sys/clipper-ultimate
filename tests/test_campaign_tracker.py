@@ -4,7 +4,7 @@ Cara pakai: python3 test_campaign_tracker.py   (exit 1 bila ada FAIL)."""
 import datetime, json, os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path.insert(0, HERE); import _jalur
 import campaign_tracker as ct
 
 FAILS = []
@@ -307,7 +307,7 @@ def main():
     w = tempfile.mkdtemp(prefix="ct_test_")
     try:
         lp = os.path.join(w, "led.json")
-        base = [sys.executable, os.path.join(HERE, "campaign_tracker.py"), "--ledger", lp, "--now", "2026-12-21T20:40"]
+        base = [sys.executable, _jalur.S("campaign_tracker.py"), "--ledger", lp, "--now", "2026-12-21T20:40"]
         def run(*args):
             return subprocess.run(base + list(args), capture_output=True, text=True)
         p = run("add", "--campaign", "c1", "--platform", "content-rewards", "--channel", "ch1", "--url", "https://example.invalid/x", "--posted-at", "2026-12-21T20:00")
@@ -331,7 +331,7 @@ def main():
         expect("CLI median n=1 + diagnosis/variabel_hook per klip",
                (p.returncode, "n=1" in p.stdout, ": 1200" in p.stdout, "diagnosis cliff" in p.stdout, "variabel_hook hook A" in p.stdout),
                (0, True, True, True, True))
-        p = subprocess.run([sys.executable, os.path.join(HERE, "campaign_tracker.py"), "--ledger", os.path.join(w, "kosong.json"), "median"],
+        p = subprocess.run([sys.executable, _jalur.S("campaign_tracker.py"), "--ledger", os.path.join(w, "kosong.json"), "median"],
                            capture_output=True, text=True)
         expect("CLI median ledger kosong: pesan jelas, rc 0", (p.returncode, "belum ada klip" in p.stdout), (0, True))
         p = run("retensi", "--id", "1", "--completion-pct", "101")
@@ -357,7 +357,7 @@ def main():
     w2 = tempfile.mkdtemp(prefix="ct_geo_")
     try:
         lp2 = os.path.join(w2, "led.json")
-        base2 = [sys.executable, os.path.join(HERE, "campaign_tracker.py"), "--ledger", lp2, "--now", "2026-12-25T10:00"]
+        base2 = [sys.executable, _jalur.S("campaign_tracker.py"), "--ledger", lp2, "--now", "2026-12-25T10:00"]
         def run2(*args):
             return subprocess.run(base2 + list(args), capture_output=True, text=True)
         p = run2("add", "--campaign", "cg", "--platform", "clipster", "--channel", "ch1", "--url", "ug1",
@@ -398,7 +398,7 @@ def main():
     import ast
     for mod in ("campaign_tracker.py", "campaign_rules_check.py"):
         imp = set()
-        for n_ in ast.walk(ast.parse(open(os.path.join(HERE, mod)).read())):
+        for n_ in ast.walk(ast.parse(open(_jalur.S(mod)).read())):
             if isinstance(n_, ast.Import): imp |= {x.name.split(".")[0] for x in n_.names}
             elif isinstance(n_, ast.ImportFrom): imp.add((n_.module or "").split(".")[0])
         expect(f"{mod} tanpa impor jaringan", imp & {"urllib", "socket", "http", "requests", "httpx", "ftplib", "smtplib"}, set())

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Uji logika campaign_hunter dengan fixture lokal, tanpa jaringan."""
+import _jalur
 import campaign_hunter as ch
 CR=[{"id":"a","name":"Podcast Clips","status":"active","private":False,"platforms":["tiktok"],"payoutType":"cpm",
      "payouts":[{"platform":"tiktok","rateCents":200,"minPayoutCents":200,"maxPayoutCents":10000}],

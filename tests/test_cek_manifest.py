@@ -7,7 +7,7 @@ script di scripts/ yang tidak terdaftar di katalog.
   python3 test_cek_manifest.py   (exit 1 bila ada FAIL)
 """
 import json, os, shutil, sys, tempfile
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import _jalur
 import cek_manifest as cm
 
 ROOT = cm.akar_bawaan()
@@ -22,7 +22,7 @@ def expect(nama, ok, detail=""):
 
 def salinan():
     """Salinan minimal repo di /tmp: manifest + SKILL.md asli + stub file yang
-    dirujuk + symlink semua scripts/*.py (help tetap jalan, repo asli utuh)."""
+    dirujuk + symlink semua *.py scripts/ dan tests/ (help tetap jalan, repo asli utuh)."""
     tmp = tempfile.mkdtemp(prefix="cek-manifest-")
     shutil.copy(os.path.join(ROOT, "manifest.json"), tmp)
     shutil.copy(os.path.join(ROOT, "SKILL.md"), tmp)
@@ -41,10 +41,9 @@ def salinan():
         os.makedirs(os.path.dirname(p), exist_ok=True)
         if not os.path.exists(p):
             shutil.copy(os.path.join(ROOT, rel), p)
-    os.makedirs(os.path.join(tmp, "scripts"))
-    for f in os.listdir(HERE):
-        if f.endswith(".py"):
-            os.symlink(os.path.join(HERE, f), os.path.join(tmp, "scripts", f))
+    for jalur in [j for js in cm._di_disk(ROOT).values() for j in js]:
+        os.makedirs(os.path.dirname(os.path.join(tmp, jalur)), exist_ok=True)
+        os.symlink(os.path.join(ROOT, jalur), os.path.join(tmp, jalur))
     return tmp, k1_rel
 
 
@@ -60,7 +59,7 @@ def main():
     expect("peta repo ini hijau (cek)", galat == [], "; ".join(galat))
     teks = cm.tampil(ROOT, "K1")
     expect("tampil K1 jalur absolut, tanpa {S}",
-           os.path.join(ROOT, "scripts", "render.py") in teks and "{S}" not in teks)
+           _jalur.S("render.py") in teks and "{S}" not in teks)
     expect("tampil K1 memuat belum_pasti [T]", "Belum pasti" in teks)
     root_m = json.load(open(os.path.join(ROOT, "manifest.json"), encoding="utf-8"))
     aktif = [p["id"] for p in root_m["pintu"] if p["status"] == "aktif"]

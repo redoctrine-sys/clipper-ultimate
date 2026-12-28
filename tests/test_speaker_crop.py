@@ -14,7 +14,7 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path.insert(0, HERE); import _jalur
 FAILS = []
 SKIPS = []
 
@@ -89,7 +89,7 @@ def main():
         dp = os.path.join(td, "det.json")
         json.dump({"lebar": 1920, "tinggi": 1080, "sampel": sampel}, open(dp, "w", encoding="utf-8"))
         out = os.path.join(td, "plan.json")
-        p = subprocess.run([sys.executable, os.path.join(HERE, "speaker_crop.py"),
+        p = subprocess.run([sys.executable, _jalur.S("speaker_crop.py"),
                             "--detections", dp, "--out", out], capture_output=True, text=True)
         expect("CLI: rc 0", p.returncode, 0)
         plan = json.load(open(out, encoding="utf-8"))

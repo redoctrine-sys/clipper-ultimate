@@ -4,7 +4,7 @@ Cara pakai: python3 test_campaign_rank.py   (exit 1 bila ada FAIL)."""
 import ast, json, os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path.insert(0, HERE); import _jalur
 import campaign_rank as cr
 
 FAILS = []
@@ -104,18 +104,18 @@ def main():
     try:
         ip = os.path.join(w, "in.json"); json.dump({"campaigns": [cri("a"), cri("b", minp=99999)]}, open(ip, "w"))
         op = os.path.join(w, "out.json")
-        p = subprocess.run([sys.executable, os.path.join(HERE, "campaign_rank.py"), "--input", ip, "--format", "cr", "--platform", "youtube", "--views-realistis", "2000", "--out", op], capture_output=True, text=True)
+        p = subprocess.run([sys.executable, _jalur.S("campaign_rank.py"), "--input", ip, "--format", "cr", "--platform", "youtube", "--views-realistis", "2000", "--out", op], capture_output=True, text=True)
         expect("CLI rc 0 + ringkasan", (p.returncode, "shortlist 1 | ditolak 1" in p.stdout), (0, True))
         expect("CLI --out JSON", json.load(open(op))["shortlist"][0]["id"], "a")
-        p = subprocess.run([sys.executable, os.path.join(HERE, "campaign_rank.py"), "--input", ip, "--format", "cr", "--platform", "youtube"], capture_output=True, text=True)
+        p = subprocess.run([sys.executable, _jalur.S("campaign_rank.py"), "--input", ip, "--format", "cr", "--platform", "youtube"], capture_output=True, text=True)
         expect("NEGATIF CLI tanpa --views-realistis -> rc 2 (wajib)", p.returncode, 2)
-        p = subprocess.run([sys.executable, os.path.join(HERE, "campaign_rank.py"), "--input", os.path.join(w, "tidak.json"), "--format", "cr", "--platform", "youtube", "--views-realistis", "1"], capture_output=True, text=True)
+        p = subprocess.run([sys.executable, _jalur.S("campaign_rank.py"), "--input", os.path.join(w, "tidak.json"), "--format", "cr", "--platform", "youtube", "--views-realistis", "1"], capture_output=True, text=True)
         expect("NEGATIF CLI masukan hilang -> rc 1", p.returncode, 1)
     finally:
         import shutil; shutil.rmtree(w, ignore_errors=True)
 
     # read-only / tanpa jaringan: tidak ada impor jaringan, tidak ada literal URL
-    src = open(os.path.join(HERE, "campaign_rank.py")).read()
+    src = open(_jalur.S("campaign_rank.py")).read()
     imp = set()
     for n in ast.walk(ast.parse(src)):
         if isinstance(n, ast.Import): imp |= {x.name.split(".")[0] for x in n.names}
