@@ -23,7 +23,7 @@ Folder produksi K9 (tambahan terhadap SKILL.md §7):
 `naskah-<slug>.md · conv/{naskah.txt, naskah_index.json, script_cards.json, shot_plan.json, konversi_laporan.json, cards.json, teks.srt, teks.vtt} · vo/<unit>.wav + vo_ukur.json · aset/ · aset_ledger.json · project.json · production.json · qc_report.json · review-sheet.md · production-log.md · bab.txt · attribusi.txt · thumbnail.*`
 
 ### Adaptor `naskah_to_clipper.py` [T]
-`python3 -I scripts/naskah_to_clipper.py naskah-<slug>.md --out conv [--vo-dir vo] [--max-shot-s 8]`
+`python3 -I scripts/k9/naskah_to_clipper.py naskah-<slug>.md --out conv [--vo-dir vo] [--max-shot-s 8]`
 | Keluaran | Isi |
 |---|---|
 | `naskah.txt` | satu baris per **unit suara** (ID; ID dengan `[HENING]` di tengah dibelah `S10_1`, `S10_2`). Tanpa penanda/arahan, tanda kutip dialog dibuang. Sah sebagai `--script` `sub_voice_check.py` (naskah BERSIH) |
@@ -71,7 +71,7 @@ Dasar: ringkasan kebijakan YouTube (inauthentic content, reused content). **Heur
 - **Peta/diagram/grafis angka** buatan sendiri (tidak butuh lisensi pihak ketiga; data tetap dikutip di narasi).
 
 ## 8. Ledger aset (`aset_ledger.json`) [T]
-Satu entri per berkas aset yang muncul di video **atau thumbnail** (keluar dari ledger = tidak boleh dipakai). Diperiksa `python3 -I scripts/k9_tools.py ledger --ledger aset_ledger.json --root aset [--prev-ledger lama.json] [--attribusi-out attribusi.txt]`.
+Satu entri per berkas aset yang muncul di video **atau thumbnail** (keluar dari ledger = tidak boleh dipakai). Diperiksa `python3 -I scripts/k9/k9_tools.py ledger --ledger aset_ledger.json --root aset [--prev-ledger lama.json] [--attribusi-out attribusi.txt]`.
 | Kunci | Aturan |
 |---|---|
 | `id`, `jenis` (`still`/`clip`/`audio`/`grafis`) | unik; `berkas` relatif ke `--root` |
@@ -88,7 +88,7 @@ Satu entri per berkas aset yang muncul di video **atau thumbnail** (keluar dari 
 Keluaran `pengungkapan_ai_youtube`: `MANUAL` bila ada aset AI realistis → **centang di YouTube Studio saat unggah**; dicatat di `production.json` (`youtube.altered_synthetic: true`, tanggal, oleh siapa). Ledger terarsip bersama video (sha256 ledger dicatat di `production-log.md`).
 
 ## 9. Audio dan loudness [T] — keputusan per-proyek, BUKAN perubahan lock
-- **VO:** satu berkas per unit (`vo/<unit>.wav`), dibuat `scripts/tts_batch.py`. **Perintah TTS dapat diatur** (urutan: argumen CLI → env `CLIPPER_TTS_CMD`/`CLIPPER_TTS_CMD_JSON` → `project.json` `vo.tts_cmd` → default Helio **hanya bila `/opt/hatch/bin/tts` ada**). Penampung `{text} {text_file} {out} {lang} {voice} {unit}`; teks via stdin bila `--stdin`/`vo.tts_stdin`/`--text-stdin` ada; tanpa shell. Di Windows pakai daftar JSON. Suara non-Helio → aturan override lock #45 berlaku (alasan, tanggal, **pace terukur dari `vo_ukur.json`**, status [T] sampai G-HUMAN); pace sah bila ≥ 20 unit.
+- **VO:** satu berkas per unit (`vo/<unit>.wav`), dibuat `scripts/k9/tts_batch.py`. **Perintah TTS dapat diatur** (urutan: argumen CLI → env `CLIPPER_TTS_CMD`/`CLIPPER_TTS_CMD_JSON` → `project.json` `vo.tts_cmd` → default Helio **hanya bila `/opt/hatch/bin/tts` ada**). Penampung `{text} {text_file} {out} {lang} {voice} {unit}`; teks via stdin bila `--stdin`/`vo.tts_stdin`/`--text-stdin` ada; tanpa shell. Di Windows pakai daftar JSON. Suara non-Helio → aturan override lock #45 berlaku (alasan, tanggal, **pace terukur dari `vo_ukur.json`**, status [T] sampai G-HUMAN); pace sah bila ≥ 20 unit.
 - **Pelafalan:** daftar pelafalan script-forge §2.5 diterapkan pada **teks yang dikirim ke TTS** (ejaan fonetik) **tanpa** mengubah `naskah.txt` kanon; kartu/SRT memakai ejaan kanon (K6 §ejaan TTS vs kartu). Take TTS nondeterministik (lock #45): ukur dan pilih.
 - **Bed musik/room tone di bawah seluruh video** (tier 1: `anoisesrc brown → lowpass 300 → volume 0.2`, musik-sfx.md §1) + ducking terhadap VO — mencegah **hening digital** pada jeda `[HENING]` (`qc_all` digital_silence FAIL ≥ 0,3 dtk; teruji di smoke). Musik tier 2 mengikuti lock #38–#44 (tercatat di ledger, kelas audio).
 - **Loudness — KEPUTUSAN (per proyek, perlu persetujuan pemilik, dicatat `production.json` `loudness_keputusan{I, TP, alasan, tanggal, oleh}`):**

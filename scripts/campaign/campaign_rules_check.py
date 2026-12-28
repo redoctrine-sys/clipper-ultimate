@@ -189,7 +189,7 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
 
     today = today or datetime.date.today()
     if rules is None:
-        add("FAIL", "berkas_aturan", "campaign tanpa berkas aturan ter-encode = ditahan (campaign-rewards.md §5.3)")
+        add("FAIL", "berkas_aturan", "campaign tanpa berkas aturan ter-encode = ditahan (references/campaign-rewards.md §5.3)")
         return out
     if not isinstance(rules, dict) or not isinstance(rules.get("campaign"), dict):
         add("FAIL", "berkas_aturan", "bukan objek campaign-rules yang sah (kunci `campaign` hilang)")

@@ -70,115 +70,115 @@
       "tahap": "S0/S12",
       "status": "bersyarat",
       "syarat": "hanya bila campaign berbayar; lihat pintu lapisan/campaign",
-      "perintah": "python3 {S}/campaign_rules_check.py --rules campaign-rules.json --tahap produksi"
+      "perintah": "python3 {S}/campaign/campaign_rules_check.py --rules campaign-rules.json --tahap produksi"
     },
     {
       "tahap": "S2",
       "status": "bersyarat",
       "syarat": "sumber di atas 20 menit",
-      "perintah": "python3 {S}/vod_signals.py --info info.json --out kandidat.json"
+      "perintah": "python3 {S}/materi/vod_signals.py --info info.json --out kandidat.json"
     },
     {
       "tahap": "S2",
       "status": "bersyarat",
       "syarat": "sesudah kandidat dipilih; potongan <600 dtk",
-      "perintah": "python3 {S}/vod_chunks.py --manifest manifest_kandidat.json --out peta_waktu.json"
+      "perintah": "python3 {S}/materi/vod_chunks.py --manifest manifest_kandidat.json --out peta_waktu.json"
     },
     {
       "tahap": "S2",
       "status": "T",
       "syarat": "menunggu keputusan alat deteksi shot (lihat belum_pasti)",
-      "perintah": "python3 {S}/shots_detect.py <sumber.mp4> --out shots.json"
+      "perintah": "python3 {S}/materi/shots_detect.py <sumber.mp4> --out shots.json"
     },
     {
       "tahap": "S4",
       "status": "T",
       "syarat": "opt-in gerbang skor rubrik; skor bukan vonis, G-STORY manusia",
-      "perintah": "python3 {S}/moment_score.py --kandidat kandidat.json --scores scores.json --out moments.json"
+      "perintah": "python3 {S}/materi/moment_score.py --kandidat kandidat.json --scores scores.json --out moments.json"
     },
     {
       "tahap": "S4",
       "status": "T",
       "syarat": "bila titik cut sulit dipilih; belum disebut resep K ini",
-      "perintah": "python3 {S}/cut_signals.py <sumber.mp4> --asr <transkrip.json> --out sinyal.json"
+      "perintah": "python3 {S}/materi/cut_signals.py <sumber.mp4> --asr <transkrip.json> --out sinyal.json"
     },
     {
       "tahap": "S5",
       "status": "T",
       "syarat": "usulan crop penutur YuNet, butuh venv opencv; verifikasi visual G-CROP; script re-exec sendiri ke ~/venv-clipper (cv2) dan model YuNet bawaan repo, tidak tergantung folder kerja",
-      "perintah": "python3 {S}/speaker_crop.py --video <sumber.mp4> --out crop.json"
+      "perintah": "python3 {S}/materi/speaker_crop.py --video <sumber.mp4> --out crop.json"
     },
     {
       "tahap": "S7",
       "status": "inti",
       "syarat": "hanya kandidat jeda; manusia memilih",
-      "perintah": "python3 {S}/pause_anchor.py --list-pauses <sumber.mp4> --src-in <dtk> --dur <dtk> --offset <dtk>"
+      "perintah": "python3 {S}/render-qc/pause_anchor.py --list-pauses <sumber.mp4> --src-in <dtk> --dur <dtk> --offset <dtk>"
     },
     {
       "tahap": "S7",
       "status": "bersyarat",
       "syarat": "hanya grup pendek 1-3 kartu; timing ucapan alami [T], dengar ulang",
-      "perintah": "python3 {S}/pause_anchor.py --script script_cards.json --out cards.json"
+      "perintah": "python3 {S}/render-qc/pause_anchor.py --script script_cards.json --out cards.json"
     },
     {
       "tahap": "S7",
       "status": "T",
       "syarat": "opt-in tata letak kartu; bukan gerbang terkunci",
-      "perintah": "python3 {S}/caption_layout.py --cards cards.json --check --out cards_rapi.json"
+      "perintah": "python3 {S}/render-qc/caption_layout.py --cards cards.json --check --out cards_rapi.json"
     },
     {
       "tahap": "S8",
       "status": "inti",
       "syarat": "preflight dulu",
-      "perintah": "python3 {S}/render.py --config project.json --print"
+      "perintah": "python3 {S}/render-qc/render.py --config project.json --print"
     },
     {
       "tahap": "S8",
       "status": "inti",
       "syarat": "sesudah preflight bersih",
-      "perintah": "python3 {S}/render.py --config project.json"
+      "perintah": "python3 {S}/render-qc/render.py --config project.json"
     },
     {
       "tahap": "S9",
       "status": "inti",
       "syarat": "--cuts = batas beat; --zones bila ada zona panel",
-      "perintah": "python3 {S}/qc_all.py --video <video.mp4> --brief brief.json --project project.json --cards cards.json --cuts <batas_beat> --exceptions project.json --frames-dir qc_frames --out qc_report.json"
+      "perintah": "python3 {S}/render-qc/qc_all.py --video <video.mp4> --brief brief.json --project project.json --cards cards.json --cuts <batas_beat> --exceptions project.json --frames-dir qc_frames --out qc_report.json"
     },
     {
       "tahap": "S9",
       "status": "inti",
       "syarat": "naskah bersih",
-      "perintah": "python3 {S}/sub_voice_check.py --cards cards.json --script naskah.txt --out svc_report.json"
+      "perintah": "python3 {S}/render-qc/sub_voice_check.py --cards cards.json --script naskah.txt --out svc_report.json"
     },
     {
       "tahap": "S10",
       "status": "T",
       "syarat": "bahan QC tonton internal; cek taste hanya WARN kecuali larangan brief",
-      "perintah": "python3 {S}/taste_check.py lembar --video <video.mp4> --out lembar.jpg"
+      "perintah": "python3 {S}/render-qc/taste_check.py lembar --video <video.mp4> --out lembar.jpg"
     },
     {
       "tahap": "S10",
       "status": "inti",
       "syarat": "salinan mute + audio-only untuk uji internal; bukan uji tonton dingin",
-      "perintah": "python3 {S}/taste_check.py tonton --video <video.mp4> --out-dir uji_tonton"
+      "perintah": "python3 {S}/render-qc/taste_check.py tonton --video <video.mp4> --out-dir uji_tonton"
     },
     {
       "tahap": "S10",
       "status": "inti",
       "syarat": "WARN tanpa disposisi = belum dinilai; isi review-sheet dulu",
-      "perintah": "python3 {S}/taste_check.py disposisi --qc qc_report.json --review-sheet review-sheet.md"
+      "perintah": "python3 {S}/render-qc/taste_check.py disposisi --qc qc_report.json --review-sheet review-sheet.md"
     },
     {
       "tahap": "S10",
       "status": "bersyarat",
       "syarat": "bila >1 klip satu batch, cek templat lintas klip",
-      "perintah": "python3 {S}/taste_check.py templat-lintas --log <decision-log.json>"
+      "perintah": "python3 {S}/render-qc/taste_check.py templat-lintas --log <decision-log.json>"
     },
     {
       "tahap": "S11",
       "status": "inti",
       "syarat": "pada file final",
-      "perintah": "python3 {S}/brief_audit.py --brief brief.json --qc qc_report.json --svc svc_report.json --caption caption_tiktok.txt --production production.json --manual manual_audit.json --review-sheet review-sheet.md --out brief_audit"
+      "perintah": "python3 {S}/render-qc/brief_audit.py --brief brief.json --qc qc_report.json --svc svc_report.json --caption caption_tiktok.txt --production production.json --manual manual_audit.json --review-sheet review-sheet.md --out brief_audit"
     }
   ],
   "jangan_pakai": [

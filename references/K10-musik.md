@@ -78,7 +78,7 @@ playbook §2 langkah 0 belum lolos, klip ditahan bukan diposting.
    singalong paling diulang, (e) bridge menuju payoff. Tiap kandidat mulai
    di beat/frasa utuh dan berakhir di batas frasa yang bisa loop.
 3. **Ukur tiap kandidat**: energi onset/RMS per detik dan beat
-   (`scripts/cut_signals.py`, librosa), bunyi di 0,1 dtk pertama, dan
+   (`scripts/materi/cut_signals.py`, librosa), bunyi di 0,1 dtk pertama, dan
    pengulangan melodi/lirik (bagian yang berulang = hook yang dihafal).
    Kandidat yang mulai pelan lalu naik kalah dari yang langsung hook,
    kecuali lift-nya sendiri janji yang dibayar di dalam jendela.

@@ -51,37 +51,37 @@
       "tahap": "S0",
       "status": "inti",
       "syarat": "hard gate produksi: rules hilang/templat/status/deadline = DITAHAN",
-      "perintah": "python3 {S}/campaign_rules_check.py --rules campaign-rules.json --tahap produksi"
+      "perintah": "python3 {S}/campaign/campaign_rules_check.py --rules campaign-rules.json --tahap produksi"
     },
     {
       "tahap": "S12",
       "status": "inti",
       "syarat": "pra-upload fail-closed; DITAHAN bila brief_audit PENDING/FAIL",
-      "perintah": "python3 {S}/campaign_rules_check.py --rules campaign-rules.json --video final.mp4 --title <judul> --caption caption_tiktok.txt --platform <platform> --transcript work/transcript.json --hook-s <dtk> --ack ack.json --qc qc_report.json --brief-audit brief_audit.json"
+      "perintah": "python3 {S}/campaign/campaign_rules_check.py --rules campaign-rules.json --video final.mp4 --title <judul> --caption caption_tiktok.txt --platform <platform> --transcript work/transcript.json --hook-s <dtk> --ack ack.json --qc qc_report.json --brief-audit brief_audit.json"
     },
     {
       "tahap": "S13",
       "status": "inti",
       "syarat": "catat submission/earnings lokal manual",
-      "perintah": "python3 {S}/campaign_tracker.py --ledger ledger.json summary"
+      "perintah": "python3 {S}/campaign/campaign_tracker.py --ledger ledger.json summary"
     },
     {
       "tahap": "S13",
       "status": "inti",
       "syarat": "cek kuota pending per grup",
-      "perintah": "python3 {S}/campaign_tracker.py --ledger ledger.json pending --grup <grup> --cap <batas>"
+      "perintah": "python3 {S}/campaign/campaign_tracker.py --ledger ledger.json pending --grup <grup> --cap <batas>"
     },
     {
       "tahap": "S12",
       "status": "inti",
       "syarat": "sesudah posting disetujui pemilik; catat submission",
-      "perintah": "python3 {S}/campaign_tracker.py --ledger ledger.json add --campaign <campaign> --platform <platform> --channel <channel> --url <url_posting> --posted-at <iso>"
+      "perintah": "python3 {S}/campaign/campaign_tracker.py --ledger ledger.json add --campaign <campaign> --platform <platform> --channel <channel> --url <url_posting> --posted-at <iso>"
     },
     {
       "tahap": "S12",
       "status": "inti",
       "syarat": "sesudah submit di papan; id dari add",
-      "perintah": "python3 {S}/campaign_tracker.py --ledger ledger.json submit --id <id>"
+      "perintah": "python3 {S}/campaign/campaign_tracker.py --ledger ledger.json submit --id <id>"
     }
   ],
   "jangan_pakai": [

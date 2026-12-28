@@ -1,6 +1,6 @@
 # Rubrik skor momen + gerbang ambang + clustering (v0.10.0)
 
-Dokumen ini adalah rujukan tertulis untuk `scripts/moment_score.py`. Rubriknya sama
+Dokumen ini adalah rujukan tertulis untuk `scripts/materi/moment_score.py`. Rubriknya sama
 dengan rubrik momen K3 (`K3-panjang.md` §5) dan K4 (`K4-dialog.md` §5) — dokumen ini
 tidak mengubah rubrik; ia menambahkan dua hal yang sebelumnya hanya praktik lisan:
 **gerbang ambang** dan **clustering/dedupe**, sebagai konsep yang disadur dari

@@ -37,7 +37,7 @@
 ## 2. Nilai campaign = expected value
 
 ```
-EV bersih kanonik (payout-papan.md / scripts/papan.py):
+EV bersih kanonik (payout-papan.md / scripts/campaign/papan.py):
 EV = bruto × lewat floor × approval × geo × budget × (1 − fee) × (1 − relay)
 bruto = min(views/1k × CPM, cap). Bentuk tanpa geo/relay = historis.
 ```

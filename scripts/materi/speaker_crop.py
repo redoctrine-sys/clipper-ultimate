@@ -229,9 +229,9 @@ def main(argv=None):
         if not os.path.isfile(a.video):
             print(f"GAGAL: video tidak ada: {a.video}", file=sys.stderr); return 2
         if not a.model:
-            a.model = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models", "face_detection_yunet_2023mar.onnx")
+            a.model = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "models", "face_detection_yunet_2023mar.onnx")
         elif not os.path.isfile(a.model):
-            alt = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), a.model)
+            alt = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), a.model)
             if os.path.isfile(alt): a.model = alt
     if a.detections:
         d = json.load(open(a.detections, encoding="utf-8"))

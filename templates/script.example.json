@@ -1,5 +1,5 @@
 {
-  "_catatan": "Masukan scripts/pause_anchor.py (--script). Teks kartu SELALU dari naskah. timing: prop (NARASI, otomatis, terbukti) | island, words (DIALOG, EKSPERIMENTAL: gagal pada dialog di atas musik, golden ronde 3 — hasil wajib dikoreksi manual + G-HUMAN; default dialog = cards.json manual, lihat cards.dialog.example.json). hold default 0 PER GRUP; noise default -50dB. Grup berdekatan: end dijepit ke start grup berikut - gap. Path = placeholder.",
+  "_catatan": "Masukan scripts/render-qc/pause_anchor.py (--script). Teks kartu SELALU dari naskah. timing: prop (NARASI, otomatis, terbukti) | island, words (DIALOG, EKSPERIMENTAL: gagal pada dialog di atas musik, golden ronde 3 — hasil wajib dikoreksi manual + G-HUMAN; default dialog = cards.json manual, lihat cards.dialog.example.json). hold default 0 PER GRUP; noise default -50dB. Grup berdekatan: end dijepit ke start grup berikut - gap. Path = placeholder.",
   "min_dur": 1.0,
   "min_words": 2,
   "max_words": 7,

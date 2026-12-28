@@ -55,91 +55,91 @@
       "tahap": "K9-S1",
       "status": "inti",
       "syarat": "naskah TERKUNCI; konversi estimasi dulu",
-      "perintah": "python3 {S}/naskah_to_clipper.py naskah-<slug>.md --out conv --max-shot-s 8"
+      "perintah": "python3 {S}/k9/naskah_to_clipper.py naskah-<slug>.md --out conv --max-shot-s 8"
     },
     {
       "tahap": "K9-S2",
       "status": "inti",
       "syarat": "ledger lisensi/AI tiap aset",
-      "perintah": "python3 {S}/k9_tools.py ledger --ledger aset_ledger.json --root aset --attribusi-out attribusi.txt"
+      "perintah": "python3 {S}/k9/k9_tools.py ledger --ledger aset_ledger.json --root aset --attribusi-out attribusi.txt"
     },
     {
       "tahap": "K9-S2",
       "status": "inti",
       "syarat": "coverage shot plan",
-      "perintah": "python3 {S}/k9_tools.py coverage --shot-plan conv/shot_plan.json --ledger aset_ledger.json --tahap final"
+      "perintah": "python3 {S}/k9/k9_tools.py coverage --shot-plan conv/shot_plan.json --ledger aset_ledger.json --tahap final"
     },
     {
       "tahap": "K9-S3",
       "status": "inti",
       "syarat": "TTS per unit + ukur pace",
-      "perintah": "python3 {S}/tts_batch.py --index conv/naskah_index.json --out-dir vo --lang id"
+      "perintah": "python3 {S}/k9/tts_batch.py --index conv/naskah_index.json --out-dir vo --lang id"
     },
     {
       "tahap": "K9-S4",
       "status": "inti",
       "syarat": "konversi ulang sesudah VO terukur; isian produser shot_plan lama (aset/narasi_menambah/label/hook/premis) dipertahankan script, verifikasi sesudahnya",
-      "perintah": "python3 {S}/naskah_to_clipper.py naskah-<slug>.md --out conv --vo-dir vo"
+      "perintah": "python3 {S}/k9/naskah_to_clipper.py naskah-<slug>.md --out conv --vo-dir vo"
     },
     {
       "tahap": "K9-S4",
       "status": "inti",
       "syarat": "kartu prop satu grup per unit",
-      "perintah": "python3 {S}/pause_anchor.py --script conv/script_cards.json --out cards.json"
+      "perintah": "python3 {S}/render-qc/pause_anchor.py --script conv/script_cards.json --out cards.json"
     },
     {
       "tahap": "K9-S4",
       "status": "inti",
       "syarat": "SRT untuk YouTube",
-      "perintah": "python3 {S}/k9_tools.py srt --cards cards.json --out teks.srt"
+      "perintah": "python3 {S}/k9/k9_tools.py srt --cards cards.json --out teks.srt"
     },
     {
       "tahap": "K9-S4",
       "status": "inti",
       "syarat": "chapter YouTube",
-      "perintah": "python3 {S}/k9_tools.py chapters --shot-plan conv/shot_plan.json --out bab.txt"
+      "perintah": "python3 {S}/k9/k9_tools.py chapters --shot-plan conv/shot_plan.json --out bab.txt"
     },
     {
       "tahap": "K9-S5",
       "status": "inti",
       "syarat": "keputusan loudness proyek wajib eksplisit: usulan -16/-1,5 atau tanpa persetujuan -18/-3,5; bed musik agar jeda tidak hening digital; jangan andalkan default script -16/-1,5",
-      "perintah": "python3 {S}/k9_tools.py project --shot-plan conv/shot_plan.json --ledger aset_ledger.json --root aset --script-cards conv/script_cards.json --music <bed.wav> --lufs <keputusan_lufs> --tp <keputusan_tp> --out project.json"
+      "perintah": "python3 {S}/k9/k9_tools.py project --shot-plan conv/shot_plan.json --ledger aset_ledger.json --root aset --script-cards conv/script_cards.json --music <bed.wav> --lufs <keputusan_lufs> --tp <keputusan_tp> --out project.json"
     },
     {
       "tahap": "K9-S5",
       "status": "inti",
       "syarat": "preflight dulu",
-      "perintah": "python3 {S}/render.py --config project.json --print"
+      "perintah": "python3 {S}/render-qc/render.py --config project.json --print"
     },
     {
       "tahap": "K9-S5",
       "status": "inti",
       "syarat": "render draf/final",
-      "perintah": "python3 {S}/render.py --config project.json"
+      "perintah": "python3 {S}/render-qc/render.py --config project.json"
     },
     {
       "tahap": "K9-S6",
       "status": "inti",
       "syarat": "target loudness sesuai keputusan proyek; --srt wajib G-AUTO, tanpa itu srt_timing TIDAK DIPERIKSA",
-      "perintah": "python3 {S}/qc_all.py --video <video.mp4> --project project.json --cards cards.json --srt teks.srt --duration-range <min_maks> --target-lufs <keputusan> --tp-max <tp> --bitrate 8 --frames-dir qc_frames --out qc_report.json"
+      "perintah": "python3 {S}/render-qc/qc_all.py --video <video.mp4> --project project.json --cards cards.json --srt teks.srt --duration-range <min_maks> --target-lufs <keputusan> --tp-max <tp> --bitrate 8 --frames-dir qc_frames --out qc_report.json"
     },
     {
       "tahap": "K9-S6",
       "status": "inti",
       "syarat": "SRT/kartu = naskah bersih",
-      "perintah": "python3 {S}/sub_voice_check.py --cards cards.json --script conv/naskah.txt --out svc_report.json"
+      "perintah": "python3 {S}/render-qc/sub_voice_check.py --cards cards.json --script conv/naskah.txt --out svc_report.json"
     },
     {
       "tahap": "K9-S6",
       "status": "T",
       "syarat": "hanya ukur dan lembar untuk K9",
-      "perintah": "python3 {S}/taste_check.py lembar --video <video.mp4> --out lembar.jpg"
+      "perintah": "python3 {S}/render-qc/taste_check.py lembar --video <video.mp4> --out lembar.jpg"
     },
     {
       "tahap": "K9-S6",
       "status": "T",
       "syarat": "ukur referensi, bukan gerbang",
-      "perintah": "python3 {S}/taste_check.py ukur --ref <ref.mp4> --klip <video.mp4>"
+      "perintah": "python3 {S}/render-qc/taste_check.py ukur --ref <ref.mp4> --klip <video.mp4>"
     }
   ],
   "jangan_pakai": [

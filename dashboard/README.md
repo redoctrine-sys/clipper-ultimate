@@ -42,7 +42,7 @@ mesin itu.
 Klik **Jalankan Hunter** di dashboard, atau dari terminal:
 
 ```bash
-python3 scripts/campaign_hunter.py --tracking --base-dir campaign-hunter \
+python3 scripts/campaign/campaign_hunter.py --tracking --base-dir campaign-hunter \
   --platform tiktok
 ```
 
@@ -90,13 +90,13 @@ sebanding (`references/campaign-hunter.md` §4).
   belum ada ledger = bagian Earnings tampil nol dengan cara mencatat:
 
   ```bash
-  python3 scripts/campaign_tracker.py --ledger campaign-hunter/ledger.json add \
+  python3 scripts/campaign/campaign_tracker.py --ledger campaign-hunter/ledger.json add \
     --campaign <nama> --platform content-rewards --channel <channel> \
     --url <url-klip> --posted-at 2026-12-23T20:00
-  python3 scripts/campaign_tracker.py --ledger campaign-hunter/ledger.json submit --id 1
-  python3 scripts/campaign_tracker.py --ledger campaign-hunter/ledger.json status --id 1 --set approved
-  python3 scripts/campaign_tracker.py --ledger campaign-hunter/ledger.json views --id 1 --views 5000
-  python3 scripts/campaign_tracker.py --ledger campaign-hunter/ledger.json earn --id 1 --usd 12.50
+  python3 scripts/campaign/campaign_tracker.py --ledger campaign-hunter/ledger.json submit --id 1
+  python3 scripts/campaign/campaign_tracker.py --ledger campaign-hunter/ledger.json status --id 1 --set approved
+  python3 scripts/campaign/campaign_tracker.py --ledger campaign-hunter/ledger.json views --id 1 --views 5000
+  python3 scripts/campaign/campaign_tracker.py --ledger campaign-hunter/ledger.json earn --id 1 --usd 12.50
   ```
 
   Earnings dicatat manual (bukan data platform otomatis) dan tetap $0

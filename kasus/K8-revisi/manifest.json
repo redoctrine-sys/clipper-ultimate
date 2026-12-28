@@ -53,67 +53,67 @@
       "tahap": "S7",
       "status": "induk",
       "syarat": "pause_anchor lewat pintu kasus induk sesuai jenis kartu; HANYA bila induk dialog (bukan K2/K9)",
-      "perintah": "python3 {S}/pause_anchor.py --list-pauses <sumber.mp4> --src-in <dtk> --dur <dtk> --offset <dtk>"
+      "perintah": "python3 {S}/render-qc/pause_anchor.py --list-pauses <sumber.mp4> --src-in <dtk> --dur <dtk> --offset <dtk>"
     },
     {
       "tahap": "S8",
       "status": "inti",
       "syarat": "preflight dulu",
-      "perintah": "python3 {S}/render.py --config project.json --print"
+      "perintah": "python3 {S}/render-qc/render.py --config project.json --print"
     },
     {
       "tahap": "S8",
       "status": "inti",
       "syarat": "sesudah preflight bersih",
-      "perintah": "python3 {S}/render.py --config project.json"
+      "perintah": "python3 {S}/render-qc/render.py --config project.json"
     },
     {
       "tahap": "S9",
       "status": "inti",
       "syarat": "--cuts = batas beat; --zones bila ada zona panel",
-      "perintah": "python3 {S}/qc_all.py --video <video.mp4> --brief brief.json --project project.json --cards cards.json --cuts <batas_beat> --exceptions project.json --frames-dir qc_frames --out qc_report.json"
+      "perintah": "python3 {S}/render-qc/qc_all.py --video <video.mp4> --brief brief.json --project project.json --cards cards.json --cuts <batas_beat> --exceptions project.json --frames-dir qc_frames --out qc_report.json"
     },
     {
       "tahap": "S9",
       "status": "inti",
       "syarat": "naskah bersih",
-      "perintah": "python3 {S}/sub_voice_check.py --cards cards.json --script naskah.txt --out svc_report.json"
+      "perintah": "python3 {S}/render-qc/sub_voice_check.py --cards cards.json --script naskah.txt --out svc_report.json"
     },
     {
       "tahap": "S10",
       "status": "T",
       "syarat": "bahan QC tonton internal; cek taste hanya WARN kecuali larangan brief",
-      "perintah": "python3 {S}/taste_check.py lembar --video <video.mp4> --out lembar.jpg"
+      "perintah": "python3 {S}/render-qc/taste_check.py lembar --video <video.mp4> --out lembar.jpg"
     },
     {
       "tahap": "S10",
       "status": "inti",
       "syarat": "salinan mute + audio-only untuk uji internal; bukan uji tonton dingin",
-      "perintah": "python3 {S}/taste_check.py tonton --video <video.mp4> --out-dir uji_tonton"
+      "perintah": "python3 {S}/render-qc/taste_check.py tonton --video <video.mp4> --out-dir uji_tonton"
     },
     {
       "tahap": "S10",
       "status": "inti",
       "syarat": "WARN tanpa disposisi = belum dinilai; isi review-sheet dulu",
-      "perintah": "python3 {S}/taste_check.py disposisi --qc qc_report.json --review-sheet review-sheet.md"
+      "perintah": "python3 {S}/render-qc/taste_check.py disposisi --qc qc_report.json --review-sheet review-sheet.md"
     },
     {
       "tahap": "S10",
       "status": "bersyarat",
       "syarat": "bila >1 klip satu batch, cek templat lintas klip",
-      "perintah": "python3 {S}/taste_check.py templat-lintas --log <decision-log.json>"
+      "perintah": "python3 {S}/render-qc/taste_check.py templat-lintas --log <decision-log.json>"
     },
     {
       "tahap": "S11",
       "status": "induk",
       "syarat": "audit lewat pintu kasus induk pada file final; HANYA bila induk bukan K9",
-      "perintah": "python3 {S}/brief_audit.py --brief brief.json --qc qc_report.json --svc svc_report.json --caption caption_tiktok.txt --production production.json --manual manual_audit.json --review-sheet review-sheet.md --out brief_audit"
+      "perintah": "python3 {S}/render-qc/brief_audit.py --brief brief.json --qc qc_report.json --svc svc_report.json --caption caption_tiktok.txt --production production.json --manual manual_audit.json --review-sheet review-sheet.md --out brief_audit"
     },
     {
       "tahap": "S0/S12",
       "status": "bersyarat",
       "syarat": "hanya bila campaign berbayar; lihat pintu lapisan/campaign; HANYA bila induk bukan K9",
-      "perintah": "python3 {S}/campaign_rules_check.py --rules campaign-rules.json --tahap produksi"
+      "perintah": "python3 {S}/campaign/campaign_rules_check.py --rules campaign-rules.json --tahap produksi"
     }
   ],
   "jangan_pakai": [

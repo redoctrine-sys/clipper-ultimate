@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""vod_signals.py — Sinyal non-transkrip -> kandidat.json (K3-panjang.md §15.1, F9.4).
+"""vod_signals.py — Sinyal non-transkrip -> kandidat.json (references/K3-panjang.md §15.1, F9.4).
 
 Masukan: info.json yt-dlp (--dump-single-json) + opsional chat replay (live_chat JSON
 dari yt-dlp --write-subs --sub-langs live_chat) + opsional komentar (--write-comments).

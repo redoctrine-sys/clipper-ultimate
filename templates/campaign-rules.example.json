@@ -1,5 +1,5 @@
 {
- "_keterangan": "Aturan satu campaign berbayar dalam bentuk ter-encode (references/campaign-rewards.md §5). Campaign tanpa berkas ini = ditahan, tidak diproduksi. Contoh fiktif — isi dari brief campaign yang sebenarnya, dibaca utuh sebelum memilih momen. Ditegakkan mesin oleh scripts/campaign_rules_check.py (v0.12.2 [T]): `text_must` dan `must_text` sama-sama dicek sebagai teks wajib di judul+caption; `max_per_day` 0 = tanpa batas yang ditetapkan; `must_spoken` dicek terhadap transkrip (bukan judul); isian templat (<...>, YYYY-MM-DD) yang tersisa = ditahan.",
+ "_keterangan": "Aturan satu campaign berbayar dalam bentuk ter-encode (references/campaign-rewards.md §5). Campaign tanpa berkas ini = ditahan, tidak diproduksi. Contoh fiktif — isi dari brief campaign yang sebenarnya, dibaca utuh sebelum memilih momen. Ditegakkan mesin oleh scripts/campaign/campaign_rules_check.py (v0.12.2 [T]): `text_must` dan `must_text` sama-sama dicek sebagai teks wajib di judul+caption; `max_per_day` 0 = tanpa batas yang ditetapkan; `must_spoken` dicek terhadap transkrip (bukan judul); isian templat (<...>, YYYY-MM-DD) yang tersisa = ditahan.",
  "campaign": {
   "butuh_aksi_user": [],
   "cpm_usd": 0,

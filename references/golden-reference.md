@@ -6,7 +6,7 @@ Tujuan: membuktikan skrip skill **mereproduksi** dua produksi yang sudah diterim
 **Batas bukti:** golden hanya membuktikan reproduksi dua final lama — **bukan** kemampuan pada materi baru (itu F2). **K3 tidak punya final lama → bukan golden; lihat "Validasi K3" di bawah.**
 
 > **Aturan: kriteria di "Kriteria lulus" DIKUNCI dan TIDAK berubah.** Bila ada yang gagal: jangan ubah ambang — kirim hasil, agen memperbaiki skrip. Pelonggaran hanya dengan alasan teknis **dan** kasus negatif di `selftest.py` yang tetap FAIL.
-> Jalankan dari folder kerja baru berisi salinan `scripts/` dan salinan data asli. Jangan menimpa data asli. Tanpa nama orang/akun di berkas yang dikirim.
+> Jalankan dari folder kerja baru berisi salinan `scripts/`, `tests/`, `templates/`, dan salinan data asli. Jangan menimpa data asli. Tanpa nama orang/akun di berkas yang dikirim.
 
 ## Riwayat hasil
 | Ronde | Versi | Hasil |
@@ -55,7 +55,7 @@ Kode yang diuji golden tidak berubah selain `render.py` (segmen `color`, preflig
 2. **Render ulang G3-GR2 dengan segmen `color`.** Di `project_gr2.json` ganti segmen layar hitam:
    `{"type":"still","src":"work_gr2/black.png","dur":D,...}` → `{"type":"color","color":"black","dur":D,...}` (kunci lain — `transition_in`, `at` — tetap). Hapus ketergantungan `black.png`.
    Kriteria **identik dengan ronde 3**: durasi 24,40 dtk (Δ ≤ 0,05), ΔTP 0,17 (≤ 0,5), ΔI ≤ 0,5, luma title/CTA Δ ≤ 10, CTA di frame 645 ±1, QC 0 FAIL, SVC-A 0 FAIL. Catat bila ada selisih frame di bagian yang tadinya `black.png`.
-3. (Opsional) `python3 scripts/pause_anchor.py --list-pauses <trailer.mp4> --src-in 64 --dur 8 --offset 9.74` pada satu grup dialog GR-2 → bandingkan kandidat jeda dengan jeda ucapan asli (kartu GR-2 asli); catat berapa jeda asli yang tertangkap sebagai kandidat (informasi, bukan gate).
+3. (Opsional) `python3 scripts/render-qc/pause_anchor.py --list-pauses <trailer.mp4> --src-in 64 --dur 8 --offset 9.74` pada satu grup dialog GR-2 → bandingkan kandidat jeda dengan jeda ucapan asli (kartu GR-2 asli); catat berapa jeda asli yang tertangkap sebagai kandidat (informasi, bukan gate).
 
 ## Validasi K3 (BUKAN golden — tidak ada final lama) [T]
 K3 (video panjang 1 pembicara → klip highlight; resep DRAF `references/K3-panjang.md`) tidak punya produksi lama yang diterima user, jadi tidak bisa direproduksi. Pengganti: **validasi pada materi baru**, dijalankan **setelah K7** (urutan keputusan Richy 22 Nov 2026). Kriteria **DIKUNCI sebelum uji** dan tidak boleh dilonggarkan setelah melihat hasil (aturan yang sama dengan golden):
@@ -81,7 +81,7 @@ E1 sweep noise: default −50 dB (`evidence.md` §F). E3 YMAX 64 valid (di atas)
 ## G1 — QC pada klip FINAL asli (tanpa render ulang)
 Pengecualian dideklarasikan **di file** (`qc_exceptions`, wajib alasan). GR-2: ekor sunyi `23.61–24.40` (digital_silence) dan poster CTA gelap `21.50–24.37` (frame_hitam — gelap-berkonten, WARN bila dideklarasikan; hitam murni tetap FAIL). **`--cuts` = batas BEAT.**
 ```bash
-python3 scripts/qc_all.py --video <final>.mp4 --cards cards_<gr>.json --cuts <batas_beat> --exceptions exceptions_<gr>.json --frames-dir qc_<gr> --out qc_<gr>.json
+python3 scripts/render-qc/qc_all.py --video <final>.mp4 --cards cards_<gr>.json --cuts <batas_beat> --exceptions exceptions_<gr>.json --frames-dir qc_<gr> --out qc_<gr>.json
 ```
 GR-2 beat: `--cuts 2.7,6.34,9.74,13.64,16.22,21.5`.
 
@@ -89,17 +89,17 @@ GR-2 beat: `--cuts 2.7,6.34,9.74,13.64,16.22,21.5`.
 **GR-1** (narasi, `timing: prop`): (a) span eksplisit; (b) `audio`+`offset`, noise −50 dB, **`hold` per grup** (grup 1 = 0,10; grup 2–3 = 0,00).
 **GR-2** (dialog): **kriteria G2-dialog TIDAK berubah** (±0,05, 12 kartu) — status saat ini **FAIL tercatat (keterbatasan diketahui)** untuk `island`/`words`. **Jalur default dialog = manual**: `cards.json` eksplisit → `kartu_lint` → G-HUMAN; dibuktikan lewat G3-GR2 (cards asli → render identik).
 ```bash
-python3 scripts/pause_anchor.py --script script_gr1.json --out cards_new_gr1.json --compare cards_gr1.json
-python3 scripts/pause_anchor.py --mode word-pause --words work/transcript.json --out x.json    # HARUS menolak (segmen kalimat)
+python3 scripts/render-qc/pause_anchor.py --script script_gr1.json --out cards_new_gr1.json --compare cards_gr1.json
+python3 scripts/render-qc/pause_anchor.py --mode word-pause --words work/transcript.json --out x.json    # HARUS menolak (segmen kalimat)
 ```
 
 ## G3 — Render ulang dari data (skema project v2)
 `project_<gr>.json` dari build asli (`templates/project.example.json`). Render v4: tanpa `atrim` (bug ronde 2), preflight, `type:"color"` untuk layar hitam.
 ```bash
-python3 scripts/render.py --config project_<gr>.json --print
-python3 scripts/render.py --config project_<gr>.json
-python3 scripts/qc_all.py --video final_baru.mp4 --cards cards_<gr>.json --cuts <batas_beat> --exceptions exceptions_<gr>.json --frames-dir qc_baru_<gr> --out qc_baru_<gr>.json
-python3 scripts/sub_voice_check.py --cards cards_<gr>.json --script naskah_<gr>.txt --video final_baru.mp4 --model "$WHISPER_MODEL" --out svc_<gr>.json
+python3 scripts/render-qc/render.py --config project_<gr>.json --print
+python3 scripts/render-qc/render.py --config project_<gr>.json
+python3 scripts/render-qc/qc_all.py --video final_baru.mp4 --cards cards_<gr>.json --cuts <batas_beat> --exceptions exceptions_<gr>.json --frames-dir qc_baru_<gr> --out qc_baru_<gr>.json
+python3 scripts/render-qc/sub_voice_check.py --cards cards_<gr>.json --script naskah_<gr>.txt --video final_baru.mp4 --model "$WHISPER_MODEL" --out svc_<gr>.json
 ```
 
 ## G4 — Audit brief

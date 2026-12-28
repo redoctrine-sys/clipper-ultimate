@@ -1,7 +1,7 @@
 # Matriks payout papan + rumus EV bersih ([T], v0.14.0)
 
-Data dan rumusnya ada di `scripts/papan.py`; ubah di sana, lalu perbarui tabel dengan
-`python3 scripts/papan.py --markdown`. `test_papan.py` gagal bila tabel ini berbeda dari keluaran skrip.
+Data dan rumusnya ada di `scripts/campaign/papan.py`; ubah di sana, lalu perbarui tabel dengan
+`python3 scripts/campaign/papan.py --markdown`. `test_papan.py` gagal bila tabel ini berbeda dari keluaran skrip.
 "tidak diketahui" berarti belum ada sumbernya: jangan diisi perkiraan. Cek ulang di halaman papan pada hari dipakai.
 
 ## Rumus EV bersih per klip (satu rumus untuk Hunter dan `campaign_rank`)

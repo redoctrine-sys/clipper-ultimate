@@ -1,5 +1,5 @@
 {
-  "_catatan": "Skema 2 untuk scripts/render.py. Contoh = bentuk GR-1 (materi statis + VO + musik; parameter terukur dari build asli). Hapus kunci berawalan '_' bila mau. Semua waktu detik. Path = placeholder.",
+  "_catatan": "Skema 2 untuk scripts/render-qc/render.py. Contoh = bentuk GR-1 (materi statis + VO + musik; parameter terukur dari build asli). Hapus kunci berawalan '_' bila mau. Semua waktu detik. Path = placeholder.",
   "schema": 2,
   "out": "final.mp4",
   "work": "work",
@@ -226,7 +226,7 @@
     }
   ],
   "vo": {
-    "_catatan": "v0.9.0: perintah TTS dapat diatur (scripts/tts_batch.py). Urutan: argumen CLI > env CLIPPER_TTS_CMD(_JSON) > vo.tts_cmd ini > default Helio (hanya bila /opt/hatch/bin/tts ada). Penampung: {text} {text_file} {out} {lang} {voice} {unit}. Windows: pakai daftar JSON. render.py MENGABAIKAN kunci ini. Suara non-Helio: aturan override lock #45 (production.json blok vo).",
+    "_catatan": "v0.9.0: perintah TTS dapat diatur (scripts/k9/tts_batch.py). Urutan: argumen CLI > env CLIPPER_TTS_CMD(_JSON) > vo.tts_cmd ini > default Helio (hanya bila /opt/hatch/bin/tts ada). Penampung: {text} {text_file} {out} {lang} {voice} {unit}. Windows: pakai daftar JSON. render.py MENGABAIKAN kunci ini. Suara non-Helio: aturan override lock #45 (production.json blok vo).",
     "tts_cmd": [
       "<jalur-ke-program-tts>",
       "--lang",

@@ -56,55 +56,55 @@
       "tahap": "S7",
       "status": "T",
       "syarat": "opt-in tata letak kartu; bukan gerbang terkunci",
-      "perintah": "python3 {S}/caption_layout.py --cards cards.json --check --out cards_rapi.json"
+      "perintah": "python3 {S}/render-qc/caption_layout.py --cards cards.json --check --out cards_rapi.json"
     },
     {
       "tahap": "S8",
       "status": "induk",
       "syarat": "render lewat pintu kasus induk",
-      "perintah": "python3 {S}/render.py --config project.json"
+      "perintah": "python3 {S}/render-qc/render.py --config project.json"
     },
     {
       "tahap": "S9",
       "status": "inti",
       "syarat": "--project wajib agar cek taste + lebar kartu jalan",
-      "perintah": "python3 {S}/qc_all.py --video <video.mp4> --brief brief.json --project project.json --cards cards.json --cuts <batas_beat> --exceptions project.json --frames-dir qc_frames --out qc_report.json"
+      "perintah": "python3 {S}/render-qc/qc_all.py --video <video.mp4> --brief brief.json --project project.json --cards cards.json --cuts <batas_beat> --exceptions project.json --frames-dir qc_frames --out qc_report.json"
     },
     {
       "tahap": "S9",
       "status": "inti",
       "syarat": "naskah bersih",
-      "perintah": "python3 {S}/sub_voice_check.py --cards cards.json --script naskah.txt --out svc_report.json"
+      "perintah": "python3 {S}/render-qc/sub_voice_check.py --cards cards.json --script naskah.txt --out svc_report.json"
     },
     {
       "tahap": "S10",
       "status": "T",
       "syarat": "bahan QC tonton internal; cek taste hanya WARN kecuali larangan brief",
-      "perintah": "python3 {S}/taste_check.py lembar --video <video.mp4> --out lembar.jpg"
+      "perintah": "python3 {S}/render-qc/taste_check.py lembar --video <video.mp4> --out lembar.jpg"
     },
     {
       "tahap": "S10",
       "status": "inti",
       "syarat": "salinan mute + audio-only untuk uji internal; bukan uji tonton dingin",
-      "perintah": "python3 {S}/taste_check.py tonton --video <video.mp4> --out-dir uji_tonton"
+      "perintah": "python3 {S}/render-qc/taste_check.py tonton --video <video.mp4> --out-dir uji_tonton"
     },
     {
       "tahap": "S10",
       "status": "inti",
       "syarat": "WARN tanpa disposisi = belum dinilai; isi review-sheet dulu",
-      "perintah": "python3 {S}/taste_check.py disposisi --qc qc_report.json --review-sheet review-sheet.md"
+      "perintah": "python3 {S}/render-qc/taste_check.py disposisi --qc qc_report.json --review-sheet review-sheet.md"
     },
     {
       "tahap": "S10",
       "status": "bersyarat",
       "syarat": "bila >1 klip satu batch, cek templat lintas klip",
-      "perintah": "python3 {S}/taste_check.py templat-lintas --log <decision-log.json>"
+      "perintah": "python3 {S}/render-qc/taste_check.py templat-lintas --log <decision-log.json>"
     },
     {
       "tahap": "S11",
       "status": "induk",
       "syarat": "audit lewat pintu kasus induk",
-      "perintah": "python3 {S}/brief_audit.py --brief brief.json --qc qc_report.json --svc svc_report.json --caption caption_tiktok.txt --production production.json --manual manual_audit.json --review-sheet review-sheet.md --out brief_audit"
+      "perintah": "python3 {S}/render-qc/brief_audit.py --brief brief.json --qc qc_report.json --svc svc_report.json --caption caption_tiktok.txt --production production.json --manual manual_audit.json --review-sheet review-sheet.md --out brief_audit"
     }
   ],
   "jangan_pakai": [

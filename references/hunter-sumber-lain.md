@@ -1,7 +1,7 @@
 # Hunter: platform, open source, dan sumber web lain ([T])
 
 > Riset publik 23 Des 2026, tanpa login/kredensial, tidak join/submit.
-> Status **[T] belum divalidasi produksi** — CliperClip + semua papan kandidat layak sudah ditambahkan ke `scripts/campaign_hunter.py` 23 Des 2026 [T] (lihat vonis per baris); vonis tambah/pantau/
+> Status **[T] belum divalidasi produksi** — CliperClip + semua papan kandidat layak sudah ditambahkan ke `scripts/campaign/campaign_hunter.py` 23 Des 2026 [T] (lihat vonis per baris); vonis tambah/pantau/
 > tolak adalah rekomendasi riset, keputusan = Skipper. Tata kelola
 > `campaign-rewards.md` §0 menang. Papan yang sudah tercakup:
 > Content Rewards, Clipster, Vyro, Whop Bounties, konten.com,

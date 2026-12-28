@@ -2,7 +2,7 @@
 
 > **Status: [T], belum teruji produksi.** Ditulis 27 Des 2026 dari sintesis skill editing (§10), dengan kata sendiri.
 > Tidak ada lock §3 SKILL.md yang berubah. Dokumen ini memperdalam `taste-sambungan-qc.md` (beat map, ending, loop
-> pasca-posting tetap di sana) dan memberinya cek mesin `scripts/taste_check.py`, yang dipanggil `qc_all.py`.
+> pasca-posting tetap di sana) dan memberinya cek mesin `scripts/render-qc/taste_check.py`, yang dipanggil `qc_all.py`.
 >
 > **Semua cek taste hanya PASS/WARN.** Hanya dua cek yang bisa FAIL, dan keduanya larangan brief, bukan taste (§8).
 > Angka di sini berasal dari opini editor atau usulan uji, bukan dari data retensi kita.
@@ -100,7 +100,7 @@ Bobot hanya diubah dari data itu dan dicatat di changelog.
 Cek: `sambungan`, `potong_kata`, `sebab_akibat` (§3c).
 
 ## 3a. Pendeteksi batas shot: tiga engine [T] (v0.17.0)
-`scripts/shots_detect.py video.mp4 --out shots.json` menghasilkan batas shot dari union
+`scripts/materi/shots_detect.py video.mp4 --out shots.json` menghasilkan batas shot dari union
 tiga engine, toleransi penyatuan 0,15 dtk, tiap batas ditandai `sumber` per engine dan
 `jenis` cut/gradual: **LeanScene** (MIT, model 0,39M parameter) pendeteksi utama lewat
 backend ONNX bobot resmi (torch tidak dipasang; paket mengimpor torch di level modul,
@@ -136,7 +136,7 @@ tidak ada engine tunggal yang cukup; union tiga engine + tanda cek visual yang d
 ffmpeg 0,1 terlalu bising, hanya daftar kandidat bila engine utama sepakat nol.
 
 ## 3b. Laporan sinyal cut presisi [T] (v0.18.0)
-`scripts/cut_signals.py video.mp4 --asr transkrip.json --out sinyal.json` menggabungkan
+`scripts/materi/cut_signals.py video.mp4 --asr transkrip.json --out sinyal.json` menggabungkan
 semua sinyal titik cut dalam satu laporan untuk decision log: batas shot tiga engine
 (§3a), timestamp kata ASR dan akhir frasa (jeda antar kata ≥0,35 dtk), silence/jeda
 ffmpeg `silencedetect`, beat/onset/frasa kasar lagu librosa (ISC; frasa kasar = onset

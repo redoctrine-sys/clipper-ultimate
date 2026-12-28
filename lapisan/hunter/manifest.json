@@ -56,25 +56,25 @@
       "tahap": "harian",
       "status": "inti",
       "syarat": "tracking snapshot + diff; tanpa join/posting/submit",
-      "perintah": "python3 {S}/campaign_hunter.py --tracking --base-dir campaign-hunter --platform tiktok"
+      "perintah": "python3 {S}/campaign/campaign_hunter.py --tracking --base-dir campaign-hunter --platform tiktok"
     },
     {
       "tahap": "sekali",
       "status": "inti",
       "syarat": "discovery sekali jalan ke folder keluaran",
-      "perintah": "python3 {S}/campaign_hunter.py --platform tiktok --out-dir <folder_snapshot>"
+      "perintah": "python3 {S}/campaign/campaign_hunter.py --platform tiktok --out-dir <folder_snapshot>"
     },
     {
       "tahap": "tracking",
       "status": "inti",
       "syarat": "ringkasan earnings lokal",
-      "perintah": "python3 {S}/campaign_tracker.py --ledger campaign-hunter/ledger.json summary"
+      "perintah": "python3 {S}/campaign/campaign_tracker.py --ledger campaign-hunter/ledger.json summary"
     },
     {
       "tahap": "rekomendasi",
       "status": "inti",
       "syarat": "susun rekomendasi 60 kandidat §3.8 dari shortlist lolos + riwayat; tanpa join/posting/submit",
-      "perintah": "python3 {S}/rekomendasi_hunter.py --input <hasil-normalisasi.json> --riwayat campaign-hunter/rekomendasi-harian.json --out <rekomendasi.json>"
+      "perintah": "python3 {S}/campaign/rekomendasi_hunter.py --input <hasil-normalisasi.json> --riwayat campaign-hunter/rekomendasi-harian.json --out <rekomendasi.json>"
     }
   ],
   "jangan_pakai": [

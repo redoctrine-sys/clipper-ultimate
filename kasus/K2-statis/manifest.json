@@ -85,73 +85,73 @@
       "tahap": "S7",
       "status": "inti",
       "syarat": "narasi/VO bersih, satu grup per frasa; --zones-file wajib bila ada zona panel/xfade (lock #19), buat zones.json dari project.json dulu",
-      "perintah": "python3 {S}/pause_anchor.py --script script_cards.json --zones-file zones.json --out cards.json"
+      "perintah": "python3 {S}/render-qc/pause_anchor.py --script script_cards.json --zones-file zones.json --out cards.json"
     },
     {
       "tahap": "S7",
       "status": "T",
       "syarat": "opt-in tata letak kartu; bukan gerbang terkunci",
-      "perintah": "python3 {S}/caption_layout.py --cards cards.json --check --out cards_rapi.json"
+      "perintah": "python3 {S}/render-qc/caption_layout.py --cards cards.json --check --out cards_rapi.json"
     },
     {
       "tahap": "S8",
       "status": "inti",
       "syarat": "preflight dulu",
-      "perintah": "python3 {S}/render.py --config project.json --print"
+      "perintah": "python3 {S}/render-qc/render.py --config project.json --print"
     },
     {
       "tahap": "S8",
       "status": "inti",
       "syarat": "sesudah preflight bersih",
-      "perintah": "python3 {S}/render.py --config project.json"
+      "perintah": "python3 {S}/render-qc/render.py --config project.json"
     },
     {
       "tahap": "S9",
       "status": "inti",
       "syarat": "--zones wajib bila ada zona panel; rasio selain default wajib --project+--brief",
-      "perintah": "python3 {S}/qc_all.py --video <video.mp4> --brief brief.json --project project.json --cards cards.json --cuts <batas_beat> --zones zones.json --exceptions project.json --frames-dir qc_frames --out qc_report.json"
+      "perintah": "python3 {S}/render-qc/qc_all.py --video <video.mp4> --brief brief.json --project project.json --cards cards.json --cuts <batas_beat> --zones zones.json --exceptions project.json --frames-dir qc_frames --out qc_report.json"
     },
     {
       "tahap": "S9",
       "status": "inti",
       "syarat": "naskah bersih",
-      "perintah": "python3 {S}/sub_voice_check.py --cards cards.json --script naskah.txt --out svc_report.json"
+      "perintah": "python3 {S}/render-qc/sub_voice_check.py --cards cards.json --script naskah.txt --out svc_report.json"
     },
     {
       "tahap": "S10",
       "status": "T",
       "syarat": "bahan QC tonton internal; cek taste hanya WARN kecuali larangan brief",
-      "perintah": "python3 {S}/taste_check.py lembar --video <video.mp4> --out lembar.jpg"
+      "perintah": "python3 {S}/render-qc/taste_check.py lembar --video <video.mp4> --out lembar.jpg"
     },
     {
       "tahap": "S10",
       "status": "inti",
       "syarat": "salinan mute + audio-only untuk uji internal; bukan uji tonton dingin",
-      "perintah": "python3 {S}/taste_check.py tonton --video <video.mp4> --out-dir uji_tonton"
+      "perintah": "python3 {S}/render-qc/taste_check.py tonton --video <video.mp4> --out-dir uji_tonton"
     },
     {
       "tahap": "S10",
       "status": "inti",
       "syarat": "WARN tanpa disposisi = belum dinilai; isi review-sheet dulu",
-      "perintah": "python3 {S}/taste_check.py disposisi --qc qc_report.json --review-sheet review-sheet.md"
+      "perintah": "python3 {S}/render-qc/taste_check.py disposisi --qc qc_report.json --review-sheet review-sheet.md"
     },
     {
       "tahap": "S10",
       "status": "bersyarat",
       "syarat": "bila >1 klip satu batch, cek templat lintas klip",
-      "perintah": "python3 {S}/taste_check.py templat-lintas --log <decision-log.json>"
+      "perintah": "python3 {S}/render-qc/taste_check.py templat-lintas --log <decision-log.json>"
     },
     {
       "tahap": "S11",
       "status": "inti",
       "syarat": "pada file final",
-      "perintah": "python3 {S}/brief_audit.py --brief brief.json --qc qc_report.json --svc svc_report.json --caption caption_tiktok.txt --production production.json --manual manual_audit.json --review-sheet review-sheet.md --out brief_audit"
+      "perintah": "python3 {S}/render-qc/brief_audit.py --brief brief.json --qc qc_report.json --svc svc_report.json --caption caption_tiktok.txt --production production.json --manual manual_audit.json --review-sheet review-sheet.md --out brief_audit"
     },
     {
       "tahap": "S0/S12",
       "status": "bersyarat",
       "syarat": "hanya bila campaign berbayar; lihat pintu lapisan/campaign",
-      "perintah": "python3 {S}/campaign_rules_check.py --rules campaign-rules.json --tahap produksi"
+      "perintah": "python3 {S}/campaign/campaign_rules_check.py --rules campaign-rules.json --tahap produksi"
     }
   ],
   "jangan_pakai": [
@@ -218,7 +218,7 @@
   "belum_pasti": [
     {
       "butir": "caption_layout.py opt-in [T], bukan gerbang resep K2",
-      "bukti": "plan tata repo §3; scripts/caption_layout.py --help"
+      "bukti": "plan tata repo §3; scripts/render-qc/caption_layout.py --help"
     },
     {
       "butir": "rasio selain portrait/landscape-F11 dan sumber vertikal di canvas landscape belum divalidasi [T]",

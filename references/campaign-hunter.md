@@ -8,7 +8,7 @@
 > campaign = Skipper. Tata kelola `campaign-rewards.md` §0 menang atas
 > semua aturan di dokumen ini.
 >
-> Alat: `scripts/campaign_hunter.py` (uji fixture lokal:
+> Alat: `scripts/campaign/campaign_hunter.py` (uji fixture lokal:
 > `tests/test_campaign_hunter.py`). Dokumen ini adalah cara kerja
 > hunter; aturan bisnis lengkapnya di `campaign-rewards.md` §0–§11.
 
@@ -350,7 +350,7 @@ lalu diff-nya dibaca sebagai sinyal — bukan sekadar daftar baru.
 ### 4.1 Menjalankan
 
 ```bash
-python3 scripts/campaign_hunter.py --tracking --base-dir campaign-hunter \
+python3 scripts/campaign/campaign_hunter.py --tracking --base-dir campaign-hunter \
   --platform tiktok --views-realistis 2000 --min-budget-usd 150
 ```
 

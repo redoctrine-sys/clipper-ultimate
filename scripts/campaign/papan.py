@@ -2,7 +2,7 @@
 """papan.py — data papan campaign + SATU rumus EV bersih (v0.14.0 [T]). Tanpa jaringan, tanpa akun.
 
 Dipakai campaign_hunter (ranking), campaign_rank (ranking), campaign_rules_check (nama papan, jendela submit), campaign_tracker (jendela submit).
-Sumber angka: references/campaign-rewards.md §1, campaign-hunter.md §1, hunter-sumber-lain.md, aturan-akun-clipper.md. `None` = TIDAK DIKETAHUI:
+Sumber angka: references/campaign-rewards.md §1, references/campaign-hunter.md §1, references/hunter-sumber-lain.md, references/aturan-akun-clipper.md. `None` = TIDAK DIKETAHUI:
 ditampilkan begitu, tidak pernah diisi tebakan. Semua angka [T]; cek ulang di halaman papan pada hari dipakai.
 
 EV bersih per klip (USD), semua faktor ikut dilaporkan:

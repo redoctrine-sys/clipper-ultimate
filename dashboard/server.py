@@ -6,8 +6,8 @@ Clone repo -> jalankan di mesin sendiri:
     python3 dashboard/server.py --port 9000 --data-dir campaign-hunter
 
 Data yang ditampilkan adalah snapshot tracking di <data-dir>/<YYYY-MM-DD>/
-milik mesin ini (hasil scripts/campaign_hunter.py --tracking) plus bagian
-Earnings dari ledger lokal scripts/campaign_tracker.py (bawaan
+milik mesin ini (hasil scripts/campaign/campaign_hunter.py --tracking) plus bagian
+Earnings dari ledger lokal scripts/campaign/campaign_tracker.py (bawaan
 <data-dir>/ledger.json, bisa diganti --ledger). Repo tidak membawa data
 siapa pun: folder data dan ledger masuk .gitignore. Bila belum ada
 snapshot/earnings, dashboard menampilkan keadaan kosong yang jujur dan
@@ -215,7 +215,7 @@ def earnings_payload(ledger_path, data_dir=None):
         "menunggu_keputusan": 0, "jadwal_cair": [], "tren": [],
         "tren_snapshot": tren_earnings_snapshot(data_dir) if data_dir else [],
         "catatan": ("Belum ada earnings tercatat di mesin ini. Catat manual "
-                    "lewat scripts/campaign_tracker.py (add -> submit -> "
+                    "lewat scripts/campaign/campaign_tracker.py (add -> submit -> "
                     "status -> views -> earn); earnings $0 sampai views "
                     "minimum terlewati dan campaign menyetujui [T]."),
     }
@@ -366,7 +366,7 @@ def run_hunter(data_dir):
                       started_at=datetime.datetime.now().isoformat(timespec="seconds"),
                       finished_at=None)
     def worker():
-        cmd = [sys.executable, os.path.join(REPO, "scripts", "campaign_hunter.py"),
+        cmd = [sys.executable, os.path.join(REPO, "scripts", "campaign", "campaign_hunter.py"),
                "--tracking", "--base-dir", os.path.abspath(data_dir),
                "--platform", "tiktok"]  # gate/median/budget ikut bawaan Hunter (2000/1000/$150)
         try:
@@ -449,13 +449,13 @@ function earningsSection(e){
     <div class="card"><b>${fmt(e.menunggu_keputusan,0)}</b><span>menunggu keputusan</span></div></div>`;
   if(!e.total_klip){
     h+=`<p class="mut">${esc(e.catatan)}</p>
-    <pre>python3 scripts/campaign_tracker.py --ledger campaign-hunter/ledger.json add \\
+    <pre>python3 scripts/campaign/campaign_tracker.py --ledger campaign-hunter/ledger.json add \\
   --campaign &lt;nama-campaign&gt; --platform content-rewards \\
   --channel &lt;channel&gt; --url &lt;url-klip&gt; --posted-at 2026-12-23T20:00
-python3 scripts/campaign_tracker.py --ledger campaign-hunter/ledger.json submit --id 1
-python3 scripts/campaign_tracker.py --ledger campaign-hunter/ledger.json status --id 1 --set approved
-python3 scripts/campaign_tracker.py --ledger campaign-hunter/ledger.json views --id 1 --views 5000
-python3 scripts/campaign_tracker.py --ledger campaign-hunter/ledger.json earn --id 1 --usd 12.50</pre>`;
+python3 scripts/campaign/campaign_tracker.py --ledger campaign-hunter/ledger.json submit --id 1
+python3 scripts/campaign/campaign_tracker.py --ledger campaign-hunter/ledger.json status --id 1 --set approved
+python3 scripts/campaign/campaign_tracker.py --ledger campaign-hunter/ledger.json views --id 1 --views 5000
+python3 scripts/campaign/campaign_tracker.py --ledger campaign-hunter/ledger.json earn --id 1 --usd 12.50</pre>`;
   }else{
     const st=e.per_status||{};
     h+=`<h3>Submission per status</h3><p class="mut">${Object.entries(st)
@@ -527,7 +527,7 @@ function render(){
     <p class="mut">Repo ini tidak membawa data siapa pun. Jalankan Hunter pertama kali
     untuk mengambil campaign publik (tanpa login) dan membuat snapshot lokalmu.</p>
     <p><button id="run2">Jalankan Hunter pertama kali</button></p>
-    <p class="mut">atau dari terminal: <code>python3 scripts/campaign_hunter.py --tracking --base-dir campaign-hunter</code></p>
+    <p class="mut">atau dari terminal: <code>python3 scripts/campaign/campaign_hunter.py --tracking --base-dir campaign-hunter</code></p>
     <div id="hunter-status"></div></section><div id="earnings"></div><div id="akun"></div>`;
     $("#run2").onclick=startHunter; loadEarnings(); loadAkun(); return;}
   $("#meta").textContent="snapshot "+d.tanggal+(d.meta?.diambil_pada?" · diambil "+d.meta.diambil_pada:"")+

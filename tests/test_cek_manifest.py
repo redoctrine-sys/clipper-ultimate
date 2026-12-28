@@ -85,7 +85,7 @@ def main():
         shutil.copy(os.path.join(ROOT, k1_rel), os.path.join(tmp, k1_rel))
 
         ubah_k1(tmp, k1_rel, lambda m: m["script"].__setitem__(3, dict(
-            m["script"][3], perintah="python3 {S}/render.py --config project.json --flag-palsu")))
+            m["script"][3], perintah="python3 {S}/render-qc/render.py --config project.json --flag-palsu")))
         g = cm.cek(tmp)
         expect("NEGATIF flag palsu merah", any("--flag-palsu" in x for x in g), "; ".join(g))
         shutil.copy(os.path.join(ROOT, k1_rel), os.path.join(tmp, k1_rel))

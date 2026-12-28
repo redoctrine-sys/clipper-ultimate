@@ -39,11 +39,11 @@ HENING_DB, HENING_MIN = -50, 0.5
 BEKU_MIN = 0.5
 KATA_TEPI = 0.08          # potongan sedalam ini di dalam kata (menurut ≥2 ASR) = kata terpotong
 KONTRAS_NAIK = 3
-# [T] v0.15.0 rubrik hook tiga kanal 0-100 (editing-hook-cut-transisi.md §2a): bobot usulan, belum dikalibrasi retensi.
+# [T] v0.15.0 rubrik hook tiga kanal 0-100 (references/editing-hook-cut-transisi.md §2a): bobot usulan, belum dikalibrasi retensi.
 KANAL_MAKS = {"seen": 35, "said": 30, "text": 20, "selaras": 15}
 KANAL_MIN = {"seen": 12, "said": 10, "text": 8, "selaras": 8}   # di bawah ini kanal dianggap kosong/lemah -> WARN
 HOOK_TOTAL_MIN = 55   # pita: <55 miss, 55-74 sedang, >=75 kuat [T]
-# [T] v0.19.0 kelengkapan cerita (editing-hook-cut-transisi.md §3c, masukan pemilik 27 Des 2026 atas 4 klip Cloud Girl v0.18):
+# [T] v0.19.0 kelengkapan cerita (references/editing-hook-cut-transisi.md §3c, masukan pemilik 27 Des 2026 atas 4 klip Cloud Girl v0.18):
 PREMIS_SAMPAI = 3.0   # premis tokoh+taruhan terbaca dalam 3 dtk pertama
 NAPAS_END_CARD = 0.25 # napas audio-visual sebelum end card bersuara
 TAHAN_REAKSI = 0.3    # §7a.7(b): di bawah ini TAHAN reaksi payoff
@@ -61,7 +61,7 @@ OVERLAP_PANJANG = 0.5   # tanpa ASR, overlap dua suara berbeda lebih dari ini = 
 LOMPATAN_BESAR = 20.0   # lompatan maju di sumber yang sama; kalibrasi n=1 (cacat 25,4 dtk)
 TEKNIK_EFEK = ("speed_ramp", "freeze_frame")  # efek visual: kalah oleh prohibitions.efek_tambahan
 FREEZE_MAKS = 1.0  # freeze frame singkat [T]
-# [T] v0.24.0 skor empat kanal sesudah render (editing-hook-cut-transisi.md §7a; usul Sonnet disetujui pemilik
+# [T] v0.24.0 skor empat kanal sesudah render (references/editing-hook-cut-transisi.md §7a; usul Sonnet disetujui pemilik
 # 28 Des 2026): naskah/audio/visual/gabungan, tiap kanal 0-100 dari empat butir @25, lolos >=60 tanpa veto,
 # TANPA skor total/bobot antar kanal, vonis klip = kanal terburuk (vektor). Visual divonis per segmen;
 # veto = segmen menerus >=0,5 dtk yang tidak menyampaikan apa-apa (di luar end card), contoh klip-1 ronde-4
@@ -353,7 +353,7 @@ def cek_bukti_beat(log, pj_dir="."):
     return _vonis("bukti_beat", bad, f"{len(rantai)} beat + payoff berbukti frame final", jumlah=len(rantai))
 
 def cek_naskah_produk(log):
-    """Klip produk/generatif [T v0.30.0, naskah-produk.md §1/§6/§9]. Hanya WARN.
+    """Klip produk/generatif [T v0.30.0, references/naskah-produk.md §1/§6/§9]. Hanya WARN.
     Aktif bila decision log `produk: true`. Mesin membaca field klaim/bukti_produk dan
     veto yang diabaikan; tidak membuktikan produknya asli (vonis mata atas segmen bukti).
     Label generatif/ilustrasi tidak menggantikan segmen bukti input->hasil asli/reference."""

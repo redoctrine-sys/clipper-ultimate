@@ -559,7 +559,7 @@ def analisis_celah_media(hasil, views_realistis=DEFAULT_VIEWS_GATE):
     return {"platform":_grup_stats(plat),"format":_grup_stats(fmt),"kategori":_grup_stats(kat),"durasi_min":_grup_stats(dur),
             "catatan":"[T] approved/creator level campaign, bukan per platform; durasi hanya Clipster yang menyediakan, CR tidak diketahui"}
 
-# --- Papan tambahan (riset hunter-sumber-lain.md, terpasang 23 Des 2026 [T]) ---
+# --- Papan tambahan (riset references/hunter-sumber-lain.md, terpasang 23 Des 2026 [T]) ---
 # Semua fetch publik tanpa login. Papan yang inventarisnya tidak terbaca publik
 # dicatat buktinya di meta (HTTP/isi), bukan diisi angka karangan.
 
@@ -911,7 +911,7 @@ def earnings_snapshot(ledger_path):
       "cair_usd":0.0,"menunggu_cair_usd":0.0,"earn_status_lain_usd":0.0,
       "per_papan":[],"per_campaign":[],"per_media":[],
       "per_status":{st:0 for st in STATUS_KLIP},"menunggu_keputusan":0,"jadwal_cair":[],
-      "catatan":"Belum ada ledger earnings di mesin ini (campaign-hunter/ledger.json); earnings nol, bukan angka karangan. Catat manual lewat scripts/campaign_tracker.py [T]."}
+      "catatan":"Belum ada ledger earnings di mesin ini (campaign-hunter/ledger.json); earnings nol, bukan angka karangan. Catat manual lewat scripts/campaign/campaign_tracker.py [T]."}
     if not ledger_path or not os.path.isfile(ledger_path): return kosong
     led=json.load(open(ledger_path,encoding="utf-8"))
     klip=led.get("klip") if isinstance(led,dict) else None
