@@ -1,8 +1,26 @@
 # Checklist posting & submit (S12) — berbantuan, BUKAN otomasi
 
+## GERBANG POSTING TUNGGAL — fail-closed, tanpa bukti tidak posting (v0.33.12)
+
+Satu-satunya jalan masuk S12. Berlaku **per klip × per platform**: batch 6 klip × 2 platform = 12 gerbang, bukan satu gerbang borongan. Formulir gerbang diisi tertulis (file di folder produksi klip itu, mis. `gerbang-posting-<platform>.md`) **sebelum** halaman upload dibuka dan sebelum tugas posting didelegasikan ke agen/browser mana pun. Tugas posting yang datang tanpa formulir gerbang terisi = **tidak sah; pelaksana wajib berhenti dan meminta formulirnya**, bukan mengingatkan satu-satu di tengah jalan. Pemilik tidak bertugas mengingatkan butir gerbang — formulir ini yang mengingatkan.
+
+| # | Butir | Bukti wajib (bukan klaim) | Vonis |
+|---|---|---|---|
+| 1 | Repo acuan dibaca sesi ini | Daftar dokumen yang dibaca (SKILL.md, pintu manifest, taste §4, editing §7a, acuan-engagement, K10 bila musik) | Lolos/Tahan |
+| 2 | Brief lengkap terbaca | Sumber brief lengkap (join + reference/lampiran), bukan ringkasan publik; checklist brief tertulis | Lolos/Tahan |
+| 3 | Audit brief per butir | Tabel per butir vs file final: lane, durasi, sumber footage, teks overlay, larangan — bukti detik/frame/field per butir (taste §4 butir 7) | Lolos/Tahan |
+| 4 | Empat jalur | Vektor visual/audio/naskah/gabungan per klip, tanpa skor total, ≥60 tanpa veto; `belum_dinilai` = Tahan (taste §4 butir 8) | Lolos/Tahan |
+| 5 | Caption final | Teks caption persis yang akan ditempel: frasa kata kunci + konteks momen + pertanyaan/prompt kirim + 4–5 hashtag (wajib brief termasuk), atau bunyi larangan eksplisit brief yang mengalahkannya | Lolos/Tahan |
+| 6 | Resolusi & bitrate file | Angka `ffprobe` file yang diunggah (ukuran, fps, bitrate); IG: 1080×1920 bitrate tinggi + upload kualitas tertinggi bila dari aplikasi | Lolos/Tahan |
+| 7 | Official sound | Nama/link sound persis per platform + mode brief (playing/muted/volume) + offset; diverifikasi terpasang di layar upload **sebelum** tombol publish ditekan | Lolos/Tahan |
+| 8 | Akun, privasi, submit | Akun tujuan, privasi Publik, tujuan submit + jendela submit brief, persetujuan pemilik (G-HUMAN) | Lolos/Tahan |
+
+**Aturan vonis:** kolom Bukti kosong, berisi "sudah dicek"/"sesuai brief" tanpa angka/teks/frame, atau vonis Tahan di butir mana pun = **DILARANG POSTING** klip itu di platform itu. Tidak ada posting sebagian batch yang gerbangnya belum lolos, tidak ada "posting dulu, caption/sound dibetulkan sesudahnya" sebagai rencana. Baris penutup formulir wajib berbunyi salah satu: `POSTING DIIZINKAN — 8/8 lolos dengan bukti` atau `TAHAN — butir <nomor> belum terbukti: <yang kurang>`. Sesudah publish, bukti sesudahnya (link, privasi Publik terverifikasi, sound teratribusi, caption tampil persis) ditambahkan ke formulir yang sama; selisih dari rencana dicatat apa adanya.
+
 Sumber aturan: pengalaman produksi dua campaign [D]. Login dan OAuth dikerjakan agen atas perintah pemilik (lock #13: Google dulu, baru vault); OTP telepon, CAPTCHA tak terlewati, dokumen identitas, dan persetujuan payout tangan pemilik. Posting/submit hanya sesudah persetujuan eksplisit (lock #11). Bagian "Submit ke konten.com" khusus papan itu; papan lain ikut jendela brief/papan (Content Rewards: submit ±30 menit sesudah posting [T]).
 
 ## Sebelum posting
+☐ **Repo acuan dibaca sesi ini + QC empat jalur selesai (v0.33.11, SKILL.md §2 Prinsip 10):** dokumen acuan relevan (SKILL.md, pintu manifest, taste §4, editing §7a, acuan-engagement, K10 bila musik) dibaca dari repo, bukan dari ingatan; tiap klip punya vektor empat kanal tertulis (visual/audio/naskah/gabungan, tanpa skor total, lolos ≥60 tanpa veto). Audit brief saja ≠ siap; kanal `belum_dinilai` = TAHAN, jangan posting, jangan lapor beres
 ☐ `brief_audit.md`: 0 FAIL, 0 PENDING; N/A punya alasan + izin
 ☐ `caption_tiktok.txt` memuat hashtag wajib, tag akun, CTA (cek `brief_audit` AUTO-hashtag/tag/cta)
 ☐ **Caption menyerap acuan engagement + membantu algoritma** (`references/acuan-engagement.md` §2, penyerapan + caption-algoritma 28 Des 2026): baris 1 frasa kata kunci search polos (entitas + lagu/topik + format, dari Creator Search Insights/autocomplete, bukan hashtag di depan, ±125 karakter pertama) + satu kalimat konteks momen spesifik + satu pertanyaan spesifik/prompt kirim ke orang tertentu + total 4–5 hashtag spesifik (wajib brief dihitung masuk, urutan wajib brief dihormati, tanpa #fyp/#viral), tidak minta like, satu topik, frasa kunci maks diulang 1–2×, frasa sama di caption + teks layar + subtitle bila brief mengizinkan. Brief diam soal caption = tetap wajib; hanya larangan/batasan eksplisit brief (caption persis, hashtag tertentu saja) yang mengalahkan — catat "brief menang" + bunyi larangannya. Caption cuma hashtag brief = perbaiki sebelum posting; sudah terposting = edit caption (IG ⋯ > Edit kapan saja; TikTok More options > Edit post, dilaporkan 7 hari 1×/hari), bukan hapus-repost

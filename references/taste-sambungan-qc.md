@@ -120,6 +120,29 @@ beralasan, bukan dikosongkan.
    eksplisit brief yang tertulis di checklist yang mengecualikan
    (preventif v0.33.7; recreate Dropbox 28 Des 2026 malam gagal
    ketiganya dan ditolak pemilik).
+8. **Skor empat jalur wajib sebelum lapor siap (v0.33.11).** Sesudah
+   audit brief butir 7, tiap klip final dinilai empat kanal terpisah
+   (`editing-hook-cut-transisi.md` §7a, urutan visual per segmen →
+   audio → naskah → gabungan; empat butir @25 per kanal; lolos ≥60
+   tanpa veto; TANPA skor total; vonis = kanal terburuk sebagai
+   vektor). Laporan siap/beres/lolos tanpa vektor empat kanal per
+   klip dilarang: audit brief, ffprobe, dan sheet frame bukan
+   pengganti penilaian empat jalur. Kanal `belum_dinilai` (termasuk
+   audio yang tidak didengar penilai) = TAHAN, bukan lolos; kanal
+   `tidak_berlaku` wajib alasan tertulis. Acuan yang dipakai wajib
+   dibaca dari repo pada sesi itu (SKILL.md §2 Prinsip 10) — jangan
+   menilai dari ingatan/anggapan. Dasar: 29 Des 2026 enam klip
+   Deadmau5/TYGA/Subtrax dilaporkan beres 6/6 hanya dari audit
+   brief, empat jalur belum dinilai, pemilik yang menangkapnya.
+9. **Gerbang posting tunggal (v0.33.12).** Butir 7–8 di atas bukan
+   checklist lepas: keduanya masuk satu formulir gerbang posting
+   per klip × per platform bersama caption final persis,
+   resolusi/bitrate `ffprobe`, official sound + mode, dan
+   akun/privasi/submit (`templates/posting-checklist.md`, SKILL.md
+   §2 Prinsip 11). Formulir terisi bukti sebelum upload dibuka/
+   didelegasikan; bukti kosong = dilarang posting. Dasar: pemilik
+   harus mengingatkan caption dan resolusi IG satu-satu di tengah
+   posting 29 Des 2026.
 
 Checklist ini kertas: `brief_audit.py` tidak membacanya (ia hanya membaca
 §2a pertanyaan dengar). Sejak v0.13.0 `qc_all` memberi WARN bila hasil

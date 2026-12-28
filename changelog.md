@@ -1,5 +1,41 @@
 # Changelog — clipper-ultimate
 
+## v0.33.12 — 29 Des 2026 dini hari
+Gerbang posting tunggal fail-closed (perintah pemilik sesudah
+harus mengingatkan captioning dan aturan resolusi IG satu-satu
+saat posting enam klip Deadmau5/TYGA/Subtrax sudah berjalan:
+"Kenapa harus aku ingatkan satu persatu ya? Bagaimana agar ini
+kamu jalankan secara utuh? Agar selalu kamu taati?"): semua
+butir yang tersebar — repo acuan dibaca, brief lengkap, audit
+brief per butir, skor empat jalur, caption final persis,
+resolusi/bitrate ffprobe, official sound + mode, akun/privasi/
+submit — jadi satu formulir 8 butir per klip × per platform di
+templates/posting-checklist.md, diisi tertulis dengan bukti
+sebelum halaman upload dibuka dan sebelum posting didelegasikan.
+Bukti kosong/klaim tanpa angka = DILARANG POSTING; tugas posting
+tanpa formulir terisi tidak sah, pelaksana wajib berhenti
+memintanya. Official sound + caption diverifikasi di layar
+upload sebelum publish; bukti sesudah publish ditambah ke
+formulir yang sama. SKILL.md §2 Prinsip 11 + S12 G-POSTING +
+taste §4 butir 9. PATCH, lock/validasi K1–K10 tidak berubah.
+
+## v0.33.11 — 29 Des 2026 dini hari
+Preventif tidak menganggap-anggap (perintah pemilik sesudah enam
+klip Deadmau5/TYGA/Subtrax dilaporkan "butir file/lane/teks 6/6
+lolos" hanya dari audit brief, skor empat jalur belum dinilai:
+"Apakah ini udah dicek menggunakan skill 4 jalur?" → "Astaga.
+Gimana sih? Biar kamu tidak menganggap menganggap terus? Aku udah
+buatkan repo itu agar kamu bisa menggunakannya sebagai acuan"):
+(1) repo skill adalah acuan wajib yang dibaca pada sesi itu juga
+sebelum produksi/QC/laporan siap — ingatan percakapan dan ringkasan
+bukan pengganti (SKILL.md §2 Prinsip 10); (2) checklist QC empat
+jalur (§7a visual per segmen/audio/naskah/gabungan, vektor tanpa
+skor total, lolos ≥60 tanpa veto, belum_dinilai = TAHAN) wajib
+sebelum kata siap/beres/lolos — audit brief/ffprobe/sheet frame
+saja tidak cukup (taste-sambungan-qc.md §4 butir 8 +
+templates/posting-checklist.md gerbang sebelum posting). PATCH,
+lock/validasi K1–K10 tidak berubah.
+
 ## v0.33.10 — 28 Des 2026 malam
 Catatan upload Instagram (perintah pemilik sesudah Reel malam itu
 terlihat pecah: "Mengapa ketika posting di instagram itu pecah ya?"

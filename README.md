@@ -2,7 +2,11 @@
 
 Skill produksi video dengan gerbang QC otomatis dan review manusia. Jalur utama: klip campaign clipping dengan rasio mengikuti brief/target market (9:16 default) — dari intake brief sampai berkas final dan paket posting (K1–K8, audit brief terprogram). Sejak v0.9.0 ada jalur kedua, **K9**: video edutainment/dokumenter naratif YouTube 16:9 (3–20 menit) yang dirakit dari naskah skill `script-forge` + aset berlisensi (arsip/CC/stok gratis/AI) — **belum divalidasi produksi**. Skill ini ditulis dan divalidasi lewat produksi nyata per kelas kasus: setiap aturan bertanda **[D]** (terverifikasi di produksi), **[T]** (butuh tes), atau **[A]** (asumsi), dan klaim status per kasus hanya diajukan sejauh bukti produksinya.
 
-Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.33.10** (riwayat: [`changelog.md`](changelog.md)).
+Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.33.12** (riwayat: [`changelog.md`](changelog.md)).
+
+**Gerbang posting tunggal v0.33.12 ([T]):** satu formulir fail-closed per klip × per platform (brief, empat jalur, caption, resolusi, official sound, akun/privasi/submit) wajib terisi bukti sebelum upload dibuka/didelegasikan — tanpa bukti tidak posting, tugas posting tanpa formulir tidak sah (`templates/posting-checklist.md`, SKILL.md §2 Prinsip 11).
+
+**Preventif tidak menganggap-anggap v0.33.11 ([T]):** repo skill acuan wajib dibaca sebelum produksi/QC/laporan siap (SKILL.md §2 Prinsip 10) dan checklist QC empat jalur (§7a) wajib sebelum kata siap/beres/lolos — audit brief saja tidak cukup, kanal belum_dinilai = TAHAN.
 
 **Acuan engagement empat jalur v0.33.6, penyerapan caption v0.33.8, caption-algoritma v0.33.9 ([T]):** `references/acuan-engagement.md` — stack poin belajar engagement (studi, tonton 24 klip, ronde caption/tempo/loop) jadi acuan tetap produksi + checklist sebelum posting; tiap ronde loop belajar menambah/mengoreksi stack itu, caption posting wajib baris-1 frasa kata kunci search + konteks momen + pertanyaan spesifik/prompt kirim + 4–5 hashtag spesifik selama brief tidak melarang eksplisit; brief campaign tetap menang atas acuan.
 
