@@ -72,6 +72,19 @@ def main():
                os.path.join(ROOT, "scripts") in t and "{S}" not in t
                and "Belum pasti" in t)
 
+    # N3 langkah 3: perintah pra-upload terdokumentasi harus lengkap, posting_gate di pintu campaign.
+    camp_m = json.load(open(os.path.join(ROOT, "lapisan", "campaign", "manifest.json"), encoding="utf-8"))
+    pra = [s["perintah"] for s in camp_m["script"] if "campaign_rules_check.py" in s["perintah"] and "--tahap produksi" not in s["perintah"]]
+    wajib_flag = ("--video", "--caption", "--platform", "--qc", "--brief-audit", "--gerbang", "--ledger", "--grup")
+    expect("N3 perintah pra-upload manifest campaign memuat flag lengkap",
+           bool(pra) and all(f in pra[0] for f in wajib_flag), str(pra))
+    expect("N3 posting_gate.py ada di pintu campaign",
+           any("posting_gate.py" in s["perintah"] for s in camp_m["script"]), str([s["perintah"] for s in camp_m["script"]]))
+    skill = open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8").read()
+    baris_pra = [b for b in skill.splitlines() if "campaign_rules_check.py" in b and "--rules" in b and "--tahap produksi" not in b]
+    expect("N3 perintah pra-upload SKILL.md §8 memuat flag lengkap",
+           bool(baris_pra) and all(f in baris_pra[0] for f in wajib_flag), str(baris_pra[:1]))
+
     tmp, k1_rel = salinan()
     try:
         expect("salinan uji hijau sebelum dimutasi", cm.cek(tmp) == [],

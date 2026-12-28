@@ -202,6 +202,15 @@ yang sudah ada:
   produksi klip baru untuknya; cek ulang status lewat data publik sebelum upload [T];
 - file yang akan diunggah = file final yang disetujui G-HUMAN (nama + sha256).
 
+Perintah pra-upload lengkap (satu perintah yang sama di SKILL.md §8 dan pintu `lapisan/campaign`; tambah `--draft-id <id>` bila campaign draft-first/pre_approval):
+
+```bash
+python3 scripts/posting_gate.py --gerbang gerbang-posting-<platform>.json --video final.mp4 --caption caption_<platform>.txt --platform <platform> --qc qc_report.json --rules campaign-rules.json
+python3 scripts/campaign_rules_check.py --rules campaign-rules.json --video final.mp4 --title "..." --caption caption_<platform>.txt --platform <platform> --transcript work/transcript.json --hook-s <dtk> --ack ack.json --qc qc_report.json --brief-audit brief_audit.json --gerbang gerbang-posting-<platform>.json --ledger ledger.json --grup <grup>
+```
+
+Flag pengecualian (`--tanpa-qc`/`--tanpa-brief-audit`/`--geo-risiko-diterima`) bukan jalan pintas: hanya berlaku bila berkas aturan `boleh_pengecualian: true` dan alasan `<Nama> YYYY-MM-DD: <alasan>` ≥20 karakter (N1).
+
 Hasil cek dicatat per klip (lolos/ditahan + alasan). Klip ditahan tidak
 diposting "sambil menunggu" — perbaiki atau batalkan, lalu cek ulang dari awal.
 
@@ -338,6 +347,7 @@ views-to-pay rendah (`payment_score`).
 | `scripts/campaign/campaign_tracker.py` | Buku catatan lokal (JSON): waktu tayang, jendela submit (bawaan 30 mnt), status, views, earnings, batas pending-clip per kelompok, jadwal cair, pengingat, ringkasan, impor JSON. | Angka bawaan [T] bisa diganti; waktu tanpa zona = WIB. Tidak mengambil data dari platform; semua dicatat manual/impor. |
 | `scripts/campaign/campaign_hunter.py` | Discovery publik sebanyak-banyaknya: fetch Content Rewards (nextCursor sampai null, dedupe id) + Clipster (page sampai habis), snapshot mentah + normalisasi, validitas §3, ranking payment §4, shortlist JSON+markdown, gugur dihitung per sebab, `bahasa_terdeteksi` heuristik (CR/Clipster tidak punya field bahasa; bahasa tidak disaring) + `celah_bahasa` (payment vs kepadatan approved/creator per bahasa) + `celah_media` (platform/format/kategori, kepadatan yang sama) + mode `--tracking` harian: snapshot `campaign-hunter/<tanggal>/` dan diff vs snapshot sebelumnya (baru/hilang/berubah payment-budget/budget menipis ≥20%/celah mulai terisi/celah bahasa+media); cara kerja lengkap `lapisan/hunter/campaign-hunter.md`. Papan tambahan terverifikasi publik 23 Des 2026: Vyro 12/17, konten.com 78, TernakKlip 42 unik halaman awal; Lynk 403 Cloudflare/dashboard login [T]. | [T] belum divalidasi produksi; tanpa join/posting/submit. Uji: `test_campaign_hunter.py` (fixture lokal). |
 | `scripts/campaign/campaign_rank.py` | Fungsi murni saring + ranking §3–§4 dari JSON yang kita simpan (format `cr`/`clipster`/`normal`): expected $/clip, views-to-pay vs `--views-realistis` (wajib), filter budget/bps/gambling, flag aplikasi/draft-first/sampel kecil. | **Tidak mengambil data**: endpoint di §2 tetap [T], pengambilan manual atau dengan alat yang Skipper setujui. Nama field mentah dari catatan §2 — bila platform mengubah bentuk, entri dilaporkan sebagai ditolak, bukan ditebak. |
+| `scripts/campaign/posting_gate.py` | Gerbang posting tunggal per klip × platform: formulir 8 butir dicocokkan mesin ke file final (sha256/caption/ffprobe), bukti butir wajib angka/detik/kutipan, vektor+skor kanal sama dengan `kanal_lengkap`/`kanal_gagal` PASS laporan QC, hashtag wajib dari berkas aturan, ambang bitrate minimum per platform di kode, platform formulir sama dengan tujuan. | **Fail-closed**: bukti klaim, kanal beda dari QC, atau platform beda = TAHAN. Juga ditegakkan lewat `--gerbang` di campaign_rules_check pra-upload. |
 
 **Belum dibuat (sengaja):** state antrean/stok per channel (menunggu operasi
 multi-channel nyata) dan analitik retention via API akun (menunggu keputusan + akses
