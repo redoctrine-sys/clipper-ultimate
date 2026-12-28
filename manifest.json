@@ -1,6 +1,6 @@
 {
   "skema": 1,
-  "catatan": "Peta masuk per use case (plan riset/plan-tata-repo-per-use-case-opus-2026-12-28.md). Fase 2: semua pintu K1-K10 + lapisan campaign/hunter aktif. Fase 4 pindah resep TIDAK dikerjakan sekarang (review Sonnet 28 Des 2026). v0.34.0: uji dipindah ke tests/; tiap entri katalog mencatat `jalur`. Periksa peta: python3 scripts/cek_manifest.py cek; tampilkan pintu: python3 scripts/cek_manifest.py tampil K1.",
+  "catatan": "Peta masuk per use case (plan riset/plan-tata-repo-per-use-case-opus-2026-12-28.md). Fase 2: semua pintu K1-K10 + lapisan campaign/hunter aktif. v0.34.0: resep pindah ke folder pintunya, script dikelompokkan di scripts/<kelompok>/, uji di tests/; tiap entri katalog mencatat `jalur`. Periksa peta: python3 scripts/cek_manifest.py cek; tampilkan pintu: python3 scripts/cek_manifest.py tampil K1.",
   "pintu": [
     {
       "id": "K1",
@@ -380,6 +380,12 @@
       "jalur": "tests/_jalur.py",
       "peran": "peta lokasi script untuk uji: sys.path + _jalur.S(nama)",
       "status": "modul",
+      "venv": "sistem (pustaka standar)"
+    },
+    "test_dokumen.py": {
+      "jalur": "tests/test_dokumen.py",
+      "peran": "uji README + changelog bertingkat, tautan, path, dan keutuhan riwayat",
+      "status": "uji",
       "venv": "sistem (pustaka standar)"
     }
   }
