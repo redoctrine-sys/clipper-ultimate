@@ -245,8 +245,8 @@ campaign, di atas doktrin hook kita (lock #34–#37, `naskah-hook.md`):
   pola ini: end card (lock #7/#27), CTA brief (lock #37), dan tahan reaksi
   payoff (`editing-hook-cut-transisi.md` §3c.6).
 - Nol dead air: buang filler dan segmen yang tidak menaikkan taruhan; jeda
-  > ±0,3 dtk dibuang KECUALI tahan reaksi (dicek minimal 0,3 dtk, editing
-  §3c.6; rentang uji 0,5–1,5 dtk, `taste-sambungan-qc.md` §2.5) dan lock
+  > ±0,3 dtk dibuang KECUALI tahan reaksi (lama tahan: editing
+  §7a.7(b); rentang uji 0,5–1,5 dtk, `taste-sambungan-qc.md` §2.5) dan lock
   yang berlaku — hierarki: lock + brief > playbook > pola sumber. Durasi
   mengikuti brief; patokan playbook momen tunggal lengkap terpendek 15–34 dtk,
   lebih panjang hanya bila brief/retention graph membuktikan (pola lama

@@ -13,6 +13,25 @@
   "alasan": "brief tidak menyebut rasio; target market klip vertikal",
   "reframe": "blurpad/crop terencana ke canvas target, tidak melar, subjek dan teks penting tidak terpotong, area aman mengikuti rasio target"
  },
+ "_catatan_subjek_wajib": "§7a.7(a) [T]: per shot, dari frame sumber penuh SEBELUM crop; wajah subjek wajib terpotong oleh reframe kita = TAHAN posting editorial, tanpa bukti frame = TIDAK TERVERIFIKASI. Periksa awal/tengah/akhir/puncak aksi, shot ber-pan minimal 4 fps.",
+ "subjek_wajib": [
+  {
+   "shot": 1,
+   "rentang": [
+    0.0,
+    6.0
+   ],
+   "subjek_wajib": "penjaga kandang berlari",
+   "sasaran": "pintu kandang",
+   "frame_diperiksa": [
+    0.0,
+    3.0,
+    5.9
+   ],
+   "bukti_frame": "work/bukti-beat/beat-1.jpg",
+   "vonis": "lolos: wajah dan badan utuh di frame final"
+  }
+ ],
  "hook": {
   "payoff": {
    "kalimat": "Kucing itu ternyata yang membuka pintu kandang",
@@ -177,7 +196,7 @@
  ],
  "_catatan_sambungan": "Potong di lagu resmi: tambah \"lagu\": true dan \"frasa_s\" (akhir frasa/downbeat, maks 2 frame dari potongan). rasio_kecepatan (opsional) = kecepatan masuk dibagi keluar. Tiap sambungan wajib sebab_akibat satu kalimat (§3c.4).",
  "kelengkapan": {
-  "_catatan": "Enam aturan kelengkapan cerita §3c [T] v0.19.0; cek bridge_judul/premis_awal/transisi_end_card/sebab_akibat/durasi_cerita/reaksi_payoff hanya WARN.",
+  "_catatan": "Enam aturan kelengkapan cerita §3c [T]; lama tahan reaksi + syarat alasan/bukti: §7a.7(b). Cek bridge_judul/premis_awal/transisi_end_card/sebab_akibat/durasi_cerita/reaksi_payoff hanya WARN.",
   "bridge_judul": {
    "beat": "penjaga menyebut nama kebun binatang di papan gerbang",
    "pengenal": "judul film di papan gerbang",
@@ -203,7 +222,13 @@
   "reaksi_payoff": {
    "tokoh": "penjaga",
    "mulai": 17.6,
-   "selesai": 18.0
+   "selesai": 18.0,
+   "waktu_reaksi_terbaca": [
+    17.6,
+    18.0
+   ],
+   "alasan": "materi reaksi penjaga hanya tersedia sampai 18,0s sebelum end card resmi; detik sumber sesudahnya sudah kartu judul",
+   "bukti_emosi_selesai": "ekspresi kaget penjaga mencapai puncak 17,8s dan bertahan sampai 18,0s (frame work/bukti-beat/beat-1.jpg)"
   }
  },
  "jl_cut": {
@@ -216,7 +241,10 @@
     "sumber": "b.mp4",
     "sumber_sama": true,
     "makna_utuh": true,
-    "rentang": [18.0, 18.4],
+    "rentang": [
+     18.0,
+     18.4
+    ],
     "tujuan": "napas transisi end card: suara adegan mereda di atas awal kartu judul"
    }
   ]
@@ -304,7 +332,12 @@
   "naskah": {
    "penilai": "agen",
    "sampel": "transkrip dua ASR, tanpa gambar dan overlay",
-   "butir": {"premis": 21, "rantai_sebab": 20, "payoff": 20, "berdiri_sendiri": 19},
+   "butir": {
+    "premis": 21,
+    "rantai_sebab": 20,
+    "payoff": 20,
+    "berdiri_sendiri": 19
+   },
    "skor": 80,
    "vonis": "lolos",
    "bukti": "premis 0-2,5s, sebab 6,0s, payoff 15,2s terbaca dari kata saja"
@@ -312,7 +345,12 @@
   "audio": {
    "penilai": "agen",
    "sampel": "audio-only hasil render + cek lubang_audio/kata_tumpuk",
-   "butir": {"jelas": 20, "sambungan": 19, "energi": 18, "pembicara_dikenali": 18},
+   "butir": {
+    "jelas": 20,
+    "sambungan": 19,
+    "energi": 18,
+    "pembicara_dikenali": 18
+   },
    "skor": 75,
    "vonis": "lolos",
    "bukti": "tidak ada kata terpotong/bertumpuk; energi turun sebelum end card 18,0s"
@@ -320,7 +358,12 @@
   "visual": {
    "penilai": "agen",
    "sampel": "render bersih tanpa overlay/subtitle, frame penuh tiap shot + segmen bertanda mesin",
-   "butir": {"subjek_terbaca": 20, "ada_peristiwa": 20, "sebab_terlihat": 19, "tanpa_ulangan": 19},
+   "butir": {
+    "subjek_terbaca": 20,
+    "ada_peristiwa": 20,
+    "sebab_terlihat": 19,
+    "tanpa_ulangan": 19
+   },
    "skor": 78,
    "vonis": "lolos",
    "bukti_frame": "work/kanal/v-15.2.jpg",
@@ -330,7 +373,12 @@
   "gabungan": {
    "penilai": "agen",
    "sampel": "hasil final utuh sesudah tiga kanal terpisah",
-   "butir": {"gambar_ucapan": 21, "timing": 20, "teks_terbaca": 21, "judul_payoff": 20},
+   "butir": {
+    "gambar_ucapan": 21,
+    "timing": 20,
+    "teks_terbaca": 21,
+    "judul_payoff": 20
+   },
    "skor": 82,
    "vonis": "lolos",
    "bukti": "gambar cocok ucapan di 6,0/15,2s; judul tersambung 10,0-11,5s sebelum end card"
@@ -339,8 +387,16 @@
  "rantai_sebab": [
   {
    "beat": "kucing membuka kandang",
-   "sebab_akibat": "karena kucing menyelinap 6,0s, maka kandang terbuka 15,2s",
+   "akibat": "kandang terbuka dan kosong",
+   "akibat_dtk": 15.2,
+   "sebab": "kucing menyelinap masuk kandang",
+   "sebab_dtk": 6.0,
+   "terlihat_terdengar": "terlihat",
+   "sebab_akibat": "karena kucing menyelinap masuk kandang 6,0s, maka kandang terbuka dan kosong 15,2s",
    "bukti_frame": "work/bukti-beat/beat-1.jpg"
   }
- ]
+ ],
+ "_catatan_rantai_sebab": "§7a.7(c) [T]: susun dari menonton render per shot; tiap perubahan keadaan: akibat+detik, sebab+detik, terlihat/terdengar, bukti frame. Entri templat/berbunyi sama antar sambungan dihitung kosong.",
+ "_catatan_selisih_sumber": "§7a.7(d) [T]: selisih sumber suara-gambar di atas batas §7a.7(d) wajib entri {rentang:[dari,sampai], selisih_dtk, alasan ucapan tetap milik adegan yang tampak}; montase/insert audio menerus tanpa catatan = WARN peta_sambungan. Kosong = tidak ada selisih sebesar itu.",
+ "selisih_sumber": []
 }

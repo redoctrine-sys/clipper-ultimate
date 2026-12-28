@@ -96,6 +96,38 @@ Bila tidak ada segmen gagal: tulis "Tidak ada segmen visual gagal — semua shot
 |---|---|---|---|---|---|
 | | | | | | |
 
+### Tabel subjek_wajib per shot — §7a.7(a), diisi dari frame sumber penuh sebelum crop
+Satu baris per shot. `subjek_wajib` = siapa/apa yang melakukan aksi beat itu (+ sasarannya
+bila hubungan keduanya adalah informasinya), ditetapkan dari frame sumber penuh, bukan
+sesudah melihat hasil crop. Periksa frame final awal/tengah/akhir/puncak aksi (shot ber-pan
+minimal 4 fps). Wajah subjek wajib terpotong oleh reframe kita = TAHAN posting editorial;
+tanpa bukti frame = TIDAK TERVERIFIKASI, bukan lolos. Salin ke decision log `subjek_wajib`.
+
+| Shot / rentang final (dtk) | subjek_wajib (dari frame sumber penuh) | Sasaran | Frame diperiksa (awal/tengah/akhir/puncak) | Vonis reframe + bukti frame |
+|---|---|---|---|---|
+| | | | | |
+
+### Waktu reaksi terbaca — §7a.7(b)
+Ukur dari frame pertama reaksi terbaca sampai frame terakhir sebelum cut/fade ke end card.
+Lama tahan dan syarat alasan+bukti emosi selesai mengikuti §7a.7(b); tambahan durasi harus
+gerak reaksi asli. Salin ke decision log `kelengkapan.reaksi_payoff`.
+
+| Tokoh reaksi | Terbaca mulai (dtk) | Selesai (dtk) | Lama (dtk) | Alasan + bukti emosi selesai (bila disyaratkan §7a.7(b)) / tidak_berlaku_alasan |
+|---|---|---|---|---|
+| | | | | |
+
+### Tabel rantai_sebab — §7a.7(c), disusun dari menonton render per shot
+Satu baris per perubahan keadaan yang dibutuhkan untuk mengikuti cerita. Entri templat/
+berbunyi sama antar sambungan dihitung kosong. Salin ke decision log `rantai_sebab`.
+
+| Akibat + detik | Sebab + detik | terlihat / terdengar | Bukti frame |
+|---|---|---|---|
+| | | | |
+
+Selisih sumber suara-gambar yang wajib dicatat menurut §7a.7(d): tulis rentang + selisih +
+alasan ucapan tetap milik adegan yang tampak di decision log `selisih_sumber` (dan baris
+disposisi §4b bila mesin WARN). Tanpa catatan = TAHAN posting editorial.
+
 ## 3. Butir keluhan (K8) — satu baris per keluhan
 | ID | Kata-kata user | Berkas data yang diubah | Perubahan (detik, bukti) | Status |
 |---|---|---|---|---|

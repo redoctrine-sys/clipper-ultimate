@@ -1,4 +1,4 @@
-# Editing: hook, cut, transisi, subtitle, bunyi, QC retensi [T] (v0.13.0; §2a rubrik hook tiga kanal v0.15.0; §3c kelengkapan cerita + §3d/§3e katalog teknik opsi setara v0.19.0, diperdalam v0.20.0, J/L-cut diturunkan jadi opsi setara v0.22.0; §3e ditulis ulang dari masalah + §6.6 sambungan suara v0.23.0; §7a skor empat kanal v0.24.0)
+# Editing: hook, cut, transisi, subtitle, bunyi, QC retensi [T] (v0.13.0; §2a rubrik hook tiga kanal v0.15.0; §3c kelengkapan cerita + §3d/§3e katalog teknik opsi setara v0.19.0, diperdalam v0.20.0, J/L-cut diturunkan jadi opsi setara v0.22.0; §3e ditulis ulang dari masalah + §6.6 sambungan suara v0.23.0; §7a skor empat kanal v0.24.0; §7a.7 pengetatan reframe/reaksi/sebab/selisih sumber v0.25.0)
 
 > **Status: [T], belum teruji produksi.** Ditulis 27 Des 2026 dari sintesis skill editing (§10), dengan kata sendiri.
 > Tidak ada lock §3 SKILL.md yang berubah. Dokumen ini memperdalam `taste-sambungan-qc.md` (beat map, ending, loop
@@ -214,7 +214,7 @@ keras dari lagu]; overlap tanpa lubang, gain/fade end card dicatat angkanya;
    wajib `sebab_akibat` satu kalimat ("karena X, maka adegan berikut Y") dengan X dan Y yang
    **terlihat/terdengar di klip beserta detiknya**; sebab yang hanya disimpulkan penyusun = WARN.
    Cek: `sebab_akibat`.
-   Beat sebab yang menerus dari sumber (tanpa potongan rakitan) dicatat di `rantai_sebab`, bukan dipaksa masuk `sambungan` (§3.7). Subplot yang menyela mata rantai utama lebih dari satu beat ditinjau sebagai bocor `datar`/`membingungkan` walau kronologis [T, loop klip-4 ronde-1: marmut terpisah 6,67 dtk menyela menolak→menangkap].
+   Beat sebab yang menerus dari sumber (tanpa potongan rakitan) dicatat di `rantai_sebab`, bukan dipaksa masuk `sambungan` (§3.7). Pengetatan bukti sebab-akibat dari menonton render: §7a.7(c). Subplot yang menyela mata rantai utama lebih dari satu beat ditinjau sebagai bocor `datar`/`membingungkan` walau kronologis [T, loop klip-4 ronde-1: marmut terpisah 6,67 dtk menyela menolak→menangkap].
    Contoh gagal: klip-4 v0.18, Providence menolak berhenti terbang, lalu tiba-tiba
    marmut terbang dan kaki Providence sudah dipegang polisi sebelum gigitan;
    rantai menolak → dikejar → ditangkap → payoff putus, penonton harus menebak.
@@ -226,8 +226,9 @@ keras dari lagu]; overlap tanpa lubang, gain/fade end card dicatat angkanya;
    Contoh gagal: klip-1 v0.18 terlalu pendek sampai bridge ke judul hilang.
 6. **Reaksi tokoh lain sesudah payoff ditahan sebentar.** Sesudah payoff, tahan
    reaksi tokoh lain agar momen terasa selesai dan terbaca sebagai bukti emosi,
-   jangan langsung potong. Catat `kelengkapan.reaksi_payoff` (`tokoh`, `mulai`,
-   `selesai`, tahan ≥0,3 dtk [T], mulai tidak sebelum payoff mulai). Bila materi
+   jangan langsung potong. Catat `kelengkapan.reaksi_payoff` (`tokoh`, `mulai` =
+   frame pertama reaksi terbaca, `selesai`, `waktu_reaksi_terbaca`, mulai tidak
+   sebelum payoff mulai); lama tahan dan syarat alasannya: §7a.7(b). Bila materi
    memang tidak punya reaksi: `tidak_berlaku_alasan`. Cek: `reaksi_payoff`.
 
 ## 3d. J-cut dan L-cut: satu opsi teknik setara [T] (v0.19.0; diturunkan dari teknik baku v0.22.0, koreksi pemilik)
@@ -297,7 +298,7 @@ menerus menggeser sinkron sampai dikembalikan — catat rentang detik final yang
 selama >1 dtk = WARN `peta_sambungan` beserta rentang dan durasinya, dan teks `alasan` di sambungan
 **tidak menghapus** WARN itu — hanya sinkronisasi nyata atau catatan J/L offset+rentang yang cocok data
 (>1,0 dtk tetap WARN keras cek bibir). Montase/insert dengan audio menerus menutup segmen penuh
-selisih >1,0 dtk tercatat di bukti `selisih_segmen`, bukan WARN. Titik buta lama: klip-1 ronde-3 gambar
+selisih >1,0 dtk **wajib dicatat** di `selisih_sumber` decision log (rentang + alasan ucapan tetap milik adegan yang tampak, §7a.7(d)); tanpa catatan itu WARN `peta_sambungan` — pengecualian montase/insert tidak lagi membungkam selisih besar [T, v0.25.0: selisih 17 dtk klip-4 produksi ulang lolos pengecualian lama]. Catatan J/L sah (offset dalam batas §3d + rentang cocok data) tetap lolos. Titik buta lama: klip-1 ronde-3 gambar
 mendahului suara 0,7 dtk selama ±8 dtk dan klip-3 0,5 dtk selama 12 dtk lolos karena tepi audio tidak
 selaras sisi mana pun dan kata "selisih/audio" di alasan membungkam WARN.
 
@@ -377,7 +378,7 @@ Use: membuktikan emosi payoff (§3c.6), memberi napas, menutup lompatan waktu
 kecil. Not: reaksi tak berhubungan, mengulang beat sama, mencuri payoff
 sebelum dibayar, reaksi dari adegan lain yang mengubah makna. Timing: sumber
 menyebut 2–4 dtk untuk cutaway b-roll [T]; klip pendek pakai sesingkat reaksi
-terbaca, tahan ≥0,3 dtk sesudah payoff (§3c.6). Kesalahan: kembali ke aksi
+terbaca; lama tahan reaksi sesudah payoff mengikuti §7a.7(b). Kesalahan: kembali ke aksi
 yang sudah berubah tanpa sebab; reaksi lebih besar dari pemicunya. Resmi saja:
 reaksi dari materi yang sama, audio aksi utama boleh bertahan (L-cut).
 Contoh: lelucon selesai, potong ke wajah pendengar menahan tawa, kembali.
@@ -532,7 +533,7 @@ Cek: `sambungan`, `efek_tambahan`, `transisi_end_card` (§3c).
 ## 5. Subtitle dan sinyal
 1. **Satu sinyal, satu ide** [24]: overlay tidak mengulang subtitle yang tampil bersamaan; maksimal satu kata kunci berwarna per kartu. Cek: `sinyal_tunggal`.
 2. **Pemenggalan A/B**: jeda 0,30 dtk (A) lawan 0,60 dtk (B). `taste_check.py penggal --asr transkrip.json` mencetak jumlah kartu, kartu satu kata, dan kartu di bawah 1 dtk. Hasilnya **kandidat**; kartu dialog tetap disusun dari jeda yang didengar (lock #4). Catat pilihan di `ab_subtitle`.
-3. **Rasio target (v0.21.0):** canvas mengikuti brief atau target market, bukan terkunci 9:16/16:9 — catat `rasio_target` {rasio, ukuran eksplisit bila ada, sumber brief|target_market, target, alasan} di brief dan decision log. Preset: 9:16=1080×1920 (TikTok/Reels/Shorts), 16:9=1920×1080 (YouTube), 1:1=1080×1080, 4:5=1080×1350 (feed), 3:4=1080×1440; rasio lain sah. Brief diam tanpa catatan target = default 9:16 + WARN `rasio`; hasil tak cocok rasio/ukuran brief = FAIL. Reframe sumber ke canvas target: blurpad/crop terencana, tidak melar, subjek dan teks penting tidak terpotong. **Ukur area aktif sumber dulu** (`cropdetect` beberapa frame): letterbox bawaan tidak boleh ikut ke output — crop dihitung dari area aktif, mis. sumber 1920×1080 dengan area aktif 1920×804 di y=138 menjadi crop 9:16 w=452 h=804 y=138, bukan w=608 h=1080 y=0 yang membawa bar hitam dan mengecilkan subjek [T, loop klip-4 ronde-1, terverifikasi cropdetect 6 frame]. Blurpad dari sumber ber-letterbox juga membawa bar itu dan subjeknya mengecil dua kali; bila geografi dua subjek harus terbaca, coba pan crop area aktif mengikuti subjek sebelum blurpad. Cek: `rasio`, `format`.
+3. **Rasio target (v0.21.0):** canvas mengikuti brief atau target market, bukan terkunci 9:16/16:9 — catat `rasio_target` {rasio, ukuran eksplisit bila ada, sumber brief|target_market, target, alasan} di brief dan decision log. Preset: 9:16=1080×1920 (TikTok/Reels/Shorts), 16:9=1920×1080 (YouTube), 1:1=1080×1080, 4:5=1080×1350 (feed), 3:4=1080×1440; rasio lain sah. Brief diam tanpa catatan target = default 9:16 + WARN `rasio`; hasil tak cocok rasio/ukuran brief = FAIL. Reframe sumber ke canvas target: blurpad/crop terencana, tidak melar, subjek dan teks penting tidak terpotong. **Ukur area aktif sumber dulu** (`cropdetect` beberapa frame): letterbox bawaan tidak boleh ikut ke output — crop dihitung dari area aktif, mis. sumber 1920×1080 dengan area aktif 1920×804 di y=138 menjadi crop 9:16 w=452 h=804 y=138, bukan w=608 h=1080 y=0 yang membawa bar hitam dan mengecilkan subjek [T, loop klip-4 ronde-1, terverifikasi cropdetect 6 frame]. Blurpad dari sumber ber-letterbox juga membawa bar itu dan subjeknya mengecil dua kali; bila geografi dua subjek harus terbaca, coba pan crop area aktif mengikuti subjek sebelum blurpad. Cek: `rasio`, `format`. Subjek wajib per shot dan vonis reframe kita: §7a.7(a).
 4. **Area aman** mengikuti rasio target: preset `gabungan` atas 270, bawah 480, kanan 173, kiri 60 px pada 1080×1920, diskala proporsional ke canvas target (atas/bawah ×H/1920, kiri/kanan ×W/1080) [T]; nilai `area_aman` eksplisit = px canvas target. Ini angka terketat dari dua repo skill, **bukan dokumen resmi platform**. Nama `tiktok`, `instagram`, `youtube_shorts`, dan `facebook` memakai angka yang sama sampai dikalibrasi dengan tangkapan layar. Ganti lewat `area_aman` (nama preset atau objek). Cek: `area_aman`.
    - Lane subtitle bawaan kini `y: h-640` (di luar wilayah UI bawah preset gabungan), jadi produksi baru tidak mulai dengan WARN latar. `y: h-280` hanya gaya legacy build lama yang pernah diterima pemilik; bila dipakai sadar, WARN `area_aman` disengaja dan boleh diabaikan hanya dengan catatan gaya legacy/brief di decision log.
 5. **Kontras** ≥4,5:1 antara warna teks dan latar nyata di file final. Garis tepi huruf tidak dihitung; kartu ASS tidak diperiksa. Cek: `kontras_teks`.
@@ -674,6 +675,63 @@ skor total**.
    (merusak geografi cerita, tertangkap butir sebab terlihat), false positive langit/
    kabut/shot terbang jauh (kandidat dilihat, bukan otomatis gagal).
 
+7. **Penerapan veto: reframe, reaksi, sebab, selisih sumber [T] (v0.25.0).**
+   Ini memperketat §3c.4, §3c.6, §5.3 dan veto §7a; bukan pola baru yang berdiri
+   sendiri. Daftar ini **tidak lengkap**: semua aturan dan veto lain tetap berlaku.
+   Pelanggaran memberi vonis **TAHAN posting** pada kanal terkait (editorial, bukan
+   FAIL mesin). Hanya pemilik yang boleh menerimanya, tertulis. Butir tanpa bukti
+   frame berstatus TIDAK TERVERIFIKASI, tidak sama dengan lolos. Keputusan pemilik
+   tetap menang: J/L-cut opsi setara (§3d), rasio mengikuti brief/target market
+   (§5.3), tanpa uji tonton dingin (§7.3).
+   - **(a) Reframe (kanal visual).** Sebelum crop, catat per shot `subjek_wajib`
+     dari **frame sumber penuh**: siapa atau apa yang melakukan aksi beat itu, dan
+     sasarannya bila hubungan keduanya adalah informasinya. Periksa frame final di
+     awal, tengah, akhir, dan puncak aksi; shot ber-pan diperiksa minimal 4 fps.
+     TAHAN bila **reframe kita** membuat salah satu ini terjadi selama ≥0,5 dtk
+     menerus, atau pada puncak aksi berapa pun lamanya: (1) wajah subjek wajib
+     (atau bagian yang beraksi, untuk insert) terpotong tepi atau keluar frame;
+     (2) dua subjek yang hubungannya adalah informasi tidak terlihat bersamaan,
+     tanpa shot berurutan yang menjelaskannya; (3) subjek wajib terlalu kecil atau
+     kabur untuk dikenali pada lebar tonton 360 px. Sah: potongan yang sudah ada
+     di frame sumber; subjek sengaja masuk atau keluar sebagai aksinya; bagian
+     tubuh yang tidak membawa informasi terpotong. Perbaikan: pan yang mengikuti
+     posisi subjek, lalu blurpad, lalu ganti shot. Rasio tetap mengikuti brief.
+   - **(b) Reaksi sesudah payoff (kanal gabungan).** Ukur dari frame pertama
+     reaksi terbaca sampai frame terakhir sebelum cut atau fade ke end card
+     (`kelengkapan.reaksi_payoff`: `tokoh`, `mulai`, `selesai`,
+     `waktu_reaksi_terbaca`). Di bawah 0,3 dtk = TAHAN. Di 0,3 sampai di bawah
+     1,0 dtk = WARN, wajib ditulis alasan (`alasan`) dan bukti bahwa emosinya
+     sudah selesai (`bukti_emosi_selesai`: ekspresi mencapai puncak dan
+     bertahan); tanpa itu TAHAN. Angka 1,0 [T] berasal dari satu contoh.
+     Tambahan durasi harus berupa gerak reaksi asli, bukan loop atau shot lain
+     tanpa reaksi; freeze mengikuti §3e. Napas end card §3c.3 dan batas durasi
+     brief tetap berlaku. Bila materi tidak cukup, tulis detik sumber yang
+     tersedia; pilih payoff atau shot lain, atau TAHAN. Sah: reaksi menyatu
+     dengan payoff (ukur dari puncak payoff), atau `tidak_berlaku_alasan`.
+     Angka reaksi hanya di butir ini; §3c.6 dan §3e `cutaway_reaksi` merujuk ke
+     sini.
+   - **(c) Sebab-akibat (kanal gabungan).** Susun dari menonton render per shot,
+     bukan dari rencana. Tiap perubahan keadaan yang dibutuhkan untuk mengikuti
+     cerita (jatuh, muncul, pindah tempat, tertangkap, reaksi) dicatat di
+     `rantai_sebab`: akibat dan detiknya, sebab dan detiknya, `terlihat` atau
+     `terdengar`, serta berkas frame. TAHAN bila sebabnya tidak ada di klip;
+     hanya disimpulkan; kejadian fisik yang sebabnya cuma disebut overlay;
+     terlalu singkat untuk terbaca; atau urutan dan sumbernya mengubah hubungan
+     sebab di materi asli. Sah: sebab berupa ucapan atau bunyi yang jelas, J-cut,
+     serta cold open atau pertanyaan sengaja yang **dibayar di klip** (catat detik
+     bayarnya). Entri yang tidak menyebut kejadian konkret, atau berbunyi sama
+     antar sambungan, dihitung kosong (cek WARN `sebab_akibat`: teks berulang
+     sesudah angka dibuang, atau frasa templat generik, dihitung kosong).
+   - **(d) Suara dan gambar.** Selisih sumber >1,0 dtk di bawah dialog atau
+     teriakan yang merujuk kejadian wajib dicatat rentangnya di `selisih_sumber`
+     decision log (`rentang`, `selisih_dtk`, `alasan` mengapa ucapan itu tetap
+     milik adegan yang tampak). Tanpa itu TAHAN; mesin memberi WARN
+     `peta_sambungan`, termasuk montase/insert audio menerus (§3d). Catatan
+     teknik insert/montase hanya sah bila rentangnya menutup segmen yang
+     berselisih dan alasannya tertulis; label teknik saja tidak membungkam.
+     J/L-cut sah yang tercatat (offset dalam batas §3d, rentang cocok data)
+     tidak ikut ditahan butir ini.
+
 ## 8. Kapan sebuah aturan boleh FAIL
 - **Sekarang FAIL**: hanya `audio_tambahan` dan `efek_tambahan`, dan hanya bila brief menyatakannya `true`.
 - **Aturan taste** boleh **diusulkan** naik bila (a) ada ≥3 `pasangan_kontras` diterima/ditolak yang berbeda satu hal, dinilai manusia, dan (b) kontrol positif tetap lolos. Laporan menulis "boleh DIUSULKAN"; keputusannya milik pemilik, disertai tes regresi baru. Tidak ada kenaikan otomatis.
@@ -706,5 +764,5 @@ Rubrik tiga kanal §2a: metode ditulis ulang dari short-form-clip-system (MIT, h
 - Mesin memeriksa bahwa keputusan **tercatat dan konsisten**, bukan bahwa keputusan itu bagus. Koordinat mata, skor, dan alasan diisi manusia atau agen dan bisa salah.
 - `potong_kata` butuh waktu per kata dari dua ASR (`transkrip_qc`); tanpa itu hasilnya WARN "TIDAK DIPERIKSA".
 - `kontras_teks` mengambil sampel dua saat per kartu (maks 30 kartu).
-- §3c lahir dari empat klip yang dinilai pemilik kurang; belum ada klip lolos yang membuktikan enam aturan itu cukup, dan ambang napas 0,25 dtk / tahan reaksi 0,3 dtk adalah usulan [T].
+- §3c lahir dari empat klip yang dinilai pemilik kurang; belum ada klip lolos yang membuktikan enam aturan itu cukup, dan ambang napas 0,25 dtk dan ambang reaksi §7a.7(b) adalah usulan [T].
 - §7a skor empat kanal: ambang 60, veto visual 0,5 dtk, dan ambang entropi kandidat adalah usulan [T] dari satu contoh klip-1 ronde-4; belum ada pasangan kontras (mis. ganti gambar saja 21,9–22,6 dtk, audio tetap) yang membuktikan ambangnya, dan contoh Sonnet tidak mendengar audio serta menilai frame/transkrip sekaligus (tidak buta antar kanal).

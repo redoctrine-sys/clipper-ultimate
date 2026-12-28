@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""taste_check.py — cek dan alat bantu EDITING (hook, cut, transisi, subtitle, bunyi, retensi, skor empat kanal) — v0.24.0 [T].
+"""taste_check.py — cek dan alat bantu EDITING (hook, cut, transisi, subtitle, bunyi, retensi, skor empat kanal) — v0.25.0 [T].
 Aturan + rujukan: references/editing-hook-cut-transisi.md. Dipanggil qc_all.py (bila --project ada); bukan pipeline kedua.
 
 STATUS HASIL. Semua cek taste = PASS/WARN, tidak pernah FAIL. Dua cek bukan taste melainkan larangan BRIEF, dan FAIL hanya bila
@@ -46,7 +46,9 @@ HOOK_TOTAL_MIN = 55   # pita: <55 miss, 55-74 sedang, >=75 kuat [T]
 # [T] v0.19.0 kelengkapan cerita (editing-hook-cut-transisi.md §3c, masukan pemilik 27 Des 2026 atas 4 klip Cloud Girl v0.18):
 PREMIS_SAMPAI = 3.0   # premis tokoh+taruhan terbaca dalam 3 dtk pertama
 NAPAS_END_CARD = 0.25 # napas audio-visual sebelum end card bersuara
-TAHAN_REAKSI = 0.3    # reaksi tokoh lain sesudah payoff ditahan minimal ini
+TAHAN_REAKSI = 0.3    # §7a.7(b): di bawah ini TAHAN reaksi payoff
+REAKSI_WARN = 1.0     # §7a.7(b) [T, satu contoh]: 0,3-<1,0 WARN wajib alasan+bukti emosi selesai
+SELISIH_CATAT = 1.0   # §7a.7(d): selisih sumber di atas ini wajib catatan selisih_sumber
 JL_OFFSET = (0.1, 1.0)  # besar offset J/L-cut [T]; tanda: J negatif, L positif
 TEKNIK = ("match_cut", "cutaway_reaksi", "insert_shot", "parallel_cut", "speed_ramp", "freeze_frame", "crossfade_audio", "cold_open_flashback", "smash_cut", "jump_cut", "whip_pan", "motivated_cut", "eyeline_match", "action_match", "sound_bridge", "j_cut", "l_cut")  # v0.23.0: J/L setara di blok teknik (blok jl_cut lama tetap dibaca)
 # [T] v0.23.0 sambungan audio dan peta sambungan. Belum dikalibrasi ke penonton; semuanya WARN.
@@ -268,6 +270,17 @@ def cek_kelengkapan(log, pj, t_end, d, brief=None, cards=None, video=None):
         bad.append("tidak ada end card terdeteksi; catat tidak_berlaku_alasan atau cara transisi penutup")
     out.append(_vonis("transisi_end_card", bad, "napas sebelum end card tercatat" if ada_end and not na(ec) else "tidak berlaku/penutup tercatat"))
     entri = _l(log.get("sambungan")); bad = [f"sambungan {x.get('di')}s sebab_akibat kosong/tanpa detik bukti X→Y terlihat-terdengar" for x in entri if not _isi(x.get("sebab_akibat")) or not any(ch.isdigit() for ch in str(x.get("sebab_akibat")))]
+    # §7a.7(c) [T v0.25.0]: entri templat dihitung kosong. Teks yang sama antar sambungan
+    # (angka detik dibuang) atau frasa generik tanpa kejadian konkret bukan rantai sebab.
+    def _norm_sebab(t): return re.sub(r"[^a-z ]+", " ", re.sub(r"\d+([.,]\d+)?", " ", str(t or "").lower())).split()
+    GENERIK = ("beat sebelumnya selesai", "beat berikut terjadi", "karena beat sebelumnya", "maka beat berikut", "adegan berikut terjadi")
+    for sumber, daftar in (("sambungan", entri), ("rantai_sebab", _l(log.get("rantai_sebab")))):
+        teks = [" ".join(_norm_sebab(x.get("sebab_akibat"))) for x in daftar]
+        for t in sorted({t for t in teks if len(t) >= 20 and teks.count(t) >= 2}):
+            bad.append(f"{sumber}: sebab_akibat berulang/templat {teks.count(t)}x ({t[:60]}…): entri templat dihitung kosong, tulis kejadian konkret per shot dari render (§7a.7(c))")
+        for x, t in zip(daftar, teks):
+            if any(g in t for g in GENERIK):
+                bad.append(f"{sumber} {x.get('di', x.get('beat', '?'))}: sebab_akibat frasa templat generik tanpa kejadian konkret, dihitung kosong (§7a.7(c))")
     if not entri and batas_segmen(pj): bad.append("tidak ada entri sambungan; rantai sebab-akibat belum dicatat")
     out.append(_vonis("sebab_akibat", bad, f"{len(entri)} sambungan punya sebab-akibat", jumlah=len(entri)))
     du = _d(k.get("durasi")); bad = [] if _isi(du.get("alasan")) else ["alasan durasi belum dicatat: durasi mengikuti kelengkapan cerita (premis, bridge, sebab, payoff, reaksi muat), bukan target pendek"]
@@ -277,7 +290,10 @@ def cek_kelengkapan(log, pj, t_end, d, brief=None, cards=None, video=None):
         if not (_isi(rx.get("tokoh"), 3) and _num(rx.get("mulai")) and _num(rx.get("selesai"))):
             bad.append("reaksi payoff belum dicatat (tokoh lain + mulai + selesai; atau tidak_berlaku_alasan bila materi tak punya reaksi)")
         else:
-            if rx["selesai"] - rx["mulai"] < TAHAN_REAKSI - 1e-9: bad.append(f"reaksi payoff ditahan {rx['selesai'] - rx['mulai']:.2f}s < {TAHAN_REAKSI}s [T]: tahan sebentar agar momen selesai")
+            lama = rx["selesai"] - rx["mulai"]
+            if lama < TAHAN_REAKSI - 1e-9: bad.append(f"reaksi payoff terbaca {lama:.2f}s < {TAHAN_REAKSI}s [T §7a.7(b)]: TAHAN posting, tahan gerak reaksi asli agar momen selesai")
+            elif lama < REAKSI_WARN - 1e-9 and not (_isi(rx.get("alasan")) and _isi(rx.get("bukti_emosi_selesai") or rx.get("bukti"))):
+                bad.append(f"reaksi payoff terbaca {lama:.2f}s di pita WARN §7a.7(b) (<{REAKSI_WARN}s [T]): wajib alasan + bukti_emosi_selesai (ekspresi mencapai puncak dan bertahan); tanpa itu TAHAN")
             if _num(pay.get("mulai")) and rx["mulai"] < pay["mulai"] - 1 / FPS: bad.append(f"reaksi mulai {rx['mulai']}s sebelum payoff mulai {pay['mulai']}s")
             if rx["selesai"] > t_end + 1 / FPS: bad.append(f"reaksi selesai {rx['selesai']}s sesudah end card mulai {t_end:.2f}s")
     out.append(_vonis("reaksi_payoff", bad, "reaksi tokoh lain sesudah payoff ditahan" if not na(rx) else "tidak berlaku: " + rx["tidak_berlaku_alasan"]))
@@ -656,9 +672,21 @@ def cek_peta(pj, log, brief):
             bad.append(f"{c['di']:.2f}s: gambar meloncat {c['lompatan']:+.2f}s di atas audio menerus = selisih audio-gambar J/L menetap sesudah titik ini; teks alasan tidak menghapusnya, catat j_cut/l_cut offset+rentang jujur atau sinkronkan [T v0.23.4]")
     # per segmen vs audio dominan: menangkap selisih menetap yang tepinya tidak selaras sisi mana pun (klip-1/3 ronde-3)
     sel_seg = selisih_segmen(pj)
+    # §7a.7(d) [T v0.25.0]: selisih sumber >1,0 wajib catatan; montase/insert audio menerus
+    # tidak lagi membungkam (celah selisih 17 dtk klip-4). Catatan sah: entri selisih_sumber
+    # (rentang menutup segmen + alasan), atau teknik insert/montase ber-rentang+alasan yang
+    # menutup segmen. Label teknik saja tidak cukup. J/L sah <=1,0 tidak tersentuh butir ini.
+    def _rentang_menutup(r, dari, sampai):
+        return isinstance(r, (list, tuple)) and len(r) == 2 and all(_num(v) for v in r) and r[0] <= dari + 0.1 and r[1] >= sampai - 0.1
+    catatan_selisih = [x for x in _l(log.get("selisih_sumber")) if _isi(x.get("alasan"))]
+    catatan_selisih += [x for x in _l(_d(log.get("teknik")).get("dipakai"))
+                        if x.get("teknik") in ("insert_shot", "parallel_cut", "cutaway_reaksi") and _isi(x.get("alasan"))]
     for s in sel_seg:
+        if abs(s["selisih"]) > SELISIH_CATAT + 1e-9 and s["overlap"] > 0.1:
+            if not any(_rentang_menutup(x.get("rentang"), s["di"], s["sampai"]) for x in catatan_selisih):
+                bad.append(f"segmen {s['di']:.2f}–{s['sampai']:.2f}s: selisih sumber suara-gambar {s['selisih']:+.2f}s > {SELISIH_CATAT}s tanpa catatan selisih_sumber (rentang + alasan ucapan tetap milik adegan yang tampak) §7a.7(d); montase/insert audio menerus tidak membungkam, label teknik saja tidak cukup")
+            continue
         if abs(s["selisih"]) < 0.1 - 1e-9 or s["overlap"] <= 1.0: continue
-        if abs(s["selisih"]) > 1.0 and s["audio_menerus"]: continue   # montase/insert audio menerus, tercatat di bukti
         jujur = any(abs(x["offset_dtk"] - s["selisih"]) <= 0.1 + 1e-9 and s["di"] - 0.1 <= x["di"] <= s["sampai"] for x in klaim)
         if jujur and abs(s["selisih"]) <= 1.0: continue
         bad.append(f"segmen {s['di']:.2f}–{s['sampai']:.2f}s: gambar {'mendahului' if s['selisih'] > 0 else 'tertinggal dari'} suara {abs(s['selisih']):.2f}s menetap {s['overlap']:.2f}s vs audio dominan sumber sama"

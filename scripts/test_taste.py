@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_taste.py — regresi cek editing v0.24.0 (taste_check.py + sambungannya di qc_all/brief_audit). Ikut selftest.py.
+"""test_taste.py — regresi cek editing v0.25.0 (taste_check.py + sambungannya di qc_all/brief_audit). Ikut selftest.py.
 Tiap cacat mengubah SATU hal dari kontrol yang lolos: cek yang dituju harus menangkapnya dan cek lain tidak boleh ikut berubah.
 Cacat taste -> WARN (qc_all tetap exit 0); cacat larangan brief -> FAIL (exit 1)."""
 import copy, json, os, subprocess, sys, tempfile
@@ -74,6 +74,12 @@ def run(w, expect, skip):
     cacat("sambungan tanpa sebab-akibat (klip-4 v0.18)", "sebab_akibat", lambda p, l, c: S(l, 0).pop("sebab_akibat"))
     cacat("durasi tanpa alasan kelengkapan cerita", "durasi_cerita", lambda p, l, c: KEL(l).pop("durasi"))
     cacat("reaksi payoff tidak ditahan", "reaksi_payoff", lambda p, l, c: KEL(l)["reaksi_payoff"].update(selesai=17.7))
+    # v0.25.0 §7a.7(b): pita WARN reaksi wajib alasan+bukti emosi selesai
+    cacat("reaksi pita WARN tanpa alasan/bukti emosi selesai (§7a.7(b))", "reaksi_payoff",
+          lambda p, l, c: (KEL(l)["reaksi_payoff"].pop("alasan"), KEL(l)["reaksi_payoff"].pop("bukti_emosi_selesai")))
+    # v0.25.0 §7a.7(c): sebab_akibat templat berulang dihitung kosong
+    cacat("sebab_akibat templat berulang antar sambungan (§7a.7(c))", "sebab_akibat",
+          lambda p, l, c: [x.update(sebab_akibat=f"karena beat sebelumnya selesai, maka beat berikut terjadi ({x['di']}s)") for x in l["sambungan"]])
     cacat("bridge hanya overlay awal tanpa bukti pencarian beat resmi (ronde-1)", "bridge_judul", lambda p, l, c: KEL(l)["bridge_judul"].update(mulai=0.0, selesai=2.6, bukti_pencarian=""))
     cacat("premis tanpa bukti per butir (ronde-1)", "premis_awal", lambda p, l, c: KEL(l)["premis"].pop("bukti"))
     cacat("sebab-akibat tanpa detik bukti (ronde-1)", "sebab_akibat", lambda p, l, c: S(l, 0).update(sebab_akibat="karena sesuatu, maka adegan berikut"))
@@ -187,7 +193,15 @@ def run(w, expect, skip):
                (True, True, True, h["offset"], "WARN" if h["loncat"] or h["bingkai"] else "PASS"))
     expect("KORPUS total: 22 sambungan gambar, 21 berlubang", (n_cut, n_lubang_cut), (22, 21))
     resmi = {"segments": [{"type": "clip", "src": "a.mp4", "src_in": 0, "dur": 3}, {"type": "clip", "src": "a.mp4", "src_in": 30, "dur": 3}], "audio": {"items": [{"role": "source", "src": "a.mp4", "src_in": 0, "at": 0, "dur": 6}]}}
-    expect("KORPUS kontrol sintetis (audio menerus di atas cut gambar): PASS, montase bukan offset J/L v0.23.3", [T.cek_lubang_audio(resmi, {})["status"], T.cek_peta(resmi, None, {})["status"]], ["PASS", "PASS"])
+    # v0.25.0 §7a.7(d): montase audio menerus selisih 27 dtk tanpa catatan = WARN (celah klip-4 ditutup);
+    # dengan catatan selisih_sumber rentang+alasan = PASS; label insert saja tanpa rentang tetap WARN.
+    expect("KORPUS montase audio menerus selisih besar tanpa catatan: peta WARN (§7a.7(d))", [T.cek_lubang_audio(resmi, {})["status"], T.cek_peta(resmi, None, {})["status"]], ["PASS", "WARN"])
+    expect("KORPUS montase selisih besar dicatat selisih_sumber rentang+alasan: PASS",
+           T.cek_peta(resmi, {"selisih_sumber": [{"rentang": [3.0, 6.0], "selisih_dtk": 27.0, "alasan": "ucapan menerus milik adegan yang tampak; gambar insert disengaja"}]}, {})["status"], "PASS")
+    expect("KORPUS label insert_shot tanpa rentang tidak membungkam selisih besar: WARN",
+           T.cek_peta(resmi, {"teknik": {"dipakai": [{"teknik": "insert_shot", "di": 3.0, "alasan": "insert disengaja untuk tes ini"}]}}, {})["status"], "WARN")
+    expect("KORPUS insert_shot ber-rentang+alasan menutup segmen: PASS",
+           T.cek_peta(resmi, {"teknik": {"dipakai": [{"teknik": "insert_shot", "di": 3.0, "rentang": [3.0, 6.0], "alasan": "insert disengaja, ucapan tetap milik adegan"}]}}, {})["status"], "PASS")
     def ikut(*it): return dict(resmi, audio={"items": [{"role": "source", "src": "a.mp4", "src_in": s, "at": at, "dur": d} for s, at, d in it]})
     expect("KORPUS lompatan 27 dtk, audio ikut gambar: peta tetap WARN", T.cek_peta(ikut((0, 0, 3), (30, 3, 3)), None, {})["status"], "WARN")
     expect("KORPUS lompatan 27 dtk, L-cut 0,4 dtk lalu ikut gambar: peta tetap WARN", T.cek_peta(ikut((0, 0, 3.4), (30.4, 3.4, 2.6)), None, {})["status"], "WARN")
