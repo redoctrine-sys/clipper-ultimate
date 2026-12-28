@@ -401,7 +401,11 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
         add("FAIL", "klip.gerbang_posting", "--gerbang gerbang-posting-<platform>.json wajib: tanpa formulir = DILARANG POSTING (T4)")
     else:
         import posting_gate as _pg
-        hasil_g = _pg.cek_gerbang(gerbang, clip.get("video_sha256"), clip.get("caption"), clip.get("probe"))
+        # N2: formulir dicocokkan ke laporan QC + platform tujuan + berkas aturan.
+        # Tanpa QC hanya lewat pengecualian sah N1 (cek qc_final sudah mencatatnya).
+        hasil_g = _pg.cek_gerbang(gerbang, clip.get("video_sha256"), clip.get("caption"), clip.get("probe"),
+                                  qc=clip.get("qc"), platform=clip.get("platform"), rules=rules,
+                                  qc_dikecualikan=clip.get("qc") is None and pengecualian_sah(rules, clip.get("tanpa_qc"))[0])
         buruk_g = [f"{n}: {d}" for st, n, d in hasil_g if st == "FAIL"]
         if buruk_g: add("FAIL", "klip.gerbang_posting", "; ".join(buruk_g[:6]))
         else: add("PASS", "klip.gerbang_posting", "8/8 butir + sha/caption/ffprobe/kanal lolos mesin")

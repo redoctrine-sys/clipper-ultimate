@@ -42,7 +42,9 @@ def clip_ok():
     return {"durasi_s": 45.0, "platform": "youtube", "judul": "Cerita BRAND seru #iklan",
             "caption": "Cerita seru? Lihat #promo #iklan #film #musik bersama @merek", "ucapan": "Halo, ini Nama Produk! baru.", "hook_s": 5.0,
             "submit_hari_ini": 0, "ack": copy.deepcopy(ACK), "video_sha256": "a" * 64,
-            "qc": {"video_sha256": "a" * 64, "cek": [{"id": "format", "status": "PASS"}]},
+            "qc": {"video_sha256": "a" * 64, "cek": [{"id": "format", "status": "PASS"},
+                   {"id": "kanal_lengkap", "status": "PASS", "bukti": {"vektor": {k: "lolos" for k in ("naskah", "audio", "visual", "gabungan")}, "skor_kanal": {k: 72 for k in ("naskah", "audio", "visual", "gabungan")}}},
+                   {"id": "kanal_gagal", "status": "PASS", "bukti": {"vektor": {k: "lolos" for k in ("naskah", "audio", "visual", "gabungan")}, "skor_kanal": {k: 72 for k in ("naskah", "audio", "visual", "gabungan")}}}]},
             "brief_audit": {"item": [{"id": "C1", "hasil": "PASS"}]},
             "ledger": {"grup": {"g1": {"pending_cap": 5}}, "klip": []}, "grup": "g1",
             "probe": {"lebar": 1080, "tinggi": 1920, "fps": 30.0, "bitrate_kbps": 8500},
@@ -208,7 +210,10 @@ def main():
     for nama, cap, want in [("utuh", "Lihat #promo #ad bersama @merek.", "PASS"), ("#adventure bukan #ad", "Lihat #promo #adventure @merek", "FAIL"), ("@merek.id bukan @merek", "#promo #ad @merek.id", "FAIL")]:
         expect("caption_must " + nama, st(rr, "caption_wajib", dict(clip_ok(), caption=cap)), want)
     expect("NEGATIF caption_must hanya ada di judul", st(rr, "caption_wajib", dict(clip_ok(), judul="BRAND #iklan #ad @merek", caption="#promo")), "FAIL")
-    qc = lambda sha="a" * 64, s="PASS", mbps=3.4: {"video_sha256": sha, "cek": [{"id": "format", "status": s}, {"id": "bitrate", "status": "WARN", "bukti": {"mbps": mbps}}]}
+    _kanal_bukti = {"vektor": {k: "lolos" for k in ("naskah", "audio", "visual", "gabungan")},
+                    "skor_kanal": {k: 72 for k in ("naskah", "audio", "visual", "gabungan")}}
+    qc = lambda sha="a" * 64, s="PASS", mbps=3.4: {"video_sha256": sha, "cek": [{"id": "format", "status": s}, {"id": "bitrate", "status": "WARN", "bukti": {"mbps": mbps}},
+                   {"id": "kanal_lengkap", "status": "PASS", "bukti": dict(_kanal_bukti)}, {"id": "kanal_gagal", "status": "PASS", "bukti": dict(_kanal_bukti)}]}
     rr = dict(rules_ok(), wajib_qc=True); C = lambda **k: dict(clip_ok(), **dict({"video_sha256": "a" * 64}, **k))
     for nama, c, want in [("sha cocok, bersih", C(qc=qc()), "PASS"), ("laporan milik file lain", C(qc=qc("b" * 64)), "FAIL"), ("laporan tanpa sha", C(qc=qc(None)), "FAIL"), ("masih PENDING", C(qc=qc(s="PENDING")), "FAIL"),
                           ("ada FAIL", C(qc=qc(s="FAIL")), "FAIL"), ("laporan rusak", C(qc={}), "FAIL"), ("video tak diberikan", C(qc=qc(), video_sha256=None), "FAIL"), ("wajib_qc tanpa laporan", C(qc=None), "FAIL")]:
@@ -252,6 +257,21 @@ def main():
     expect("brief_audit PENDING menahan vonis pra-upload", crc.verdict(run(rules_ok(), dict(clip_ok(), brief_audit=au("PENDING")))), "DITAHAN")
     rr = dict(rules_ok(), bitrate_min_kbps=3000)
     expect("bitrate brief: 3.400 PASS, 2.500 FAIL, tak terukur FAIL", [st(rr, "bitrate_min", C(qc=qc(mbps=m))) for m in (3.4, 2.5, None)], ["PASS", "FAIL", "FAIL"])
+
+    # N2 langkah 2: gerbang dicocokkan mesin ke platform/QC/aturan, bukan kata formulir sendiri.
+    c = clip_ok(); c["gerbang"]["platform"] = "tiktok"
+    expect("NEGATIF N2 formulir gerbang tiktok untuk platform youtube -> DITAHAN",
+           crc.verdict(run(rules_ok(), c)), "DITAHAN")
+    c = clip_ok(); c["gerbang"].pop("platform")
+    expect("NEGATIF N2 formulir gerbang tanpa platform -> DITAHAN", crc.verdict(run(rules_ok(), c)), "DITAHAN")
+    c = clip_ok(); c["qc"] = {"video_sha256": "a" * 64, "cek": [{"id": "format", "status": "PASS"}]}
+    expect("NEGATIF N2 laporan QC tanpa cek kanal -> DITAHAN", crc.verdict(run(rules_ok(), c)), "DITAHAN")
+    rr = rules_ok(); rr["text_must"] = ["#Brand", "@merek"]
+    c = clip_ok(); c["judul"] = "Cerita BRAND seru #iklan #Brand"; c["gerbang"]["hashtag_wajib"] = []
+    expect("NEGATIF N2 hashtag wajib aturan hanya di judul, tidak di caption -> DITAHAN",
+           crc.verdict(run(rr, c)), "DITAHAN")
+    c = clip_ok(); c["gerbang"]["butir"]["2"]["bukti"] = "sudah dicek"
+    expect("NEGATIF N2 bukti butir gerbang klaim 'sudah dicek' -> DITAHAN", crc.verdict(run(rules_ok(), c)), "DITAHAN")
 
     # T8 review 29 Des: pending cap, budget terpakai, draft-first
     led = lambda cap, n=0: {"grup": {"g1": {"pending_cap": cap}}, "klip": [{"grup": "g1", "status": "pending"}] * n}

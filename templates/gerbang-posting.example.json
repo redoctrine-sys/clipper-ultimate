@@ -1,1 +1,64 @@
-{"_contoh":"Satu formulir per klip x per platform. Isi bukti nyata; posting_gate.py menolak bukti kosong, sha/caption/ffprobe tidak cocok, kanal belum_dinilai. Urutan isi: 1 caption, 2-3 brief, 4 Instagram/resolusi, lalu sisanya.","bitrate_min_kbps":6000,"butir":{"1":{"bukti":"","vonis":"tahan"},"2":{"bukti":"","vonis":"tahan"},"3":{"bukti":"","vonis":"tahan"},"4":{"bukti":"","vonis":"tahan"},"5":{"bukti":"","vonis":"tahan"},"6":{"bukti":"","vonis":"tahan"},"7":{"bukti":"","vonis":"tahan"},"8":{"bukti":"","vonis":"tahan"}},"caption":"<teks caption persis: frasa kata kunci + konteks + pertanyaan + 4-5 hashtag>","ffprobe":{"bitrate_kbps":8500,"fps":30.0,"lebar":1080,"tinggi":1920},"hashtag_wajib":["#WajibBrief"],"kanal":{"audio":{"vonis":"belum_dinilai"},"gabungan":{"vonis":"belum_dinilai"},"naskah":{"vonis":"belum_dinilai"},"visual":{"vonis":"belum_dinilai"}},"platform":"instagram","video_sha256":"<sha256 file final yang diunggah>"}
+{
+ "_contoh": "Satu formulir per klip x per platform; platform wajib sama dengan --platform tujuan. Isi bukti nyata berangka/detik/kutipan (klaim 'sudah dicek'/'sesuai brief'/'ok'/'aman'/'beres' tanpa itu ditolak mesin); posting_gate.py menolak bukti klaim, sha/caption/ffprobe tidak cocok, kanal belum_dinilai, dan vektor+skor kanal yang beda dari laporan QC (--qc). Hashtag wajib juga diambil dari berkas aturan (--rules caption_must/text_must); jumlah hashtag 4-5 kecuali hashtag_jumlah_brief di aturan. bitrate_min_kbps formulir hanya boleh menaikkan ambang kode per platform (instagram 6000 kbps [T]). Urutan isi: 1 caption, 2-3 brief, 4 Instagram/resolusi, lalu sisanya.",
+ "bitrate_min_kbps": 6000,
+ "butir": {
+  "1": {
+   "bukti": "",
+   "vonis": "tahan"
+  },
+  "2": {
+   "bukti": "",
+   "vonis": "tahan"
+  },
+  "3": {
+   "bukti": "",
+   "vonis": "tahan"
+  },
+  "4": {
+   "bukti": "",
+   "vonis": "tahan"
+  },
+  "5": {
+   "bukti": "",
+   "vonis": "tahan"
+  },
+  "6": {
+   "bukti": "",
+   "vonis": "tahan"
+  },
+  "7": {
+   "bukti": "",
+   "vonis": "tahan"
+  },
+  "8": {
+   "bukti": "",
+   "vonis": "tahan"
+  }
+ },
+ "caption": "<teks caption persis: frasa kata kunci + konteks + pertanyaan + 4-5 hashtag>",
+ "ffprobe": {
+  "bitrate_kbps": 8500,
+  "fps": 30.0,
+  "lebar": 1080,
+  "tinggi": 1920
+ },
+ "hashtag_wajib": [
+  "#WajibBrief"
+ ],
+ "kanal": {
+  "audio": {
+   "vonis": "belum_dinilai"
+  },
+  "gabungan": {
+   "vonis": "belum_dinilai"
+  },
+  "naskah": {
+   "vonis": "belum_dinilai"
+  },
+  "visual": {
+   "vonis": "belum_dinilai"
+  }
+ },
+ "platform": "instagram",
+ "video_sha256": "<sha256 file final yang diunggah>"
+}

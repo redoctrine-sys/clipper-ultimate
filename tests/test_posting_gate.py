@@ -21,8 +21,18 @@ def gerbang_ok():
             "ffprobe": dict(PROBE),
             "kanal": {k: {"vonis": "lolos", "skor": 72} for k in ("naskah", "audio", "visual", "gabungan")}}
 
-def vonis(g, sha=SHA, cap=CAP, probe=None):
-    return G.verdict(G.cek_gerbang(g, sha, cap, PROBE if probe is None else probe))
+def qc_ok(skor=72):
+    vektor = {k: "lolos" for k in ("naskah", "audio", "visual", "gabungan")}
+    bukti = {"vektor": dict(vektor), "skor_kanal": {k: skor for k in vektor}}
+    return {"video_sha256": SHA, "cek": [
+        {"id": "format", "status": "PASS", "detail": "ok", "bukti": {}},
+        {"id": "kanal_lengkap", "status": "PASS", "detail": "empat kanal lengkap", "bukti": dict(bukti)},
+        {"id": "kanal_gagal", "status": "PASS", "detail": "tidak ada kanal tahan", "bukti": dict(bukti)}]}
+
+def vonis(g, sha=SHA, cap=CAP, probe=None, qc="__bawaan__", platform="instagram", rules=None):
+    pr = PROBE if probe is None else probe
+    return G.verdict(G.cek_gerbang(g, sha, cap, pr, qc=qc_ok() if qc == "__bawaan__" else qc,
+                                   platform=platform, rules=rules))
 
 def main():
     expect("gerbang lengkap -> LOLOS", vonis(gerbang_ok()), "LOLOS")
@@ -54,6 +64,48 @@ def main():
     expect("T6 bawaan tidak berubah 3200k veryfast", (bawaan[bawaan.index("-b:v") + 1], bawaan[bawaan.index("-preset") + 1]), ("3200k", "veryfast"))
     g = gerbang_ok(); g["bitrate_min_kbps"] = 6000; g["ffprobe"]["bitrate_kbps"] = 3200
     expect("T6 bitrate di bawah ambang IG -> TAHAN", vonis(g, probe=dict(PROBE, bitrate_kbps=3200)), "TAHAN")
+
+    # N2 langkah 2 (lanjutan 29 Des): formulir tidak menilai dirinya sendiri.
+    for bukti in ("sudah dicek", "sesuai brief", "ok aman beres sekali"):
+        g = gerbang_ok(); g["butir"]["1"]["bukti"] = bukti
+        expect(f"NEGATIF N2 bukti klaim {bukti!r} -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["butir"]["1"]["bukti"] = 'caption persis "Hong Kong live moment" ditempel'
+    expect("N2 bukti kutipan teks -> LOLOS", vonis(g), "LOLOS")
+    q = qc_ok(); q["cek"][1]["status"] = "PENDING"
+    expect("NEGATIF N2 formulir kanal lolos 72 tetapi QC kanal_lengkap PENDING -> TAHAN", vonis(gerbang_ok(), qc=q), "TAHAN")
+    q = {"video_sha256": SHA, "cek": [{"id": "format", "status": "PASS", "detail": "ok", "bukti": {}}]}
+    expect("NEGATIF N2 laporan QC tanpa cek kanal -> TAHAN", vonis(gerbang_ok(), qc=q), "TAHAN")
+    expect("NEGATIF N2 tanpa laporan QC -> TAHAN", vonis(gerbang_ok(), qc=None), "TAHAN")
+    q = qc_ok(); q["cek"][1]["bukti"]["vektor"]["naskah"] = "tidak_berlaku"; q["cek"][2]["bukti"]["vektor"]["naskah"] = "tidak_berlaku"
+    expect("NEGATIF N2 vektor kanal formulir beda dari QC -> TAHAN", vonis(gerbang_ok(), qc=q), "TAHAN")
+    expect("NEGATIF N2 skor kanal formulir 72 beda dari QC 80 -> TAHAN", vonis(gerbang_ok(), qc=qc_ok(skor=80)), "TAHAN")
+    g = gerbang_ok(); g["hashtag_wajib"] = []
+    expect("NEGATIF N2 hashtag wajib dari caption_must aturan hilang di caption -> TAHAN",
+           vonis(g, rules={"caption_must": ["#Brand"]}), "TAHAN")
+    expect("NEGATIF N2 hashtag wajib dari text_must aturan hilang di caption -> TAHAN",
+           vonis(g, rules={"text_must": ["#Brand", "@merek"]}), "TAHAN")
+    expect("N2 hashtag wajib aturan ada di caption -> LOLOS",
+           vonis(g, rules={"caption_must": ["#TheWeeknd"]}), "LOLOS")
+    g = gerbang_ok(); g.pop("bitrate_min_kbps", None); g["ffprobe"]["bitrate_kbps"] = 3200
+    expect("NEGATIF N2 formulir tanpa bitrate_min, IG 3200 kbps -> TAHAN (ambang kode 6000)",
+           vonis(g, probe=dict(PROBE, bitrate_kbps=3200)), "TAHAN")
+    g["bitrate_min_kbps"] = 3000
+    expect("NEGATIF N2 formulir menurunkan ambang bitrate IG -> tetap TAHAN",
+           vonis(g, probe=dict(PROBE, bitrate_kbps=3200)), "TAHAN")
+    g = gerbang_ok(); g["platform"] = "tiktok"
+    expect("NEGATIF N2 formulir platform tiktok dipakai untuk instagram -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g.pop("platform")
+    expect("NEGATIF N2 formulir tanpa platform -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["caption"] = "Momen live? #TheWeeknd #fayewong"
+    expect("N2 hashtag_jumlah_brief=2 mengalahkan hitungan 4-5 -> LOLOS",
+           vonis(g, cap=g["caption"], rules={"hashtag_jumlah_brief": 2}), "LOLOS")
+    import taste_check as _tc
+    _log = {"kanal": {k: {"vonis": "tidak_berlaku", "tidak_berlaku_alasan": "alasan cukup panjang"}
+                      for k in ("naskah", "audio", "visual", "gabungan")}}
+    _hasil = _tc.cek_kanal_lengkap(_log)
+    expect("N2 taste_check mengeluarkan vektor+skor_kanal ke laporan QC",
+           (_hasil["status"], sorted(_hasil["bukti"]["vektor"]), sorted(_hasil["bukti"]["skor_kanal"])),
+           ("PASS", ["audio", "gabungan", "naskah", "visual"], ["audio", "gabungan", "naskah", "visual"]))
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0
 

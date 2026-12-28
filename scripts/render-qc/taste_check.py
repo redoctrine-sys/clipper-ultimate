@@ -981,13 +981,18 @@ def vektor_kanal(log):
         out[nama] = v if v in KANAL4_VONIS else "belum_dinilai"
     return out
 
+def skor_kanal(log):
+    """Skor per kanal untuk laporan (N2: posting_gate mencocokkannya ke formulir gerbang)."""
+    k = _kanal4(log)
+    return {nama: _d(k.get(nama)).get("skor") for nama in KANAL4}
+
 def cek_kanal_lengkap(log):
     """Blok `kanal` decision log lengkap dan konsisten [T v0.24.0 §7a]. PENDING menahan (T3 review 29 Des).
     Tiap kanal: vonis lolos/tahan/belum_dinilai/tidak_berlaku(+alasan); lolos/tahan wajib skor 0-100,
     empat butir @25 yang jumlahnya = skor, penilai, sampel, bukti; visual wajib bukti frame.
     Skor <60 tidak boleh vonis lolos; tahan pada skor >=60 wajib veto/alasan tertulis. Skor total dilarang."""
     k = _kanal4(log); bad = []
-    if not k: return _vonis_kanal("kanal_lengkap", ["blok kanal empat kanal belum ada di decision log (§7a: naskah/audio/visual/gabungan, tanpa skor total)"], "", vektor=vektor_kanal(log))
+    if not k: return _vonis_kanal("kanal_lengkap", ["blok kanal empat kanal belum ada di decision log (§7a: naskah/audio/visual/gabungan, tanpa skor total)"], "", vektor=vektor_kanal(log), skor_kanal=skor_kanal(log))
     if any(x in k for x in ("total", "skor_total", "rata_rata")): bad.append("kanal memuat skor total/rata-rata: dilarang, vonis klip mengikuti kanal terburuk sebagai vektor (§7a)")
     for nama in KANAL4:
         e = _d(k.get(nama)); v = e.get("vonis")
@@ -1025,7 +1030,7 @@ def cek_kanal_lengkap(log):
                     bad.append(f"kanal visual: segmen_gagal {g.get('dari')}-{g.get('sampai')}s belum lengkap (dari/sampai/alasan/bukti_frame)")
         elif not _isi(e.get("bukti")):
             bad.append(f"kanal {nama}: bukti penilaian belum dicatat")
-    return _vonis_kanal("kanal_lengkap", bad, "empat kanal lengkap: " + " / ".join(f"{n} {vektor_kanal(log)[n]}" for n in KANAL4), vektor=vektor_kanal(log))
+    return _vonis_kanal("kanal_lengkap", bad, "empat kanal lengkap: " + " / ".join(f"{n} {vektor_kanal(log)[n]}" for n in KANAL4), vektor=vektor_kanal(log), skor_kanal=skor_kanal(log))
 
 def cek_kanal_gagal(log):
     """Kanal tahan / veto yang diabaikan [T v0.24.0 §7a]. PENDING menahan mesin (T3); vonis TAHAN menahan posting
@@ -1042,7 +1047,7 @@ def cek_kanal_gagal(log):
     for g in _l(vis.get("segmen_gagal")):
         if _num(g.get("dari")) and _num(g.get("sampai")) and g["sampai"] - g["dari"] >= VETO_VISUAL_MIN - 1e-9 and vis.get("vonis") == "lolos":
             bad.append(f"kanal visual: segmen gagal {g['dari']:.1f}-{g['sampai']:.1f}s >= {VETO_VISUAL_MIN} dtk = veto, tetapi vonis lolos")
-    return _vonis_kanal("kanal_gagal", bad, "tidak ada kanal tahan/veto: " + " / ".join(f"{n} {vektor_kanal(log)[n]}" for n in KANAL4), vektor=vektor_kanal(log))
+    return _vonis_kanal("kanal_gagal", bad, "tidak ada kanal tahan/veto: " + " / ".join(f"{n} {vektor_kanal(log)[n]}" for n in KANAL4), vektor=vektor_kanal(log), skor_kanal=skor_kanal(log))
 
 def _entropi_frame(video, fps=ENTROPI_FPS, lebar=72):
     """Entropi ternormalisasi (0-1) per sampel frame abu-abu; [] bila video tidak terbaca.
