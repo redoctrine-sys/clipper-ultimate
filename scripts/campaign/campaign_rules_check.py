@@ -20,7 +20,8 @@ v0.14.0 [T]: semua papan di papan.py dikenal; deadline/sisa budget boleh "tidak 
 `geo` {negara, min_persen} + `engagement_min_persen` dibandingkan dengan --geo-persen/--engagement akun (di bawah syarat = FAIL, belum
 terukur = WARN); `caption_must` = token utuh di CAPTION saja; jendela submit = yang terpendek antara berkas aturan dan papan;
 --qc qc_report.json: sha256 video final harus sama dengan --video, tanpa FAIL/PENDING (`wajib_qc: true` = laporan wajib ada).
-v0.23.4 [T]: --brief-audit brief-audit.json; PENDING/FAIL = DITAHAN. Review 29 Des T1/T5: pra-upload tanpa --qc/--brief-audit/--video = FAIL bawaan (jalan keluar --tanpa-qc/--tanpa-brief-audit beralasan tercatat); durasi selalu ffprobe, --duration beda >1 frame = FAIL.
+v0.23.4 [T]: --brief-audit brief-audit.json; PENDING/FAIL = DITAHAN. Review 29 Des T1/T5: pra-upload tanpa --qc/--brief-audit/--video = FAIL bawaan; durasi selalu ffprobe, --duration beda >1 frame = FAIL.
+N1 lanjutan 29 Des: --tanpa-qc/--tanpa-brief-audit/--geo-risiko-diterima hanya berlaku bila berkas aturan `boleh_pengecualian: true` dan alasan '<Nama> YYYY-MM-DD: <alasan>' >=20 karakter; selain itu FAIL pengecualian_tidak_sah.
 Exit: 0 = LOLOS, 1 = DITAHAN, 2 = salah pakai (argumen).
 """
 import argparse, datetime, hashlib, json, os, re, subprocess, sys
@@ -101,16 +102,45 @@ def jendela_submit_menit(rules):
     return (min(tahu) if tahu else None), None, konflik
 
 
+IZIN_PENGECUALIAN = re.compile(r"^\s*([A-Za-z][A-Za-z .'-]{1,}?)\s+(\d{4}-\d{2}-\d{2})\s*:\s*(\S.*)$")
+
+
+def pengecualian_sah(rules, alasan):
+    """N1 lanjutan 29 Des: flag pengecualian hanya berlaku bila berkas aturan
+    `boleh_pengecualian: true` DAN alasan berbentuk '<Nama> YYYY-MM-DD: <alasan>'
+    >= 20 karakter. -> (sah, sebab_tidak_sah)."""
+    if rules.get("boleh_pengecualian") is not True:
+        return False, "berkas aturan tidak mengizinkan pengecualian (boleh_pengecualian bukan true)"
+    if not isinstance(alasan, str) or len(alasan.strip()) < 20:
+        return False, "alasan pengecualian < 20 karakter"
+    m = IZIN_PENGECUALIAN.match(alasan.strip())
+    if not m or _parse_date(m.group(2)) is None:
+        return False, "alasan pengecualian wajib '<Nama pemberi izin> YYYY-MM-DD: <alasan>'"
+    return True, ""
+
+
+def _cek_pengecualian(rules, clip, kunci, flag, nama_cek, pesan_hilang, add):
+    """True bila pengecualian sah (WARN tercatat); False bila FAIL sudah dicatat."""
+    alasan = clip.get(kunci)
+    if not (isinstance(alasan, str) and alasan.strip()):
+        add("FAIL", nama_cek, pesan_hilang)
+        return False
+    sah, sebab = pengecualian_sah(rules, alasan)
+    if sah:
+        add("WARN", nama_cek, f"TIDAK DIPERIKSA — pengecualian {flag}: {alasan.strip()}")
+    else:
+        add("FAIL", "pengecualian_tidak_sah", f"{flag} {alasan.strip()!r} tidak berlaku: {sebab}")
+    return sah
+
+
 def cek_qc(rules, clip, add):
     """Laporan qc_all untuk file yang benar-benar diunggah."""
     q, bmin = clip.get("qc"), rules.get("bitrate_min_kbps")
     if q is None:
-        # T1 review 29 Des: pra-upload tanpa --qc = FAIL secara bawaan; jalan keluar eksplisit beralasan saja.
-        alasan = clip.get("tanpa_qc")
-        if isinstance(alasan, str) and alasan.strip():
-            add("WARN", "qc_final", f"TIDAK DIPERIKSA — pengecualian --tanpa-qc: {alasan.strip()}")
-        else:
-            add("FAIL", "qc_final", "--qc tidak diberikan: ditahan (beri --qc qc_report.json, atau --tanpa-qc \"alasan\" tercatat)")
+        # T1 review 29 Des: pra-upload tanpa --qc = FAIL secara bawaan; N1: jalan keluar
+        # hanya pengecualian sah (boleh_pengecualian + izin bernama bertanggal).
+        _cek_pengecualian(rules, clip, "tanpa_qc", "--tanpa-qc", "qc_final",
+                          "--qc tidak diberikan: ditahan (beri --qc qc_report.json; pengecualian --tanpa-qc hanya bila boleh_pengecualian=true + izin '<Nama> YYYY-MM-DD: <alasan>')", add)
         return
     cek = q.get("cek") if isinstance(q, dict) else None
     if not isinstance(cek, list) or not cek:
@@ -140,11 +170,8 @@ def cek_brief_audit(rules, clip, add):
     PENDING=1]. Tanpa laporan: WARN, kecuali rules wajib_brief_audit=true -> FAIL. Jangan klaim lolos penuh."""
     au = clip.get("brief_audit")
     if au is None:
-        alasan = clip.get("tanpa_brief_audit")
-        if isinstance(alasan, str) and alasan.strip():
-            add("WARN", "brief_audit", f"TIDAK DIPERIKSA — pengecualian --tanpa-brief-audit: {alasan.strip()}")
-        else:
-            add("FAIL", "brief_audit", "--brief-audit tidak diberikan: ditahan (beri --brief-audit work/brief-audit.json, atau --tanpa-brief-audit \"alasan\" tercatat)")
+        _cek_pengecualian(rules, clip, "tanpa_brief_audit", "--tanpa-brief-audit", "brief_audit",
+                          "--brief-audit tidak diberikan: ditahan (beri --brief-audit work/brief-audit.json; pengecualian --tanpa-brief-audit hanya bila boleh_pengecualian=true + izin '<Nama> YYYY-MM-DD: <alasan>')", add)
         return
     item = au.get("item") if isinstance(au, dict) else None
     if not isinstance(item, list) or not item:
@@ -263,6 +290,8 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
             add("FAIL", f"aturan.{fld}", "harus berupa daftar")
     if not isinstance(rules.get("wajib_qc", False), bool):
         add("FAIL", "aturan.wajib_qc", "harus true/false")
+    if not isinstance(rules.get("boleh_pengecualian", False), bool):
+        add("FAIL", "aturan.boleh_pengecualian", "harus true/false (bawaan false: flag pengecualian tidak berlaku)")
     if rules.get("bitrate_min_kbps") is not None and not (_num(rules["bitrate_min_kbps"]) and rules["bitrate_min_kbps"] >= 0):
         add("FAIL", "aturan.bitrate_min_kbps", f"{rules['bitrate_min_kbps']!r}: harus angka kbps (0 = tidak disyaratkan)")
     menit, galat, konflik = jendela_submit_menit(rules)
@@ -351,12 +380,17 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
         if not syarat:
             continue
         if not _num(nilai):
-            # T2 review 29 Des: syarat aktif + angka kosong = FAIL; risiko diterima eksplisit beralasan = WARN.
+            # T2 review 29 Des: syarat aktif + angka kosong = FAIL; N1: risiko diterima
+            # hanya pengecualian sah (boleh_pengecualian + izin bernama bertanggal) = WARN.
             alasan = clip.get("geo_risiko_diterima")
             if isinstance(alasan, str) and alasan.strip():
-                add("WARN", nama, f"akun belum terukur ({opsi}); syarat ≥{syarat:g}% — risiko diterima: {alasan.strip()}")
+                sah, sebab = pengecualian_sah(rules, alasan)
+                if sah:
+                    add("WARN", nama, f"akun belum terukur ({opsi}); syarat ≥{syarat:g}% — risiko diterima: {alasan.strip()}")
+                else:
+                    add("FAIL", "pengecualian_tidak_sah", f"--geo-risiko-diterima {alasan.strip()!r} tidak berlaku: {sebab}")
             else:
-                add("FAIL", nama, f"akun belum terukur ({opsi}); syarat ≥{syarat:g}% = ditahan. Ukur di analytics, atau --geo-risiko-diterima \"alasan\"")
+                add("FAIL", nama, f"akun belum terukur ({opsi}); syarat ≥{syarat:g}% = ditahan. Ukur di analytics; pengecualian --geo-risiko-diterima hanya bila boleh_pengecualian=true + izin '<Nama> YYYY-MM-DD: <alasan>'")
         else:
             add("PASS" if nilai >= syarat else "FAIL", nama, f"akun {nilai:g}%, syarat ≥{syarat:g}%")
     cek_qc(rules, clip, add)
@@ -563,7 +597,10 @@ def main(argv=None):
     for s, n, dtl in res:
         print(f"{s:4} {n}" + (f": {dtl}" if dtl else ""))
     v = verdict(res)
-    print(f"VONIS: {v}" + ("" if v == "LOLOS" else " — klip/campaign TIDAK boleh lanjut sampai semua FAIL dibetulkan (fail-closed)"))
+    peng = "; ".join(f"--{k.replace('_', '-')} {v2}" for k, v2 in
+                     (("tanpa_qc", a.tanpa_qc), ("tanpa_brief_audit", a.tanpa_brief_audit), ("geo_risiko_diterima", a.geo_risiko_diterima)) if v2)
+    print(f"VONIS: {v}" + (f" (pengecualian: {peng})" if peng else "")
+          + ("" if v == "LOLOS" else " — klip/campaign TIDAK boleh lanjut sampai semua FAIL dibetulkan (fail-closed)"))
     if a.out:
         json.dump({"vonis": v, "tahap": a.tahap, "pengecualian": {k: v2 for k, v2 in (("tanpa_qc", a.tanpa_qc), ("tanpa_brief_audit", a.tanpa_brief_audit), ("geo_risiko_diterima", a.geo_risiko_diterima)) if v2}, "hasil": [{"status": s, "cek": n, "detail": d} for s, n, d in res]},
                   open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

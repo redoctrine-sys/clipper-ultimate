@@ -195,9 +195,9 @@ def main():
     for nama, eng, akun, want in [("terpenuhi", 0.2, 0.31, ("PASS", "PASS")), ("di bawah syarat", 0.2, 0.1, ("PASS", "FAIL")), ("belum terukur", 0.2, None, ("PASS", "FAIL")), ("nilai salah", "tinggi", 1, ("FAIL", None))]:
         rr = dict(rules_ok(), engagement_min_persen=eng); c = dict(clip_ok(), engagement_pct=akun)
         expect(f"engagement {nama}", (st(rr, "aturan.engagement", c), st(rr, "klip.engagement", c)), want)
-    expect("T2 geo belum terukur + --geo-risiko-diterima beralasan -> WARN lolos",
-           (st(dict(rules_ok(), geo=US), "klip.geo", dict(clip_ok(), geo_risiko_diterima="akun baru, pemilik terima risiko")),
-            crc.verdict(run(dict(rules_ok(), geo=US), dict(clip_ok(), geo_risiko_diterima="akun baru, pemilik terima risiko")))), ("WARN", "LOLOS"))
+    expect("T2/N1 geo belum terukur + --geo-risiko-diterima izin bernama bertanggal -> WARN lolos",
+           (st(dict(rules_ok(), geo=US, boleh_pengecualian=True), "klip.geo", dict(clip_ok(), geo_risiko_diterima="Ridho 2026-12-29: akun baru, pemilik terima risiko geo")),
+            crc.verdict(run(dict(rules_ok(), geo=US, boleh_pengecualian=True), dict(clip_ok(), geo_risiko_diterima="Ridho 2026-12-29: akun baru, pemilik terima risiko geo")))), ("WARN", "LOLOS"))
     def jendela(p, v):
         rr = rules_ok(); rr["campaign"]["platform"] = p; rr["submit_deadline_jam_setelah_tayang"] = v
         return st(rr, "aturan.jendela_submit"), crc.jendela_submit_menit(rr)[0]
@@ -214,18 +214,41 @@ def main():
                           ("ada FAIL", C(qc=qc(s="FAIL")), "FAIL"), ("laporan rusak", C(qc={}), "FAIL"), ("video tak diberikan", C(qc=qc(), video_sha256=None), "FAIL"), ("wajib_qc tanpa laporan", C(qc=None), "FAIL")]:
         expect("qc_final " + nama, st(rr, "qc_final", c), want)
     expect("T1 tanpa --qc -> FAIL walau wajib_qc tidak disetel", st(rules_ok(), "qc_final", dict(clip_ok(), qc=None)), "FAIL")
-    expect("T1 --tanpa-qc beralasan -> WARN tercatat, vonis lolos",
-           (st(rules_ok(), "qc_final", dict(clip_ok(), qc=None, tanpa_qc="QC manual pemilik 29 Des")), crc.verdict(run(rules_ok(), dict(clip_ok(), qc=None, tanpa_qc="QC manual pemilik 29 Des")))), ("WARN", "LOLOS"))
+    expect("T1/N1 --tanpa-qc izin bernama bertanggal -> WARN tercatat, vonis lolos",
+           (st(dict(rules_ok(), boleh_pengecualian=True), "qc_final", dict(clip_ok(), qc=None, tanpa_qc="Ridho 2026-12-29: QC manual di PC, file sama")), crc.verdict(run(dict(rules_ok(), boleh_pengecualian=True), dict(clip_ok(), qc=None, tanpa_qc="Ridho 2026-12-29: QC manual di PC, file sama")))), ("WARN", "LOLOS"))
     expect("T5 tanpa video -> DITAHAN", crc.verdict(run(rules_ok(), dict(clip_ok(), video_sha256=None))), "DITAHAN")
     expect("T5 durasi diketik beda dari probe -> DITAHAN",
            crc.verdict(run(rules_ok(), dict(clip_ok(), durasi_ketik=45.0, durasi_probe=30.0))), "DITAHAN")
     # v0.23.4: brief_audit PENDING -> DITAHAN (Sonnet ronde-3)
     au = lambda hasil: {"item": [{"id": "AUTO-t_dengar", "hasil": hasil}, {"id": "C1", "hasil": "PASS"}]}
-    expect("T1 brief_audit PENDING/FAIL -> DITAHAN; bersih PASS; tanpa laporan FAIL; --tanpa-brief-audit WARN",
+    expect("T1/N1 brief_audit PENDING/FAIL -> DITAHAN; bersih PASS; tanpa laporan FAIL; --tanpa-brief-audit izin sah WARN",
            [st(rules_ok(), "brief_audit", dict(clip_ok(), brief_audit=au(h))) for h in ("PENDING", "FAIL", "PASS")]
            + [st(rules_ok(), "brief_audit", dict(clip_ok(), brief_audit=None)),
-              st(rules_ok(), "brief_audit", dict(clip_ok(), brief_audit=None, tanpa_brief_audit="audit manual pemilik"))],
+              st(dict(rules_ok(), boleh_pengecualian=True), "brief_audit", dict(clip_ok(), brief_audit=None, tanpa_brief_audit="Ridho 2026-12-29: audit manual pemilik, file sama"))],
            ["FAIL", "FAIL", "PASS", "FAIL", "WARN"])
+
+    # N1 langkah 1 (lanjutan 29 Des): flag pengecualian tidak berlaku tanpa boleh_pengecualian=true
+    # di berkas aturan, dan alasan wajib "<Nama> YYYY-MM-DD: <alasan>" >= 20 karakter.
+    IZIN = "Ridho 2026-12-29: QC manual di PC, file sama"
+    for nama, rr, c in [
+        ("tanpa-qc 'x' aturan bawaan", rules_ok(), dict(clip_ok(), qc=None, tanpa_qc="x")),
+        ("tanpa-qc 'x' boleh_pengecualian=true", dict(rules_ok(), boleh_pengecualian=True), dict(clip_ok(), qc=None, tanpa_qc="x")),
+        ("tanpa-qc izin sah tetapi boleh_pengecualian=false", rules_ok(), dict(clip_ok(), qc=None, tanpa_qc=IZIN)),
+        ("tanpa-brief-audit 'x' aturan bawaan", rules_ok(), dict(clip_ok(), brief_audit=None, tanpa_brief_audit="x")),
+        ("tanpa-brief-audit 'x' boleh_pengecualian=true", dict(rules_ok(), boleh_pengecualian=True), dict(clip_ok(), brief_audit=None, tanpa_brief_audit="x")),
+        ("geo-risiko 'x' aturan bawaan", dict(rules_ok(), geo=US), dict(clip_ok(), geo_persen=None, geo_risiko_diterima="x")),
+        ("geo-risiko 'x' boleh_pengecualian=true", dict(rules_ok(), geo=US, boleh_pengecualian=True), dict(clip_ok(), geo_persen=None, geo_risiko_diterima="x")),
+        ("engagement-risiko 'x' aturan bawaan", dict(rules_ok(), engagement_min_persen=0.2), dict(clip_ok(), engagement_pct=None, geo_risiko_diterima="x")),
+        ("tanpa-qc tanpa nama pemberi izin", dict(rules_ok(), boleh_pengecualian=True), dict(clip_ok(), qc=None, tanpa_qc="2026-12-29: alasan cukup panjang sekali")),
+        ("tanpa-qc tanggal bukan YYYY-MM-DD", dict(rules_ok(), boleh_pengecualian=True), dict(clip_ok(), qc=None, tanpa_qc="Ridho 29-12-2026: QC manual di PC, file sama")),
+        ("tanpa-qc alasan <20 karakter", dict(rules_ok(), boleh_pengecualian=True), dict(clip_ok(), qc=None, tanpa_qc="Ridho 2026-12-29: x")),
+    ]:
+        res = run(rr, c)
+        expect("NEGATIF N1 " + nama + " -> DITAHAN pengecualian_tidak_sah",
+               (crc.verdict(res), "pengecualian_tidak_sah" in fails(res)), ("DITAHAN", True))
+    expect("N1 tanpa-brief-audit izin sah -> LOLOS WARN",
+           crc.verdict(run(dict(rules_ok(), boleh_pengecualian=True),
+                           dict(clip_ok(), brief_audit=None, tanpa_brief_audit="Ridho 2026-12-29: audit manual pemilik, file sama"))), "LOLOS")
     expect("brief_audit PENDING menahan vonis pra-upload", crc.verdict(run(rules_ok(), dict(clip_ok(), brief_audit=au("PENDING")))), "DITAHAN")
     rr = dict(rules_ok(), bitrate_min_kbps=3000)
     expect("bitrate brief: 3.400 PASS, 2.500 FAIL, tak terukur FAIL", [st(rr, "bitrate_min", C(qc=qc(mbps=m))) for m in (3.4, 2.5, None)], ["PASS", "FAIL", "FAIL"])
