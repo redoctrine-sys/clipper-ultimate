@@ -400,7 +400,7 @@ Kunci campaign = (`papan`, `id`). Laporan hari itu memuat:
 
 Satu `ringkasan.md` per hari berisi: total/lolos/gugur + gugur per
 sebab, distribusi bahasa, shortlist teratas, ranking per niche
-beserta teratas tiap niche, **rekomendasi 5 post harian (§3.8)**,
+beserta teratas tiap niche, **rekomendasi 5 post per kombinasi niche × bahasa (§3.8)**,
 lalu bagian
 `## Tracking: diff vs <tanggal sebelumnya>` dengan tabel baru/hilang/
 budget menipis/celah terisi, daftar berubah, tabel celah bahasa, tabel
@@ -598,7 +598,7 @@ hanya papan otomatis publik. Urutan harian tetap:
    utama media sosial, lengkapi profil papan, eksekusi campaign
    terpilih, akun bahasa berikutnya, dan pantauan. Split hari itu
    dilaporkan ringkas, bukan hanya daftar campaign.
-7. **Rekomendasi 5 post harian** (§3.8), **summary saran struktur
+7. **Rekomendasi 5 post per kombinasi niche × bahasa** (§3.8), **summary saran struktur
    akun** (§3.4, tanpa kuota), dan **summary kumulatif** (§3.5)
    menutup laporan.
 
@@ -641,65 +641,76 @@ Aturan mainnya:
    target, distribusi non-follower jalan, akun posting rutin), bukan
    kalender; nurturing lanjut ringan untuk menjaga sinyal niche.
 
-### 3.8 Rekomendasi 5 post harian per niche dan negara (Skipper, 28 Des 2026)
+### 3.8 Rekomendasi 5 post per kombinasi niche × bahasa (Skipper, 28 Des 2026; dikoreksi hari yang sama)
 
 Setiap laporan harian Hunter (§3.6, §4.3) wajib memuat
-**rekomendasi 5 post untuk hari itu**. Ini rekomendasi pencarian dan
-urutan produksi, bukan izin posting: Hunter tetap tidak join, tidak
-posting, tidak submit tanpa keputusan Skipper (§2.1).
+**rekomendasi 5 post untuk tiap kombinasi niche × bahasa** — bukan
+lima total. Koreksi Skipper 28 Des 2026: "Dah dibilang tiap
+niche+bahasa 5." Ini rekomendasi pencarian dan urutan produksi,
+bukan izin posting: Hunter tetap tidak join, tidak posting, tidak
+submit tanpa keputusan Skipper (§2.1). Kombinasi mana yang
+dieksekusi hari itu tetap keputusan Skipper (akun bahasa yang ada,
+kapasitas produksi).
 
-1. **Lima slot = lima campaign yang berbeda.** Satu campaign hanya
-   boleh mengisi satu slot dalam rekomendasi hari yang sama; lima
-   klip dari campaign yang sama tidak memenuhi rekomendasi ini,
-   walau campaign itu memasok banyak klip. Kunci campaign =
-   (`papan`, `id`) (§4.2); campaign partner yang sama di papan lain
-   (dedupe antar-papan §1.7) dihitung campaign yang sama.
-2. **Tiap slot berlabel niche dan negara.** Baris rekomendasi memuat:
-   slot, campaign + papan, `niche_utama` (§3.2), negara/bahasa target
-   audiens, akun tujuan, CPM, views-to-pay, expected bersih, sisa
-   budget + burn, status gerbang kelayakan, dan hitungan pengulangan
-   (butir 4). Negara di sini = negara/bahasa target audiens campaign,
-   bukan negara asal peserta (peserta tidak disaring, §2.2 butir 4);
-   syarat geo audiens brief dicatat terpisah. Negara tidak terbaca =
-   tulis bahasa terdeteksi + "negara tidak diketahui", jangan
-   mengarang negara.
-3. **Sebaran niche dan negara.** Lima slot dipilih dari shortlist
-   lolos §2.2–§2.3 sesudah gerbang kelayakan (playbook §2 langkah 0)
-   dan saringan materi, diurutkan EV bersih, sisa budget vs burn,
-   dan floor views vs baseline akun. Di antara kandidat yang nilainya
-   berdekatan, utamakan sebaran: niche berbeda dan negara/bahasa
-   berbeda lebih dulu daripada lima slot seniche/senegara. Sebaran
-   tidak mengalahkan gerbang: campaign gugur gerbang kelayakan tidak
-   masuk slot demi mengisi niche/negara yang kosong.
-4. **Pengulangan antarhari maksimal 4 kali.** Campaign yang sama
-   dengan hari sebelumnya boleh direkomendasikan lagi, tetapi
-   maksimal **4 hari berturut-turut** masuk rekomendasi utama; hari
-   ke-5 berturut-turut campaign itu wajib diganti campaign lain,
-   walau EV-nya tertinggi, dan baru boleh masuk lagi sesudah minimal
-   satu hari tidak direkomendasikan. Hitungan yang ditampilkan per
-   slot: rentetan hari berturut-turut sampai hari ini (mis. "ke-3
-   dari maks 4") dan total hari pernah direkomendasikan. Di antara
-   kandidat bernilai berdekatan, campaign baru menang atas campaign
-   pengulangan.
-5. **Riwayat rekomendasi dicatat.** Tiap hari rekomendasi utama
-   disimpan ke file lokal `campaign-hunter/rekomendasi-harian.json`
-   (tanggal, slot, `papan`, `id`, niche, negara/bahasa target,
-   status gerbang) supaya hitungan butir 4 dibaca dari catatan, bukan
+1. **Lima per kombinasi, campaign berbeda.** Untuk tiap kombinasi
+   `niche_utama` (§3.2) × bahasa target audiens yang ada di shortlist
+   lolos §2.2–§2.3, rekomendasikan **5 campaign yang berbeda**.
+   Satu campaign hanya mengisi satu slot di kombinasinya sendiri
+   (niche/bahasa campaign itu); campaign partner yang sama di papan
+   lain (dedupe antar-papan §1.7) dihitung campaign yang sama dan
+   tidak boleh mengisi dua slot. Total rekomendasi hari itu =
+   jumlah kombinasi × sampai 5, bukan lima.
+2. **Kombinasi kurang dari lima dilaporkan apa adanya.** Bila
+   kombinasi hanya punya 1–4 campaign lolos, cantumkan semuanya dan
+   tulis kekurangannya (mis. "2 dari 5, kurang 3"). Kekurangan
+   **tidak** ditutup campaign dari niche/bahasa lain dan gerbang
+   tidak diturunkan demi angka lima.
+3. **Isi baris rekomendasi.** Tiap baris memuat: kombinasi
+   niche × bahasa, urutan 1–5 di kombinasi itu, campaign + papan,
+   negara target bila terbaca (tidak terbaca = bahasa terdeteksi +
+   "negara tidak diketahui", jangan mengarang negara; negara =
+   target audiens, bukan negara asal peserta, §2.2 butir 4; syarat
+   geo audiens brief dicatat terpisah), akun tujuan, CPM,
+   views-to-pay, expected bersih, sisa budget + burn, status
+   gerbang kelayakan, dan hitungan pengulangan (butir 5).
+4. **Urutan di dalam kombinasi.** Dari shortlist lolos sesudah
+   gerbang kelayakan (playbook §2 langkah 0) dan saringan materi,
+   diurutkan EV bersih/payment score, sisa budget vs burn, dan
+   floor views vs baseline akun. Campaign yang sudah terbukti gugur
+   gerbang hari itu (pause, syarat akun tidak terpenuhi, UGC wajah
+   untuk akun faceless, materi tidak akses) dikeluarkan dari slot
+   dan dicatat alasannya, diganti urutan berikutnya di kombinasi
+   yang sama. Angka yang tidak masuk akal (mis. CPM jauh di atas
+   pasar) wajib diverifikasi di sesi login sebelum masuk slot
+   utama; sebelum terbukti, ia cadangan berlabel anomali.
+5. **Pengulangan antarhari maksimal 4 kali.** Campaign yang sama
+   dengan hari sebelumnya boleh direkomendasikan lagi di
+   kombinasinya, tetapi maksimal **4 hari berturut-turut** masuk
+   rekomendasi utama kombinasi itu; hari ke-5 berturut-turut wajib
+   diganti campaign lain di kombinasi yang sama, walau EV-nya
+   tertinggi, dan baru boleh masuk lagi sesudah minimal satu hari
+   tidak direkomendasikan. Hitungan ditampilkan per baris:
+   rentetan sampai hari ini (mis. "ke-3 dari maks 4") dan total
+   hari pernah direkomendasikan. Di antara kandidat bernilai
+   berdekatan, campaign baru menang atas pengulangan.
+6. **Riwayat rekomendasi dicatat per kombinasi.** Tiap hari
+   rekomendasi utama disimpan ke file lokal
+   `campaign-hunter/rekomendasi-harian.json` (tanggal, niche,
+   bahasa, urutan, `papan`, `id`, negara/bahasa target, status
+   gerbang) supaya hitungan butir 5 dibaca dari catatan, bukan
    ingatan. File ini data lokal mesin ini, tidak ikut repo
    (`.gitignore` menutup `campaign-hunter/`). Hari tanpa laporan
    Hunter memutus rentetan berturut-turut.
-6. **Status gerbang jujur per slot.** Slot hanya disebut "siap
-   produksi" bila enam gerbang kelayakan lolos dengan bukti hari itu.
-   Bila yang lolos penuh kurang dari lima, slot sisanya diisi
-   kandidat terbaik berikutnya berlabel **"belum terbukti"** beserta
-   gerbang yang belum terbukti (mis. accepting sesi login, brief
-   terkunci join, akun bahasa belum ada), dan kekurangannya
-   dilaporkan apa adanya — gerbang tidak diturunkan demi angka lima.
-   Kandidat cadangan per niche dan per negara (urutan berikutnya
-   sesudah lima slot) dicantumkan ringkas supaya slot yang gugur
-   saat pemeriksaan gerbang punya pengganti tanpa pencarian ulang.
-7. **Penggantian slot.** Bila campaign di slot gugur sesudah laporan
+7. **Status gerbang jujur per baris.** Baris hanya disebut "siap
+   produksi" bila enam gerbang kelayakan lolos dengan bukti hari
+   itu. Sisanya berlabel **"belum terbukti"** beserta gerbang yang
+   belum terbukti (mis. accepting sesi login, brief terkunci join,
+   akun bahasa belum ada, aplikasi/UGC wajah butuh keputusan
+   Skipper). Cadangan per kombinasi (urutan ke-6 dan seterusnya)
+   dicantumkan ringkas supaya slot yang gugur saat pemeriksaan
+   gerbang punya pengganti tanpa pencarian ulang.
+8. **Penggantian slot.** Bila campaign gugur sesudah laporan
    (pause, budget habis, brief tidak cocok), penggantinya campaign
-   berbeda berikutnya dari cadangan niche/negara yang sama bila ada,
-   lalu cadangan umum; penggantian dicatat di riwayat hari itu dan
-   hitungan pengulangan pengganti mengikuti butir 4.
+   berbeda berikutnya dari cadangan kombinasi niche × bahasa yang
+   sama; penggantian dicatat di riwayat hari itu dan hitungan
+   pengulangan pengganti mengikuti butir 5.
