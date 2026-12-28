@@ -174,13 +174,32 @@ penajaman musik:
 
 ## 4. Teks: banner janji + lirik
 
-- **Banner janji persisten sepanjang klip** (judul lagu/baris hook/frasa
-  janji) — temuan ronde tonton yang belum dimiliki klip kita sebelum K10:
-  overlay yang hilang sesudah 2,8 dtk kehilangan alasan bertahan + komentar.
-- **Lirik verbatim tersinkron** bila lirik resmi tersedia: baris penuh untuk
-  chorus lambat, 1–3 kata untuk verse cepat, kata sama di posisi sama pada
-  hook berulang. Lirik tidak dikarang dari ASR; tanpa lirik resmi, banner
-  janji saja (keputusan klip SHAB 28 Des 2026).
+- **Banner persisten sepanjang klip: judul lagu — penyanyi** (perintah
+  pemilik 28 Des 2026: "Kok tidak ada catch me if you can - siapa nyanyo
+  dan the weekend siapa"). Bukan frasa janji generik; judul + penyanyi
+  terbaca frame-0 sampai akhir.
+- **Subtitle lirik verbatim tersinkron di bawah** sepanjang klip bila lirik
+  resmi tersedia (perintah yang sama: "di bawah ada lyric lagu as
+  subtitle"): baris penuh untuk chorus lambat, 1–3 kata untuk verse cepat,
+  kata sama di posisi sama pada hook berulang. Lirik tidak dikarang dari
+  ASR (ASR hanya untuk timing, teks dari lirik resmi); tanpa lirik resmi,
+  banner saja dan deviasinya dicatat (keputusan klip SHAB 28 Des 2026).
+- **Potong di batas frasa lirik selesai** — jendela mulai/berakhir di akhir
+  baris/frasa lirik + beat, tidak memotong tengah kata/baris (perintah
+  pemilik 28 Des 2026 malam: "motongnya ga pas sesuai lyric selesai").
+  Bukti QC: detik mulai/akhir jendela terhadap baris lirik terakhir yang
+  utuh, bukan hanya durasi.
+- **Brief diam ≠ brief melarang (preventif v0.33.7).** Banner judul—
+  penyanyi, subtitle lirik, dan potong batas frasa adalah aturan bawaan
+  K10 yang WAJIB masuk checklist brief dan QC tiap klip musik. Brief yang
+  tidak menyebut teks overlay TIDAK membatalkannya — ketiganya tetap
+  dipakai. Hanya larangan/batasan EKSPLISIT brief yang mengalahkan
+  (mis. XG: teks satu baris hanya 0–2 dtk lalu hilang), dan pengecualian
+  itu ditulis di checklist sebagai konflik + pilihan, bukan diam-diam.
+  Dasar: recreate Dropbox 28 Des 2026 malam membuang banner/lirik dengan
+  alasan "tidak diwajibkan brief → aturan banner kalah" dan memotong
+  jendela tanpa batas frasa — pemilik menolak: "kamu cuma motong doang!
+  Caption? Subtitle lyric?" 
 - Teks di zona aman tengah, jauh dari tombol kanan dan caption bawah;
   caption posting satu baris pendek + tag artis/hashtag brief.
 
@@ -200,8 +219,8 @@ penajaman musik:
 ## 6. QC khusus K10 (di atas QC umum + empat kanal)
 
 1. Bunyi terukur di 0,1 dtk pertama (RMS), bukan hening/fade.
-2. Frame-0 mid-aksi + wajah, banner terbaca di frame penuh.
-3. Jendela lagu = hook (bukan intro), potong di beat/frasa, loop masuk akal.
+2. Frame-0 mid-aksi + wajah, banner judul—penyanyi persisten terbaca di frame penuh (frame awal/tengah/akhir); subtitle lirik di bawah tersinkron, atau deviasi tanpa-lirik-resmi tercatat; pengecualian hanya larangan eksplisit brief yang tertulis di checklist.
+3. Jendela lagu = hook (bukan intro), mulai/berakhir di batas frasa lirik selesai + beat (bukti detik vs baris lirik), loop masuk akal.
 4. Mode audio sesuai brief; official sound benar (bukan re-upload).
 5. Reaksi orang kedua hadir; payoff visual dibayar di dalam klip.
 6. Skor empat kanal: audio dinilai dari jendela + sinkron beat (belum_dinilai

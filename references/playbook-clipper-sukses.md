@@ -103,7 +103,14 @@ durasi, rasio/platform, sumber footage yang diwajibkan/dilarang,
 teks overlay (isi, posisi, kapan tampil/hilang), subtitle/lirik,
 official sound + modenya (mute/volume-0/audio video) + offset,
 hashtag dan tag persisnya, caption, geo/engagement/like-rate
-minimum, larangan, dan jendela submit. Konflik antar sumber
+minimum, larangan, dan jendela submit. Untuk klip musik (K10) checklist
+WAJIB memuat tiga butir bawaan — banner persisten judul lagu—penyanyi,
+subtitle lirik verbatim tersinkron di bawah, potong di batas frasa lirik
+selesai — dan ketiganya tetap berlaku bila brief diam soal teks; hanya
+larangan/batasan eksplisit brief yang mengalahkannya, dicatat sebagai
+konflik + pilihan di checklist (preventif v0.33.7, dasar recreate Dropbox
+28 Des 2026 malam yang membuang banner/lirik karena "tidak diwajibkan
+brief"). Konflik antar sumber
 brief (halaman campaign vs creator requirements vs doc brief)
 dicatat apa adanya dan pilihan teraman yang diambil ditulis —
 jangan diam-diam memilih satu. Checklist inilah acuan QC:

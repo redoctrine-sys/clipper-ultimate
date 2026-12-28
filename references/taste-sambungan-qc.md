@@ -112,6 +112,14 @@ beralasan, bukan dikosongkan.
    disebut siap/posting. Dasar: XG/Womack/Weeknd Performance
    28 Des 2026 diproduksi dari brief publik, pelanggaran lane/
    sumber footage baru ketahuan sesudah join + baca brief lengkap.
+   Klip musik (K10) auditnya WAJIB mencakup tiga butir bawaan —
+   banner persisten judul—penyanyi (frame awal/tengah/akhir),
+   subtitle lirik tersinkron di bawah, potong di batas frasa lirik
+   selesai (detik jendela vs baris lirik utuh terakhir) — brief
+   diam soal teks bukan alasan membuangnya; hanya larangan
+   eksplisit brief yang tertulis di checklist yang mengecualikan
+   (preventif v0.33.7; recreate Dropbox 28 Des 2026 malam gagal
+   ketiganya dan ditolak pemilik).
 
 Checklist ini kertas: `brief_audit.py` tidak membacanya (ia hanya membaca
 §2a pertanyaan dengar). Sejak v0.13.0 `qc_all` memberi WARN bila hasil

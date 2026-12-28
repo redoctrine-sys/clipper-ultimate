@@ -1,5 +1,22 @@
 # Changelog — clipper-ultimate
 
+## v0.33.7 — 28 Des 2026 malam
+Preventif aturan musik (perintah pemilik sesudah recreate Dropbox ditolak:
+"kamu cuma motong doang! Caption? Subtitle lyric?" + "motongnya ga pas
+sesuai lyric selesai"): banner persisten judul lagu—penyanyi, subtitle
+lirik verbatim tersinkron di bawah, dan potong di batas frasa lirik
+selesai adalah butir bawaan K10 yang wajib masuk checklist brief
+(playbook §2 langkah 0) dan QC audit per butir (taste §4 butir 7, K10
+§4/§6). Brief diam soal teks tidak membatalkannya; hanya larangan/
+batasan eksplisit brief yang mengalahkan, dicatat sebagai konflik +
+pilihan di checklist. PATCH, lock/validasi K1–K10 tidak berubah.
+
+## v0.33.6 — 28 Des 2026 (Stack acuan engagement empat jalur — PATCH; lock dan klaim validasi K1–K10 tidak berubah)
+Dasar: perintah pemilik 28 Des 2026 malam, "Kalau ada point dari belajar yang sudah masuk. Bisa kamu stack dan bisa kamu jadikan acuan pembelajaran kedepannya", sesudah loop belajar engagement empat jalur berjalan tiga ronde hari itu. Semua [T], belum divalidasi produksi kita.
+- **`references/acuan-engagement.md` baru:** stack tetap poin belajar engagement per jalur teks/audio/visual/gabungan — urutan berhenti scroll→bertahan→aksi; hook ≤1,5 dtk + banner janji persisten/subtitle frame-0; bunyi detik-0 22/24 + tanpa musik stok generik (0,70×) + kpm jam-dinding ±148; frame-0 mid-konflik 22/24 + bukan potongan cepat + produk dulu +17%/logo −14%; janji ditunjukkan awal dieksekusi belakangan + reaksi orang kedua 24/24 + loop-ending hanya ≤15 dtk; caption 4–5 hashtag + pertanyaan spesifik (+26,19% komentar), jangan minta like (−60%).
+- **Tata cara stack:** tiap ronde loop 4×/hari menonton klip setipe satu per satu, temuan + angka + sumber ke file riset lokal, pola yang lolos di-stack ke acuan dengan tanggal/n/sumber, yang terbantah dikoreksi di tempat; produksi memeriksa acuan saat pilih momen + QC, penyimpangan dicatat; hasil nyata klip kita sesudah posting dibandingkan ke acuan.
+- **Kedudukan:** acuan, bukan lock — brief lengkap campaign + perintah pemilik menang atas acuan (mis. brief melarang banner persisten/hashtag tambahan), penyimpangan karena brief dicatat "brief menang". Checklist acuan 10 butir sebelum posting ditambah sesudah checklist brief wajib v0.33.5. Indeks `SKILL.md` + `README.md` dirujuk; tidak ada script/cek mesin baru.
+
 ## v0.33.5 — 28 Des 2026 (Brief lengkap + checklist + QC wajib sebelum produksi — PATCH; lock dan klaim validasi K1–K10 tidak berubah)
 Dasar: perintah pemilik 28 Des 2026 malam, "Catat ini. Jangan sampai produksi jika belum membaca brief dengan benar. Checklist dan QCnya wajib", sesudah klip stok XG, Womack Sisters, dan Weeknd Performance diproduksi dari brief publik saja; sesudah join + brief lengkap dibaca, XG ternyata 3 lane edit 15 dtk teks satu baris 0–2 dtk (banner persisten + lirik melanggar), Womack mewajibkan footage Dropbox approved saja (MV YouTube tidak patuh), Weeknd Performance belum terbukti patuh. Semua [T].
 - **Gerbang kelayakan diperketat** (`playbook-clipper-sukses.md` §2 langkah 0 butir 4): yang wajib terbaca adalah brief LENGKAP termasuk reference/lampiran yang dirujuknya; ringkasan publik halaman campaign/API tidak cukup; brief terkunci join = join dulu dengan persetujuan pemilik; belum terbaca = jangan produksi, tanpa kecuali stok/target harian.

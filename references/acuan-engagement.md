@@ -1,0 +1,204 @@
+# Acuan engagement empat jalur — stack pembelajaran [T]
+
+> Perintah pemilik 28 Des 2026 malam: poin belajar engagement yang sudah
+> masuk di-stack dan dijadikan acuan pembelajaran ke depannya. Dokumen ini
+> adalah **tumpukan (stack) tetap** hasil loop belajar engagement 4×/hari:
+> tiap ronde baru **menambah/mengoreksi baris di sini**, bukan mengganti
+> dokumen dan bukan berhenti di file riset lokal. File riset per ronde
+> (`riset/engagement-empat-jalur-*.md`, lokal, tidak ikut repo) adalah
+> bukti mentahnya; yang dipakai produksi adalah dokumen ini.
+>
+> **Kedudukan:** acuan, bukan lock. Urutan menang tetap: brief lengkap
+> campaign + perintah pemilik > lock > editing/QC > acuan ini. Bila brief
+> melarang sesuatu yang acuan ini sarankan (mis. banner persisten, hashtag
+> tambahan, teks overlay), **brief menang** dan penyimpangan dari acuan
+> dicatat, bukan dilanggar diam-diam. Semua angka [T] belum divalidasi
+> produksi kita; angka vendor ditandai [T vendor].
+
+## 0. Cara stack diperbarui (wajib tiap ronde loop)
+
+1. Ronde belajar (4×/hari) menonton klip setipe campaign **satu per satu**
+   (perintah pemilik 28 Des 2026: "Tonton 1 persatu", "aku butuh data
+   4 jalurnya") di TikTok/YouTube/Instagram/Facebook; studi besar boleh
+   melengkapi, tidak menggantikan tonton langsung.
+2. Temuan baru ditulis ke file riset ronde itu dengan angka + sumber +
+   perbandingan klip kita, **tanpa mengulang** yang sudah ada.
+3. Poin yang lolos jadi pola (berulang lintas klip/platform, atau angka
+   studi besar) **di-stack ke dokumen ini** pada jalur yang benar,
+   dengan tanggal ronde + n + sumber singkat. Poin yang terbantah ronde
+   berikutnya dikoreksi di tempat dengan catatan koreksinya, bukan
+   dihapus diam-diam.
+4. Tiap produksi klip campaign memeriksa acuan ini saat memilih momen
+   dan saat QC empat kanal; penyimpangan sadar dicatat di production-log.
+5. Sesudah posting, hasil nyata kita (viewed%, retensi 3 dtk, share/1.000,
+   engagement, %geo) dibandingkan ke acuan; data kita sendiri yang
+   cukup besar mengalahkan angka luar.
+
+## 1. Urutan sebab (fondasi, ronde studi 28 Des 2026)
+
+View tinggi bukan engagement dulu. Urutannya: **berhenti scroll
+(0–3 dtk) → bertahan sampai payoff → aksi sesudah nonton
+(share/save/komen)**. Engagement hasil tahap 3, distribusi diputuskan
+tahap 1–2. Baseline rendah kita: klip Cloud Girl pertama 65 views,
+engagement 0,00% (brief ≥0,20%) — gugur tahap 1–2, jadi caption/
+hashtag tidak menolong sebelum frame-0 beres.
+
+## 2. Jalur teks (transkrip + overlay + subtitle + caption)
+
+- Hook mendarat median **1,5 dtk**, 98% sebelum detik 3; **84%** klip
+  viral berteks pembuka median ±7 kata (768 TikTok viral, 2,69 miliar
+  views — VidRocket). Overlay 5–9 kata sudah sejalan; yang menentukan
+  janji yang dibayar, bukan jumlah kata.
+- Tipe hook (median views/follower, n=768): POV 90×, pattern interrupt
+  65×, sensory 69×, curiosity gap 60×, bold claim 31×, result-first 21×.
+  Curiosity gap paling sering dipakai, bukan yang terjauh.
+- Subtitle/caption menaikkan watch time **5–12%** (Meta +12%, Instapage
+  +5%, YouTube +7,32%); klaim 40–80% tidak terverifikasi.
+- **Banner janji persisten ATAU subtitle sejak frame-0, sering keduanya**
+  (ronde tonton 24 klip: tanpa keduanya hanya 3/24, ketiganya performa
+  visual murni). Banner = alasan bertahan + berkomentar, subtitle =
+  paham tanpa suara. Overlay yang hilang sesudah ±2,8 dtk (kebiasaan
+  lama kita) adalah celah — kecuali brief mengatur teks hanya di awal
+  (brief menang, mis. XG teks satu baris 0–2 dtk).
+- Caption posting terukur (ronde 19:56): hashtag reach **+11%**, naik
+  sampai 5 tag (+18,1%; Buffer 9,5 jt post); median views terbaik
+  4 hashtag 77 rb vs tanpa 51 rb (Revid 176 rb TikTok); caption
+  41–80 karakter median 67 rb vs tanpa caption 36 rb.
+- Pertanyaan spesifik di caption **+26,19% komentar** (Metricool
+  2,3 jt post); minta like **−60% likes — jangan pernah**. Efek
+  pertanyaan terbukti di komentar, bukan views/share.
+- **Acuan QC teks:** satu pertanyaan/janji spesifik ≤1,5 dtk dibayar
+  terlihat di klip yang sama; overlay ≠ pengulangan subtitle; caption
+  4–5 hashtag spesifik (termasuk wajib brief) + satu pertanyaan bila
+  brief mengizinkan. Caption satu hashtag tanpa pertanyaan =
+  konfigurasi terlemah terukur.
+
+## 3. Jalur audio
+
+- Trending/official sound **7,99×** views lazim akun vs bicara sendiri
+  **2,77×** vs musik stok generik **0,70×** (51.125 video — Blossom).
+  VO/TTS buatan sendiri bukan masalah utama; **musik stok generik
+  pembunuh diam-diam — jangan ditambah**. Di 24 klip tonton langsung
+  musik stok tidak muncul sama sekali.
+- **Bunyi di detik 0 pada 22/24** klip tonton langsung (0,00–0,11 dtk).
+  Dead air pembuka praktis tidak ada; pengecualian hanya visual murni
+  sangat kuat/fandom IP.
+- Tempo bicara tidak memprediksi views (median 150 kata/menit,
+  korelasi tempo↔views 0,003, 97 rb video). Yang bocor adalah jeda:
+  mentah 179 kpm saat bicara tapi 131 kpm jam-dinding; sesudah edit
+  148 kpm tanpa mempercepat suara (ronde 19:56).
+- **Acuan QC audio:** suara pertama detik 0, satu sumber bunyi dominan,
+  reaksi terdengar sesudah payoff, napas sambungan utuh (§7a.7(e));
+  hitung **kata/menit jam-dinding** klip jadi, target ±148+ — di bawah
+  itu periksa jeda sambungan, **bukan percepat suara**.
+
+## 4. Jalur visual
+
+- **Frame-0 sudah mid-konflik/emosi di 22/24** klip tonton langsung:
+  wajah berhadapan/berteriak, aksi sudah berjalan, benda janji di
+  tangan. Tidak ada logo/establishing/"halo" di satu pun. Frame-0 =
+  thumbnail + judul sekaligus; logo/title card statis paling sering
+  di-swipe.
+- **Bukan potongan cepat:** 60% klip viral tanpa potongan di 3 dtk
+  pertama (n=768); mayoritas tonton langsung 0–1 cut di 3 dtk pertama.
+  Yang cepat konfliknya, bukan editnya; akselerasi cut di paruh kedua.
+- YouTube Shorts viewed-vs-swiped 70–90% distribusi kuat, <60% runtuh
+  [T pihak ketiga]. Retensi 3 dtk ≥85% ≈ 2,8× views vs <60% [T vendor].
+- Produk dulu **+17%** view-rate 6 dtk, logo sendirian **−14%**
+  (1.678 iklan TikTok, 7,3 miliar impresi — ronde 19:56). Campaign
+  aplikasi/produk: frame-0 = layar/hasil produk, bukan logo/nama;
+  nama aplikasi boleh tidak disebut (soft CTA) bila brief mengizinkan.
+- Audiogram/waveform podcast mati: klip visual-edit 4,2× engagement
+  [T vendor]; muka studio + teks klaim atau kejadian fisik yang jalan.
+- Segmen kosong hanya ditoleransi di tepi oleh brand/fandom kuat;
+  di tengah tidak ada segmen tanpa informasi (sejalan veto visual
+  §7a segmen ≥0,5 dtk).
+- **Acuan QC visual:** gerbang frame-0 (subjek utuh besar + bergerak/
+  mid-aksi + janji terbaca tanpa suara) sebagai veto visual; still
+  di-zoom semu dan panel poligon = kubu rendah (pelajaran Sad Baby/
+  Stylit), bukan varian sah.
+
+## 5. Jalur gabungan audio+visual
+
+- **Janji teks = yang terlihat = yang terdengar dalam 1,5 dtk pertama,
+  payoff dibayar sebelum akhir, reaksi orang lain ditahan** — itu yang
+  di-share, bukan CTA. Hook dua mekanisme (curiosity gap + visual
+  disruptif) retensi +47% dari satu mekanisme [T vendor n=847].
+- **Benda/janji ditunjukkan awal, dieksekusi belakangan** (24 klip:
+  adonan 0,5→lempar 5 dtk; satpam 0→nari 25 dtk; reveal gadget
+  24/35 dtk). Penonton tahu menunggu apa dan harus menunggu —
+  kebalikan janji tak pernah dibuka (Sad Baby) dan daftar fitur.
+- **Reaksi orang kedua adalah struktur, bukan sisipan — 24/24** punya
+  wajah penanggap; sering dibuka di frame-0, reaksi penutup/punchline
+  disimpan akhir.
+- Komentar dari yang bisa diperdebatkan (pertanyaan moral 12.000 komen
+  FB terbanyak), likes dari momen emosi; VO rasa-ingin-tahu dan produk
+  brand ditonton tapi jarang di-like (0,59–2,5%).
+- Durasi panjang jalan bila janji belum terjawab (59–118 dtk jutaan
+  views); klip pendek 10–15 dtk satu aksi tunggal. Target umum
+  clipping 18–30 dtk; Facebook boleh versi lebih panjang terpisah
+  (engagement FB naik sampai 120–180 dtk). Brief tetap mengikat durasi.
+- Sinyal platform: Instagram skip rate > share > like > save > comment;
+  share DM untuk non-follower. Ukur sesudah posting viewed%/retensi
+  3 dtk/share per 1.000, bukan likes.
+- **Loop-ending +35%** views lazim akun (4.218 video, menang 6/6
+  niche), tapi loop rate runtuh seiring durasi (15 dtk 28% → 60 dtk 6%
+  [T model]) — varian loop hanya klip aksi tunggal **≤15 dtk**, jangan
+  paksa ke klip cerita 20–45 dtk; akhir tuntas tetap benar untuk cerita.
+- Seleksi momen mengalahkan edit: 1 jam podcast hanya 3–6 momen
+  berdiri sendiri; skor virality otomatis anti-prediktif (terbaik 64,
+  terburuk 87) — skor hanya antrean review, bukan penentu posting.
+- Gerbang praktik aplikasi/UGC: hook rate 3 dtk <30% = hook gagal,
+  format bagus 70–80% melewati detik 3; hook yang menjawab
+  pertanyaannya ≤5 dtk kehilangan 40% penonton sesudah jawaban [T vendor].
+
+## 6. Checklist acuan sebelum posting (di luar checklist brief)
+
+Brief lengkap + checklist brief + QC per butir tetap wajib lebih dulu
+(playbook §2 langkah 0). Sesudah itu, periksa acuan ini:
+
+1. Frame-0 mid-konflik/aksi, subjek utuh, janji terbaca tanpa suara?
+2. Bunyi detik 0, tanpa musik stok generik, napas sambungan utuh?
+3. Janji hook spesifik ≤1,5 dtk dan **dibayar** di klip yang sama?
+4. Benda/janji terlihat awal, dieksekusi belakangan; reaksi orang
+   kedua ada dan reaksi penutup ditahan?
+5. Banner persisten/subtitle frame-0 sesuai izin brief; overlay tidak
+   mengulang subtitle?
+6. Tidak ada segmen kosong ≥0,5 dtk; 0–1 cut di 3 dtk pertama kecuali
+   konflik menuntut lain?
+7. Kata/menit jam-dinding ±148+ (bila berucapan); jeda bocor dibuang,
+   suara tidak dipercepat?
+8. Caption 4–5 hashtag + pertanyaan spesifik bila brief mengizinkan;
+   tidak minta like?
+9. Durasi mengikuti kelengkapan janji; varian loop hanya ≤15 dtk?
+10. Sesudah posting dicatat: viewed%, retensi 3 dtk, share/1.000,
+    engagement, %geo — dibandingkan ke acuan ronde berikutnya.
+
+Butir yang gagal karena brief = catat "brief menang". Butir yang gagal
+tanpa alasan brief = perbaiki atau catat penyimpangan sadar di
+production-log; jangan diam-diam lewat.
+
+## 7. Riwayat stack
+
+- **28 Des 2026 ronde studi:** urutan scroll→bertahan→aksi; hook
+  ≤1,5 dtk/84% teks/tipe hook; subtitle +5–12%; trending 7,99× vs
+  stok 0,70×; 60% tanpa potongan 3 dtk; viewed-vs-swiped; sinyal
+  IG/FB; durasi. Sumber: VidRocket, Blossom, Meta/Instapage/3Play,
+  Metricool/Socialinsider, Mosseri.
+- **28 Des 2026 ronde tonton langsung 24 klip** (6 TikTok 3,9–15,9 jt
+  views, 6 YouTube 1,6–35,4 jt, 6 IG 220–490 rb likes, 6 FB
+  190 rb–1,1 jt likes): frame-0 mid-konflik 22/24, bunyi detik-0
+  22/24, banner persisten/subtitle, bukan potongan cepat, janji awal
+  dieksekusi belakangan, reaksi orang kedua 24/24, durasi panjang
+  bila janji terbuka, komentar vs likes beda mesin. Mengoreksi ronde
+  studi: hook bukan sekadar mendarat ≤1,5 dtk tapi sudah jalan di
+  frame-0; banner persisten + reaksi orang kedua belum tertangkap studi.
+- **28 Des 2026 ronde 19:56** (klip setipe campaign podcast/aplikasi/
+  produk): caption hashtag/pertanyaan terukur, tempo vs jeda
+  (kpm jam-dinding), produk dulu +17%/logo −14%, audiogram mati,
+  loop-ending +35% hanya klip pendek, seleksi momen > edit, skor
+  virality anti-prediktif. Sumber: Buffer, Revid, Metricool,
+  Vidmob×TikTok, Blossom loop, studi tempo 97 rb video.
+- **28 Des 2026 malam:** stack ini ditulis jadi acuan tetap atas
+  perintah pemilik (v0.33.6). Belum divalidasi produksi kita [T];
+  validasi datang dari angka klip kita sendiri sesudah posting.
