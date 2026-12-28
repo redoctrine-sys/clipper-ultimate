@@ -778,9 +778,14 @@ def cek_kanal_lengkap(log):
             if not _isi(e.get("tidak_berlaku_alasan")): bad.append(f"kanal {nama}: tidak_berlaku tanpa alasan tertulis")
             continue
         skor, butir = e.get("skor"), _d(e.get("butir"))
-        if not _num(skor) or not 0 <= skor <= 100: bad.append(f"kanal {nama}: skor 0-100 belum diisi")
+        # tanpa_angka: vonis sah tanpa skor karangan, mis. audio lolos atas telinga pemilik
+        # atau tahan veto mesin sebelum didengar (review Sonnet 28 Des 2026); bukti tetap wajib di bawah.
+        tanpa_angka = e.get("tanpa_angka") is True and not _num(skor)
+        if not tanpa_angka and (not _num(skor) or not 0 <= skor <= 100): bad.append(f"kanal {nama}: skor 0-100 belum diisi")
         nilai = [butir.get(b) for b in KANAL4_BUTIR[nama]]
-        if not all(_num(x) and 0 <= x <= 25 for x in nilai):
+        if tanpa_angka:
+            pass
+        elif not all(_num(x) and 0 <= x <= 25 for x in nilai):
             bad.append(f"kanal {nama}: empat butir @25 belum lengkap ({'/'.join(KANAL4_BUTIR[nama])})")
         elif _num(skor) and abs(sum(nilai) - skor) > 1:
             bad.append(f"kanal {nama}: jumlah butir {sum(nilai):g} != skor {skor:g}")
