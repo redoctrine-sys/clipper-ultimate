@@ -1,5 +1,42 @@
 # Changelog — clipper-ultimate
 
+## v0.33.9 — 28 Des 2026 malam
+Caption membantu algoritma (perintah pemilik: "Cari knowledge-nya
+gimana agar caption membantu algoritma. Lalu serap update repo lalu
+push. Gunakan edit caption juga kalau bisa"): caption bekerja lewat
+kategorisasi/routing (caption + teks layar + ucapan sepakat soal
+topik), search (TikTok Creator Academy: relevansi caption/teks
+video/hashtag, search menilai relevansi di atas views; Instagram
+Search mencocokkan caption, kata kunci di caption bukan komentar,
+post publik terindeks Google), dan aksi (pertanyaan +26,19%
+komentar, prompt kirim ke share) — bukan tuas reach langsung
+(hashtag IG tidak menaikkan reach signifikan kata Mosseri, maks 5;
+TikTok Buffer 9,5 jt post +11%, 5 tag +18,1% observasional).
+Rumus caption wajib selama brief tidak melarang eksplisit: baris 1
+frasa kata kunci search polos (entitas+topik+format, sumber Creator
+Search Insights/autocomplete) + konteks momen spesifik + pertanyaan
+spesifik/prompt kirim + 4–5 hashtag spesifik tanpa tag generik,
+triple placement caption/teks layar/subtitle, anti keyword
+stuffing. Edit caption sesudah posting: IG kapan saja tanpa reset
+distribusi, TikTok Edit post dilaporkan 7 hari 1×/hari; teks
+terbakar/sound terkunci. `references/acuan-engagement.md` §2/§6
+butir 8/§7 + `templates/posting-checklist.md`. PATCH,
+lock/validasi K1–K10 tidak berubah.
+
+## v0.33.8 — 28 Des 2026 malam
+Penyerapan caption (perintah pemilik sesudah caption 10 posting
+Weeknd/Womack/XG malam itu cuma hashtag brief: "Knowledge tentang
+captionmu ketika posting belum kamu terapkan ya?" → "catat sebagai
+penyerapan"): caption posting wajib menerapkan acuan engagement —
+satu pertanyaan spesifik + total 4–5 hashtag spesifik (wajib brief
+termasuk), tidak minta like — selama brief tidak melarang eksplisit.
+Brief diam soal caption tidak membatalkannya; hanya larangan/batasan
+eksplisit brief yang mengalahkan, dicatat "brief menang".
+`references/acuan-engagement.md` §2 (bunyi lama "bila brief
+mengizinkan" diperketat) + §6 butir 8 + riwayat stack,
+`templates/posting-checklist.md` butir sebelum posting. PATCH,
+lock/validasi K1–K10 tidak berubah.
+
 ## v0.33.7 — 28 Des 2026 malam
 Preventif aturan musik (perintah pemilik sesudah recreate Dropbox ditolak:
 "kamu cuma motong doang! Caption? Subtitle lyric?" + "motongnya ga pas

@@ -69,9 +69,76 @@ hashtag tidak menolong sebelum frame-0 beres.
   pertanyaan terbukti di komentar, bukan views/share.
 - **Acuan QC teks:** satu pertanyaan/janji spesifik ≤1,5 dtk dibayar
   terlihat di klip yang sama; overlay ≠ pengulangan subtitle; caption
-  4–5 hashtag spesifik (termasuk wajib brief) + satu pertanyaan bila
-  brief mengizinkan. Caption satu hashtag tanpa pertanyaan =
-  konfigurasi terlemah terukur.
+  4–5 hashtag spesifik (termasuk wajib brief) + satu pertanyaan
+  spesifik. Caption satu hashtag tanpa pertanyaan = konfigurasi
+  terlemah terukur.
+- **Penyerapan caption (perintah pemilik 28 Des 2026 malam, sesudah
+  posting 10 klip Weeknd/Womack/XG caption-nya cuma hashtag brief —
+  knowledge caption belum diterapkan):** caption posting **wajib**
+  menerapkan acuan ini — satu pertanyaan spesifik tentang isi klip +
+  total **4–5 hashtag** spesifik (hashtag/tag wajib brief dihitung
+  masuk, sisanya ditambah yang relevan niche/artis/topik, bukan tag
+  generik). **Brief diam soal caption tidak membatalkannya**; hanya
+  larangan/batasan **eksplisit** brief yang mengalahkan (mis. caption
+  persis yang ditentukan, hashtag tertentu saja, tanpa teks tambahan),
+  dicatat "brief menang" + bunyi larangannya di checklist brief/
+  production-log. Tidak minta like (−60%). Caption final diperiksa
+  sebelum posting di `templates/posting-checklist.md`; caption tanpa
+  pertanyaan dan <4 hashtag tanpa larangan eksplisit brief = belum
+  menyerap acuan, perbaiki sebelum posting, bukan sesudah.
+- **Caption membantu algoritma lewat kategorisasi + search, bukan
+  tuas reach langsung (ronde caption-algoritma 28 Des 2026 malam,
+  perintah pemilik: "Cari knowledge-nya gimana agar caption membantu
+  algoritma").** Mekanismenya tiga: (1) **kategorisasi/routing** —
+  caption + teks di layar + ucapan/subtitle yang sepakat memberi tahu
+  platform topik klip, sehingga klip diuji ke penonton yang tepat;
+  caption yang bertentangan dengan isi visual/audio didiskon.
+  (2) **Search** — TikTok Creator Academy: relevansi search
+  ditentukan caption, teks video, hashtag, dan search "values
+  relevance over views and engagement" (akun kecil bisa menang
+  search dengan kata yang tepat); Instagram Search mencocokkan kata
+  pencarian ke caption/hashtag/nama profil, kata kunci di caption
+  bukan di komentar, dan post publik akun profesional terindeks
+  Google/Bing. (3) **Aksi** — pertanyaan spesifik menaikkan komentar
+  (+26,19% Metricool), prompt kirim-ke-orang tertentu mengarah ke
+  share/DM (sinyal IG terkuat sesudah skip rate). Yang caption
+  **tidak** lakukan: hashtag bukan tuas reach di Instagram (Mosseri:
+  tidak menaikkan reach signifikan; maks 5 hashtag sejak Des 2025)
+  dan di TikTok hashtag hanya satu sinyal konten (Buffer 9,5 jt
+  post: +11% reach, 5 tag +18,1%, observasional bukan kausal;
+  aplikasi dilaporkan membatasi 5 tag). Feed tetap diputuskan
+  retensi/hook; caption yang benar mengantar klip ke audiens dan
+  pencarian yang benar, bukan menggantikan frame-0.
+- **Rumus caption wajib (selama brief tidak melarang eksplisit):**
+  baris 1 = frasa kata kunci polos yang orang ketik di search
+  (entitas + lagu/topik + format, mis. "Hong Kong — The Weeknd
+  ft. Faye Wong live performance"), bukan hashtag/emoji di depan,
+  masuk ±125 karakter pertama (lipatan IG); baris 2 = satu kalimat
+  konteks momen spesifik klip ini (bukan janji kosong, jangan
+  menahan entitasnya); baris 3 = satu pertanyaan spesifik yang bisa
+  diperdebatkan ATAU prompt kirim ke orang tertentu, tidak minta
+  like; penutup = total 4–5 hashtag spesifik (wajib brief termasuk
+  dan urutan wajib brief dihormati, mis. caption diakhiri hashtag
+  brief), campuran entitas/lagu/genre/format, tanpa tag generik
+  #fyp/#viral. Satu topik per caption, frasa kunci diulang maks
+  1–2×, total ringkas ±100–220 karakter. Frasa kunci diambil dari
+  sumber nyata (TikTok Creator Search Insights/autocomplete/
+  related searches), bukan tebakan, dan dicatat sumbernya di
+  production-log. **Triple placement:** frasa yang sama muncul di
+  caption baris 1 + banner/teks hook di layar + ucapan/subtitle
+  bila brief mengizinkan; brief eksplisit yang membatasi teks
+  (mis. XG satu baris 0–2 dtk) tetap menang, dicatat "brief menang".
+  Keyword stuffing kata tak relevan dilarang — TikTok memperingatkan
+  text stacking tak relevan menurunkan trafik.
+- **Edit caption sesudah posting bisa, kerjakan segera:** Instagram
+  caption Reel bisa diedit kapan saja (⋯ > Edit > Done; Mosseri:
+  edit caption tidak me-reset distribusi); TikTok deskripsi/hashtag
+  lewat More options > Edit post, dilaporkan jendela 7 hari
+  1×/hari — verifikasi di aplikasi, jangan anggap pasti. Teks yang
+  terbakar di video dan sound terkunci, tidak bisa diedit. Caption
+  lama yang belum menyerap acuan diperbaiki lewat edit ini, bukan
+  hapus-repost (repost menghanguskan views/komentar dan bisa
+  melanggar larangan repost brief).
 
 ## 3. Jalur audio
 
@@ -168,8 +235,15 @@ Brief lengkap + checklist brief + QC per butir tetap wajib lebih dulu
    konflik menuntut lain?
 7. Kata/menit jam-dinding ±148+ (bila berucapan); jeda bocor dibuang,
    suara tidak dipercepat?
-8. Caption 4–5 hashtag + pertanyaan spesifik bila brief mengizinkan;
-   tidak minta like?
+8. Caption menyerap acuan + membantu algoritma: baris 1 frasa kata
+   kunci search polos (entitas+topik+format, sumber Creator Search
+   Insights/autocomplete), konteks momen spesifik, satu pertanyaan
+   spesifik/prompt kirim, total 4–5 hashtag spesifik (wajib brief
+   termasuk, urutan wajib brief dihormati), tanpa tag generik,
+   tidak minta like, frasa sama di caption+teks layar+subtitle
+   bila brief mengizinkan? Brief diam = tetap wajib; hanya
+   larangan eksplisit brief yang mengalahkan, dicatat "brief
+   menang" (penyerapan caption + caption-algoritma, 28 Des 2026).
 9. Durasi mengikuti kelengkapan janji; varian loop hanya ≤15 dtk?
 10. Sesudah posting dicatat: viewed%, retensi 3 dtk, share/1.000,
     engagement, %geo — dibandingkan ke acuan ronde berikutnya.
@@ -202,3 +276,26 @@ production-log; jangan diam-diam lewat.
 - **28 Des 2026 malam:** stack ini ditulis jadi acuan tetap atas
   perintah pemilik (v0.33.6). Belum divalidasi produksi kita [T];
   validasi datang dari angka klip kita sendiri sesudah posting.
+- **28 Des 2026 malam, penyerapan caption (v0.33.8):** pemilik
+  menangkap caption 10 posting Weeknd/Womack/XG malam itu cuma hashtag
+  brief, pertanyaan + 4–5 hashtag acuan belum diterapkan — "catat
+  sebagai penyerapan". Caption posting kini wajib menyerap acuan
+  (pertanyaan spesifik + 4–5 hashtag) selama brief tidak melarang
+  eksplisit; brief diam tidak membatalkan. Ditulis di §2 + checklist
+  §6 butir 8 + `templates/posting-checklist.md`.
+- **28 Des 2026 malam, caption-algoritma (v0.33.9):** pemilik
+  meminta knowledge bagaimana caption membantu algoritma, diserap
+  dan di-push, edit caption terposting bila bisa. Temuan: caption
+  bekerja lewat kategorisasi/routing + search (TikTok Creator
+  Academy relevansi caption/teks video/hashtag, search menilai
+  relevansi di atas views; Instagram Search mencocokkan caption,
+  kata kunci di caption bukan komentar, post publik terindeks
+  Google) + aksi (pertanyaan +26,19% komentar, prompt kirim ke
+  share); hashtag bukan tuas reach IG (Mosseri, maks 5) dan hanya
+  satu sinyal di TikTok (Buffer 9,5 jt +11%, 5 tag +18,1%
+  observasional). Rumus caption baris-1 frasa search + konteks
+  momen + pertanyaan/prompt kirim + 4–5 hashtag spesifik, triple
+  placement caption/teks layar/subtitle, frasa dari Creator Search
+  Insights/autocomplete, anti keyword stuffing. Edit sesudah
+  posting: IG kapan saja tanpa reset, TikTok Edit post dilaporkan
+  7 hari 1×/hari.

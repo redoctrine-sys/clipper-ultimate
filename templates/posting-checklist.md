@@ -5,6 +5,7 @@ Sumber aturan: pengalaman produksi dua campaign [D]. Login dan OAuth dikerjakan 
 ## Sebelum posting
 ☐ `brief_audit.md`: 0 FAIL, 0 PENDING; N/A punya alasan + izin
 ☐ `caption_tiktok.txt` memuat hashtag wajib, tag akun, CTA (cek `brief_audit` AUTO-hashtag/tag/cta)
+☐ **Caption menyerap acuan engagement + membantu algoritma** (`references/acuan-engagement.md` §2, penyerapan + caption-algoritma 28 Des 2026): baris 1 frasa kata kunci search polos (entitas + lagu/topik + format, dari Creator Search Insights/autocomplete, bukan hashtag di depan, ±125 karakter pertama) + satu kalimat konteks momen spesifik + satu pertanyaan spesifik/prompt kirim ke orang tertentu + total 4–5 hashtag spesifik (wajib brief dihitung masuk, urutan wajib brief dihormati, tanpa #fyp/#viral), tidak minta like, satu topik, frasa kunci maks diulang 1–2×, frasa sama di caption + teks layar + subtitle bila brief mengizinkan. Brief diam soal caption = tetap wajib; hanya larangan/batasan eksplisit brief (caption persis, hashtag tertentu saja) yang mengalahkan — catat "brief menang" + bunyi larangannya. Caption cuma hashtag brief = perbaiki sebelum posting; sudah terposting = edit caption (IG ⋯ > Edit kapan saja; TikTok More options > Edit post, dilaporkan 7 hari 1×/hari), bukan hapus-repost
 ☐ Narasi dari brief yang tidak diucapkan → ada di caption TikTok (bukan di video)
 ☐ File final = file yang sudah disetujui G-HUMAN (nama + durasi + ukuran dicatat)
 
