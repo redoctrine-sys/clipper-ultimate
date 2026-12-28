@@ -1,36 +1,39 @@
 # Clipper Ultimate
 
-Skill produksi video dengan gerbang QC otomatis dan review manusia. Jalur utama: klip campaign clipping dengan rasio mengikuti brief/target market (9:16 default) — dari intake brief sampai berkas final dan paket posting (K1–K8, audit brief terprogram). Sejak v0.9.0 ada jalur kedua, **K9**: video edutainment/dokumenter naratif YouTube 16:9 (3–20 menit) yang dirakit dari naskah skill `script-forge` + aset berlisensi (arsip/CC/stok gratis/AI) — **belum divalidasi produksi**. Skill ini ditulis dan divalidasi lewat produksi nyata per kelas kasus: setiap aturan bertanda **[D]** (terverifikasi di produksi), **[T]** (butuh tes), atau **[A]** (asumsi), dan klaim status per kasus hanya diajukan sejauh bukti produksinya.
+Skill produksi video dengan gerbang QC otomatis dan review manusia. Versi: **v0.34.0** ([changelog](changelog.md)).
 
-Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.33.12** (riwayat: [`changelog.md`](changelog.md)).
+- **Klip campaign (K1–K8, K10):** dari brief sampai file final dan paket posting, dengan rasio mengikuti brief (9:16 default).
+- **K9, belum divalidasi produksi:** video edutainment YouTube 16:9, 3–20 menit, dari naskah `script-forge` dan aset berlisensi.
 
-**Gerbang posting tunggal v0.33.12 ([T]):** satu formulir fail-closed per klip × per platform (brief, empat jalur, caption, resolusi, official sound, akun/privasi/submit) wajib terisi bukti sebelum upload dibuka/didelegasikan — tanpa bukti tidak posting, tugas posting tanpa formulir tidak sah (`templates/posting-checklist.md`, SKILL.md §2 Prinsip 11).
+Tiap aturan bertanda **[D]** (terverifikasi di produksi), **[T]** (butuh tes), atau **[A]** (asumsi).
 
-**Preventif tidak menganggap-anggap v0.33.11 ([T]):** repo skill acuan wajib dibaca sebelum produksi/QC/laporan siap (SKILL.md §2 Prinsip 10) dan checklist QC empat jalur (§7a) wajib sebelum kata siap/beres/lolos — audit brief saja tidak cukup, kanal belum_dinilai = TAHAN.
+## Mulai di sini
 
-**Acuan engagement empat jalur v0.33.6, penyerapan caption v0.33.8, caption-algoritma v0.33.9 ([T]):** `references/acuan-engagement.md` — stack poin belajar engagement (studi, tonton 24 klip, ronde caption/tempo/loop) jadi acuan tetap produksi + checklist sebelum posting; tiap ronde loop belajar menambah/mengoreksi stack itu, caption posting wajib baris-1 frasa kata kunci search + konteks momen + pertanyaan spesifik/prompt kirim + 4–5 hashtag spesifik selama brief tidak melarang eksplisit; brief campaign tetap menang atas acuan.
+1. Baca [SKILL.md](SKILL.md): pipeline S0–S13, lock, dan gerbang QC.
+2. Tentukan tipe materi di `SKILL.md` §4.
+3. Tampilkan pintunya, lalu pakai hanya script di pintu itu:
 
-**Sumber video di atas 720p v0.33.1 ([T]):** aturan umum semua use case (K1–K10) — cari/ambil format resmi tertinggi yang tersedia, target di atas 720p (≥1080 diutamakan), jangan terima default 720p bila format lebih tinggi ada; `ffprobe` sebelum edit, faktor upscale tercatat, hanya ≤720p = deviasi tercatat dan upscale >2× TAHAN/blurpad (`SKILL.md` §2 Prinsip 9 + S1 + §6a).
+```bash
+python3 scripts/cek_manifest.py tampil K1   # K1–K10, campaign, atau hunter
+```
 
-**Klip musik K10 v0.33.0 ([T], belum divalidasi produksi):** `kasus/K10-musik/K10-musik.md` — audio-first, jendela hook lagu dipilih dulu, mode audio brief, banner janji persisten.
+## Peta folder
 
-**Rekomendasi 60 kandidat Hunter + target 10 post/hari v0.33.3, diperbaiki v0.33.4 ([T]):** gate saring 2.000 terpisah dari median EV 1.000; penyusun rekomendasi `scripts/campaign/rekomendasi_hunter.py`. **Rincian:** `lapisan/hunter/campaign-hunter.md` §3.8 — laporan harian Hunter memuat 10 campaign berbeda per kombinasi top 6 klaster niche × bahasa (target 60); saringan dilonggarkan terbatas (sisa budget ≥$150, views-to-pay ≤2.000) dan slot kosong karena kombinasi top 6 kurang ditutup pengisi niche/bahasa lain berlabel jelas, kekurangan kombinasi tetap dilaporkan; pengulangan antarhari maksimal 4 hari berturut-turut; target eksekusi 10 klip berbeda terposting+tersubmit per hari, stok siap minimum 20.
+| Folder | Isi | Buka bila |
+|---|---|---|
+| [kasus/](kasus/README.md) | Pintu dan resep K1–K10, satu folder per kasus | Tipe materi sudah diketahui |
+| [lapisan/](lapisan/README.md) | Campaign berbayar dan Campaign Hunter | Klip untuk campaign, atau mencari campaign |
+| [references/](references/README.md) | Acuan lintas kasus: naskah, editing, musik, QC, lingkungan | Pintu merujuk ke sana |
+| [scripts/](scripts/README.md) | Script produksi per tahap | Menjalankan atau mengubah script |
+| [tests/](tests/README.md) | Semua uji script | Sebelum produksi dan sesudah mengubah kode |
+| [templates/](templates/README.md) | Skema brief dan contoh isian | Memulai folder produksi baru |
+| [dashboard/](dashboard/README.md) | Dashboard Hunter lokal | Melihat hasil Hunter |
+| [models/](models/README.md) | Model deteksi wajah | Jarang; dibaca `speaker_crop.py` |
+| [riwayat/](riwayat/README.md) | Changelog lama yang utuh dan peta pindah berkas | Butuh bukti versi lama atau path lama |
 
-**Gerbang kelayakan v0.31.0 ([T]):** `lapisan/campaign/playbook-clipper-sukses.md` §2 langkah 0 — enam gerbang (accepting terbukti di sesi login, content type cocok, creator requirements terpenuhi, brief terbaca, akun bahasa ada, gerbang bayar masuk akal) wajib lolos dengan bukti sebelum produksi; satu belum terbukti = campaign ditahan.
+Berkas di root: `manifest.json` (daftar pintu dan katalog script), `requirements.txt`, dan [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). Folder `campaign-hunter/` menyimpan data Hunter di mesin masing-masing; yang ikut repo hanya `akun.json`.
 
-**Naskah produk v0.30.0 ([T], belum divalidasi produksi):** `references/naskah-produk.md` — saduran script-forge (atlas-chronicle-v2) + beegnyc-editing-taste, diperketat review Sonnet: tabel baris klaim (klaim lebih kuat dari sumber = veto naskah), bukti produk input→hasil asli wajib (generatif berlabel bukan pengganti = veto visual), gaya belum dinilai = TAHAN, contoh Stylit ditandai belum lolos.
-
-**Lapisan campaign berbayar v0.12.0 ([T], belum divalidasi produksi):** `lapisan/campaign/campaign-rewards.md` — peta platform campaign (Whop Content Rewards, Clipster, Vyro, Whop Bounties, papan Indonesia), ranking expected value (playbook) + views-to-pay gate, aturan campaign sebagai hard gate ter-encode, pre-upload check fail-closed, submit + catat earnings; disadur dan ditulis ulang dari skill `clipping-rewards`, tanpa posting/submit otonom. **Campaign Hunter ([T]):** `lapisan/hunter/campaign-hunter.md` + `scripts/campaign/campaign_hunter.py` — discovery publik, shortlist payment, celah bahasa/negara + celah media (platform/format/kategori), tracking harian snapshot/diff. **Dashboard portabel ([T]):** `dashboard/server.py` — clone repo lalu `python3 dashboard/server.py`, dashboard hidup di server lokal peng-clone (http://127.0.0.1:8765) membaca snapshot tracking mesin itu sendiri; data tidak ikut repo (`campaign-hunter/`, `produksi/`, `riset/` di `.gitignore`). Cara jalan: `dashboard/README.md`. **Playbook clipper sukses v0.12.4 ([T]):** `lapisan/campaign/playbook-clipper-sukses.md` — ekonomi median, EV campaign, hook detik-0, geo audiens, unoriginal, volume, warming, retainer, metrik mingguan dari riset 127 sumber.
-
-**Editing v0.13.0 ([T], belum teruji produksi):** `references/editing-hook-cut-transisi.md` + `scripts/render-qc/taste_check.py` — cari hook dari payoff, cut dan transisi beralasan, sinyal subtitle, jenis hening, contact sheet, peta bocor, ukur referensi. Hasilnya WARN; FAIL hanya untuk larangan musik/efek tambahan yang dinyatakan brief.
-
-**Perbaikan taste v0.12.3 ([T], belum teruji produksi):** `references/taste-sambungan-qc.md` — beat map tertulis, aturan sambungan/aliran mata, sound bridge/beat accent, checklist QC tonton (mute/audio-only/small-screen), pilihan ending tercatat, decision log, loop pasca-posting; dari review lensa `beegnyc-editing-taste` (7/10), tanpa mengubah lock.
-
-**Modul v0.10.0 ([T], opt-in, tidak mengubah lock maupun klaim validasi):** `scripts/render-qc/caption_layout.py` (cek tata letak kartu subtitle; lapis L pada `sub_voice_check.py`), `scripts/materi/moment_score.py` (skor + klaster momen VOD; rubrik di `references/rubrik-skor-momen.md`), `scripts/materi/speaker_crop.py` (usulan crop pembicara via deteksi wajah YuNet). Ketiganya saduran konsep AutoClip (repo-map #23), ditulis ulang mandiri.
-
-## Peta per use case (mulai di sini)
-
-Tentukan tipe di `SKILL.md` §4, lalu `python3 scripts/cek_manifest.py tampil <K>` (K1–K10, `campaign`, `hunter`): pintu itu berisi resep, teknik, script berurutan, templat, QC, larangan, dan `belum_pasti` [T]. Pakai hanya script di pintu itu. Peta: `manifest.json` root (katalog 46 script) + `kasus/K*/manifest.json` + `lapisan/campaign|hunter/manifest.json`; resep tetap di `references/` (pindah resep ditunda menunggu keputusan pemilik sesudah uji agen). Drift peta membuat `python3 scripts/cek_manifest.py cek` dan selftest merah.
+Peta ini dijaga dua uji: `python3 scripts/cek_manifest.py cek` untuk pintu dan script, `python3 tests/test_dokumen.py` untuk README, changelog, dan tautan.
 
 ## Status validasi per kasus
 
@@ -49,28 +52,9 @@ Tentukan tipe di `SKILL.md` §4, lalu `python3 scripts/cek_manifest.py tampil <K
 | **K10** | Klip musik/MV campaign, audio-first (v0.33.0) | **[T] Belum divalidasi produksi** — dua klip pertama ditahan |
 | **K9** | Edutainment/dokumenter naratif YouTube 16:9, 3–20 mnt (v0.9.0) | **[T] Belum ada produksi nyata** — hanya bukti kode sintetis; bukan production grade |
 
-Rincian bukti, cakupan, dan daftar yang belum teruji untuk tiap klaim ada di blok STATUS `SKILL.md` dan di header tiap berkas resep di `references/`. **Catatan:** klaim [D] pada K1–K8 merujuk arsip bukti (`evidence.md`, laporan fase, `f2-run/…`) yang **berada di luar repo ini** dan tidak ikut dikirim — tidak dapat diperiksa dari sini.
+Rincian bukti, cakupan, dan daftar yang belum teruji untuk tiap klaim ada di blok STATUS `SKILL.md` dan di header tiap resep di `kasus/`. **Catatan:** klaim [D] pada K1–K8 merujuk arsip bukti (`evidence.md`, laporan fase, `f2-run/…`) yang **berada di luar repo ini** dan tidak ikut dikirim — tidak dapat diperiksa dari sini.
 
 **Rasio:** mengikuti brief atau target market (`rasio_target` + alasan; 9:16 default, 16:9 YouTube, 1:1/4:5 feed, atau ukuran eksplisit brief — v0.21.0). Jalur landscape 16:9 (1920×1080, 30 fps) **tervalidasi n=1** untuk K2 materi statis dari sumber landscape (F11, v0.8.0) — bukan production grade; rasio/kasus lain belum divalidasi produksi [T]. Lihat `kasus/K2-statis/K2-statis.md` bagian "Format & orientasi".
-
-## Struktur folder
-
-```
-.
-├── SKILL.md                # dokumen utama: pipeline S0–S13, lock, gerbang QC
-├── manifest.json           # peta root: katalog 46 script + daftar pintu
-├── kasus/                  # pintu K1–K10 (manifest.json per tipe; resep tetap di references/)
-├── lapisan/                # pintu campaign + hunter (manifest.json)
-├── changelog.md            # riwayat versi dan lipatan per fase
-├── THIRD_PARTY_LICENSES.md # lisensi perangkat lunak & pustaka pihak ketiga
-├── requirements.txt        # dependensi Python (jsonschema, Pillow; opsional OpenCV)
-├── references/             # resep per kasus (K1–K10) + campaign/hunter/playbook/akun
-├── scripts/                # perkakas Python: render, QC, audit, selftest, adaptor K9
-├── templates/              # skema brief + contoh production.json, kartu, naskah contoh K9
-├── dashboard/              # dashboard Hunter portabel (server lokal + uji)
-├── models/                 # model YuNet deteksi wajah (speaker_crop)
-└── lapisan/hunter/loop-negara-bahasa.md   # checklist loop negara/bahasa Hunter
-```
 
 ## Kebutuhan
 
@@ -83,19 +67,13 @@ Rincian bukti, cakupan, dan daftar yang belum teruji untuk tiap klaim ada di blo
 
 ## Menjalankan selftest
 
-Selftest memeriksa konsistensi internal skill (rujukan, lock, dan perilaku perkakas pada kasus uji bawaan):
-
 ```bash
 pip install -r requirements.txt
-cd scripts
-python3 selftest.py            # pemeriksaan dokumen + logika + uji K9 (mandiri: fixture sintetis dibangkitkan saat uji)
-python3 selftest.py --render   # ditambah uji render perkakas
-python3 test_k9.py             # hanya uji K9 (adaptor, ledger, SRT, chapter, TTS dapat diatur)
+python3 tests/selftest.py            # dokumen + logika + uji K9
+python3 tests/selftest.py --render   # ditambah uji render
 ```
 
-Selftest harus 100% sesuai; angka terukur per versi dicatat di `changelog.md` agar tidak basi di sini.
-
-Hasil terukur modul v0.10.0 (dijalankan ulang 2 Des 2026): `test_caption_layout.py` **SEMUA PASS** (21/21), `test_moment_score.py` **SEMUA PASS** (23/23), `test_vod_tools.py` **SEMUA PASS** (28 baris PASS), `test_speaker_crop.py` **SEMUA PASS** (23/23, dengan Python venv yang memiliki `cv2` + model YuNet; dengan Python sistem tanpa `cv2`, bagian YuNet ditulis SKIP — bukan lulus).
+Selftest harus 100% sesuai. Daftar uji lain ada di [tests/](tests/README.md).
 
 ## Lisensi
 

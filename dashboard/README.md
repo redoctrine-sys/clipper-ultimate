@@ -1,5 +1,7 @@
 # Dashboard portabel Campaign Hunter ([T])
 
+Naik: [README root](../README.md) · Perubahan: [changelog](changelog.md) · Berkas: [server.py](server.py), uji [test_dashboard.py](test_dashboard.py)
+
 Dashboard lokal untuk Campaign Hunter yang hidup di mesin siapa pun yang
 men-clone repo ini. **Repo tidak membawa data siapa pun**: folder data
 `campaign-hunter/` dan `campaign-search-*/` masuk `.gitignore`, jadi
