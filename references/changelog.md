@@ -1,0 +1,58 @@
+# Changelog references/
+
+Perubahan acuan lintas kasus. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
+
+## v0.34.0 — 29 Des 2026
+
+- Folder ini kini hanya berisi acuan lintas kasus (10 dokumen). Resep kasus pindah ke [kasus/](../kasus/README.md), dokumen campaign dan Hunter ke [lapisan/](../lapisan/README.md).
+
+## Riwayat sebelum v0.34.0
+
+Tiap baris menautkan entri lengkapnya. Kolom berkas diisi dari berkas yang disebut entri atau berubah di commit versi itu, ditulis dengan letak sekarang.
+
+| Versi | Tanggal | Perubahan | Berkas |
+|---|---|---|---|
+| [v0.33.12](../riwayat/v0.33.md#v03312--29-des-2026-dini-hari) | 29 Des 2026 | Gerbang posting tunggal fail-closed | `taste-sambungan-qc.md` |
+| [v0.33.11](../riwayat/v0.33.md#v03311--29-des-2026-dini-hari) | 29 Des 2026 | Repo skill wajib dibaca + QC empat jalur sebelum lapor siap | `taste-sambungan-qc.md` |
+| [v0.33.9](../riwayat/v0.33.md#v0339--28-des-2026-malam) | 28 Des 2026 | Caption membantu algoritma (search + kategorisasi) | `acuan-engagement.md` |
+| [v0.33.8](../riwayat/v0.33.md#v0338--28-des-2026-malam) | 28 Des 2026 | Penyerapan aturan caption posting | `acuan-engagement.md` |
+| [v0.33.7](../riwayat/v0.33.md#v0337--28-des-2026-malam) | 28 Des 2026 | Aturan musik: banner, lirik, potong di batas frasa | `taste-sambungan-qc.md` |
+| [v0.33.6](../riwayat/v0.33.md#v0336--28-des-2026-stack-acuan-engagement-empat-jalur--patch-lock-dan-klaim-validasi-k1k10-tidak-berubah) | 28 Des 2026 | Stack acuan engagement empat jalur | `acuan-engagement.md` |
+| [v0.33.5](../riwayat/v0.33.md#v0335--28-des-2026-brief-lengkap--checklist--qc-wajib-sebelum-produksi--patch-lock-dan-klaim-validasi-k1k10-tidak-berubah) | 28 Des 2026 | Brief lengkap + checklist + QC wajib sebelum produksi | `taste-sambungan-qc.md` |
+| [v0.30.0](../riwayat/v0.26-v0.32.md#v0300--28-des-2026-pengetatan-naskah-produkcampaign-generatif--minor-lock-dan-klaim-validasi-k1k9-tidak-berubah) | 28 Des 2026 | Pengetatan naskah produk/campaign generatif | `editing-hook-cut-transisi.md`, `naskah-hook.md`, `naskah-produk.md` |
+| [v0.29.0](../riwayat/v0.26-v0.32.md#v0290--28-des-2026-naskah-produk-saduran-script-forge--beegnyc--minor-lock-dan-klaim-validasi-k1k9-tidak-berubah) | 28 Des 2026 | Naskah produk saduran script-forge + beegnyc | `naskah-produk.md` |
+| [v0.27.0](../riwayat/v0.26-v0.32.md#v0270--28-des-2026-sebab-dua-arah--ritme-potong-7a7cf--minor-lock-dan-klaim-validasi-k1k9-tidak-berubah) | 28 Des 2026 | Sebab dua arah + ritme potong §7a.7(c)/(f) | `editing-hook-cut-transisi.md` |
+| [v0.25.0](../riwayat/v0.19-v0.25.md#v0250--28-des-2026-pengetatan-7a7-reframereaksisebabselisih-sumber--minor-lock-dan-klaim-validasi-k1k9-tidak-berubah) | 28 Des 2026 | Pengetatan §7a.7 reframe/reaksi/sebab/selisih sumber | `editing-hook-cut-transisi.md` |
+| [v0.24.1](../riwayat/v0.19-v0.25.md#v0241--28-des-2026-perbaikan-review-sonnet-tata-repo--patch-lock-dan-klaim-validasi-tidak-berubah) | 28 Des 2026 | Perbaikan review Sonnet tata repo | `taste-sambungan-qc.md` |
+| [v0.24.0](../riwayat/v0.19-v0.25.md#v0240--28-des-2026-skor-empat-kanal-sesudah-render--minor-lock-dan-klaim-validasi-k1k9-tidak-berubah) | 28 Des 2026 | Skor empat kanal sesudah render | `editing-hook-cut-transisi.md` |
+| [v0.23.4](../riwayat/v0.19-v0.25.md#v0234--28-des-2026-catatan-review-sonnet-ronde-3-loop-cloud-girl--patch-lock-dan-klaim-validasi-k1k9-tidak-berubah) | 28 Des 2026 | Catatan review Sonnet ronde-3 loop Cloud Girl | `editing-hook-cut-transisi.md` |
+| [v0.23.3](../riwayat/v0.19-v0.25.md#v0233--27-des-2026-catatan-review-sonnet-ronde-2-loop-cloud-girl--patch-lock-dan-klaim-validasi-k1k9-tidak-berubah) | 27 Des 2026 | Catatan review Sonnet ronde-2 loop Cloud Girl | `editing-hook-cut-transisi.md` |
+| [v0.23.2](../riwayat/v0.19-v0.25.md#v0232--27-des-2026-catatan-review-sonnet-ronde-1-loop-cloud-girl--patch-lock-dan-klaim-validasi-k1k9-tidak-berubah) | 27 Des 2026 | Catatan review Sonnet ronde-1 loop Cloud Girl | `editing-hook-cut-transisi.md` |
+| [Belum dirilis](../riwayat/v0.19-v0.25.md#belum-dirilis--27-des-2026-catatan-loop-produksi-review-klip-4-ronde-1-review-sonnet-tanpa-push-lock-dan-klaim-validasi-tidak-berubah) | 27 Des 2026 | catatan loop produksi-review klip-4 ronde-1, review Sonnet; tanpa push, lock dan klaim validasi tidak berubah | `editing-hook-cut-transisi.md` |
+| [v0.23.1](../riwayat/v0.19-v0.25.md#v0231--27-des-2026-peta-sambungan-pada-audio-menerus-audit-aturan-bertentangan--patch-lock-dan-klaim-validasi-k1k9-tidak-berubah) | 27 Des 2026 | Peta sambungan pada audio menerus, audit aturan bertentangan | `editing-hook-cut-transisi.md`, `naskah-hook.md` |
+| [v0.23.0](../riwayat/v0.19-v0.25.md#v0230--27-des-2026-suara-di-sambungan-peta-sambungan-katalog-dari-masalah--minor-lock-dan-klaim-validasi-k1k9-tidak-berubah) | 27 Des 2026 | Suara di sambungan, peta sambungan, katalog dari masalah | `editing-hook-cut-transisi.md` |
+| [v0.22.0](../riwayat/v0.19-v0.25.md#v0220--27-des-2026-jl-cut-opsi-setara-bukan-teknik-baku--minor-klaim-validasi-k1k9-tidak-berubah) | 27 Des 2026 | J/L-cut opsi setara, bukan teknik baku | `editing-hook-cut-transisi.md` |
+| [v0.21.0](../riwayat/v0.19-v0.25.md#v0210--27-des-2026-rasio-mengikuti-brieftarget-market--minor-klaim-validasi-k1k9-tidak-berubah) | 27 Des 2026 | Rasio mengikuti brief/target market | `editing-hook-cut-transisi.md` |
+| [v0.20.0](../riwayat/v0.19-v0.25.md#v0200--27-des-2026-katalog-teknik-diperdalam-dari-artikel--minor-lock-dan-klaim-validasi-k1k9-tidak-berubah) | 27 Des 2026 | Katalog teknik diperdalam dari artikel | `editing-hook-cut-transisi.md` |
+| [v0.19.0](../riwayat/v0.19-v0.25.md#v0190--27-des-2026-enam-aturan-kelengkapan-cerita--minor-lock-dan-klaim-validasi-k1k9-tidak-berubah) | 27 Des 2026 | Enam aturan kelengkapan cerita | `editing-hook-cut-transisi.md` |
+| [v0.18.0](../riwayat/v0.13-v0.18.md#v0180--27-des-2026-laporan-sinyal-cut-presisi--minor-lock-dan-klaim-validasi-k1k9-tidak-berubah) | 27 Des 2026 | Laporan sinyal cut presisi | `editing-hook-cut-transisi.md` |
+| [v0.16.0](../riwayat/v0.13-v0.18.md#v0160--27-des-2026-pendeteksi-batas-shot-gabungan--minor-lock-dan-klaim-validasi-k1k9-tidak-berubah) | 27 Des 2026 | Pendeteksi batas shot gabungan | `editing-hook-cut-transisi.md` |
+| [v0.15.0](../riwayat/v0.13-v0.18.md#v0150--27-des-2026-sintesis-hook-sense--minor-lock-dan-klaim-validasi-k1k9-tidak-berubah) | 27 Des 2026 | Sintesis hook sense | `editing-hook-cut-transisi.md` |
+| [v0.13.0](../riwayat/v0.13-v0.18.md#v0130--27-des-2026-editing-hook-cut-transisi-subtitle-bunyi-qc-retensi--minor-lock-dan-klaim-validasi-k1k9-tidak-berubah) | 27 Des 2026 | Editing: hook, cut, transisi, subtitle, bunyi, QC retensi | `editing-hook-cut-transisi.md` |
+| [v0.12.6](../riwayat/v0.12.md#v0126--27-des-2026-qc-p0-kartu-yang-seharusnya-ada-kini-diperiksa--patch-satu-pengecualian-sempit-lock-56-disetujui-pemilik-lock-lain-dan-klaim-validasi-k1k9-tidak-berubah) | 27 Des 2026 | QC P0: kartu yang SEHARUSNYA ada kini diperiksa | `naskah-hook.md` |
+| [v0.12.5](../riwayat/v0.12.md#v0125--26-des-2026-audit-rapih-repo-selaraskan-pertentangan-isi--patch-tidak-mengubah-lock-maupun-klaim-validasi-k1k9) | 26 Des 2026 | Audit rapih repo: selaraskan pertentangan isi | `golden-reference.md`, `musik-sfx.md`, `naskah-hook.md`, `repo-map.md`, `taste-sambungan-qc.md` |
+| [v0.12.3](../riwayat/v0.12.md#v0123--22-des-2026-perbaikan-taste-dari-review-lensa-beegnyc-editing-taste--patch-tidak-mengubah-lock-maupun-klaim-validasi-k1k9) | 22 Des 2026 | Perbaikan taste dari review lensa beegnyc-editing-taste | `musik-sfx.md`, `rubrik-skor-momen.md`, `taste-sambungan-qc.md` |
+| [v0.11.0](../riwayat/v0.9-v0.11.md#v0110--2-des-2026-jahitan-script-forge-diperbaiki--minor-kompatibel-mundur-tidak-mengubah-lock-maupun-klaim-validasi-k1k9) | 2 Des 2026 | Jahitan script-forge diperbaiki | `rubrik-skor-momen.md` |
+| [v0.10.0](../riwayat/v0.9-v0.11.md#v0100--2-des-2026-tiga-modul-sadur-konsep-autoclip-23--minor-kompatibel-mundur-semua-modul-opt-in-tidak-mengubah-lock-skillmd-maupun-klaim-validasi-k1k9) | 2 Des 2026 | Tiga modul sadur KONSEP AutoClip #23 | `lingkungan-dan-routing.md`, `repo-map.md`, `rubrik-skor-momen.md` |
+| [v0.9.0](../riwayat/v0.9-v0.11.md#v090--1-des-2026-k9-edutainmentdokumenter-youtube--kebersihan-repo--minor-kompatibel-mundur-tidak-mengubah-klaim-validasi-k1k8) | 1 Des 2026 | K9 Edutainment/dokumenter YouTube + kebersihan repo | `golden-reference.md`, `lingkungan-dan-routing.md`, `musik-sfx.md`, `naskah-hook.md`, `repo-map.md` |
+| [Perapian redaksional pasca-final](../riwayat/v0.1-v0.8.md#perapian-redaksional-pasca-final--25-nov-2026-audit-sonnet-project-clipper) | 25 Nov 2026 | audit Sonnet, Project clipper | `naskah-hook.md` |
+| [v0.6.0](../riwayat/v0.1-v0.8.md#v060--23-nov-2026-merge-f910--k47-k3-tervalidasi-sebagian--resep-lengkap-k4k5k7--audit-k6-dokumen--kode-uji-tanpa-validasi-produksi-baru-tanpa-review-opus) | 23 Nov 2026 | Merge F9.10 + K47: K3 tervalidasi sebagian + resep lengkap K4/K5/K7 + audit K6; dokumen + kode uji, tanpa validasi produksi baru, tanpa review Opus | `lingkungan-dan-routing.md`, `naskah-hook.md` |
+| [v0.5.2-F9](../riwayat/v0.1-v0.8.md#v052-f9--23-nov-2026-fase-f9-validasi-k3-pada-vod-nyata-windah-gta-vi-lipatan-f910) | 23 Nov 2026 | Fase F9: validasi K3 pada VOD nyata Windah GTA VI; lipatan F9.10 | `lingkungan-dan-routing.md` |
+| [v0.5.2-F8](../riwayat/v0.1-v0.8.md#v052-f8--23-nov-2026-batch-perbaikan-opus-final-f8-tanpa-claude) | 23 Nov 2026 | Batch perbaikan Opus FINAL F8 | `lingkungan-dan-routing.md`, `naskah-hook.md` |
+| [v0.5.1-F8](../riwayat/v0.1-v0.8.md#v051-f8--23-nov-2026-fase-f82f86-perbaikan-pasca-review-opus-final-f7-tanpa-claude) | 23 Nov 2026 | Fase F8.2–F8.6: perbaikan pasca-review Opus FINAL F7 | `musik-sfx.md`, `naskah-hook.md`, `repo-map.md` |
+| [v0.5.0-F6](../riwayat/v0.1-v0.8.md#v050-f6--22-nov-2026-fase-f6-perbaikan-kode--lipatan-dokumen-tanpa-claude) | 22 Nov 2026 | Fase F6: perbaikan kode + lipatan dokumen | `golden-reference.md`, `lingkungan-dan-routing.md`, `musik-sfx.md`, `naskah-hook.md` |
+| [v0.4.1-doc](../riwayat/v0.1-v0.8.md#v041-doc--22-nov-2026-batch-dokumen-k3-tanpa-perubahan-kode) | 22 Nov 2026 | Batch dokumen K3 | `lingkungan-dan-routing.md`, `repo-map.md` |
+| [v0.4.0-draft](../riwayat/v0.1-v0.8.md#v040-draft--22-nov-2026-batch-d1d4-penutup-perbaikan-golden-ronde-3) | 22 Nov 2026 | Batch D1–D4, penutup perbaikan golden ronde 3 | `golden-reference.md`, `lingkungan-dan-routing.md` |
+| [v0.3.0-draft](../riwayat/v0.1-v0.8.md#v030-draft--22-nov-2026-batch-c1c5-perbaikan-setelah-golden-ronde-2) | 22 Nov 2026 | Batch C1–C5, perbaikan setelah golden ronde 2 | `golden-reference.md` |
+| [v0.2.0-draft](../riwayat/v0.1-v0.8.md#v020-draft--22-nov-2026-batch-a--b-perbaikan-setelah-golden-ronde-1) | 22 Nov 2026 | Batch A + B, perbaikan setelah golden ronde 1 | `golden-reference.md`, `lingkungan-dan-routing.md`, `repo-map.md` |
+| [v0.1.0-draft](../riwayat/v0.1-v0.8.md#v010-draft--22-nov-2026-f0f2) | 22 Nov 2026 | F0–F2 | `golden-reference.md`, `lingkungan-dan-routing.md`, `repo-map.md` |
