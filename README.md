@@ -2,7 +2,11 @@
 
 Skill produksi video dengan gerbang QC otomatis dan review manusia. Jalur utama: klip campaign clipping dengan rasio mengikuti brief/target market (9:16 default) — dari intake brief sampai berkas final dan paket posting (K1–K8, audit brief terprogram). Sejak v0.9.0 ada jalur kedua, **K9**: video edutainment/dokumenter naratif YouTube 16:9 (3–20 menit) yang dirakit dari naskah skill `script-forge` + aset berlisensi (arsip/CC/stok gratis/AI) — **belum divalidasi produksi**. Skill ini ditulis dan divalidasi lewat produksi nyata per kelas kasus: setiap aturan bertanda **[D]** (terverifikasi di produksi), **[T]** (butuh tes), atau **[A]** (asumsi), dan klaim status per kasus hanya diajukan sejauh bukti produksinya.
 
-Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.32.2** (riwayat: [`changelog.md`](changelog.md)).
+Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.33.1** (riwayat: [`changelog.md`](changelog.md)).
+
+**Sumber video di atas 720p v0.33.1 ([T]):** aturan umum semua use case (K1–K10) — cari/ambil format resmi tertinggi yang tersedia, target di atas 720p (≥1080 diutamakan), jangan terima default 720p bila format lebih tinggi ada; `ffprobe` sebelum edit, faktor upscale tercatat, hanya ≤720p = deviasi tercatat dan upscale >2× TAHAN/blurpad (`SKILL.md` §2 Prinsip 9 + S1 + §6a).
+
+**Klip musik K10 v0.33.0 ([T], belum divalidasi produksi):** `references/K10-musik.md` — audio-first, jendela hook lagu dipilih dulu, mode audio brief, banner janji persisten.
 
 **Rekomendasi 5 post per kombinasi top 6 niche × bahasa v0.32.2 ([T]):** `references/campaign-hunter.md` §3.8 — laporan harian Hunter memuat 5 campaign berbeda per kombinasi hanya untuk top 6 klaster niche × bahasa hasil perangkingan (tabel keputusan aktif `references/setup-akun-clipper.md`), bukan lima total dan bukan semua kombinasi; kombinasi kurang dari lima dilaporkan apa adanya; pengulangan antarhari maksimal 4 hari berturut-turut per kombinasi.
 
@@ -20,7 +24,7 @@ Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus d
 
 ## Peta per use case (mulai di sini)
 
-Tentukan tipe di `SKILL.md` §4, lalu `python3 scripts/cek_manifest.py tampil <K>` (K1–K9, `campaign`, `hunter`): pintu itu berisi resep, teknik, script berurutan, templat, QC, larangan, dan `belum_pasti` [T]. Pakai hanya script di pintu itu. Peta: `manifest.json` root (katalog 44 script) + `kasus/K*/manifest.json` + `lapisan/campaign|hunter/manifest.json`; resep tetap di `references/` (pindah resep ditunda menunggu keputusan pemilik sesudah uji agen). Drift peta membuat `python3 scripts/cek_manifest.py cek` dan selftest merah.
+Tentukan tipe di `SKILL.md` §4, lalu `python3 scripts/cek_manifest.py tampil <K>` (K1–K10, `campaign`, `hunter`): pintu itu berisi resep, teknik, script berurutan, templat, QC, larangan, dan `belum_pasti` [T]. Pakai hanya script di pintu itu. Peta: `manifest.json` root (katalog 44 script) + `kasus/K*/manifest.json` + `lapisan/campaign|hunter/manifest.json`; resep tetap di `references/` (pindah resep ditunda menunggu keputusan pemilik sesudah uji agen). Drift peta membuat `python3 scripts/cek_manifest.py cek` dan selftest merah.
 
 ## Status validasi per kasus
 
@@ -36,6 +40,7 @@ Tentukan tipe di `SKILL.md` §4, lalu `python3 scripts/cek_manifest.py tampil <K
 | K7 — cabang UGC | Rekam sendiri sesuai brief | **Belum tervalidasi** |
 | K8 | Revisi klip ditolak | Proses; status mengikuti kasus asal |
 | Lapisan campaign berbayar | Discovery/ranking campaign, hard gate aturan, submit + earnings (v0.12.0) + Hunter/dashboard/playbook | **[T] Beroperasi (join pertama 26 Des 2026; submission klip pertama dihapus pemilik 27 Des, klip sama tidak bisa disubmit ulang), belum terbukti cair** |
+| **K10** | Klip musik/MV campaign, audio-first (v0.33.0) | **[T] Belum divalidasi produksi** — dua klip pertama ditahan |
 | **K9** | Edutainment/dokumenter naratif YouTube 16:9, 3–20 mnt (v0.9.0) | **[T] Belum ada produksi nyata** — hanya bukti kode sintetis; bukan production grade |
 
 Rincian bukti, cakupan, dan daftar yang belum teruji untuk tiap klaim ada di blok STATUS `SKILL.md` dan di header tiap berkas resep di `references/`. **Catatan:** klaim [D] pada K1–K8 merujuk arsip bukti (`evidence.md`, laporan fase, `f2-run/…`) yang **berada di luar repo ini** dan tidak ikut dikirim — tidak dapat diperiksa dari sini.
@@ -48,12 +53,12 @@ Rincian bukti, cakupan, dan daftar yang belum teruji untuk tiap klaim ada di blo
 .
 ├── SKILL.md                # dokumen utama: pipeline S0–S13, lock, gerbang QC
 ├── manifest.json           # peta root: katalog 44 script + daftar pintu
-├── kasus/                  # pintu K1–K9 (manifest.json per tipe; resep tetap di references/)
+├── kasus/                  # pintu K1–K10 (manifest.json per tipe; resep tetap di references/)
 ├── lapisan/                # pintu campaign + hunter (manifest.json)
 ├── changelog.md            # riwayat versi dan lipatan per fase
 ├── THIRD_PARTY_LICENSES.md # lisensi perangkat lunak & pustaka pihak ketiga
 ├── requirements.txt        # dependensi Python (jsonschema, Pillow; opsional OpenCV)
-├── references/             # resep per kasus (K1–K9) + campaign/hunter/playbook/akun
+├── references/             # resep per kasus (K1–K10) + campaign/hunter/playbook/akun
 ├── scripts/                # perkakas Python: render, QC, audit, selftest, adaptor K9
 ├── templates/              # skema brief + contoh production.json, kartu, naskah contoh K9
 ├── dashboard/              # dashboard Hunter portabel (server lokal + uji)

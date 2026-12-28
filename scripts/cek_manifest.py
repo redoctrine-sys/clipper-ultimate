@@ -124,7 +124,7 @@ def cek(root):
                          f"bukan salah satu {sorted(STATUS_SCRIPT)}")
 
     ids = [p.get("id") for p in pintu]
-    wajib = ["K1","K2","K3","K4","K5","K6","K7","K8","K9","campaign","hunter"]
+    wajib = ["K1","K2","K3","K4","K5","K6","K7","K8","K9","K10","campaign","hunter"]
     if ids != wajib:
         galat.append(f"pintu: daftar wajib {wajib}, ditemukan {ids}")
     for pid in sorted({x for x in ids if ids.count(x) > 1}):

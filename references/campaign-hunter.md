@@ -359,8 +359,9 @@ python3 scripts/campaign_hunter.py --tracking --base-dir campaign-hunter \
   (opsi `--akun`; nama, media, niche, bahasa, followers/subs, status,
   tanggal dibuat, catatan). Belum ada ledger/file akun = snapshot nol/
   kosong yang jujur dengan catatan cara mencatatnya, bukan angka
-  karangan. Keduanya data lokal mesin ini, tidak ikut repo
-  (`.gitignore`).
+  karangan. Ledger data lokal mesin ini, tidak ikut repo
+  (`.gitignore`); `campaign-hunter/akun.json` ikut repo atas izin
+  Skipper 28 Des 2026.
 - Parameter (platform, views realistis, ambang budget) dijaga sama
   antarhari; mengubahnya membuat diff tidak sebanding — bila diubah,
   catat di laporan hari itu.
@@ -445,9 +446,10 @@ aturan ringkas per media dan rekomendasi struktur akun dari
 `references/aturan-akun-clipper.md`, tren jumlah akun antar-snapshot.
 Belum ada ledger/file akun = nol/kosong jujur + cara mencatatnya,
 bukan angka karangan dan bukan akun sungguhan yang dibuatkan. Repo
-tidak membawa data: `campaign-hunter/`, `campaign-search-*/`,
-`ledger.json`, `*-ledger.json`, dan `akun.json` ada di
-`.gitignore`, jadi orang yang men-clone
+hanya membawa daftar akun+niche `campaign-hunter/akun.json` (izin
+Skipper 28 Des 2026); data lain tidak: `campaign-hunter/*` selain
+file itu, `campaign-search-*/`, `ledger.json`, `*-ledger.json`, dan
+`akun.json` lain ada di `.gitignore`, jadi orang yang men-clone
 mendapat kode dashboard + hunter, lalu datanya dibuat Hunter di mesin
 mereka sendiri (keadaan kosong di dashboard menawarkan menjalankan
 Hunter pertama kali). Cara jalan dan API lokal: `dashboard/README.md`.
@@ -720,7 +722,8 @@ tidak submit tanpa keputusan Skipper (§2.1).
    top 6, klaster, niche, bahasa, urutan, `papan`, `id`,
    negara/bahasa target, status gerbang) supaya hitungan butir 6
    dibaca dari catatan, bukan ingatan. File ini data lokal mesin
-   ini, tidak ikut repo (`.gitignore` menutup `campaign-hunter/`).
+   ini, tidak ikut repo (`.gitignore` menutup `campaign-hunter/*`
+   kecuali `campaign-hunter/akun.json`).
    Hari tanpa laporan Hunter memutus rentetan berturut-turut.
    Koreksi lingkup di hari yang sama mengganti entri hari itu, bukan
    menumpuknya.

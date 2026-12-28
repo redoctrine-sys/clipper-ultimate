@@ -28,8 +28,10 @@ targetnya. Bahasa atau klaster kedua berarti akun kedua, tidak dicampur.
 4. **Payout** disiapkan atas nama sendiri sebelum klip pertama: Whop untuk
    Content Rewards, Payoneer relay untuk papan IBAN/SEPA, bank/e-wallet
    lokal untuk papan Indonesia.
-5. **Catat di dashboard Hunter** (`akun.json` lokal, tidak ikut repo) agar
-   snapshot harian mencatat followers dan perubahannya.
+5. **Catat di dashboard Hunter** (`campaign-hunter/akun.json`, ikut repo
+   atas izin Skipper 28 Des 2026) agar snapshot harian mencatat followers
+   dan perubahannya, dan rekomendasi klip tiap akun langsung dikerjakan
+   sesuai niche akun itu.
 
 ## Agar audiens pas
 

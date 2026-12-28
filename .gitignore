@@ -11,8 +11,11 @@ qc_frames/
 *.bak*
 
 # Data Campaign Hunter: snapshot tracking milik mesin masing-masing,
-# tidak ikut repo (dashboard portabel membaca data lokal peng-clone)
-campaign-hunter/
+# tidak ikut repo (dashboard portabel membaca data lokal peng-clone),
+# kecuali daftar akun+niche campaign-hunter/akun.json atas izin Skipper
+# 2026-12-28 agar rekomendasi klip per akun langsung dikerjakan
+campaign-hunter/*
+!campaign-hunter/akun.json
 campaign-search-*/
 
 # Ledger earnings lokal campaign_tracker: catatan mesin masing-masing,
@@ -20,8 +23,9 @@ campaign-search-*/
 ledger.json
 *-ledger.json
 
-# Akun clipper lokal: catatan mesin masing-masing, tidak ikut repo
+# Akun clipper lokal lain: catatan mesin masing-masing, tidak ikut repo
 akun.json
+!campaign-hunter/akun.json
 __pycache__/
 *.pyc
 
