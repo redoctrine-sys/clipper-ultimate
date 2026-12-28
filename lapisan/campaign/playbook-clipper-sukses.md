@@ -9,7 +9,7 @@
 > janji penghasilan. Dokumen ini metode saja: tanpa data akun, earnings,
 > snapshot, atau checklist pengelolaan akun siapa pun.
 > Pendamping: `campaign-rewards.md` (lapisan campaign + hard gate),
-> `campaign-hunter.md` (discovery + ranking), `taste-sambungan-qc.md`
+> `lapisan/hunter/campaign-hunter.md` (discovery + ranking), `references/taste-sambungan-qc.md`
 > (QC tonton + loop pasca-posting), `pola-algoritme-media.md` (sinyal
 > ranking), `aturan-akun-clipper.md` + `setup-akun-clipper.md` (akun).
 
@@ -37,7 +37,7 @@
 ## 2. Nilai campaign = expected value
 
 ```
-EV bersih kanonik (payout-papan.md / scripts/campaign/papan.py):
+EV bersih kanonik (lapisan/hunter/payout-papan.md / scripts/campaign/papan.py):
 EV = bruto × lewat floor × approval × geo × budget × (1 − fee) × (1 − relay)
 bruto = min(views/1k × CPM, cap). Bentuk tanpa geo/relay = historis.
 ```
@@ -115,7 +115,7 @@ brief (halaman campaign vs creator requirements vs doc brief)
 dicatat apa adanya dan pilihan teraman yang diambil ditulis —
 jangan diam-diam memilih satu. Checklist inilah acuan QC:
 sesudah render, tiap butir diaudit satu per satu terhadap file
-final dengan bukti (`brief_audit`, `taste-sambungan-qc.md` §4);
+final dengan bukti (`brief_audit`, `references/taste-sambungan-qc.md` §4);
 butir gagal/belum terbukti = TAHAN, bukan PASS, dan klip tidak
 diajukan ke penilaian pemilik sebagai "siap" sebelum audit itu
 jalan. Checklist kosong/tidak ada = QC brief belum jalan =
@@ -161,7 +161,7 @@ Patokan hasil review sumber Inggris (klaim lama "hook median 1,5 dtk,
 - Frame pertama = momen paling aneh/emosional/payoff visual; overlay
   teks hook **5–9 kata** di frame pertama (7 kata hanya untuk overlay,
   bukan kalimat lisan; boleh tak diucapkan hanya dengan syarat
-  `naskah-hook.md` §1a); caption burned-in jalan; tanpa intro/logo.
+  `references/naskah-hook.md` §1a); caption burned-in jalan; tanpa intro/logo.
 - Janji di depan, jawaban ditunda; satu klip satu ide; payoff di ujung.
   Hook dari cerita/footage itu sendiri, bukan mengarang — false hook =
   rejection. Tidak ada tipe hook terbaik universal terbukti
@@ -265,7 +265,7 @@ Patokan hasil review sumber Inggris (klaim lama "hook median 1,5 dtk,
   12+/bulan. Ritme campaign 1–3 klip/hari hanya defensible sebagai
   tiket lotere p90 selama budget race dan approval tidak jatuh —
   bukan target efisien permanen. **Operasi sekarang: target 10 klip/hari
-  `campaign-hunter.md` §3.8 butir 10 (keputusan Skipper 28 Des 2026)
+  `lapisan/hunter/campaign-hunter.md` §3.8 butir 10 (keputusan Skipper 28 Des 2026)
   mengalahkan pita efisien ini; pita tetap bacaan risiko, bukan target.**
   Volume pasar naik, views/post turun
   (Metricool 2026: posting +37%, views/post −48%).

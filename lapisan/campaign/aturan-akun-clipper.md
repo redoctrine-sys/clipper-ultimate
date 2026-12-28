@@ -113,7 +113,7 @@ satu akun satu bahasa, multi-niche seklaster audiens (bagian "Setup akun").
 5. Urutan bangun: TikTok dulu (papan terbesar), lalu Facebook Page (celah
    media terkuat), IG, YouTube, X terakhir (programnya tidak membayar repost).
 
-Pola algoritme tiap media (sinyal ranking, tes audiens akun kecil, penekan distribusi, implikasi klip campaign): `references/pola-algoritme-media.md` [T].
+Pola algoritme tiap media (sinyal ranking, tes audiens akun kecil, penekan distribusi, implikasi klip campaign): `lapisan/campaign/pola-algoritme-media.md` [T].
 
 ## Sumber utama (diakses 23 Des 2026)
 - YouTube YPP [R]: https://support.google.com/youtube/answer/72851?nohelpkit=1&hl=en
@@ -137,7 +137,7 @@ targetnya:
 - Bahasa akun penuh bahasa target: username, bio, caption, hashtag, teks klip.
 - Jangan follow/like/interaksi konten di luar niche/bahasa target; sinyal
   awal akun menentukan audiens tes algoritme.
-- Pemanasan akun: loop 4×/hari (`campaign-hunter.md` §3.7), berhenti jadi
+- Pemanasan akun: loop 4×/hari (`lapisan/hunter/campaign-hunter.md` §3.7), berhenti jadi
   fokus berdasar indikator feed/distribusi, bukan kalender.
 - Caption/hashtag spesifik niche dan bahasa target (judul/momen disebut jelas),
   bukan hashtag umum.

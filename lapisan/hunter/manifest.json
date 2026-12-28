@@ -18,27 +18,27 @@
   ],
   "status_validasi": {
     "kutipan": "# Campaign Hunter — mencari, menilai, dan men-tracking campaign harian ([T])",
-    "sumber": "references/campaign-hunter.md"
+    "sumber": "lapisan/hunter/campaign-hunter.md"
   },
-  "resep": "references/campaign-hunter.md",
+  "resep": "lapisan/hunter/campaign-hunter.md",
   "baca": [
     {
-      "file": "references/campaign-rewards.md",
+      "file": "lapisan/campaign/campaign-rewards.md",
       "bagian": "§0-§11 aturan bisnis",
       "kapan": "sebelum ranking"
     },
     {
-      "file": "references/hunter-sumber-lain.md",
+      "file": "lapisan/hunter/hunter-sumber-lain.md",
       "bagian": "sumber lain + relay payout [T]",
       "kapan": "loop harian"
     },
     {
-      "file": "references/payout-papan.md",
+      "file": "lapisan/hunter/payout-papan.md",
       "bagian": "matriks payout papan",
       "kapan": "ranking"
     },
     {
-      "file": "loop-negara-bahasa.md",
+      "file": "lapisan/hunter/loop-negara-bahasa.md",
       "bagian": "checklist loop negara/bahasa",
       "kapan": "loop harian"
     }
@@ -102,7 +102,7 @@
       "tracking harian",
       "rekomendasi 60 kandidat §3.8"
     ],
-    "khusus": "references/campaign-hunter.md protokol tracking harian + summary kumulatif",
+    "khusus": "lapisan/hunter/campaign-hunter.md protokol tracking harian + summary kumulatif",
     "lolos_bila": [
       "snapshot + diff tersimpan",
       "gugur dihitung per sebab",
@@ -125,11 +125,11 @@
   "belum_pasti": [
     {
       "butir": "hunter [T] belum terbukti cair",
-      "bukti": "references/campaign-hunter.md header"
+      "bukti": "lapisan/hunter/campaign-hunter.md header"
     },
     {
       "butir": "endpoint papan bisa berubah/ditutup; verifikasi ulang hari dipakai",
-      "bukti": "references/campaign-hunter.md §1"
+      "bukti": "lapisan/hunter/campaign-hunter.md §1"
     }
   ]
 }

@@ -62,8 +62,8 @@ def main():
     import campaign_hunter as ch
     expect("semua papan Hunter ada di data papan", [x for x in ch.URUTAN_PAPAN if x not in P.PAPAN], [])
     expect("jendela submit per papan; tidak diketahui = None", [P.jendela_submit(x) for x in ("content-rewards", "clipster", "konten.com", "vyro", "entah")], [30, 1440, 1440, None, None])
-    dok = open(os.path.join(HERE, "..", "references", "payout-papan.md"), encoding="utf-8").read()
-    expect("references/payout-papan.md = keluaran papan.py --markdown", P.markdown_matriks() in dok, True)
+    dok = open(os.path.join(HERE, "..", "lapisan", "hunter", "payout-papan.md"), encoding="utf-8").read()
+    expect("lapisan/hunter/payout-papan.md = keluaran papan.py --markdown", P.markdown_matriks() in dok, True)
     imp = {(x.name if isinstance(n, ast.Import) else n.module).split(".")[0] for n in ast.walk(ast.parse(open(_jalur.S("papan.py"), encoding="utf-8").read())) if isinstance(n, (ast.Import, ast.ImportFrom)) for x in n.names}
     expect("papan.py hanya re + sys (tanpa jaringan)", imp, {"re", "sys"})
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")

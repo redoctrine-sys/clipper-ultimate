@@ -119,7 +119,7 @@ Pelajaran sumber: klip awal mereka rata-rata puluhan views dan ambang bayar
 per klip tidak pernah tercapai; yang mengubah hasil adalah memilih campaign
 berdasarkan dua angka ini.
 
-- **Expected value kanonik** = rumus EV bersih `payout-papan.md`/`scripts/campaign/papan.py`: bruto × lewat floor × approval × geo × budget × (1 − fee) × (1 − relay). Rumus tanpa geo/relay di dokumen lama adalah bentuk dasar historis, bukan yang dipakai ranking. Approval pemula bisa 2–4%; jangan pakai rata-rata klip approved sebagai janji.
+- **Expected value kanonik** = rumus EV bersih `lapisan/hunter/payout-papan.md`/`scripts/campaign/papan.py`: bruto × lewat floor × approval × geo × budget × (1 − fee) × (1 − relay). Rumus tanpa geo/relay di dokumen lama adalah bentuk dasar historis, bukan yang dipakai ranking. Approval pemula bisa 2–4%; jangan pakai rata-rata klip approved sebagai janji.
 - **Gross conditional $/approved clip** (rumus lama, BUKAN expected value) =
   (rata-rata views klip yang **disetujui** ÷ 1.000) × CPM — bruto, kondisional
   bila sudah approved, sebelum fee/cap/geo.
@@ -232,23 +232,23 @@ TikTok 2–5/minggu, Instagram 3–5/minggu; ritme campaign 1–3 klip/hari hany
 tiket lotere p90 selama budget race dan approval tidak jatuh): operator sumber
 menjaga stok 12–18 video dan upload 6/hari — contoh operator lama, jangan
 dijadikan target permanen. **Operasi sekarang: target 10 klip/hari
-`campaign-hunter.md` §3.8 butir 10 (keputusan Skipper 28 Des 2026)
+`lapisan/hunter/campaign-hunter.md` §3.8 butir 10 (keputusan Skipper 28 Des 2026)
 mengalahkan pita efisien 2–5/minggu di atas.** Waktu posting diacak wajar. Original dicampur supaya channel tidak murni klip orang dan views
 original ikut mengangkat akun. Angka final = keputusan Skipper per operasi.
 
 ## 8. Retention-first untuk klip campaign
 
 Bayaran mengikuti views, views mengikuti ditonton sampai habis. Untuk klip
-campaign, di atas doktrin hook kita (lock #34–#37, `naskah-hook.md`):
+campaign, di atas doktrin hook kita (lock #34–#37, `references/naskah-hook.md`):
 
 - Hook/judul membuka pertanyaan yang hanya dijawab di akhir; payoff tidak
   dibocorkan di judul. Payoff diletakkan di 3–5 detik terakhir, klip berhenti
   tepat di punchline — tanpa ekor basa-basi/outro. Yang wajib menang atas
   pola ini: end card (lock #7/#27), CTA brief (lock #37), dan tahan reaksi
-  payoff (`editing-hook-cut-transisi.md` §3c.6).
+  payoff (`references/editing-hook-cut-transisi.md` §3c.6).
 - Nol dead air: buang filler dan segmen yang tidak menaikkan taruhan; jeda
   > ±0,3 dtk dibuang KECUALI tahan reaksi (lama tahan: editing
-  §7a.7(b); rentang uji 0,5–1,5 dtk, `taste-sambungan-qc.md` §2.5) dan lock
+  §7a.7(b); rentang uji 0,5–1,5 dtk, `references/taste-sambungan-qc.md` §2.5) dan lock
   yang berlaku — hierarki: lock + brief > playbook > pola sumber. Durasi
   mengikuti brief; patokan playbook momen tunggal lengkap terpendek 15–34 dtk,
   lebih panjang hanya bila brief/retention graph membuktikan (pola lama
@@ -266,7 +266,7 @@ Angka berikut berasal dari catatan operator skill sumber, tidak bisa kita audit,
 kita sendiri (K3/K5), dan brief campaign selalu menang atas semuanya:
 
 - Klip > ±35 dtk ditonton sampai habis ±51–54%, klip < ±25 dtk ±64–75% [A]. Untuk
-  campaign yang durasinya fleksibel, statistik ini hanya pemecah seri: durasi mengikuti kelengkapan cerita menang atas condong pendek (`editing-hook-cut-transisi.md` §3c.5); durasi min/maks brief tetap batasnya.
+  campaign yang durasinya fleksibel, statistik ini hanya pemecah seri: durasi mengikuti kelengkapan cerita menang atas condong pendek (`references/editing-hook-cut-transisi.md` §3c.5); durasi min/maks brief tetap batasnya.
 - Hook berupa narator beku/TTS di awal malah menurunkan views di sumber (narasi
   dimatikan → views naik beberapa kali lipat pada sampel kecil mereka) [T]. Selaras
   dengan arah lock kita (#42 + doktrin hook), tidak mengubahnya.
@@ -322,7 +322,7 @@ kita sendiri (K3/K5), dan brief campaign selalu menang atas semuanya:
 Tanpa login/token/cookie, tanpa posting/submit; suite uji terpisah per berkas
 (`SKILL.md` §8). `campaign_hunter.py` satu-satunya yang mengambil jaringan
 (discovery publik §2; endpoint terverifikasi hidup 23 Des 2026 — Content Rewards
-snapshot historis 23 Des: 16 halaman/806 campaign, Clipster 3 halaman/117 campaign, semua HTTP 200; papan ter-onboarding 26 Des: Content Rewards, Vyro, Clipster, Ssemble, Game of Creators, Clipeamos, ClipHub, Whop — status kini di campaign-hunter.md §3.6).
+snapshot historis 23 Des: 16 halaman/806 campaign, Clipster 3 halaman/117 campaign, semua HTTP 200; papan ter-onboarding 26 Des: Content Rewards, Vyro, Clipster, Ssemble, Game of Creators, Clipeamos, ClipHub, Whop — status kini di lapisan/hunter/campaign-hunter.md §3.6).
 Catatan field 23 Des 2026: `budgetProgressBps` Content Rewards ada di dalam
 `metrics` (bukan level atas) dan `configuration` tidak muncul di respons summary;
 Clipster `rate_per_one_thousand_views` berupa string, `allowed_platforms` enum
@@ -336,7 +336,7 @@ views-to-pay rendah (`payment_score`).
 |---|---|---|
 | `scripts/campaign/campaign_rules_check.py` | Menegakkan §5/§6 secara mesin: berkas aturan hilang/rusak/masih templat, status/deadline/budget/umur cek, durasi, `text_must`+`must_text`, `text_must_case_sensitive`, `text_banned`, `must_spoken` (dari transkrip), platform, hook %, kuota harian, ack butir `manual` dan `spec_must`. Exit 0 hanya bila lolos. | **Fail-closed**: data yang tidak diberikan = ditahan. Ack hanya sah berbentuk `{diverifikasi:true, bukti:"≥10 karakter"}` — kunci `spec_logo`/`spec_watermark`/`spec_end_card`/`spec_larangan_ai_voice` ditambahkan v0.12.2 untuk `spec_must` aktif (tercatat di templat). Tahap `produksi` hanya cek berkas+status campaign. |
 | `scripts/campaign/campaign_tracker.py` | Buku catatan lokal (JSON): waktu tayang, jendela submit (bawaan 30 mnt), status, views, earnings, batas pending-clip per kelompok, jadwal cair, pengingat, ringkasan, impor JSON. | Angka bawaan [T] bisa diganti; waktu tanpa zona = WIB. Tidak mengambil data dari platform; semua dicatat manual/impor. |
-| `scripts/campaign/campaign_hunter.py` | Discovery publik sebanyak-banyaknya: fetch Content Rewards (nextCursor sampai null, dedupe id) + Clipster (page sampai habis), snapshot mentah + normalisasi, validitas §3, ranking payment §4, shortlist JSON+markdown, gugur dihitung per sebab, `bahasa_terdeteksi` heuristik (CR/Clipster tidak punya field bahasa; bahasa tidak disaring) + `celah_bahasa` (payment vs kepadatan approved/creator per bahasa) + `celah_media` (platform/format/kategori, kepadatan yang sama) + mode `--tracking` harian: snapshot `campaign-hunter/<tanggal>/` dan diff vs snapshot sebelumnya (baru/hilang/berubah payment-budget/budget menipis ≥20%/celah mulai terisi/celah bahasa+media); cara kerja lengkap `references/campaign-hunter.md`. Papan tambahan terverifikasi publik 23 Des 2026: Vyro 12/17, konten.com 78, TernakKlip 42 unik halaman awal; Lynk 403 Cloudflare/dashboard login [T]. | [T] belum divalidasi produksi; tanpa join/posting/submit. Uji: `test_campaign_hunter.py` (fixture lokal). |
+| `scripts/campaign/campaign_hunter.py` | Discovery publik sebanyak-banyaknya: fetch Content Rewards (nextCursor sampai null, dedupe id) + Clipster (page sampai habis), snapshot mentah + normalisasi, validitas §3, ranking payment §4, shortlist JSON+markdown, gugur dihitung per sebab, `bahasa_terdeteksi` heuristik (CR/Clipster tidak punya field bahasa; bahasa tidak disaring) + `celah_bahasa` (payment vs kepadatan approved/creator per bahasa) + `celah_media` (platform/format/kategori, kepadatan yang sama) + mode `--tracking` harian: snapshot `campaign-hunter/<tanggal>/` dan diff vs snapshot sebelumnya (baru/hilang/berubah payment-budget/budget menipis ≥20%/celah mulai terisi/celah bahasa+media); cara kerja lengkap `lapisan/hunter/campaign-hunter.md`. Papan tambahan terverifikasi publik 23 Des 2026: Vyro 12/17, konten.com 78, TernakKlip 42 unik halaman awal; Lynk 403 Cloudflare/dashboard login [T]. | [T] belum divalidasi produksi; tanpa join/posting/submit. Uji: `test_campaign_hunter.py` (fixture lokal). |
 | `scripts/campaign/campaign_rank.py` | Fungsi murni saring + ranking §3–§4 dari JSON yang kita simpan (format `cr`/`clipster`/`normal`): expected $/clip, views-to-pay vs `--views-realistis` (wajib), filter budget/bps/gambling, flag aplikasi/draft-first/sampel kecil. | **Tidak mengambil data**: endpoint di §2 tetap [T], pengambilan manual atau dengan alat yang Skipper setujui. Nama field mentah dari catatan §2 — bila platform mengubah bentuk, entri dilaporkan sebagai ditolak, bukan ditebak. |
 
 **Belum dibuat (sengaja):** state antrean/stok per channel (menunggu operasi

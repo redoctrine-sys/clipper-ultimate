@@ -306,7 +306,7 @@
     },
     "test_papan.py": {
       "jalur": "tests/test_papan.py",
-      "peran": "uji data papan + EV + sinkron payout-papan.md",
+      "peran": "uji data papan + EV + sinkron lapisan/hunter/payout-papan.md",
       "status": "uji",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
     },

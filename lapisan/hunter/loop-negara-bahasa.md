@@ -2,7 +2,7 @@
 
 Satu loop = satu negara: buat checklist semua negara -> kerjakan 1 negara
 (pencarian platform/campaign dengan frasa bahasa negara itu) -> buat report
--> simpan dan sintesis ke references/hunter-sumber-lain.md -> perbarui
+-> simpan dan sintesis ke lapisan/hunter/hunter-sumber-lain.md -> perbarui
 checklist -> ganti negara berikutnya. Ulangi sampai checklist habis.
 
 ## Checklist negara

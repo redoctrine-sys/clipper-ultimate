@@ -7,7 +7,7 @@
 > join/posting/submit dari dokumen ini; membuat/menghubungkan akun dan
 > posting adalah keputusan Skipper (`campaign-rewards.md` §0).
 > Pasangan dokumen ini: `aturan-akun-clipper.md` (aturan akun) dan
-> `campaign-hunter.md` (celah bahasa/media + tracking harian).
+> `lapisan/hunter/campaign-hunter.md` (celah bahasa/media + tracking harian).
 
 ## Ringkasan
 
@@ -236,7 +236,7 @@ yang bisa kita kendalikan adalah hook, completion, dan originality.
 
 Traffic klip di-review, bukan hanya diatur. Dua tahap:
 
-1. **Sebelum posting** — checklist QC tonton `taste-sambungan-qc.md`:
+1. **Sebelum posting** — checklist QC tonton `references/taste-sambungan-qc.md`:
    hook 3 detik pertama berisi taruhan/pertanyaan, retensi satu
    gagasan per klip, caption menempel ke ucapan, payoff dan re-hook,
    kecocokan bahasa/niche audiens, sound resmi campaign, jam posting

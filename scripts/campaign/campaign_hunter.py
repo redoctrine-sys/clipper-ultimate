@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """campaign_hunter.py — Campaign Hunter: discovery publik + validitas + shortlist + tracking harian ([T]).
 
-Hanya membaca endpoint publik tanpa login/kredensial (references/campaign-rewards.md §2):
+Hanya membaca endpoint publik tanpa login/kredensial (lapisan/campaign/campaign-rewards.md §2):
 Content Rewards (pagination nextCursor sampai null, dedupe per id), Clipster
 (page=N sampai habis), dan CliperClip (HTML publik /campaign + detail, tanpa login). Tidak join/posting/submit. Saring §3, ranking §4:
 urutan = EV bersih (v0.14.0; satu rumus di papan.ev_bersih: floor, approval, cap, fee, relay, geo, budget; tiap faktor ditampilkan).
@@ -559,7 +559,7 @@ def analisis_celah_media(hasil, views_realistis=DEFAULT_VIEWS_GATE):
     return {"platform":_grup_stats(plat),"format":_grup_stats(fmt),"kategori":_grup_stats(kat),"durasi_min":_grup_stats(dur),
             "catatan":"[T] approved/creator level campaign, bukan per platform; durasi hanya Clipster yang menyediakan, CR tidak diketahui"}
 
-# --- Papan tambahan (riset references/hunter-sumber-lain.md, terpasang 23 Des 2026 [T]) ---
+# --- Papan tambahan (riset lapisan/hunter/hunter-sumber-lain.md, terpasang 23 Des 2026 [T]) ---
 # Semua fetch publik tanpa login. Papan yang inventarisnya tidak terbaca publik
 # dicatat buktinya di meta (HTTP/isi), bukan diisi angka karangan.
 
@@ -851,7 +851,7 @@ def markdown(res, meta):
     for i,r in enumerate(res["shortlist"][:50],1):
         lines.append(f"| {i} | [{r['nama'][:60]}]({r['url']}) | {r['papan']} | {r.get('bahasa_terdeteksi','')} | {r['cpm_usd']} | {r['min_payout_usd']} | {r['views_to_pay']} | {tt(r.get('ev_bersih_usd'))} | {r['expected_usd_per_clip']} | {r['sisa_budget_usd']} | {tt(r.get('burn_usd_per_hari'))} | {tt(r.get('sisa_hari_budget'))} | {r['approved_count']} | {'; '.join(r['label'])} |")
     if res["shortlist"]:
-        lines+=["","### Rincian EV bersih (20 teratas)",f"[T] approval {p.get('approval')}; % geo akun: {p.get('geo_akun') or 'belum terukur'}. Rumus dan matriks payout: references/payout-papan.md.",""]
+        lines+=["","### Rincian EV bersih (20 teratas)",f"[T] approval {p.get('approval')}; % geo akun: {p.get('geo_akun') or 'belum terukur'}. Rumus dan matriks payout: lapisan/hunter/payout-papan.md.",""]
         for i,r in enumerate(res["shortlist"][:20],1):
             lines.append(f"{i}. {r['nama'][:60]}: {papan_data.teks_faktor(r.get('ev_faktor'))} = **{tt(r.get('ev_bersih_usd'))}**"+(f" — asumsi: {'; '.join(r['ev_asumsi'])}" if r.get("ev_asumsi") else ""))
         if len(res["shortlist"])>=3: lines+=["","Campaign cadangan bila #1 kehabisan budget: "+"; ".join(f"{r['nama'][:60]} ({r['papan']})" for r in res["shortlist"][1:3])]
@@ -887,7 +887,7 @@ ATURAN_AKUN = {
 }
 REKOMENDASI_AKUN = ("Berjalan: 1 klaster Inggris hiburan. Rencana 6 akun TikTok: Inggris hiburan, Inggris edukasi/keuangan, "
   "Jerman, Belanda, Arab, Spanyol; Prancis watch. Facebook 1 personal + Page per klaster; X maks 2-3; tidak menggandakan "
-  "klip yang sama antar akun. Tabel aktif: references/setup-akun-clipper.md")
+  "klip yang sama antar akun. Tabel aktif: lapisan/campaign/setup-akun-clipper.md")
 
 def media_dari_url(url):
     host=(urlparse(str(url or "")).hostname or "").lower()

@@ -9,7 +9,7 @@ Tanpa jaringan, tanpa login, tanpa kredensial; membaca berkas lokal saja, menuli
 Tahap:
   --tahap produksi   cek berkas aturan + status/deadline/budget campaign (sebelum memilih momen; tanpa data klip)
   --tahap pra-upload (bawaan) tambah cek klip: durasi, teks wajib/terlarang, ucapan wajib, platform, ack manual
-                     (references/campaign-rewards.md §5 dan §6)
+                     (lapisan/campaign/campaign-rewards.md §5 dan §6)
 
 Contoh:
   python3 campaign_rules_check.py --rules campaign-rules.json --tahap produksi
@@ -189,7 +189,7 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
 
     today = today or datetime.date.today()
     if rules is None:
-        add("FAIL", "berkas_aturan", "campaign tanpa berkas aturan ter-encode = ditahan (references/campaign-rewards.md §5.3)")
+        add("FAIL", "berkas_aturan", "campaign tanpa berkas aturan ter-encode = ditahan (lapisan/campaign/campaign-rewards.md §5.3)")
         return out
     if not isinstance(rules, dict) or not isinstance(rules.get("campaign"), dict):
         add("FAIL", "berkas_aturan", "bukan objek campaign-rules yang sah (kunci `campaign` hilang)")

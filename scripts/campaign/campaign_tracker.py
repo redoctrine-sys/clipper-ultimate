@@ -6,7 +6,7 @@ tanpa jaringan, tanpa token/cookie, tanpa submit otomatis — hanya pengingat da
 Mencatat: waktu tayang, jendela submit (bawaan 30 mnt untuk Content Rewards [T]), status
 (belum_submit/pending/tracking/review_required/approved/rejected/deleted/paid), views, earnings, batas
 pending-clip per kelompok campaign, jadwal cair (earn + hold; bawaan 7+3 hari [T]).
-Semantik status (references/campaign-rewards.md §9): `tracking` = belum lewat views minimum;
+Semantik status (lapisan/campaign/campaign-rewards.md §9): `tracking` = belum lewat views minimum;
 `review_required` = sudah lewat, menunggu persetujuan brand; earnings $0 sampai keduanya terjadi.
 Waktu tanpa zona dibaca sebagai WIB (+07:00). Semua angka bawaan [T] — verifikasi di halaman platform.
 Loop pasca-posting (catatan manual, bukan data platform otomatis [T]): catat completion_pct (0-100, null bila

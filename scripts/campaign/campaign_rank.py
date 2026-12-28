@@ -2,7 +2,7 @@
 """campaign_rank.py — saring + ranking campaign dari DATA JSON yang sudah Anda simpan (v0.12.2 [T]).
 
 FUNGSI MURNI, READ-ONLY: tidak ada pengambilan jaringan di sini, tanpa login, tanpa endpoint di-hardcode.
-Anda menyimpan keluaran daftar publik platform sendiri (endpoint & cara: references/campaign-rewards.md §2,
+Anda menyimpan keluaran daftar publik platform sendiri (endpoint & cara: lapisan/campaign/campaign-rewards.md §2,
 semuanya [T] — verifikasi ulang) lalu memberikannya lewat --input. Script hanya menghitung §3–§4:
   expected $/clip = (totalViews / approvedSubmissionCount / 1000) × CPM
   views-to-pay    = min_payout ÷ CPM × 1000   (gate: harus ≤ --views-realistis; WAJIB diberikan, tanpa nilai bawaan)

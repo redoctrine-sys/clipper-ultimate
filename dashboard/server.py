@@ -293,10 +293,10 @@ ATURAN_AKUN = {
     "facebook": "1 akun personal per orang [S]; klaster lewat Page per klaster [K], bukan akun kedua.",
     "x": "Maks 10 akun tujuan berbeda non-duplikatif [S]; rekomendasi maks 2-3 niche beda [K].",
 }
-REKOMENDASI_AKUN = ("Mulai 1 akun per media untuk klaster pertama di tabel aktif setup-akun-clipper.md; "
+REKOMENDASI_AKUN = ("Mulai 1 akun per media untuk klaster pertama di tabel aktif lapisan/campaign/setup-akun-clipper.md; "
     "Facebook 1 personal + Page per klaster; X maks 2-3; akun kedua hanya untuk bahasa/klaster "
     "kedua yang terbukti, bukan menggandakan klip sama. Urutan: TikTok, Facebook Page, "
-    "Instagram, YouTube, X terakhir. (references/aturan-akun-clipper.md [T])")
+    "Instagram, YouTube, X terakhir. (lapisan/campaign/aturan-akun-clipper.md [T])")
 
 
 def akun_payload(akun_path, data_dir=None):

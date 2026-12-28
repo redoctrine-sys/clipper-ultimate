@@ -18,9 +18,9 @@
   ],
   "status_validasi": {
     "kutipan": "# Lapisan campaign berbayar (campaign rewards) — [T] belum divalidasi produksi kita",
-    "sumber": "references/campaign-rewards.md"
+    "sumber": "lapisan/campaign/campaign-rewards.md"
   },
-  "resep": "references/campaign-rewards.md",
+  "resep": "lapisan/campaign/campaign-rewards.md",
   "baca": [
     {
       "file": "SKILL.md",
@@ -28,12 +28,12 @@
       "kapan": "sebelum S0"
     },
     {
-      "file": "references/playbook-clipper-sukses.md",
+      "file": "lapisan/campaign/playbook-clipper-sukses.md",
       "bagian": "EV, geo, approval pemula [T]",
       "kapan": "sebelum join"
     },
     {
-      "file": "references/aturan-akun-clipper.md",
+      "file": "lapisan/campaign/aturan-akun-clipper.md",
       "bagian": "aturan akun per media [T]",
       "kapan": "sebelum posting"
     }
@@ -110,7 +110,7 @@
       "rules produksi",
       "rules pra-upload"
     ],
-    "khusus": "references/campaign-rewards.md §5-§6 hard gate + pre-upload fail-closed",
+    "khusus": "lapisan/campaign/campaign-rewards.md §5-§6 hard gate + pre-upload fail-closed",
     "lolos_bila": [
       "campaign_rules_check produksi exit 0",
       "campaign_rules_check pra-upload exit 0",
@@ -129,7 +129,7 @@
   "belum_pasti": [
     {
       "butir": "lapisan campaign [T] belum terbukti cair",
-      "bukti": "references/campaign-rewards.md header"
+      "bukti": "lapisan/campaign/campaign-rewards.md header"
     }
   ]
 }

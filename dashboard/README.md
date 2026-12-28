@@ -8,7 +8,7 @@ snapshot milik mesinmu sendiri; bila belum ada, ia menampilkan keadaan
 kosong dan tombol untuk menjalankan Hunter pertama kali di mesinmu.
 
 Status **[T] belum divalidasi produksi**, sama dengan lapisan campaign
-(`references/campaign-hunter.md`). Tanpa kredensial/login — Hunter hanya
+(`lapisan/hunter/campaign-hunter.md`). Tanpa kredensial/login — Hunter hanya
 discovery publik, tidak join/posting/submit.
 
 ## Menjalankan
@@ -54,7 +54,7 @@ tidak pernah ter-commit. Jalankan sekali sehari — cron/systemd timer/
 Task Scheduler di mesinmu, atau tombol dashboard — supaya diff harian
 (campaign baru/hilang, budget menipis, celah mulai terisi) dan tren
 antar-snapshot terisi. Jaga parameternya sama antarhari agar diff
-sebanding (`references/campaign-hunter.md` §4).
+sebanding (`lapisan/hunter/campaign-hunter.md` §4).
 
 ## Isi dashboard
 
@@ -101,14 +101,14 @@ sebanding (`references/campaign-hunter.md` §4).
 
   Earnings dicatat manual (bukan data platform otomatis) dan tetap $0
   sampai views minimum terlewati + disetujui campaign [T]
-  (`references/campaign-rewards.md` §9).
+  (`lapisan/campaign/campaign-rewards.md` §9).
 - **Akun** dari file lokal `campaign-hunter/akun.json` (diganti dengan
   `--akun`; tidak ikut repo): daftar akun clipper per media — TikTok,
   YouTube, Instagram, Facebook Page, X — berisi nama akun, niche,
   bahasa, followers/subs, status, tanggal dibuat, catatan; aturan
   ringkas per media (batas akun, satu bahasa multi-niche seklaster per akun, Facebook Page
   per niche) dan rekomendasi struktur akun dari
-  `references/aturan-akun-clipper.md`; tren jumlah akun antar-snapshot.
+  `lapisan/campaign/aturan-akun-clipper.md`; tren jumlah akun antar-snapshot.
   Belum ada file akun = bagian Akun tampil kosong dengan cara
   mencatatnya; tidak ada akun sungguhan yang dibuatkan:
 

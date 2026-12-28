@@ -53,7 +53,7 @@ targetnya. Bahasa atau klaster kedua berarti akun kedua, tidak dicampur.
 - Jangan follow, like, atau berinteraksi dengan konten di luar niche dan
   bahasa target; sinyal awal akun menentukan audiens tes algoritme.
 - **Pemanasan akun**: loop warming/nurturing 4×/hari (perintah Skipper
-  26 Des 2026, `campaign-hunter.md` §3.7) hanya konten klaster/bahasa
+  26 Des 2026, `lapisan/hunter/campaign-hunter.md` §3.7) hanya konten klaster/bahasa
   target; berhenti jadi fokus berdasar indikator feed penuh niche +
   distribusi non-follower, bukan kalender (playbook: tidak ada protokol
   warming resmi).
@@ -134,4 +134,4 @@ Prancis: watch, bukan akun aktif. Satu akun satu bahasa, multi-niche dalam
 klaster audiens berdekatan. Login agen atas perintah pemilik (Google dulu,
 vault kedua); warming/nurturing agen 4x sehari hanya konten niche/bahasa
 target, tanpa bot/mass-follow — risiko engagement otomatis dicatat jujur,
-pagarnya di `campaign-hunter.md` §3.7.
+pagarnya di `lapisan/hunter/campaign-hunter.md` §3.7.
