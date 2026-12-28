@@ -81,7 +81,7 @@ _NEGARA = {"US": r"U\.?S\.?A?|(?i:united states|american?)", "GB": r"U\.?K|(?i:u
 
 
 def geo_dari_teks(teks):
-    """Syarat '% views dari negara X' di teks brief -> {negara, min_persen} | None. Heuristik [T]: hanya pola 'NN% ... negara' dalam satu frasa."""
+    """Syarat '% views dari negara X' di teks brief -> {negara, min_persen} | None. Heuristik [T]: hanya pola 'NN% ... negara' dalam satu frasa. Langkah 8: hasil tebakan teks ini hanya label [T] belum dikonfirmasi — tidak mengurangi EV; penalti EV hanya dari geo_dari_aturan (geo_rules resmi papan)."""
     hasil = []
     for m in re.finditer(r"(\d{1,3})\s?%\s?\+?((?:[^.;\n%]|\.(?=\w)){0,60})", str(teks)):
         n, ekor = int(m.group(1)), m.group(2)

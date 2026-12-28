@@ -456,9 +456,12 @@ def evaluate(c, platform, views_realistis=DEFAULT_VIEWS_GATE, min_budget_usd=DEF
     if c["musik_sound_resmi"]: label.append("musik wajib sound resmi")
     if c["draft_first"]: label.append("draft-first")
     if c["sisa_budget_usd"] is None: label.append("budget tidak diketahui")
-    geo=papan_data.geo_dari_aturan(c["geo"]) or papan_data.geo_dari_teks(c["teks"])
+    # Langkah 8 geo: penalti EV hanya dari geo_rules resmi papan; syarat hasil tebakan
+    # teks brief hanya label [T] belum dikonfirmasi, tidak mengurangi EV.
+    geo=papan_data.geo_dari_aturan(c["geo"])
+    geo_teks=None if geo else papan_data.geo_dari_teks(c["teks"])
     if c["geo"]: label.append("geo audience: "+geo_summary(c["geo"])+" (penalti EV, bukan saring negara asal)")
-    elif geo: label.append(f"geo audience: {geo['min_persen']:g}% views {'/'.join(geo['negara'])} (dari teks [T], penalti EV)")
+    elif geo_teks: label.append(f"geo audience: {geo_teks['min_persen']:g}% views {'/'.join(geo_teks['negara'])} (dari teks [T], belum dikonfirmasi: tidak mengurangi EV)")
     bps=c["budget_progress_bps"]
     if isinstance(bps,(int,float)) and papan_data.BUDGET_AMAN*100 < bps < BPS_TUTUP: label.append(f"budget {bps/100:.0f}% terpakai")
     if isinstance(c["min_followers"],(int,float)) and c["min_followers"]>0: label.append(f"min followers {int(c['min_followers'])}")
@@ -478,7 +481,7 @@ def evaluate(c, platform, views_realistis=DEFAULT_VIEWS_GATE, min_budget_usd=DEF
                        "rata_views":tv/ap if exp is not None else None,"approved":ap,"approval":approval,"geo":geo,"geo_akun":geo_akun,
                        "terpakai_persen":bps/100 if isinstance(bps,(int,float)) else None,"hari_sisa":None}
     _pasang_ev(out)
-    out.update({"burn_usd_per_hari":None,"sisa_hari_budget":None,"geo_syarat":geo,
+    out.update({"burn_usd_per_hari":None,"sisa_hari_budget":None,"geo_syarat":geo,"geo_teks_belum_dikonfirmasi":geo_teks,
                 "bahasa_terdeteksi":detect_bahasa(c["teks"], c["nama"]),"geo_info":geo_summary(c["geo"]) if c["geo"] else None,
                 "views_to_pay":round(vtp) if vtp is not None else None,
                 "expected_usd_per_clip":round(exp,4) if exp is not None else None,

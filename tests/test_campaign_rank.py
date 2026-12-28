@@ -114,6 +114,13 @@ def main():
     finally:
         import shutil; shutil.rmtree(w, ignore_errors=True)
 
+    # Langkah 8 geo: syarat dari teks = flag [T] saja, EV tidak turun tanpa geo_rules resmi.
+    ev_polos = R([cri("polos")])["shortlist"][0]
+    ev_geo = R([cri("bergeo", description="klip podcast, 50% of views from US")])["shortlist"][0]
+    expect("Langkah8 rank: geo teks tidak mengurangi EV, flag [T] muncul",
+           (ev_geo["ev_bersih_usd"] == ev_polos["ev_bersih_usd"],
+            any("[T]" in f and "geo" in f for f in ev_geo["flag"])), (True, True))
+
     # read-only / tanpa jaringan: tidak ada impor jaringan, tidak ada literal URL
     src = open(_jalur.S("campaign_rank.py")).read()
     imp = set()

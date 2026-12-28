@@ -142,7 +142,10 @@ def rank(data, fmt, platform, views_realistis, min_budget_usd=DEF_MIN_BUDGET_USD
                 flag.append(f"min_followers_{int(mf)}(cek akun)")
         if alasan:
             ditolak.append({"id": c["id"], "nama": c["nama"], "alasan": alasan}); continue
-        geo = papan_data.geo_dari_aturan(c["geo"]) or papan_data.geo_dari_teks(c["teks"])
+        # Langkah 8 geo: EV hanya dipenalti geo_rules resmi; tebakan teks = flag [T] saja.
+        geo = papan_data.geo_dari_aturan(c["geo"])
+        if not geo and papan_data.geo_dari_teks(c["teks"]):
+            flag.append("geo_dari_teks_[T]_belum_dikonfirmasi_tidak_mengurangi_EV")
         if pt is None and isinstance(bps, (int, float)):
             pt = bps / 100
         ev = papan_data.ev_bersih(c["papan"], cpm, vtp, cap=c["cap_usd"], rata_views=tv / ap if exp is not None else None, approved=ap,

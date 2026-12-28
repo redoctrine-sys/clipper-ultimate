@@ -80,5 +80,11 @@
  ],
  "text_must_case_sensitive": [],
  "wajib_qc": true,
- "wajib_brief_audit": true
+ "wajib_brief_audit": true,
+ "_geo_engagement": "Bawaan tanpa syarat: geo {negara:[],min_persen:0} + engagement_min_persen 0. Ubah hanya bila brief mensyaratkan persen negara/engagement; geo bukan syarat umum semua campaign.",
+ "geo": {
+  "negara": [],
+  "min_persen": 0
+ },
+ "engagement_min_persen": 0
 }

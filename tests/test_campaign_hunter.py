@@ -191,5 +191,15 @@ def main():
     assert dn["ranking_niche"] and "peringkat" in dn["ranking_niche"][0] and "skor_potensi" in dn["ranking_niche"][0]
     mdn=ch.markdown_tracking(r2,{"tanggal":"2026-12-24"},dn,"2026-12-23")
     assert "Ranking per niche" in mdn and "Ranking niche (sebelum" in mdn
+    # Langkah 8 geo: syarat dari teks brief = label [T] saja, tidak mengurangi EV
+    # sampai dikonfirmasi; penalti EV hanya dari geo_rules resmi papan.
+    import copy as _copy
+    polos=_copy.deepcopy(CR[0]); bergeo=_copy.deepcopy(CR[0])
+    bergeo["description"]="clip podcast, 50% of views from US"
+    ev_polos=ch.hunt([polos],[],"tiktok",1000,300)["shortlist"][0]
+    ev_geo=ch.hunt([bergeo],[],"tiktok",1000,300)["shortlist"][0]
+    assert ev_geo["ev_bersih_usd"]==ev_polos["ev_bersih_usd"], (ev_geo,ev_polos)
+    assert any("[T]" in l and "geo" in l for l in ev_geo["label"]), ev_geo["label"]
+    assert ev_geo["geo_syarat"] is None, ev_geo["geo_syarat"]
     print("SEMUA PASS")
 if __name__=="__main__": main()

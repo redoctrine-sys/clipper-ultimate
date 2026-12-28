@@ -227,6 +227,9 @@ def main():
     for nama, eng, akun, want in [("terpenuhi", 0.2, 0.31, ("PASS", "PASS")), ("di bawah syarat", 0.2, 0.1, ("PASS", "FAIL")), ("belum terukur", 0.2, None, ("PASS", "FAIL")), ("nilai salah", "tinggi", 1, ("FAIL", None))]:
         rr = dict(rules_ok(), engagement_min_persen=eng); c = dict(clip_ok(), engagement_pct=akun)
         expect(f"engagement {nama}", (st(rr, "aturan.engagement", c), st(rr, "klip.engagement", c)), want)
+    rr = dict(rules_ok(), geo=ex.get("geo"), engagement_min_persen=ex.get("engagement_min_persen"))
+    expect("Langkah8 aturan dari templat: geo/engagement tanpa syarat, tanpa WARN aturan.geo",
+           (st(rr, "aturan.geo"), st(rr, "aturan.engagement")), ("PASS", "PASS"))
     expect("T2/N1 geo belum terukur + --geo-risiko-diterima izin bernama bertanggal -> WARN lolos",
            (st(dict(rules_ok(), geo=US, boleh_pengecualian=True), "klip.geo", dict(clip_ok(), geo_risiko_diterima="Ridho 2026-12-29: akun baru, pemilik terima risiko geo")),
             crc.verdict(run(dict(rules_ok(), geo=US, boleh_pengecualian=True), dict(clip_ok(), geo_risiko_diterima="Ridho 2026-12-29: akun baru, pemilik terima risiko geo")))), ("WARN", "LOLOS"))
