@@ -1,0 +1,237 @@
+{
+  "skema": 1,
+  "id": "K4",
+  "nama": "Dialog panel multi-orang",
+  "jenis": "kasus",
+  "pakai_bila": [
+    "sumber dialog >=2 pembicara (podcast/panel/Zoom) -> klip pertukaran utuh"
+  ],
+  "bukan_bila": [
+    {
+      "jika": "satu pembicara dominan panjang",
+      "ke": "K3"
+    },
+    {
+      "jika": "trailer film",
+      "ke": "K1"
+    },
+    {
+      "jika": "footage brand/UGC",
+      "ke": "K7"
+    },
+    {
+      "jika": "user menolak versi sebelumnya",
+      "ke": "K8 di atas K4"
+    }
+  ],
+  "status_validasi": {
+    "kutipan": "STATUS: TERVALIDASI SEBAGIAN — partially validated (F5, 25 Nov 2026, n=4 klip, V3b saja; V3a tidak diukur).",
+    "sumber": "references/K4-dialog.md"
+  },
+  "resep": "references/K4-dialog.md",
+  "baca": [
+    {
+      "file": "SKILL.md",
+      "bagian": "§3 lock, §6 pipeline",
+      "kapan": "sebelum S0"
+    },
+    {
+      "file": "references/rubrik-skor-momen.md",
+      "bagian": "skor momen",
+      "kapan": "S4"
+    },
+    {
+      "file": "references/editing-hook-cut-transisi.md",
+      "bagian": "§2.5, §3, §4.5, §7a",
+      "kapan": "S4-S10"
+    },
+    {
+      "file": "references/naskah-hook.md",
+      "bagian": "hook dari dialog",
+      "kapan": "S4"
+    },
+    {
+      "file": "references/taste-sambungan-qc.md",
+      "bagian": "beat map S4 + QC tonton S10",
+      "kapan": "S4 dan S10"
+    }
+  ],
+  "teknik": {
+    "rasio": "ikut brief/target market (keputusan pemilik, sudah jelas); 9:16 bila brief diam; klaim validasi tidak ikut meluas ke rasio lain [T]",
+    "hook": "pertukaran pertama yang utuh",
+    "cut": "pilih titik potong di akhir pikiran/giliran yang utuh, BUKAN potong tiap ganti pembicara (editing §10); reaksi sesudah pikiran inti; J/L-cut satu opsi setara",
+    "transisi": "clean cut pada titik pikiran selesai; tanpa speed ramp di dialog",
+    "subtitle": "kartu dialog manual, awalan nama pembicara, celah 0,04 dtk",
+    "audio": "audio sumber; tanpa musik di atas dialog",
+    "deteksi_shot": "bawaan shots_detect.py tiga engine (LeanScene+PySceneDetect adaptive+ffmpeg 0,3) [T], batas sepihak cek visual; cadangan ffmpeg gt(scene,0,3)->0,1 + scan diff cv2 + verifikasi visual bila engine tidak tersedia"
+  },
+  "script": [
+    {
+      "tahap": "S0/S12",
+      "status": "bersyarat",
+      "syarat": "hanya bila campaign berbayar; lihat pintu lapisan/campaign",
+      "perintah": "python3 {S}/campaign_rules_check.py --rules campaign-rules.json --tahap produksi"
+    },
+    {
+      "tahap": "S2",
+      "status": "T",
+      "syarat": "jalur VOD di K4 opt-in [T]",
+      "perintah": "python3 {S}/vod_signals.py --info info.json --out kandidat.json"
+    },
+    {
+      "tahap": "S2",
+      "status": "T",
+      "syarat": "menunggu keputusan alat deteksi shot (lihat belum_pasti)",
+      "perintah": "python3 {S}/shots_detect.py <sumber.mp4> --out shots.json"
+    },
+    {
+      "tahap": "S4",
+      "status": "T",
+      "syarat": "opt-in gerbang skor rubrik; skor bukan vonis, G-STORY manusia",
+      "perintah": "python3 {S}/moment_score.py --kandidat kandidat.json --scores scores.json --out moments.json"
+    },
+    {
+      "tahap": "S4",
+      "status": "T",
+      "syarat": "bila titik cut sulit dipilih; belum disebut resep K ini",
+      "perintah": "python3 {S}/cut_signals.py <sumber.mp4> --asr <transkrip.json> --out sinyal.json"
+    },
+    {
+      "tahap": "S5",
+      "status": "T",
+      "syarat": "usulan crop penutur YuNet, butuh venv opencv; verifikasi visual G-CROP; script re-exec sendiri ke ~/venv-clipper (cv2) dan model YuNet bawaan repo, tidak tergantung folder kerja",
+      "perintah": "python3 {S}/speaker_crop.py --video <sumber.mp4> --out crop.json"
+    },
+    {
+      "tahap": "S7",
+      "status": "inti",
+      "syarat": "hanya kandidat jeda; manusia memilih",
+      "perintah": "python3 {S}/pause_anchor.py --list-pauses <sumber.mp4> --src-in <dtk> --dur <dtk> --offset <dtk>"
+    },
+    {
+      "tahap": "S7",
+      "status": "T",
+      "syarat": "opt-in tata letak kartu; bukan gerbang terkunci",
+      "perintah": "python3 {S}/caption_layout.py --cards cards.json --check --out cards_rapi.json"
+    },
+    {
+      "tahap": "S8",
+      "status": "inti",
+      "syarat": "preflight dulu",
+      "perintah": "python3 {S}/render.py --config project.json --print"
+    },
+    {
+      "tahap": "S8",
+      "status": "inti",
+      "syarat": "sesudah preflight bersih",
+      "perintah": "python3 {S}/render.py --config project.json"
+    },
+    {
+      "tahap": "S9",
+      "status": "inti",
+      "syarat": "--cuts = batas beat; --zones bila ada zona panel",
+      "perintah": "python3 {S}/qc_all.py --video <video.mp4> --brief brief.json --project project.json --cards cards.json --cuts <batas_beat> --exceptions project.json --frames-dir qc_frames --out qc_report.json"
+    },
+    {
+      "tahap": "S9",
+      "status": "inti",
+      "syarat": "naskah bersih",
+      "perintah": "python3 {S}/sub_voice_check.py --cards cards.json --script naskah.txt --out svc_report.json"
+    },
+    {
+      "tahap": "S10",
+      "status": "T",
+      "syarat": "bahan QC tonton internal; cek taste hanya WARN kecuali larangan brief",
+      "perintah": "python3 {S}/taste_check.py lembar --video <video.mp4> --out lembar.jpg"
+    },
+    {
+      "tahap": "S10",
+      "status": "inti",
+      "syarat": "salinan mute + audio-only untuk uji internal; bukan uji tonton dingin",
+      "perintah": "python3 {S}/taste_check.py tonton --video <video.mp4> --out-dir uji_tonton"
+    },
+    {
+      "tahap": "S10",
+      "status": "inti",
+      "syarat": "WARN tanpa disposisi = belum dinilai; isi review-sheet dulu",
+      "perintah": "python3 {S}/taste_check.py disposisi --qc qc_report.json --review-sheet review-sheet.md"
+    },
+    {
+      "tahap": "S10",
+      "status": "bersyarat",
+      "syarat": "bila >1 klip satu batch, cek templat lintas klip",
+      "perintah": "python3 {S}/taste_check.py templat-lintas --log <decision-log.json>"
+    },
+    {
+      "tahap": "S11",
+      "status": "inti",
+      "syarat": "pada file final",
+      "perintah": "python3 {S}/brief_audit.py --brief brief.json --qc qc_report.json --svc svc_report.json --caption caption_tiktok.txt --production production.json --manual manual_audit.json --review-sheet review-sheet.md --out brief_audit"
+    }
+  ],
+  "jangan_pakai": [
+    {
+      "script": "pause_anchor.py --script (prop)",
+      "alasan": "gagal untuk dialog tempo bervariasi"
+    },
+    {
+      "script": "naskah_to_clipper.py, tts_batch.py, k9_tools.py",
+      "alasan": "jalur K9"
+    }
+  ],
+  "templat": [
+    "templates/brief.schema.json",
+    "templates/project.example.json",
+    "templates/production.example.json",
+    "templates/decision-log.example.json",
+    "templates/review-sheet.md",
+    "templates/production-log.md",
+    "templates/serah-materi.md",
+    "templates/moments.example.json",
+    "templates/cards.dialog.example.json"
+  ],
+  "qc": {
+    "gate": [
+      "G-BRIEF",
+      "G-STORY",
+      "G-CROP",
+      "G-AUTO",
+      "G-HUMAN",
+      "G-FINAL"
+    ],
+    "khusus": "references/K4-dialog.md: 0 giliran salah atribusi, atribusi manual sambil mendengar",
+    "lolos_bila": [
+      "qc_all 0 FAIL dan 0 PENDING",
+      "sub_voice_check lapis A 0 FAIL",
+      "brief_audit 0 FAIL dan 0 PENDING",
+      "pemilik setuju eksplisit",
+      "keterbatasan partially validated dilaporkan, bukan klaim production grade",
+      "lingkungan dicek env_check.py dan selftest.py --render hijau sebelum produksi (SKILL §8); transkripsi whisper sesuai SKILL S3"
+    ]
+  },
+  "lapisan": {
+    "bila": "campaign berbayar",
+    "pintu": "lapisan/campaign/manifest.json"
+  },
+  "larangan": [
+    "uji tonton dingin/orang asing",
+    "posting, submit, atau join otonom",
+    "mengklaim production grade K4",
+    "potongan mengubah makna atau lawan bicara",
+    "timestamp kata whisper mentah untuk kartu"
+  ],
+  "belum_pasti": [
+    {
+      "butir": "shots_detect.py/cut_signals.py, vod_signals.py, moment_score.py di K4 [T]/opt-in, resep tidak menyebutnya sebagai wajib",
+      "bukti": "plan tata repo §3"
+    },
+    {
+      "butir": "ASR kedua faster-whisper base teruji Q&A Zoom vs stable-ts tiny default VO bersih; per materi",
+      "bukti": "references/K4-dialog.md ASR-ganda vs SKILL.md §6 S3"
+    },
+    {
+      "butir": "follow-crop dan ancang 0,5 dtk belum teruji di F5 (semua blurpad/fit)",
+      "bukti": "references/K4-dialog.md STATUS dan §crop"
+    }
+  ]
+}

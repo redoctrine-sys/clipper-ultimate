@@ -18,7 +18,7 @@ Input: tautan/berkas sumber **yang diizinkan brief** · (opsional) daftar timest
 ## 2. Keputusan terkunci yang berlaku (ringkas; sumber: SKILL.md §3)
 | Hal | K3 |
 |---|---|
-| Format | 1080×1920, 30 fps, H.264+AAC (**tidak ada varian horizontal**) |
+| Format | rasio mengikuti brief/target market (keputusan pemilik 27 Des 2026; 9:16=1080×1920 default bila brief diam, rasio lain sah [T] belum tervalidasi), 30 fps, H.264+AAC |
 | Loudness | **−18 LUFS, TP −3,5**, tanpa pengecualian. *Konflik yang diputuskan:* skill luar memakai −14 s/d −16 LUFS; **ditolak** karena −18 diterima user di dua campaign nyata dan tidak ada brief yang pernah menyebut loudness. Bila suatu brief kelak menyebut angka lain → konflik per-proyek, diputuskan user di G-BRIEF dan dicatat (bukan override otomatis; lock #3 tidak diubah) |
 | Teks kartu | dari **naskah yang dikoreksi** (§6), bukan transkrip mentah (lock #5) |
 | Timing | grup `prop` per frasa-napas atau `manual` (§7); `island`/`words` eksperimental |

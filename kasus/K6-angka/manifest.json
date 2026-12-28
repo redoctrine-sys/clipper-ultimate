@@ -1,0 +1,176 @@
+{
+  "skema": 1,
+  "id": "K6",
+  "nama": "Angka/fakta (modul)",
+  "jenis": "modul",
+  "pakai_bila": [
+    "inti klip adalah angka/fakta; ditempel ke kasus induk K1-K8, bukan berdiri sendiri"
+  ],
+  "bukan_bila": [
+    {
+      "jika": "tidak ada angka/fakta material",
+      "ke": "kasus induk saja"
+    },
+    {
+      "jika": "video YouTube naratif script-forge",
+      "ke": "K9"
+    }
+  ],
+  "status_validasi": {
+    "kutipan": "Resep TERPAKAI nyata, bukan sekadar draf — tetapi tidak pernah divalidasi sendirian.",
+    "sumber": "references/K6-angka.md"
+  },
+  "resep": "references/K6-angka.md",
+  "baca": [
+    {
+      "file": "SKILL.md",
+      "bagian": "§3 lock",
+      "kapan": "sebelum S0"
+    },
+    {
+      "file": "references/editing-hook-cut-transisi.md",
+      "bagian": "§5.1 angka satu-satunya sinyal",
+      "kapan": "S7"
+    },
+    {
+      "file": "references/naskah-hook.md",
+      "bagian": "hook dari angka",
+      "kapan": "S4"
+    },
+    {
+      "file": "references/taste-sambungan-qc.md",
+      "bagian": "beat map S4 + QC tonton S10",
+      "kapan": "S4 dan S10"
+    }
+  ],
+  "teknik": {
+    "rasio": "ikut kasus induk; ikut brief/target market (keputusan pemilik, sudah jelas); 9:16 bila brief diam; klaim validasi tidak ikut meluas ke rasio lain [T]",
+    "hook": "angka mengejutkan dari materi",
+    "cut": "ikut kasus induk; J/L-cut satu opsi setara, bukan baku",
+    "transisi": "ikut kasus induk",
+    "subtitle": "kartu angka tampil >=1,5 dtk, bentuk digit/tampil, onset dari pause_anchor kasus induk",
+    "audio": "ikut kasus induk; ejaan TTS dicatat di facts.json"
+  },
+  "script": [
+    {
+      "tahap": "S7",
+      "status": "T",
+      "syarat": "opt-in tata letak kartu; bukan gerbang terkunci",
+      "perintah": "python3 {S}/caption_layout.py --cards cards.json --check --out cards_rapi.json"
+    },
+    {
+      "tahap": "S8",
+      "status": "induk",
+      "syarat": "render lewat pintu kasus induk",
+      "perintah": "python3 {S}/render.py --config project.json"
+    },
+    {
+      "tahap": "S9",
+      "status": "inti",
+      "syarat": "--project wajib agar cek taste + lebar kartu jalan",
+      "perintah": "python3 {S}/qc_all.py --video <video.mp4> --brief brief.json --project project.json --cards cards.json --cuts <batas_beat> --exceptions project.json --frames-dir qc_frames --out qc_report.json"
+    },
+    {
+      "tahap": "S9",
+      "status": "inti",
+      "syarat": "naskah bersih",
+      "perintah": "python3 {S}/sub_voice_check.py --cards cards.json --script naskah.txt --out svc_report.json"
+    },
+    {
+      "tahap": "S10",
+      "status": "T",
+      "syarat": "bahan QC tonton internal; cek taste hanya WARN kecuali larangan brief",
+      "perintah": "python3 {S}/taste_check.py lembar --video <video.mp4> --out lembar.jpg"
+    },
+    {
+      "tahap": "S10",
+      "status": "inti",
+      "syarat": "salinan mute + audio-only untuk uji internal; bukan uji tonton dingin",
+      "perintah": "python3 {S}/taste_check.py tonton --video <video.mp4> --out-dir uji_tonton"
+    },
+    {
+      "tahap": "S10",
+      "status": "inti",
+      "syarat": "WARN tanpa disposisi = belum dinilai; isi review-sheet dulu",
+      "perintah": "python3 {S}/taste_check.py disposisi --qc qc_report.json --review-sheet review-sheet.md"
+    },
+    {
+      "tahap": "S10",
+      "status": "bersyarat",
+      "syarat": "bila >1 klip satu batch, cek templat lintas klip",
+      "perintah": "python3 {S}/taste_check.py templat-lintas --log <decision-log.json>"
+    },
+    {
+      "tahap": "S11",
+      "status": "induk",
+      "syarat": "audit lewat pintu kasus induk",
+      "perintah": "python3 {S}/brief_audit.py --brief brief.json --qc qc_report.json --svc svc_report.json --caption caption_tiktok.txt --production production.json --manual manual_audit.json --review-sheet review-sheet.md --out brief_audit"
+    }
+  ],
+  "jangan_pakai": [
+    {
+      "script": "shots_detect.py, cut_signals.py, vod_signals.py, moment_score.py",
+      "alasan": "bukan modul angka; milik kasus induk bila relevan"
+    },
+    {
+      "script": "naskah_to_clipper.py, tts_batch.py, k9_tools.py",
+      "alasan": "jalur K9"
+    }
+  ],
+  "templat": [
+    "templates/brief.schema.json",
+    "templates/project.example.json",
+    "templates/production.example.json",
+    "templates/decision-log.example.json",
+    "templates/review-sheet.md",
+    "templates/production-log.md",
+    "templates/serah-materi.md"
+  ],
+  "qc": {
+    "gate": [
+      "G-BRIEF",
+      "G-STORY",
+      "G-CROP",
+      "G-AUTO",
+      "G-HUMAN",
+      "G-FINAL"
+    ],
+    "khusus": "references/K6-angka.md QC gate khusus K6: layar, ucapan, dan sumber dicocokkan per angka",
+    "lolos_bila": [
+      "frame insert menampilkan tampil persis",
+      "ucapan sama dengan nilai",
+      "cocok dengan sumber",
+      "selisih ucapan-vs-tampilan tercatat + dikonfirmasi pemilik bila ada",
+      "lingkungan dicek env_check.py dan selftest.py --render hijau sebelum produksi (SKILL §8); transkripsi whisper sesuai SKILL S3"
+    ]
+  },
+  "lapisan": {
+    "bila": "campaign berbayar",
+    "pintu": "lapisan/campaign/manifest.json"
+  },
+  "larangan": [
+    "uji tonton dingin/orang asing",
+    "posting, submit, atau join otonom",
+    "mengklaim production grade untuk K6 sendiri",
+    "mengubah kartu agar cocok tampilan HUD bila ucapan berbeda",
+    "angka baru di caption yang tidak ada di video"
+  ],
+  "belum_pasti": [
+    {
+      "butir": "OCR otomatis belum ada/diputuskan [T]; agen membaca frame visual",
+      "bukti": "references/K6-angka.md Status K6"
+    },
+    {
+      "butir": "tabel ejaan TTS universal per jenis angka belum teruji [T]",
+      "bukti": "references/K6-angka.md"
+    },
+    {
+      "butir": "ambang materialitas selisih HUD [T]",
+      "bukti": "references/K6-angka.md Status K6"
+    },
+    {
+      "butir": "facts.json belum punya templat di templates/",
+      "bukti": "plan tata repo §3 templat K6"
+    }
+  ]
+}

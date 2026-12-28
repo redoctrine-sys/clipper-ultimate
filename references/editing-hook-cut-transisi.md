@@ -1,4 +1,4 @@
-# Editing: hook, cut, transisi, subtitle, bunyi, QC retensi [T] (v0.13.0; §2a rubrik hook tiga kanal v0.15.0; §3c kelengkapan cerita + §3d/§3e katalog teknik opsi setara v0.19.0, diperdalam v0.20.0, J/L-cut diturunkan jadi opsi setara v0.22.0; §3e ditulis ulang dari masalah + §6.6 sambungan suara v0.23.0)
+# Editing: hook, cut, transisi, subtitle, bunyi, QC retensi [T] (v0.13.0; §2a rubrik hook tiga kanal v0.15.0; §3c kelengkapan cerita + §3d/§3e katalog teknik opsi setara v0.19.0, diperdalam v0.20.0, J/L-cut diturunkan jadi opsi setara v0.22.0; §3e ditulis ulang dari masalah + §6.6 sambungan suara v0.23.0; §7a skor empat kanal v0.24.0)
 
 > **Status: [T], belum teruji produksi.** Ditulis 27 Des 2026 dari sintesis skill editing (§10), dengan kata sendiri.
 > Tidak ada lock §3 SKILL.md yang berubah. Dokumen ini memperdalam `taste-sambungan-qc.md` (beat map, ending, loop
@@ -42,13 +42,16 @@ Decision log = `decision-log.json` di folder produksi, ditunjuk `project.json` �
 4. **Pilih satu, catat alasan pilih dan tolak untuk semuanya.** Skor mengurutkan, bukan memvonis: skor lebih rendah boleh dipilih dengan `alasan_kalah_skor`. Nilai 0 pada `janji_dibayar` atau `terbaca_mute` = WARN.
 5. **Dialog: mulai di klaim, bukan pemanasannya**, dengan konteks sesedikit mungkin. `makna_utuh: true` hanya bila potongan tidak mengubah sebab-akibat, sasaran ucapan, atau nada, dan tetap adil bila klip dibagikan sendirian. [31]
 6. **Selaras `hook_frame0`**: overlay di log harus sama dengan kartu lane `hook` yang dirender (≤1/30 dtk, 5–9 kata, `sumber_klaim`; `naskah-hook.md` §1a).
+7. **Audio frame-0 tidak mulai di tengah kalimat penutur sebelumnya** [T, loop klip-4 ronde-1: `src_in` 7,958 memotong ekor kalimat polisi "unauthorized" 7,44–8,50 dan `potong_kata` tetap PASS karena cek itu hanya menilai tepi sambungan rakitan]: cek `src_in` pertama terhadap kedua ASR; mulai sesudah kalimat sebelumnya selesai atau sekalian dari awal kalimatnya dengan kartu. Pertanyaan rantai yang dicatat `dibayar` harus benar-benar dijawab klip — curiosity gap yang tidak dijawab (mis. "hal penting apa?") dicatat sebagai gap terbuka, bukan dibayar oleh payoff lain.
 
 Cek: `hook_kandidat`.
 
 ## 2a. Rubrik hook tiga kanal 0–100 [T] (v0.15.0)
 Hook dinilai sebagai tiga kanal yang harus menjanjikan hal yang sama. Skor diisi penilai di decision log
 (`skor_kanal` + `janji_kanal` per kandidat, menang dan kalah); mesin hanya memeriksa kelengkapan dan
-kanal lemah. Semua bobot dan ambang **[T]**, belum dikalibrasi data retensi kita.
+kanal lemah. **Seen dinilai dari frame final 0 / 0,5 / 1,5 dtk sesudah render** (bukan dari niat crop atau
+frame sumber): wajah/subjek janji terpotong atau hilang pada salah satu dari tiga frame itu = Seen
+maksimal 15 [T, review Sonnet ronde-1 Cloud Girl: klaim Seen log tidak cocok frame final klip 1/2/3]. Semua bobot dan ambang **[T]**, belum dikalibrasi data retensi kita.
 
 | Kanal | Maks | Yang dinilai |
 |---|---|---|
@@ -90,7 +93,7 @@ Bobot hanya diubah dari data itu dan dicatat di changelog.
 4. **Sambungan ragu**: buat kandidat ±6 dan ±12 frame. Nilai *movement* dan *story* tanpa suara, *rhythm* tanpa gambar, *emotion* saat diputar penuh. Catat `dipilih_frame` dan `faktor_kalah`. [04]
 5. **Dialog**: jangan memotong di tengah kata, dan jangan menyambung dua ucapan sehingga maknanya berubah. `potong_kata` memberi WARN bila dua ASR sepakat ujung potongan ada di dalam kata. Waktu ASR kasar, jadi WARN berarti dengar ulang. [31]
 6. **Lagu resmi**: potong di akhir frasa atau downbeat struktural, bukan di tiap ketukan. Isi `lagu: true` dan `frasa_s`; lebih dari 2 frame = WARN. Tanpa SFX di atas penampilan. [28, 37]
-7. **Tiap potongan ada di log**, dengan alasan. Sambungan yang sumbernya menerus bukan potongan dan tidak perlu dicatat.
+7. **Tiap potongan rakitan ada di log** (`sambungan`), dengan alasan. Sambungan yang sumbernya menerus bukan potongan rakitan dan tidak masuk `sambungan` (mesin memberi WARN entri tak cocok), tetapi mata rantai sebab di dalamnya tetap dicatat di blok `rantai_sebab` decision log supaya §3c.4 bisa diaudit utuh [T, loop klip-4 ronde-1]. Klaim isi shot di log (termasuk shot internal dalam satu segmen dan janji Seen hook) diverifikasi dari frame pada rentang segmen sesudah crop — subjek yang kepotong crop tidak boleh diklaim terlihat. **Tiap beat `rantai_sebab` dan `payoff` wajib `bukti_frame` berkas frame final penuh pada detik beat-nya; tanpa berkas di disk statusnya TIDAK TERVERIFIKASI** (cek `bukti_beat` WARN) [T, v0.23.3]. Koordinat mata identik di semua sambungan atau alasan tolak identik antar kandidat = WARN isian templat; log bukan templat, mata/alasan diukur nyata per sambungan/kandidat.
 
 Cek: `sambungan`, `potong_kata`, `sebab_akibat` (§3c).
 
@@ -157,15 +160,31 @@ benar-benar terbaca tetap dinilai dari isi klip pada uji internal dan oleh pemil
 
 1. **Bridge ke judul.** Klip campaign film wajib punya satu beat pengenal tokoh
    dan/atau judul sebelum end card, supaya momen uniknya tersambung ke film yang
-   dipromosikan. Catat `kelengkapan.bridge_judul` (`beat`, `mulai`, `selesai`,
-   `pengenal`); beat selesai sesudah end card mulai = WARN. Klip bukan campaign
+   dipromosikan. Untuk campaign film, **judulnya sendiri wajib terbaca/terdengar**
+   sebelum end card; beat tokoh atau beat tematik (mis. tokoh terbang, kartu
+   "one girl's dreams") adalah pendukung, bukan pengganti nama film [T, loop
+   klip-1 ronde-1: overlay "CLOUD GIRL'S GUINEA PIG..." masih terbaca sebagai
+   julukan gadisnya, bukan judul; rumusan "IN CLOUD GIRL, ..." lebih jelas].
+   Bila materi resmi tidak pernah menampilkan/menyebut judul (end card hanya
+   tanggal), jembatan nama film hanya sah lewat overlay hook pengecualian
+   lock #5 yang menyebut judul sebagai judul + beat tokoh pendukung; overlay
+   judul kedua di luar lane hook butuh izin pemilik, jangan karang sendiri. Keputusan pemilik (27 Des 2026, menang atas usulan review): overlay hook nama film di awal **boleh
+dihitung bridge awal**; sesudah itu **cari dulu beat resmi berlogo/berjudul** antara payoff dan end card
+(seluruh materi campaign resmi, verifikasi logo dari frame, masukkan berkasnya ke allowed/manifest);
+bila tidak ada beat resmi yang tidak merusak cerita, catat pencarian dan kekurangannya apa adanya di log
++ caption tetap menyebut judul — overlay judul kedua di luar lane hook **bukan kewajiban** dan tetap
+butuh izin pemilik. Catat `kelengkapan.bridge_judul` (`beat`, `mulai`, `selesai`,
+   `pengenal`, `bukti_pencarian` beat resmi kedua); beat selesai sesudah end card mulai = WARN. Klip bukan campaign
    film boleh `tidak_berlaku_alasan` tertulis. Cek: `bridge_judul`.
    Contoh gagal: klip-1 v0.18, marmut bicara lucu dan unik, tetapi tidak ada
    jembatan ke nama film; penonton tidak tahu ini film apa, dan klipnya juga
    terlalu pendek untuk memuat jembatan itu.
 2. **Premis sebelum hook.** Tiga detik pertama menjawab siapa tokohnya dan apa
    taruhannya, baru pertanyaan hook dibuka. Hook tanpa premis adalah lelucon tanpa
-   pijakan. Catat `kelengkapan.premis` (`tokoh`, `taruhan`, `terbaca_sampai` ≤3 dtk).
+   pijakan. Catat `kelengkapan.premis` (`tokoh`, `taruhan`, `terbaca_sampai` ≤3 dtk, `bukti` per butir: frame,
+kata ASR, atau kartu beserta detiknya). Narator/penutur yang menjadi premis harus terlihat atau disebut
+jati dirinya di klip; suara tanpa pemilik yang dikenal penonton bukan premis terbaca. Mesin WARN bila
+`bukti` kosong.
    Cek: `premis_awal`.
    Contoh gagal: klip-2 v0.18, lelucon nama Providence langsung dibuka tanpa
    narator memperkenalkan Providence dan kelakuannya yang berlawanan dengan nama.
@@ -173,14 +192,29 @@ benar-benar terbaca tetap dinilai dari isi klip pada uji internal dan oleh pemil
    beri napas audio-visual sebelum kartu judul dan jangan memotong tengah energi
    adegan langsung ke end card. Catat `kelengkapan.end_card` (`bersuara`,
    `napas_dtk` ≥0,25 dtk [T], `cara` napasnya, mis. jeda, fade audio resmi, atau
-   reaksi selesai dulu). Tanpa end card: `tidak_berlaku_alasan`. Cek:
+   reaksi selesai dulu). Napas diukur dari **akhir kata ASR/kartu terakhir sampai `end_card.from`**;
+durasi crossfade tidak dihitung sebagai napas, dan kartu subtitle yang melewati `end_card.from` =
+WARN mesin. Catat selisih loudness sebelum/sesudah sambungan (kurva per 0,1 dtk untuk lagu);
+energi turun harus terukur **sesudah** `end_card.from` juga: RMS 1 dtk sesudah
+end card tidak boleh lebih keras dari 2 dtk sebelum napas (mesin WARN >+1 dB)
+[T, v0.23.3: klip-3 ronde-2 dip -34,8 lalu melonjak -17,3 dB, end card lebih
+keras dari lagu]; overlap tanpa lubang, gain/fade end card dicatat angkanya;
+`fade_in` end card tidak boleh menutupi kata pertamanya, dan energi turun harus terukur, bukan diklaim. Tanpa end card: `tidak_berlaku_alasan`. Cek:
    `transisi_end_card`.
    Contoh gagal: klip-3 v0.18, potongan lagu langsung ke "soon in theaters" yang
    bersuara, terasa mengagetkan dan tidak smooth.
+   Kartu tanggal/fade bawaan trailer di **tengah** klip juga ditinjau: sesudah
+   payoff, kartu seperti itu terbaca sebagai klip sudah tamat (tamat semu) dan
+   mengundang swipe sebelum beat berikut [T, loop klip-1 ronde-1: kartu
+   "on january 8" 1,6 dtk sesudah payoff talk]. Bila tanggal yang sama utuh di
+   end card, membuang kartu tengahnya **utuh** adalah opsi; brief yang melarang
+   memotong tanggal/judul menang, dan tafsirnya keputusan pemilik.
 4. **Kontinuitas sebab-akibat.** Setiap cut harus bisa dijawab kenapa adegan
    berikutnya terjadi; rantai sebab tidak boleh putus. Tiap entri `sambungan`
-   wajib `sebab_akibat` satu kalimat ("karena X, maka adegan berikut Y").
+   wajib `sebab_akibat` satu kalimat ("karena X, maka adegan berikut Y") dengan X dan Y yang
+   **terlihat/terdengar di klip beserta detiknya**; sebab yang hanya disimpulkan penyusun = WARN.
    Cek: `sebab_akibat`.
+   Beat sebab yang menerus dari sumber (tanpa potongan rakitan) dicatat di `rantai_sebab`, bukan dipaksa masuk `sambungan` (§3.7). Subplot yang menyela mata rantai utama lebih dari satu beat ditinjau sebagai bocor `datar`/`membingungkan` walau kronologis [T, loop klip-4 ronde-1: marmut terpisah 6,67 dtk menyela menolak→menangkap].
    Contoh gagal: klip-4 v0.18, Providence menolak berhenti terbang, lalu tiba-tiba
    marmut terbang dan kaki Providence sudah dipegang polisi sebelum gigitan;
    rantai menolak → dikejar → ditangkap → payoff putus, penonton harus menebak.
@@ -250,7 +284,22 @@ luas, suara menyeberangi cut dua arah termasuk sound match (lihat §3e).
 Cek: `jl_cut` memeriksa catatan hanya bila dipakai (WARN catatan tidak lengkap;
 FAIL hanya bila brief melarang). Tidak dipakai = PASS. `peta_sambungan` (v0.23.0)
 membandingkan klaim arah dan offset dengan `segments` vs `audio.items`: klaim
-yang tidak ada di data = WARN.
+yang tidak ada di data = WARN. **Selisih audio-gambar ≥0,1 dtk adalah J/L-cut
+apa pun label tekniknya** [T, v0.23.3 review Sonnet ronde-2: split edit 2,38 dtk
+berlabel cold_open lolos cek]; offset >1,0 dtk = WARN keras wajib cek bibir
+pembicara terlihat; overlap crossfade ≤0,2 dtk ber-fade (§6.6) dan montase
+audio menerus bukan offset J/L.
+Gambar meloncat 0,1–1,0 dtk di atas audio menerus juga dicatat selisihnya jujur.
+**Rentang selisih, bukan titik** [T, v0.23.4 review Sonnet ronde-3]: lompatan gambar di atas audio
+menerus menggeser sinkron sampai dikembalikan — catat rentang detik final yang meleset
+(`rentang: [dari, sampai]` di entri J/L), bukan hanya titik sambungannya. Mesin memeriksa **per segmen**:
+`(src_in − mulai)` gambar vs audio sumber sama yang dominan (overlap terpanjang); selisih ≥0,1 dtk
+selama >1 dtk = WARN `peta_sambungan` beserta rentang dan durasinya, dan teks `alasan` di sambungan
+**tidak menghapus** WARN itu — hanya sinkronisasi nyata atau catatan J/L offset+rentang yang cocok data
+(>1,0 dtk tetap WARN keras cek bibir). Montase/insert dengan audio menerus menutup segmen penuh
+selisih >1,0 dtk tercatat di bukti `selisih_segmen`, bukan WARN. Titik buta lama: klip-1 ronde-3 gambar
+mendahului suara 0,7 dtk selama ±8 dtk dan klip-3 0,5 dtk selama 12 dtk lolos karena tepi audio tidak
+selaras sisi mana pun dan kata "selisih/audio" di alasan membungkam WARN.
 
 ## 3e. Katalog teknik: mulai dari masalah [T] (v0.19.0; ditulis ulang v0.23.0)
 Membuktikan bahwa sebuah teknik ada tidak membuktikan masalah cut-nya selesai.
@@ -483,10 +532,16 @@ Cek: `sambungan`, `efek_tambahan`, `transisi_end_card` (§3c).
 ## 5. Subtitle dan sinyal
 1. **Satu sinyal, satu ide** [24]: overlay tidak mengulang subtitle yang tampil bersamaan; maksimal satu kata kunci berwarna per kartu. Cek: `sinyal_tunggal`.
 2. **Pemenggalan A/B**: jeda 0,30 dtk (A) lawan 0,60 dtk (B). `taste_check.py penggal --asr transkrip.json` mencetak jumlah kartu, kartu satu kata, dan kartu di bawah 1 dtk. Hasilnya **kandidat**; kartu dialog tetap disusun dari jeda yang didengar (lock #4). Catat pilihan di `ab_subtitle`.
-3. **Rasio target (v0.21.0):** canvas mengikuti brief atau target market, bukan terkunci 9:16/16:9 — catat `rasio_target` {rasio, ukuran eksplisit bila ada, sumber brief|target_market, target, alasan} di brief dan decision log. Preset: 9:16=1080×1920 (TikTok/Reels/Shorts), 16:9=1920×1080 (YouTube), 1:1=1080×1080, 4:5=1080×1350 (feed), 3:4=1080×1440; rasio lain sah. Brief diam tanpa catatan target = default 9:16 + WARN `rasio`; hasil tak cocok rasio/ukuran brief = FAIL. Reframe sumber ke canvas target: blurpad/crop terencana, tidak melar, subjek dan teks penting tidak terpotong. Cek: `rasio`, `format`.
+3. **Rasio target (v0.21.0):** canvas mengikuti brief atau target market, bukan terkunci 9:16/16:9 — catat `rasio_target` {rasio, ukuran eksplisit bila ada, sumber brief|target_market, target, alasan} di brief dan decision log. Preset: 9:16=1080×1920 (TikTok/Reels/Shorts), 16:9=1920×1080 (YouTube), 1:1=1080×1080, 4:5=1080×1350 (feed), 3:4=1080×1440; rasio lain sah. Brief diam tanpa catatan target = default 9:16 + WARN `rasio`; hasil tak cocok rasio/ukuran brief = FAIL. Reframe sumber ke canvas target: blurpad/crop terencana, tidak melar, subjek dan teks penting tidak terpotong. **Ukur area aktif sumber dulu** (`cropdetect` beberapa frame): letterbox bawaan tidak boleh ikut ke output — crop dihitung dari area aktif, mis. sumber 1920×1080 dengan area aktif 1920×804 di y=138 menjadi crop 9:16 w=452 h=804 y=138, bukan w=608 h=1080 y=0 yang membawa bar hitam dan mengecilkan subjek [T, loop klip-4 ronde-1, terverifikasi cropdetect 6 frame]. Blurpad dari sumber ber-letterbox juga membawa bar itu dan subjeknya mengecil dua kali; bila geografi dua subjek harus terbaca, coba pan crop area aktif mengikuti subjek sebelum blurpad. Cek: `rasio`, `format`.
 4. **Area aman** mengikuti rasio target: preset `gabungan` atas 270, bawah 480, kanan 173, kiri 60 px pada 1080×1920, diskala proporsional ke canvas target (atas/bawah ×H/1920, kiri/kanan ×W/1080) [T]; nilai `area_aman` eksplisit = px canvas target. Ini angka terketat dari dua repo skill, **bukan dokumen resmi platform**. Nama `tiktok`, `instagram`, `youtube_shorts`, dan `facebook` memakai angka yang sama sampai dikalibrasi dengan tangkapan layar. Ganti lewat `area_aman` (nama preset atau objek). Cek: `area_aman`.
    - Lane subtitle bawaan kini `y: h-640` (di luar wilayah UI bawah preset gabungan), jadi produksi baru tidak mulai dengan WARN latar. `y: h-280` hanya gaya legacy build lama yang pernah diterima pemilik; bila dipakai sadar, WARN `area_aman` disengaja dan boleh diabaikan hanya dengan catatan gaya legacy/brief di decision log.
 5. **Kontras** ≥4,5:1 antara warna teks dan latar nyata di file final. Garis tepi huruf tidak dihitung; kartu ASS tidak diperiksa. Cek: `kontras_teks`.
+
+6. **Dua ASR berbeda / lirik lagu:** jangan pilih varian yang tak bermakna hanya karena satu ASR
+   mengatakannya; varian yang bermakna dalam konteks boleh dipakai **sementara** dengan status PENDING
+   telinga pemilik, bukan klaim verbatim. Lagu: lirik resmi atau konfirmasi pemilik sebelum final;
+   bila ragu, kartu ditandai PENDING di review-sheet. Kartu tidak mulai >0,3 dtk sebelum kata
+   pertamanya menurut ASR (kartu mendahului ucapan membocorkan dan mengacaukan sinkron).
 
 ## 6. Bunyi sumber dan hening
 1. **Dengar tanpa gambar dulu** (radio edit). Bila cerita tidak terdengar, perbaiki susunan sebelum gambar. [15]
@@ -514,8 +569,8 @@ Cek: `sambungan`, `efek_tambahan`, `transisi_end_card` (§3c).
 
 ## 7. QC taste dan retensi
 1. **Lima cara menonton** (`uji_tonton`): normal, mute, audio-only, frame beku, contact sheet. `taste_check.py tonton` membuat salinan mute dan audio-only. [20, 37]
-2. **Contact sheet 12–24 frame**: `taste_check.py lembar`. Baca 10 detik, lalu ceritakan ulang klipnya. Lembar tidak menilai ritme atau bunyi, dan tidak membuktikan teks terbaca (lock #20). [20]
-3. **Uji internal, bukan uji tonton dingin.** Lima cara menonton dilakukan agen dan/atau pemilik; tidak ada penonton asing/uji buta (keputusan pemilik). `penilai` diisi `agen` atau `user`; temuan dicatat apa adanya, bukan dikarang.
+2. **Contact sheet penuh 1 fps termasuk end card** [T, review Sonnet ronde-2: lembar 36 tile untuk 38,5 dtk menyembunyikan payoff/end card]: `taste_check.py lembar` default penuh (maks 60 tile), `--n` eksplisit 12–60. Baca 10 detik, lalu ceritakan ulang klipnya. Lembar tidak menilai ritme atau bunyi, dan tidak membuktikan teks terbaca (lock #20). [20]
+3. **Uji internal, bukan uji tonton dingin.** Lima cara menonton dilakukan agen dan/atau pemilik; tidak ada penonton asing/uji buta (keputusan pemilik). `penilai` diisi `agen` atau `user`; temuan dicatat apa adanya, bukan dikarang — `audio_only` yang hanya dinilai dari ASR/cek mesin ditulis begitu (bukan "lulus mendengar"), dan lima temuan tidak boleh teks templat nyaris identik.
 4. **Peta bocor** [18, 26]:
 
 | Kelas | Tanda | Perbaikan pertama |
@@ -528,6 +583,96 @@ Cek: `sambungan`, `efek_tambahan`, `transisi_end_card` (§3c).
    Rentang >4–5 dtk tanpa info baru adalah kandidat untuk **ditinjau**, bukan otomatis dipotong; tahanan dan hening yang disengaja bukan bocor. Satu titik, satu alat, lalu tonton ulang ±5 dtk di sekitarnya dan klip utuh. Data analitik di bawah 100 views atau 1–2 hari belum cukup.
 5. **Gambar beku** ≥0,5 dtk yang bukan segmen still/freeze/color atau end card = WARN. Bila disengaja, deklarasikan di `qc_exceptions` (`check: frame_beku`, `from`, `to`, `reason`). Cek: `frame_beku`.
 6. **Sebelum/sesudah**: satu tuas per putaran, dengan alasan. Cek: `log_taste`.
+7. **Disposisi WARN wajib** [T, v0.23.4]: tiap WARN QC punya baris disposisi tertulis di review sheet
+(id cek + diterima/diperbaiki/ditahan/PENDING + alasan dan detiknya); WARN tanpa disposisi bukan
+"lulus bersyarat", melainkan belum dinilai. Periksa: `taste_check.py disposisi --qc qc.json
+--review-sheet review-sheet.md` (WARN saja).
+8. **Log lintas klip bukan templat** [T, v0.23.4]: skor_kanal kandidat ditolak, alasan, dan bukti manual
+dinilai nyata per klip; pola identik antar klip (mis. H2/H3 sama di empat klip), `lompatan_alasan`
+menyalin `alasan`/pembuka, dan bukti manual identik antar butir = WARN
+`taste_check.py templat-lintas --log klip-1/decision-log.json --log klip-2/decision-log.json ...`
+(+ `--manual` per klip bila ada). Skor kandidat terpilih yang kebetulan sama tidak ditandai.
+9. **Rules pra-upload ditahan audit** [T, v0.23.4]: `campaign_rules_check.py --brief-audit
+work/brief-audit.json`; butir audit PENDING/FAIL = vonis DITAHAN, jangan klaim lolos penuh selama
+pertanyaan dengar/G-HUMAN terbuka (lock #11).
+
+## 7a. Skor empat kanal sesudah render [T] (v0.24.0)
+Dasar: pemilik merasa audio klip-1 ronde-4 loop Cloud Girl sudah pas tetapi visualnya tidak
+(detik 22: marmut jatuh, latar hijau polos, subjek kecil dan blur); usul Sonnet
+(`riset/skor-empat-kanal-sonnet-2026-12-28.md`, lokal) disetujui pemilik 28 Des 2026.
+Pemisahan kanal saja belum cukup: skor visual satu klip tetap bisa menutupi kegagalan
+0,7 dtk, persis seperti skor total. Jadi **visual divonis per segmen** dan **tidak ada
+skor total**.
+
+1. **Empat kanal, dinilai terpisah.** Kanal teks bernama `naskah` (bukan `text`; itu
+   overlay di §2a). Urutan menilai: visual, audio, naskah, baru gabungan — supaya
+   gambar tidak dinilai dari kata dan kata tidak dinilai dari gambar. Ini penilaian
+   internal agen/pemilik, bukan uji tonton dingin (§7.3 tetap berlaku).
+
+   | Kanal | Yang dinilai | Yang dikeluarkan |
+   |---|---|---|
+   | `naskah` | kata yang diucapkan/dinyanyikan: premis, sebab-akibat, payoff, berdiri sendiri | gambar, overlay, subtitle sebagai desain, end card, nada suara |
+   | `audio` | kejelasan, identitas pembicara, sambungan, busur energi, masuk ke end card | gambar dan transkrip |
+   | `visual` | per segmen: siapa terlihat, sedang apa, terbaca atau tidak | suara, transkrip, overlay, subtitle (logo/end card bawaan footage tetap ada) |
+   | `gabungan` | hanya interaksinya: gambar cocok ucapan, timing cut, sinkron, teks terbaca, judul tersambung | mutu tiap kanal sendiri, supaya tidak dihukum dua kali |
+
+   Visual butuh **render bersih** tanpa overlay dan subtitle; menutup lane teks dengan
+   masker ikut membuang gambar. Audio yang tidak didengar penilai tidak diberi angka
+   karangan: tulis `belum_dinilai` atau bersandar tertulis pada telinga pemilik/cek mesin.
+2. **Skor dan gerbang.** Tiap kanal 0–100 dari empat butir @25; lolos bila **≥60 [T]
+   dan tidak kena veto**. Ambang disamakan karena belum ada data untuk membedakan.
+   **Tanpa total dan tanpa bobot antar kanal**; vonis klip mengikuti kanal terburuk dan
+   laporan ditulis sebagai vektor, mis. `naskah 65 / audio lolos / visual TAHAN /
+   gabungan TAHAN`. `belum_dinilai` tidak sama dengan lolos. Kanal boleh
+   `tidak_berlaku` dengan alasan tertulis (mis. naskah pada klip lagu/lirik).
+   Kanal tahan wajib `disposisi` tertulis (diperbaiki/diterima/ditahan + alasan).
+
+   | Kanal | Empat butir | Veto [T] |
+   |---|---|---|
+   | naskah | premis, rantai sebab, payoff, berdiri sendiri | tidak ada payoff, atau rantai putus |
+   | audio | jelas, sambungan, energi, pembicara dikenali | kata terpotong/bertumpuk, lubang tak disengaja |
+   | visual | subjek terbaca, ada peristiwa, sebab terlihat, tanpa ulangan | **segmen menerus ≥0,5 dtk yang tidak menyampaikan apa-apa** (di luar end card) |
+   | gabungan | gambar↔ucapan, timing, teks terbaca, judul dan payoff | gambar menyesatkan sebab-akibat, atau unsur wajib brief terpotong |
+3. **Visual per segmen + tabel segmen gagal.** Lihat tiap shot tanpa suara pada frame
+   penuh (contact sheet 1 fps melewatkan kegagalan 0,7 dtk klip-1). Tiap segmen gagal
+   dicatat di review sheet §2d dan decision log `kanal.visual.segmen_gagal`
+   (`dari`, `sampai`, `alasan`, `bukti_frame`). Contoh: klip-1 ronde-4 21,9–22,6 dtk,
+   subjek hilang lalu langit polos — veto walau skor visualnya 60. Skor visual ≥60
+   tidak menghapus veto; vonisnya tetap tahan.
+4. **Mesin menandai kandidat, penilai memvonis.** Heuristik piksel tidak boleh FAIL dan
+   tidak memvonis; ia hanya menunjuk detik yang wajib dilihat frame penuhnya.
+   `segmen_visual` menandai: rentang entropi frame rendah/turun menerus ≥0,5 dtk (4 fps,
+   entropi ternormalisasi ≤0,35 atau turun ≥0,15 di bawah median klip [T]; klip-1
+   ronde-4 median 0,88 dan 22,0–22,5 dtk bernilai 0,71/0,53/0,71; blur saja
+   tidak bisa dipakai karena langit kosong justru tajam), rentang sumber dipakai ulang
+   (gambar sama tayang dua kali), dan shot sangat pendek (<0,5 dtk); end card dan
+   segmen freeze/still/color dikecualikan dari entropi. Kandidat yang sesudah dilihat
+   ternyata menyampaikan sesuatu dicatat di `kanal.visual.kandidat_dilihat`
+   (`dari`, `sampai`, `putusan`, `bukti_frame`), bukan dibiarkan menggantung.
+   Kanal lain: mesin menandai (dua ASR dan judul disebut untuk naskah; LUFS/true peak,
+   `silencedetect`, `lubang_audio`, `kata_tumpuk`, lonjakan end card untuk audio;
+   `peta_sambungan`, timing kartu, `celah_kartu`, area aman, kontras untuk gabungan),
+   penilai yang memvonis rasa dan kecocokannya, dengan bukti tertulis per kanal.
+5. **Catatan decision log** blok `kanal` (templat `templates/decision-log.example.json`):
+   per kanal `penilai`, `sampel`, `butir`, `skor`, `vonis`, `bukti` (visual:
+   `bukti_frame` + `segmen_gagal`/`kandidat_dilihat`), `disposisi` bila tahan.
+   Cek mesin, semuanya **WARN**: `kanal_lengkap` (kanal belum dinilai, vonis tanpa
+   bukti/frame, butir tidak berjumlah skor, skor <60 vonis lolos, tahan ≥60 tanpa
+   veto/alasan, skor total), `kanal_gagal` (ada kanal tahan atau veto diabaikan;
+   disposisi wajib), `segmen_visual` (kandidat mesin belum dilihat). FAIL mengikuti
+   §8: ≥3 pasangan kontras per aturan + keputusan pemilik. Vonis TAHAN tetap menahan
+   posting secara editorial tanpa menjadi FAIL mesin.
+6. **Hubungan dengan §2a dan §3c: dilengkapi, bukan diganti.** Rubrik hook tiga kanal
+   §2a tetap memilih kandidat pembuka (0–3 dtk) dan bukan sub-skor empat kanal;
+   empat kanal memeriksa seluruh klip sesudah render, dan untuk 0–3 dtk cukup merujuk
+   skor §2a, jangan dinilai ulang. Aturan Seen maksimal 15 bila subjek janji hilang
+   adalah versi pembuka dari veto segmen visual. Enam aturan §3c tetap berlaku umum:
+   premis/sebab/payoff dibaca di `naskah`, bridge judul/reaksi/napas end card di
+   `gabungan`. Risiko yang dijaga: menilai karya sendiri (vonis wajib berbukti frame,
+   penilai sebaiknya bukan konteks yang menyunting), skor templat (daftar segmen gagal
+   lebih sulit ditemplatkan daripada angka), gaming visual close-up semua shot
+   (merusak geografi cerita, tertangkap butir sebab terlihat), false positive langit/
+   kabut/shot terbang jauh (kandidat dilihat, bukan otomatis gagal).
 
 ## 8. Kapan sebuah aturan boleh FAIL
 - **Sekarang FAIL**: hanya `audio_tambahan` dan `efek_tambahan`, dan hanya bila brief menyatakannya `true`.
@@ -562,3 +707,4 @@ Rubrik tiga kanal §2a: metode ditulis ulang dari short-form-clip-system (MIT, h
 - `potong_kata` butuh waktu per kata dari dua ASR (`transkrip_qc`); tanpa itu hasilnya WARN "TIDAK DIPERIKSA".
 - `kontras_teks` mengambil sampel dua saat per kartu (maks 30 kartu).
 - §3c lahir dari empat klip yang dinilai pemilik kurang; belum ada klip lolos yang membuktikan enam aturan itu cukup, dan ambang napas 0,25 dtk / tahan reaksi 0,3 dtk adalah usulan [T].
+- §7a skor empat kanal: ambang 60, veto visual 0,5 dtk, dan ambang entropi kandidat adalah usulan [T] dari satu contoh klip-1 ronde-4; belum ada pasangan kontras (mis. ganti gambar saja 21,9–22,6 dtk, audio tetap) yang membuktikan ambangnya, dan contoh Sonnet tidak mendengar audio serta menilai frame/transkrip sekaligus (tidak buta antar kanal).

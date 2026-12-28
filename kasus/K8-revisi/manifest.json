@@ -1,0 +1,178 @@
+{
+  "skema": 1,
+  "id": "K8",
+  "nama": "Revisi (proses)",
+  "jenis": "proses",
+  "pakai_bila": [
+    "pemilik menolak versi N atau meminta ubahan; berlaku di atas kasus induk"
+  ],
+  "bukan_bila": [
+    {
+      "jika": "produksi baru tanpa versi sebelumnya",
+      "ke": "kasus induk K1-K7/K9"
+    }
+  ],
+  "status_validasi": {
+    "kutipan": "Status: diturunkan dari 4 iterasi GR-2 dan 2 iterasi GR-1 [D]; target kecepatan belum terbukti [T].",
+    "sumber": "references/K8-revisi.md"
+  },
+  "resep": "references/K8-revisi.md",
+  "baca": [
+    {
+      "file": "SKILL.md",
+      "bagian": "§3 lock, G-HUMAN",
+      "kapan": "sebelum revisi"
+    },
+    {
+      "file": "references/editing-hook-cut-transisi.md",
+      "bagian": "§7.6, §8 sebelum_sesudah + pasangan_kontras",
+      "kapan": "tiap putaran"
+    },
+    {
+      "file": "templates/review-sheet.md",
+      "bagian": "§3-§4 baris keluhan",
+      "kapan": "tiap putaran"
+    },
+    {
+      "file": "references/taste-sambungan-qc.md",
+      "bagian": "beat map S4 + QC tonton S10",
+      "kapan": "S4 dan S10"
+    }
+  ],
+  "teknik": {
+    "rasio": "ikut kasus induk/brief; ikut brief/target market (keputusan pemilik, sudah jelas); 9:16 bila brief diam; klaim validasi tidak ikut meluas ke rasio lain [T]",
+    "hook": "satu perubahan per putaran",
+    "cut": "satu tuas per putaran; J/L-cut satu opsi setara, bukan baku",
+    "transisi": "ubah data yang dikeluhkan saja",
+    "subtitle": "ubah data yang dikeluhkan saja",
+    "audio": "sama kecuali dikeluhkan",
+    "induk": "K8 proses di atas kasus induk: gabung daftar script induk + K8, larangan induk menang; induk K9 tetap tanpa brief_audit/campaign, induk K2 tetap tanpa --list-pauses"
+  },
+  "script": [
+    {
+      "tahap": "S7",
+      "status": "induk",
+      "syarat": "pause_anchor lewat pintu kasus induk sesuai jenis kartu; HANYA bila induk dialog (bukan K2/K9)",
+      "perintah": "python3 {S}/pause_anchor.py --list-pauses <sumber.mp4> --src-in <dtk> --dur <dtk> --offset <dtk>"
+    },
+    {
+      "tahap": "S8",
+      "status": "inti",
+      "syarat": "preflight dulu",
+      "perintah": "python3 {S}/render.py --config project.json --print"
+    },
+    {
+      "tahap": "S8",
+      "status": "inti",
+      "syarat": "sesudah preflight bersih",
+      "perintah": "python3 {S}/render.py --config project.json"
+    },
+    {
+      "tahap": "S9",
+      "status": "inti",
+      "syarat": "--cuts = batas beat; --zones bila ada zona panel",
+      "perintah": "python3 {S}/qc_all.py --video <video.mp4> --brief brief.json --project project.json --cards cards.json --cuts <batas_beat> --exceptions project.json --frames-dir qc_frames --out qc_report.json"
+    },
+    {
+      "tahap": "S9",
+      "status": "inti",
+      "syarat": "naskah bersih",
+      "perintah": "python3 {S}/sub_voice_check.py --cards cards.json --script naskah.txt --out svc_report.json"
+    },
+    {
+      "tahap": "S10",
+      "status": "T",
+      "syarat": "bahan QC tonton internal; cek taste hanya WARN kecuali larangan brief",
+      "perintah": "python3 {S}/taste_check.py lembar --video <video.mp4> --out lembar.jpg"
+    },
+    {
+      "tahap": "S10",
+      "status": "inti",
+      "syarat": "salinan mute + audio-only untuk uji internal; bukan uji tonton dingin",
+      "perintah": "python3 {S}/taste_check.py tonton --video <video.mp4> --out-dir uji_tonton"
+    },
+    {
+      "tahap": "S10",
+      "status": "inti",
+      "syarat": "WARN tanpa disposisi = belum dinilai; isi review-sheet dulu",
+      "perintah": "python3 {S}/taste_check.py disposisi --qc qc_report.json --review-sheet review-sheet.md"
+    },
+    {
+      "tahap": "S10",
+      "status": "bersyarat",
+      "syarat": "bila >1 klip satu batch, cek templat lintas klip",
+      "perintah": "python3 {S}/taste_check.py templat-lintas --log <decision-log.json>"
+    },
+    {
+      "tahap": "S11",
+      "status": "induk",
+      "syarat": "audit lewat pintu kasus induk pada file final; HANYA bila induk bukan K9",
+      "perintah": "python3 {S}/brief_audit.py --brief brief.json --qc qc_report.json --svc svc_report.json --caption caption_tiktok.txt --production production.json --manual manual_audit.json --review-sheet review-sheet.md --out brief_audit"
+    },
+    {
+      "tahap": "S0/S12",
+      "status": "bersyarat",
+      "syarat": "hanya bila campaign berbayar; lihat pintu lapisan/campaign; HANYA bila induk bukan K9",
+      "perintah": "python3 {S}/campaign_rules_check.py --rules campaign-rules.json --tahap produksi"
+    }
+  ],
+  "jangan_pakai": [
+    {
+      "script": "caption_layout.py, shots_detect.py, cut_signals.py",
+      "alasan": "bukan proses revisi; milik kasus induk bila relevan"
+    },
+    {
+      "script": "naskah_to_clipper.py, tts_batch.py, k9_tools.py",
+      "alasan": "jalur K9 kecuali induknya K9"
+    }
+  ],
+  "templat": [
+    "templates/brief.schema.json",
+    "templates/project.example.json",
+    "templates/production.example.json",
+    "templates/decision-log.example.json",
+    "templates/review-sheet.md",
+    "templates/production-log.md",
+    "templates/serah-materi.md"
+  ],
+  "qc": {
+    "gate": [
+      "G-BRIEF",
+      "G-STORY",
+      "G-CROP",
+      "G-AUTO",
+      "G-HUMAN",
+      "G-FINAL"
+    ],
+    "khusus": "references/K8-revisi.md: regresi keluhan lama tiap versi; berhenti setelah dua penolakan",
+    "lolos_bila": [
+      "keluhan sama tidak muncul lagi",
+      "diff per butir ditunjukkan dengan bukti frame/audio",
+      "G-HUMAN diulang dan pemilik setuju eksplisit",
+      "lingkungan dicek env_check.py dan selftest.py --render hijau sebelum produksi (SKILL §8); transkripsi whisper sesuai SKILL S3"
+    ]
+  },
+  "lapisan": {
+    "bila": "campaign berbayar",
+    "pintu": "lapisan/campaign/manifest.json"
+  },
+  "larangan": [
+    "uji tonton dingin/orang asing",
+    "posting, submit, atau join otonom",
+    "render putaran ke-3 otomatis setelah dua penolakan tanpa izin eksplisit tercatat",
+    "menyentuh butir yang tidak dikeluhkan",
+    "QC PASS membatalkan penolakan pemilik",
+    "memakai brief_audit/campaign di atas induk K9",
+    "memakai pause_anchor --list-pauses di atas induk K2"
+  ],
+  "belum_pasti": [
+    {
+      "butir": "target kecepatan diterima <=2 iterasi belum terbukti [T]",
+      "bukti": "references/K8-revisi.md Target [T]"
+    },
+    {
+      "butir": "taste_check.py di K8 [T] bahan QC internal",
+      "bukti": "plan tata repo §3"
+    }
+  ]
+}

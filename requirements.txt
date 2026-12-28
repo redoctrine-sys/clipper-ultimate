@@ -1,4 +1,4 @@
-# clipper-ultimate v0.12.5 — dependensi Python (pip install -r requirements.txt)
+# clipper-ultimate v0.24.0 — dependensi Python (pip install -r requirements.txt)
 # Skrip produksi inti (render, qc_all, pause_anchor, naskah_to_clipper, k9_tools, tts_batch) = pustaka standar + ffmpeg/ffprobe.
 # Paket di bawah dipakai untuk uji dan fitur opsional:
 jsonschema>=4.0        # selftest.py: validasi templates/brief.schema.json (tanpa ini 3 uji skema ditulis LEWAT)
@@ -7,3 +7,6 @@ Pillow>=9.0            # qc_all.py kartu_lint: ukur lebar teks dengan metrik fon
 # numpy                          # OPSIONAL: hanya bersama opencv
 # Program eksternal (bukan pip): ffmpeg+ffprobe (libx264, aac, drawtext, loudnorm, sidechaincompress, libass, xfade);
 #   whisper.cpp (whisper-cli) untuk transkrip/lapis C sub_voice_check — TIDAK wajib untuk K9; yt-dlp hanya untuk K3/K4 (sumber panjang).
+# Jalur cut presisi (venv terpisah ~/workspace/tools/cutengines, lihat shots_detect.py):
+#   leanscene==0.2.0 onnxruntime scenedetect librosa opencv-python-headless
+# speaker_crop: opencv-python-headless di ~/venv-clipper (script re-exec sendiri).

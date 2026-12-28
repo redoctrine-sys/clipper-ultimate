@@ -1,0 +1,223 @@
+{
+  "skema": 1,
+  "id": "K2",
+  "nama": "Materi statis + VO",
+  "jenis": "kasus",
+  "pakai_bila": [
+    "sumber = gambar/postingan/statis, hasil klip VO 20-30 dtk; inti angka tambahkan K6"
+  ],
+  "bukan_bila": [
+    {
+      "jika": "trailer/teaser film bergerak",
+      "ke": "K1"
+    },
+    {
+      "jika": "footage produk/brand/UGC",
+      "ke": "K7"
+    },
+    {
+      "jika": "satu pembicara panjang",
+      "ke": "K3"
+    },
+    {
+      "jika": "user menolak versi sebelumnya",
+      "ke": "K8 di atas K2"
+    }
+  ],
+  "status_validasi": {
+    "kutipan": "klaim production grade K1+K2 boleh diumumkan dengan batasnya (v0.5.2-F8: bukan submission-valid)",
+    "sumber": "SKILL.md"
+  },
+  "resep": "references/K2-statis.md",
+  "baca": [
+    {
+      "file": "SKILL.md",
+      "bagian": "§3 lock, §6 pipeline",
+      "kapan": "sebelum S0"
+    },
+    {
+      "file": "references/naskah-hook.md",
+      "bagian": "hook ditulis, premis, §6-§7",
+      "kapan": "S4"
+    },
+    {
+      "file": "references/editing-hook-cut-transisi.md",
+      "bagian": "§2, §4, §5, §7, §7a",
+      "kapan": "S4-S10"
+    },
+    {
+      "file": "references/musik-sfx.md",
+      "bagian": "bed + ducking VO",
+      "kapan": "S6"
+    },
+    {
+      "file": "references/K6-angka.md",
+      "bagian": "bila ada angka/fakta",
+      "kapan": "S4-S9"
+    },
+    {
+      "file": "references/taste-sambungan-qc.md",
+      "bagian": "beat map S4 + QC tonton S10",
+      "kapan": "S4 dan S10"
+    }
+  ],
+  "teknik": {
+    "rasio": "ikut brief/target market (keputusan pemilik, sudah jelas); 9:16 bila brief diam; klaim validasi tidak ikut meluas ke rasio lain [T]; landscape 16:9 tervalidasi n=1 hanya materi statis sumber landscape (F11)",
+    "hook": "ditulis: subjek + taruhan; premis substansi <=10 dtk, tokoh+taruhan <=3 dtk",
+    "cut": "panel still zoom/pan; xfade/fade 0,5 dtk beralasan, zona panel lock #19; J/L-cut satu opsi setara, bukan baku",
+    "transisi": "fade/xfade panel beralasan + uji tanpa transisi",
+    "subtitle": "prop, satu VO per grup; kartu tidak melintasi zona panel",
+    "audio": "VO Helio + bed + ducking; -18 LUFS / TP -3,5"
+  },
+  "script": [
+    {
+      "tahap": "S3/S6",
+      "status": "inti",
+      "syarat": "VO Helio bawaan K2 (lock #45), satu file per grup narasi; verifikasi isi VO via whisper dan ukur pace; suara lain hanya override tercatat",
+      "perintah": "/opt/hatch/bin/tts speak --language id --voice avocado_v2:MAI_03 --text-stdin --output vo/narasi.wav < naskah_vo.txt"
+    },
+    {
+      "tahap": "S7",
+      "status": "inti",
+      "syarat": "narasi/VO bersih, satu grup per frasa; --zones-file wajib bila ada zona panel/xfade (lock #19), buat zones.json dari project.json dulu",
+      "perintah": "python3 {S}/pause_anchor.py --script script_cards.json --zones-file zones.json --out cards.json"
+    },
+    {
+      "tahap": "S7",
+      "status": "T",
+      "syarat": "opt-in tata letak kartu; bukan gerbang terkunci",
+      "perintah": "python3 {S}/caption_layout.py --cards cards.json --check --out cards_rapi.json"
+    },
+    {
+      "tahap": "S8",
+      "status": "inti",
+      "syarat": "preflight dulu",
+      "perintah": "python3 {S}/render.py --config project.json --print"
+    },
+    {
+      "tahap": "S8",
+      "status": "inti",
+      "syarat": "sesudah preflight bersih",
+      "perintah": "python3 {S}/render.py --config project.json"
+    },
+    {
+      "tahap": "S9",
+      "status": "inti",
+      "syarat": "--zones wajib bila ada zona panel; rasio selain default wajib --project+--brief",
+      "perintah": "python3 {S}/qc_all.py --video <video.mp4> --brief brief.json --project project.json --cards cards.json --cuts <batas_beat> --zones zones.json --exceptions project.json --frames-dir qc_frames --out qc_report.json"
+    },
+    {
+      "tahap": "S9",
+      "status": "inti",
+      "syarat": "naskah bersih",
+      "perintah": "python3 {S}/sub_voice_check.py --cards cards.json --script naskah.txt --out svc_report.json"
+    },
+    {
+      "tahap": "S10",
+      "status": "T",
+      "syarat": "bahan QC tonton internal; cek taste hanya WARN kecuali larangan brief",
+      "perintah": "python3 {S}/taste_check.py lembar --video <video.mp4> --out lembar.jpg"
+    },
+    {
+      "tahap": "S10",
+      "status": "inti",
+      "syarat": "salinan mute + audio-only untuk uji internal; bukan uji tonton dingin",
+      "perintah": "python3 {S}/taste_check.py tonton --video <video.mp4> --out-dir uji_tonton"
+    },
+    {
+      "tahap": "S10",
+      "status": "inti",
+      "syarat": "WARN tanpa disposisi = belum dinilai; isi review-sheet dulu",
+      "perintah": "python3 {S}/taste_check.py disposisi --qc qc_report.json --review-sheet review-sheet.md"
+    },
+    {
+      "tahap": "S10",
+      "status": "bersyarat",
+      "syarat": "bila >1 klip satu batch, cek templat lintas klip",
+      "perintah": "python3 {S}/taste_check.py templat-lintas --log <decision-log.json>"
+    },
+    {
+      "tahap": "S11",
+      "status": "inti",
+      "syarat": "pada file final",
+      "perintah": "python3 {S}/brief_audit.py --brief brief.json --qc qc_report.json --svc svc_report.json --caption caption_tiktok.txt --production production.json --manual manual_audit.json --review-sheet review-sheet.md --out brief_audit"
+    },
+    {
+      "tahap": "S0/S12",
+      "status": "bersyarat",
+      "syarat": "hanya bila campaign berbayar; lihat pintu lapisan/campaign",
+      "perintah": "python3 {S}/campaign_rules_check.py --rules campaign-rules.json --tahap produksi"
+    }
+  ],
+  "jangan_pakai": [
+    {
+      "script": "pause_anchor.py --list-pauses",
+      "alasan": "jalur dialog manual, bukan narasi VO prop"
+    },
+    {
+      "script": "vod_signals.py, vod_chunks.py, moment_score.py",
+      "alasan": "jalur VOD K3"
+    },
+    {
+      "script": "naskah_to_clipper.py, k9_tools.py",
+      "alasan": "jalur K9"
+    },
+    {
+      "script": "shots_detect.py, cut_signals.py",
+      "alasan": "tidak ada shot bergerak di materi statis"
+    },
+    {
+      "script": "tts_batch.py --index conv/naskah_index.json",
+      "alasan": "index itu hanya dibuat naskah_to_clipper jalur K9; K2 memakai Helio langsung di atas"
+    }
+  ],
+  "templat": [
+    "templates/brief.schema.json",
+    "templates/project.example.json",
+    "templates/production.example.json",
+    "templates/decision-log.example.json",
+    "templates/review-sheet.md",
+    "templates/production-log.md",
+    "templates/serah-materi.md",
+    "templates/script.example.json"
+  ],
+  "qc": {
+    "gate": [
+      "G-BRIEF",
+      "G-STORY",
+      "G-CROP",
+      "G-AUTO",
+      "G-HUMAN",
+      "G-FINAL"
+    ],
+    "khusus": "references/K2-statis.md, QC gate khusus K2: teks/angka persis, --zones, larangan AI",
+    "lolos_bila": [
+      "qc_all 0 FAIL dan 0 PENDING",
+      "sub_voice_check lapis A 0 FAIL",
+      "brief_audit 0 FAIL dan 0 PENDING",
+      "pemilik setuju eksplisit",
+      "lingkungan dicek env_check.py dan selftest.py --render hijau sebelum produksi (SKILL §8); transkripsi whisper sesuai SKILL S3"
+    ]
+  },
+  "lapisan": {
+    "bila": "campaign berbayar",
+    "pintu": "lapisan/campaign/manifest.json"
+  },
+  "larangan": [
+    "uji tonton dingin/orang asing",
+    "posting, submit, atau join otonom",
+    "panel portrait dipakai di canvas landscape",
+    "kartu melintasi zona panel/xfade",
+    "teks karangan di luar pengecualian overlay hook (lock #5)"
+  ],
+  "belum_pasti": [
+    {
+      "butir": "caption_layout.py opt-in [T], bukan gerbang resep K2",
+      "bukti": "plan tata repo §3; scripts/caption_layout.py --help"
+    },
+    {
+      "butir": "rasio selain portrait/landscape-F11 dan sumber vertikal di canvas landscape belum divalidasi [T]",
+      "bukti": "references/K2-statis.md Format & orientasi"
+    }
+  ]
+}

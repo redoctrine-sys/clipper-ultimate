@@ -141,6 +141,13 @@ def main():
     ap.add_argument("video"); ap.add_argument("--asr", default="")
     ap.add_argument("--shots", default=""); ap.add_argument("--out", default="sinyal.json")
     a = ap.parse_args()
+    try:
+        sd._cek_video(a.video)
+        for _f in (a.asr, a.shots):
+            if _f and not os.path.isfile(_f):
+                raise FileNotFoundError(f"file tidak ada: {_f}")
+    except Exception as e:
+        print(f"GAGAL: {e}", file=sys.stderr); return 2
     # Re-exec ke venv persisten bila librosa/cv2 belum ada di python ini.
     try:
         import librosa, cv2  # noqa
@@ -163,7 +170,10 @@ def main():
             daftar["pyscenedetect"] = [(t, None) for t in sd.pyscene_batas(a.video)]
         except Exception as e:
             peringatan.append(f"PySceneDetect tidak tersedia ({type(e).__name__})")
-        daftar["ffmpeg"] = [(t, None) for t in sd.ffmpeg_batas(a.video)]
+        try:
+            daftar["ffmpeg"] = [(t, None) for t in sd.ffmpeg_batas(a.video)]
+        except Exception as e:
+            print(f"GAGAL: {e}", file=sys.stderr); return 2
         batas = sd.gabung(daftar)
     kata = kata_asr(a.asr)
     if not kata:

@@ -19,7 +19,7 @@ Input: tautan/berkas sumber **yang diizinkan brief** · (opsional) daftar timest
 ## 2. Keputusan terkunci yang berlaku (ringkas; sumber: SKILL.md §3)
 | Hal | K4 |
 |---|---|
-| Format | 1080×1920, 30 fps, H.264+AAC (**tidak ada varian horizontal**) |
+| Format | rasio mengikuti brief/target market (keputusan pemilik 27 Des 2026; 9:16=1080×1920 default bila brief diam, rasio lain sah [T] belum tervalidasi), 30 fps, H.264+AAC |
 | Loudness | **−18 LUFS, TP −3,5**, tanpa pengecualian. Bila suatu brief kelak menyebut angka lain → konflik per-proyek, diputuskan user di G-BRIEF dan dicatat (bukan override otomatis; lock #42 tidak diubah) |
 | Teks kartu | dari **naskah yang dikoreksi + teratribusi** (§6), bukan transkrip mentah (lock #5) |
 | Timing | **`manual` default untuk dialog** (lock #4); `prop` **dilarang** untuk dialog; `island`/`words` eksperimental (§7) |
@@ -53,7 +53,7 @@ S0–S3 dikerjakan **sekali per sumber**; S4–S13 **satu folder produksi per kl
 - Protokol serah materi: SKILL.md §6a + `templates/serah-materi.md` (klasifikasi jangkauan per item; label klip "valid sebagai tes" vs "valid sebagai submission").
 
 ## 5. S2/S4 — pencarian momen + verifikasi visual
-**Deteksi scene (S2, prosedur standar F7-4, dari K1 S2):** `gt(scene,0.3)` → bila 0 potong, turun ke 0,1 + scan diff frame cv2 per 0,25 dtk + verifikasi visual. Jangan biarkan agen menebak ambang sendiri (dissolve lambat / cut antar-adegan gelap tidak terdeteksi 0,3; bukti F7: potong 1,75/5,29/10,63/19,08). Pair-check visual tiap batas EDL (waktu belah = rentang visual).
+**Deteksi scene (S2):** deteksi shot bawaan `shots_detect.py` tiga engine (LeanScene+PySceneDetect adaptive+ffmpeg 0,3) [T], batas sepihak pair-check visual; cadangan bila engine tidak tersedia: ffmpeg `gt(scene,0,3)` → 0,1 + scan diff frame cv2 per 0,25 dtk + verifikasi visual. Jangan biarkan agen menebak ambang sendiri (dissolve lambat / cut antar-adegan gelap tidak terdeteksi 0,3; bukti F7: potong 1,75/5,29/10,63/19,08). Pair-check visual tiap batas EDL (waktu belah = rentang visual).
 
 **Rubrik momen (ditulis ulang dari K3 §5; skor 0–2 per butir, dicatat di `moments.json`):**
 | Butir | Pertanyaan |

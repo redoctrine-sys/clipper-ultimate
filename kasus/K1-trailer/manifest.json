@@ -1,0 +1,210 @@
+{
+  "skema": 1,
+  "id": "K1",
+  "nama": "Klip trailer film",
+  "jenis": "kasus",
+  "pakai_bila": [
+    "sumber = trailer/teaser film 1-3 menit, hasil 15-60 dtk"
+  ],
+  "bukan_bila": [
+    {
+      "jika": "footage produk/brand/UGC",
+      "ke": "K7"
+    },
+    {
+      "jika": "hanya poster/gambar diam",
+      "ke": "K2"
+    },
+    {
+      "jika": "podcast/panel dengan >=2 pembicara",
+      "ke": "K4"
+    },
+    {
+      "jika": "user menolak versi sebelumnya",
+      "ke": "K8 di atas K1"
+    }
+  ],
+  "status_validasi": {
+    "kutipan": "klaim production grade K1+K2 boleh diumumkan dengan batasnya (v0.5.2-F8: bukan submission-valid; K1 hanya bersandar pada F7 K1 v2)",
+    "sumber": "SKILL.md"
+  },
+  "resep": "references/K1-trailer.md",
+  "baca": [
+    {
+      "file": "SKILL.md",
+      "bagian": "§3 lock, §6 pipeline",
+      "kapan": "sebelum S0"
+    },
+    {
+      "file": "references/naskah-hook.md",
+      "bagian": "§1a, §7",
+      "kapan": "S4"
+    },
+    {
+      "file": "references/editing-hook-cut-transisi.md",
+      "bagian": "§2, §2a, §3c-§3e, §4, §6.6",
+      "kapan": "S4-S6"
+    },
+    {
+      "file": "references/editing-hook-cut-transisi.md",
+      "bagian": "§7, §7a",
+      "kapan": "S9-S10"
+    },
+    {
+      "file": "references/musik-sfx.md",
+      "bagian": "§4",
+      "kapan": "S6"
+    },
+    {
+      "file": "references/taste-sambungan-qc.md",
+      "bagian": "beat map S4 + QC tonton S10",
+      "kapan": "S4 dan S10"
+    }
+  ],
+  "teknik": {
+    "rasio": "ikut brief/target market (keputusan pemilik, sudah jelas); 9:16 bila brief diam",
+    "hook": "payoff dulu, >=3 kandidat dari trailer; tokoh + taruhan terbaca <=3 dtk",
+    "cut": "potong di jeda vokal; tiap sambungan beralasan; J/L-cut satu opsi setara, bukan baku",
+    "transisi": "clean cut dulu; brief ketat = hanya transisi dari footage resmi",
+    "subtitle": "kartu dialog manual, verbatim, 2-7 kata, celah 0,04 dtk",
+    "audio": "audio trailer menerus = satu item; -18 LUFS / TP -3,5",
+    "deteksi_shot": "bawaan shots_detect.py tiga engine (LeanScene+PySceneDetect adaptive+ffmpeg 0,3) [T], batas sepihak cek visual; cadangan ffmpeg gt(scene,0,3)->0,1 + scan diff cv2 + verifikasi visual bila engine tidak tersedia"
+  },
+  "script": [
+    {
+      "tahap": "S2",
+      "status": "T",
+      "syarat": "menunggu keputusan alat deteksi shot (lihat belum_pasti)",
+      "perintah": "python3 {S}/shots_detect.py trailer.mp4 --out shots.json"
+    },
+    {
+      "tahap": "S4",
+      "status": "T",
+      "syarat": "bila titik cut sulit dipilih",
+      "perintah": "python3 {S}/cut_signals.py trailer.mp4 --asr <transkrip.json> --out sinyal.json"
+    },
+    {
+      "tahap": "S7",
+      "status": "inti",
+      "syarat": "hanya kandidat jeda; manusia memilih",
+      "perintah": "python3 {S}/pause_anchor.py --list-pauses trailer.mp4 --src-in <dtk> --dur <dtk> --offset <dtk>"
+    },
+    {
+      "tahap": "S8",
+      "status": "inti",
+      "syarat": "preflight dulu",
+      "perintah": "python3 {S}/render.py --config project.json --print"
+    },
+    {
+      "tahap": "S8",
+      "status": "inti",
+      "syarat": "sesudah preflight bersih",
+      "perintah": "python3 {S}/render.py --config project.json"
+    },
+    {
+      "tahap": "S9",
+      "status": "inti",
+      "syarat": "--cuts = batas beat; tambah --srt bila ada sidecar",
+      "perintah": "python3 {S}/qc_all.py --video <video.mp4> --brief brief.json --project project.json --cards cards.json --cuts <batas_beat> --exceptions project.json --frames-dir qc_frames --out qc_report.json"
+    },
+    {
+      "tahap": "S9",
+      "status": "inti",
+      "syarat": "naskah bersih",
+      "perintah": "python3 {S}/sub_voice_check.py --cards cards.json --script naskah.txt --out svc_report.json"
+    },
+    {
+      "tahap": "S10",
+      "status": "T",
+      "syarat": "bahan QC tonton internal",
+      "perintah": "python3 {S}/taste_check.py lembar --video <video.mp4> --out lembar.jpg"
+    },
+    {
+      "tahap": "S10",
+      "status": "inti",
+      "syarat": "salinan mute + audio-only untuk uji internal; bukan uji tonton dingin",
+      "perintah": "python3 {S}/taste_check.py tonton --video <video.mp4> --out-dir uji_tonton"
+    },
+    {
+      "tahap": "S10",
+      "status": "inti",
+      "syarat": "WARN tanpa disposisi = belum dinilai; isi review-sheet dulu",
+      "perintah": "python3 {S}/taste_check.py disposisi --qc qc_report.json --review-sheet review-sheet.md"
+    },
+    {
+      "tahap": "S10",
+      "status": "bersyarat",
+      "syarat": "bila >1 klip satu batch, cek templat lintas klip",
+      "perintah": "python3 {S}/taste_check.py templat-lintas --log <decision-log.json>"
+    },
+    {
+      "tahap": "S11",
+      "status": "inti",
+      "syarat": "pada file final",
+      "perintah": "python3 {S}/brief_audit.py --brief brief.json --qc qc_report.json --svc svc_report.json --caption caption_tiktok.txt --production production.json --manual manual_audit.json --review-sheet review-sheet.md --out brief_audit"
+    }
+  ],
+  "jangan_pakai": [
+    {
+      "script": "pause_anchor.py --script (prop)",
+      "alasan": "gagal untuk dialog, GR-2 selisih 0,65 dtk"
+    },
+    {
+      "script": "moment_score.py, vod_signals.py, vod_chunks.py",
+      "alasan": "jalur VOD"
+    },
+    {
+      "script": "naskah_to_clipper.py, tts_batch.py, k9_tools.py",
+      "alasan": "jalur K9"
+    }
+  ],
+  "templat": [
+    "templates/brief.schema.json",
+    "templates/project.example.json",
+    "templates/cards.dialog.example.json",
+    "templates/decision-log.example.json",
+    "templates/production.example.json",
+    "templates/review-sheet.md",
+    "templates/production-log.md",
+    "templates/serah-materi.md"
+  ],
+  "qc": {
+    "gate": [
+      "G-BRIEF",
+      "G-STORY",
+      "G-CROP",
+      "G-AUTO",
+      "G-HUMAN",
+      "G-FINAL"
+    ],
+    "khusus": "references/K1-trailer.md, QC gate khusus K1",
+    "lolos_bila": [
+      "qc_all 0 FAIL dan 0 PENDING",
+      "sub_voice_check lapis A 0 FAIL",
+      "brief_audit 0 FAIL dan 0 PENDING",
+      "pemilik setuju eksplisit",
+      "lingkungan dicek env_check.py dan selftest.py --render hijau sebelum produksi (SKILL §8); transkripsi whisper sesuai SKILL S3"
+    ]
+  },
+  "lapisan": {
+    "bila": "campaign berbayar",
+    "pintu": "lapisan/campaign/manifest.json"
+  },
+  "larangan": [
+    "menambah musik di atas dialog trailer",
+    "teks karangan di luar pengecualian overlay hook (lock #5)",
+    "kartu dari transkripsi whisper mentah",
+    "uji tonton dingin/orang asing",
+    "posting, submit, atau join otonom"
+  ],
+  "belum_pasti": [
+    {
+      "butir": "ASR kedua: stable-ts tiny (resep) atau faster-whisper base (SKILL.md §6 S3)",
+      "bukti": "references/K1-trailer.md S3 vs SKILL.md §6 S3"
+    },
+    {
+      "butir": "YuNet untuk crop [T] vs Haar terbukti di venv-opencv4",
+      "bukti": "references/K1-trailer.md S5"
+    }
+  ]
+}

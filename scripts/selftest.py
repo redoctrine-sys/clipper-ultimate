@@ -438,6 +438,12 @@ def main():
         expect("CUT-SIGNALS akhir frasa + terdekat",
                ([f["selesai"] for f in _cs.frasa_dari_kata(_kata)], _cs.terdekat([1.0, 2.5], 2.4)),
                ([1.0, 2.5], {"detik": 2.5, "selisih": 0.1}))
+        # --- PETA MANIFEST (fase 2-3 tata repo): drift manifest vs repo = merah
+        import cek_manifest as _cm
+        _galat = _cm.cek(os.path.dirname(HERE))
+        expect("MANIFEST peta cocok repo (cek_manifest cek)", _galat, [])
+        import test_cek_manifest as _tcm
+        expect("MANIFEST tes negatif + 11 pintu (test_cek_manifest)", _tcm.main(), 0)
         # --- (opsional) render
         if a.render:
             test_k9.run_render(os.path.join(w, "k9"), expect)

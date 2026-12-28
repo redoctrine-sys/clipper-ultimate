@@ -20,6 +20,7 @@ v0.14.0 [T]: semua papan di papan.py dikenal; deadline/sisa budget boleh "tidak 
 `geo` {negara, min_persen} + `engagement_min_persen` dibandingkan dengan --geo-persen/--engagement akun (di bawah syarat = FAIL, belum
 terukur = WARN); `caption_must` = token utuh di CAPTION saja; jendela submit = yang terpendek antara berkas aturan dan papan;
 --qc qc_report.json: sha256 video final harus sama dengan --video, tanpa FAIL/PENDING (`wajib_qc: true` = laporan wajib ada).
+v0.23.4 [T]: --brief-audit brief-audit.json; PENDING/FAIL di audit = pra-upload DITAHAN (`wajib_brief_audit: true` = laporan wajib ada).
 Exit: 0 = LOLOS, 1 = DITAHAN, 2 = salah pakai (argumen).
 """
 import argparse, datetime, hashlib, json, os, re, subprocess, sys
@@ -131,6 +132,25 @@ def cek_qc(rules, clip, add):
         else:
             add("PASS" if mb * 1000 >= bmin else "FAIL", "bitrate_min", f"{mb * 1000:.0f} kbps, syarat brief ≥ {bmin:g}")
 
+
+def cek_brief_audit(rules, clip, add):
+    """brief_audit PENDING/FAIL -> pra-upload DITAHAN [T v0.23.4, Sonnet ronde-3: rules LOLOS saat audit
+    PENDING=1]. Tanpa laporan: WARN, kecuali rules wajib_brief_audit=true -> FAIL. Jangan klaim lolos penuh."""
+    au = clip.get("brief_audit")
+    if au is None:
+        if rules.get("wajib_brief_audit") is True:
+            add("FAIL", "brief_audit", "wajib_brief_audit diisi tetapi --brief-audit tidak diberikan: ditahan")
+        else:
+            add("WARN", "brief_audit", "TIDAK DIPERIKSA — beri --brief-audit work/brief-audit.json; PENDING di audit menahan pra-upload")
+        return
+    item = au.get("item") if isinstance(au, dict) else None
+    if not isinstance(item, list) or not item:
+        add("FAIL", "brief_audit", "laporan brief_audit kosong atau rusak: ditahan"); return
+    buruk = [f"{x.get('id')}={x.get('hasil')}" for x in item if isinstance(x, dict) and x.get("hasil") in ("FAIL", "PENDING")]
+    if buruk:
+        add("FAIL", "brief_audit", "brief_audit belum bersih (" + ", ".join(buruk) + "): pra-upload DITAHAN, jangan klaim lolos penuh (lock #11)")
+    else:
+        add("PASS", "brief_audit", "brief_audit tanpa FAIL/PENDING")
 
 def load_spoken(path):
     """Teks ucapan dari transkrip: teks polos, atau JSON whisper-cli (`transcription[].text`), `segments[].text`, `text`."""
@@ -326,6 +346,7 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
         else:
             add("PASS" if nilai >= syarat else "FAIL", nama, f"akun {nilai:g}%, syarat ≥{syarat:g}%")
     cek_qc(rules, clip, add)
+    cek_brief_audit(rules, clip, add)
 
     spoken_rules = [t for t in _lst(rules, "must_spoken") if isinstance(t, str) and t]
     if spoken_rules:
@@ -407,6 +428,7 @@ def main(argv=None):
     ap.add_argument("--skipper-putuskan", action="store_true", help="catat bahwa Skipper sudah memutuskan butir butuh_aksi_user")
     ap.add_argument("--out", help="tulis laporan JSON")
     ap.add_argument("--qc", help="qc_report.json dari qc_all untuk file --video yang sama")
+    ap.add_argument("--brief-audit", help="brief-audit.json dari brief_audit.py; PENDING/FAIL = DITAHAN (v0.23.4)")
     ap.add_argument("--geo-persen", type=float, help="persen views akun dari negara yang disyaratkan (analytics)")
     ap.add_argument("--engagement", type=float, help="engagement akun, persen")
     a = ap.parse_args(argv)
@@ -436,6 +458,11 @@ def main(argv=None):
                 clip["qc"] = json.load(open(a.qc, encoding="utf-8"))
             except (ValueError, OSError):
                 clip["qc"] = {}   # hilang/rusak -> FAIL di cek_qc
+        if a.brief_audit:
+            try:
+                clip["brief_audit"] = json.load(open(a.brief_audit, encoding="utf-8"))
+            except (ValueError, OSError):
+                clip["brief_audit"] = {}   # hilang/rusak -> FAIL di cek_brief_audit
         d = a.duration
         if d is None and a.video:
             try:

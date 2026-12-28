@@ -1,0 +1,213 @@
+{
+  "skema": 1,
+  "id": "K9",
+  "nama": "Edutainment YouTube 16:9",
+  "jenis": "kasus",
+  "pakai_bila": [
+    "naskah script-forge TERKUNCI + aset arsip/CC/stok/AI -> video YouTube naratif 16:9 3-20 menit"
+  ],
+  "bukan_bila": [
+    {
+      "jika": "klip campaign pendek",
+      "ke": "K1-K8 sesuai sumber"
+    },
+    {
+      "jika": "naskah belum terkunci",
+      "ke": "kembali ke script-forge"
+    },
+    {
+      "jika": "user menolak versi sebelumnya",
+      "ke": "K8 di atas K9"
+    }
+  ],
+  "status_validasi": {
+    "kutipan": "STATUS: SEMUA ISI RESEP INI [T] (BELUM DIUJI PRODUKSI) kecuali yang ditandai lain.",
+    "sumber": "references/K9-edutainment.md"
+  },
+  "resep": "references/K9-edutainment.md",
+  "baca": [
+    {
+      "file": "SKILL.md",
+      "bagian": "§1 K9, §3 lock lingkup K9",
+      "kapan": "sebelum K9-S0"
+    },
+    {
+      "file": "references/editing-hook-cut-transisi.md",
+      "bagian": "§7.2, §9 hanya ukur referensi + contact sheet",
+      "kapan": "K9-S6"
+    },
+    {
+      "file": "references/musik-sfx.md",
+      "bagian": "bed musik K9",
+      "kapan": "K9-S5"
+    }
+  ],
+  "teknik": {
+    "rasio": "1920x1080 16:9 YouTube (K9), status [T]",
+    "hook": "milik script-forge; clipper hanya cek waktu hook <=15 dtk, premis <=30 dtk [T]",
+    "cut": "Ken Burns; potong keras di batas kelompok; J/L-cut satu opsi setara, bukan baku",
+    "transisi": "xfade still sesuai k9_tools project",
+    "subtitle": "SRT/VTT dari kartu, bukan burned-in sebagai bawaan",
+    "audio": "usulan -16 LUFS, keputusan per proyek; tanpa keputusan pakai -18/TP -3,5"
+  },
+  "script": [
+    {
+      "tahap": "K9-S1",
+      "status": "inti",
+      "syarat": "naskah TERKUNCI; konversi estimasi dulu",
+      "perintah": "python3 {S}/naskah_to_clipper.py naskah-<slug>.md --out conv --max-shot-s 8"
+    },
+    {
+      "tahap": "K9-S2",
+      "status": "inti",
+      "syarat": "ledger lisensi/AI tiap aset",
+      "perintah": "python3 {S}/k9_tools.py ledger --ledger aset_ledger.json --root aset --attribusi-out attribusi.txt"
+    },
+    {
+      "tahap": "K9-S2",
+      "status": "inti",
+      "syarat": "coverage shot plan",
+      "perintah": "python3 {S}/k9_tools.py coverage --shot-plan conv/shot_plan.json --ledger aset_ledger.json --tahap final"
+    },
+    {
+      "tahap": "K9-S3",
+      "status": "inti",
+      "syarat": "TTS per unit + ukur pace",
+      "perintah": "python3 {S}/tts_batch.py --index conv/naskah_index.json --out-dir vo --lang id"
+    },
+    {
+      "tahap": "K9-S4",
+      "status": "inti",
+      "syarat": "konversi ulang sesudah VO terukur; isian produser shot_plan lama (aset/narasi_menambah/label/hook/premis) dipertahankan script, verifikasi sesudahnya",
+      "perintah": "python3 {S}/naskah_to_clipper.py naskah-<slug>.md --out conv --vo-dir vo"
+    },
+    {
+      "tahap": "K9-S4",
+      "status": "inti",
+      "syarat": "kartu prop satu grup per unit",
+      "perintah": "python3 {S}/pause_anchor.py --script conv/script_cards.json --out cards.json"
+    },
+    {
+      "tahap": "K9-S4",
+      "status": "inti",
+      "syarat": "SRT untuk YouTube",
+      "perintah": "python3 {S}/k9_tools.py srt --cards cards.json --out teks.srt"
+    },
+    {
+      "tahap": "K9-S4",
+      "status": "inti",
+      "syarat": "chapter YouTube",
+      "perintah": "python3 {S}/k9_tools.py chapters --shot-plan conv/shot_plan.json --out bab.txt"
+    },
+    {
+      "tahap": "K9-S5",
+      "status": "inti",
+      "syarat": "keputusan loudness proyek wajib eksplisit: usulan -16/-1,5 atau tanpa persetujuan -18/-3,5; bed musik agar jeda tidak hening digital; jangan andalkan default script -16/-1,5",
+      "perintah": "python3 {S}/k9_tools.py project --shot-plan conv/shot_plan.json --ledger aset_ledger.json --root aset --script-cards conv/script_cards.json --music <bed.wav> --lufs <keputusan_lufs> --tp <keputusan_tp> --out project.json"
+    },
+    {
+      "tahap": "K9-S5",
+      "status": "inti",
+      "syarat": "preflight dulu",
+      "perintah": "python3 {S}/render.py --config project.json --print"
+    },
+    {
+      "tahap": "K9-S5",
+      "status": "inti",
+      "syarat": "render draf/final",
+      "perintah": "python3 {S}/render.py --config project.json"
+    },
+    {
+      "tahap": "K9-S6",
+      "status": "inti",
+      "syarat": "target loudness sesuai keputusan proyek; --srt wajib G-AUTO, tanpa itu srt_timing TIDAK DIPERIKSA",
+      "perintah": "python3 {S}/qc_all.py --video <video.mp4> --project project.json --cards cards.json --srt teks.srt --duration-range <min_maks> --target-lufs <keputusan> --tp-max <tp> --bitrate 8 --frames-dir qc_frames --out qc_report.json"
+    },
+    {
+      "tahap": "K9-S6",
+      "status": "inti",
+      "syarat": "SRT/kartu = naskah bersih",
+      "perintah": "python3 {S}/sub_voice_check.py --cards cards.json --script conv/naskah.txt --out svc_report.json"
+    },
+    {
+      "tahap": "K9-S6",
+      "status": "T",
+      "syarat": "hanya ukur dan lembar untuk K9",
+      "perintah": "python3 {S}/taste_check.py lembar --video <video.mp4> --out lembar.jpg"
+    },
+    {
+      "tahap": "K9-S6",
+      "status": "T",
+      "syarat": "ukur referensi, bukan gerbang",
+      "perintah": "python3 {S}/taste_check.py ukur --ref <ref.mp4> --klip <video.mp4>"
+    }
+  ],
+  "jangan_pakai": [
+    {
+      "script": "brief_audit.py",
+      "alasan": "spesifik campaign; K9 memakai G-SCRIPT-IN/G-LISENSI"
+    },
+    {
+      "script": "campaign_rules_check.py, campaign_tracker.py",
+      "alasan": "K9 kanal pemilik, bukan campaign"
+    },
+    {
+      "script": "pause_anchor.py --list-pauses",
+      "alasan": "kartu K9 prop per unit VO"
+    },
+    {
+      "script": "shots_detect.py, cut_signals.py, vod_signals.py, moment_score.py, speaker_crop.py, caption_layout.py",
+      "alasan": "bukan jalur K9 menurut matriks plan"
+    }
+  ],
+  "templat": [
+    "templates/naskah-contoh-k9.md",
+    "templates/aset_ledger.example.json",
+    "templates/production.k9.example.json",
+    "templates/project.example.json",
+    "templates/decision-log.example.json",
+    "templates/review-sheet.md",
+    "templates/production-log.md"
+  ],
+  "qc": {
+    "gate": [
+      "G-SCRIPT-IN",
+      "G-SHOT",
+      "G-CROP",
+      "G-LISENSI",
+      "G-AUTO",
+      "G-HUMAN",
+      "G-FINAL"
+    ],
+    "khusus": "references/K9-edutainment.md §14 pemetaan gerbang QC [T]",
+    "lolos_bila": [
+      "k9_tools ledger 0 FAIL",
+      "k9_tools coverage final 0 FAIL",
+      "qc_all 0 FAIL",
+      "sub_voice_check lapis A 0 FAIL",
+      "G-HUMAN tonton utuh + pengungkapan AI diputuskan"
+    ]
+  },
+  "larangan": [
+    "menyebut K9 production grade/valid/aman monetisasi",
+    "aset tanpa baris ledger",
+    "AI realistis tanpa label + pengungkapan YouTube",
+    "naskah belum terkunci",
+    "uji tonton dingin/orang asing",
+    "posting/submit/join otonom"
+  ],
+  "belum_pasti": [
+    {
+      "butir": "seluruh K9 [T] belum ada produksi nyata; hanya bukti kode sintetis",
+      "bukti": "references/K9-edutainment.md STATUS"
+    },
+    {
+      "butir": "taste_check.py K9 hanya ukur dan lembar",
+      "bukti": "plan tata repo §3 catatan 4"
+    },
+    {
+      "butir": "loudness K9 keputusan per proyek: usulan -16 LUFS/TP -1,5, tanpa persetujuan pemilik pakai -18/TP -3,5; perintah pintu mewajibkan angka eksplisit karena default k9_tools -16/-1,5",
+      "bukti": "references/K9-edutainment.md §9"
+    }
+  ]
+}

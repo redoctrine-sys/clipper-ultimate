@@ -194,6 +194,13 @@ def main():
                           ("ada FAIL", C(qc=qc(s="FAIL")), "FAIL"), ("laporan rusak", C(qc={}), "FAIL"), ("video tak diberikan", C(qc=qc(), video_sha256=None), "FAIL"), ("wajib_qc tanpa laporan", C(), "FAIL")]:
         expect("qc_final " + nama, st(rr, "qc_final", c), want)
     expect("KONTROL tanpa wajib_qc, tanpa laporan -> WARN terlihat", st(rules_ok(), "qc_final"), "WARN")
+    # v0.23.4: brief_audit PENDING -> DITAHAN (Sonnet ronde-3)
+    au = lambda hasil: {"item": [{"id": "AUTO-t_dengar", "hasil": hasil}, {"id": "C1", "hasil": "PASS"}]}
+    expect("brief_audit PENDING/FAIL -> DITAHAN; bersih PASS; tanpa laporan WARN; wajib tanpa laporan FAIL",
+           [st(rules_ok(), "brief_audit", dict(clip_ok(), brief_audit=au(h))) for h in ("PENDING", "FAIL", "PASS")]
+           + [st(rules_ok(), "brief_audit"), st(dict(rules_ok(), wajib_brief_audit=True), "brief_audit")],
+           ["FAIL", "FAIL", "PASS", "WARN", "FAIL"])
+    expect("brief_audit PENDING menahan vonis pra-upload", crc.verdict(run(rules_ok(), dict(clip_ok(), brief_audit=au("PENDING")))), "DITAHAN")
     rr = dict(rules_ok(), bitrate_min_kbps=3000)
     expect("bitrate brief: 3.400 PASS, 2.500 FAIL, tak terukur FAIL", [st(rr, "bitrate_min", C(qc=qc(mbps=m))) for m in (3.4, 2.5, None)], ["PASS", "FAIL", "FAIL"])
 

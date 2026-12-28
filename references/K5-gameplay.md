@@ -31,7 +31,7 @@ K5 = klip rasio brief/target market (9:16 default) yang intinya **aksi/visual di
 ## 2. Keputusan terkunci yang berlaku (ringkas; sumber: SKILL.md §3)
 | Hal | K5 |
 |---|---|
-| Format | 1080×1920, 30 fps, H.264+AAC (**tidak ada varian horizontal**) |
+| Format | rasio mengikuti brief/target market (keputusan pemilik 27 Des 2026; 9:16=1080×1920 default bila brief diam, rasio lain sah [T] belum tervalidasi), 30 fps, H.264+AAC |
 | Loudness | **−18 LUFS; TP akhir AAC ≤ −3,5 (lock #42) — target rantai −3,8 (§8, headroom overshoot AAC); jangan menarget −3,5 di tengah rantai** |
 | Teks kartu | **umumnya TANPA kartu narasi** (§9); teks hanya dari ucapan yang benar-benar terdengar (lock #5) |
 | Timing | bila ada kartu ucapan pendek → jalur **manual** K1 (lock #4); `prop` **dilarang** untuk ucapan apa pun yang bukan VO TTS bersih |

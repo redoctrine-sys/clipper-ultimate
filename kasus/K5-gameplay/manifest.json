@@ -1,0 +1,228 @@
+{
+  "skema": 1,
+  "id": "K5",
+  "nama": "Gameplay",
+  "jenis": "kasus",
+  "pakai_bila": [
+    "rekaman layar/OBS gameplay; aksi/reaksi di layar yang bicara"
+  ],
+  "bukan_bila": [
+    {
+      "jika": "ucapan streamer yang menjadi konten (klip tidak dipahami tanpa kata-katanya)",
+      "ke": "K3"
+    },
+    {
+      "jika": "satu pembicara panjang tanpa gameplay",
+      "ke": "K3"
+    },
+    {
+      "jika": ">=2 pembicara panel",
+      "ke": "K4"
+    },
+    {
+      "jika": "footage brand/UGC",
+      "ke": "K7"
+    },
+    {
+      "jika": "user menolak versi sebelumnya",
+      "ke": "K8 di atas K5"
+    }
+  ],
+  "status_validasi": {
+    "kutipan": "STATUS: resep lengkap, TERVALIDASI — production grade n=1, F10 (2026-11-24, Diablo IV Co-Op, lihat §17).",
+    "sumber": "references/K5-gameplay.md"
+  },
+  "resep": "references/K5-gameplay.md",
+  "baca": [
+    {
+      "file": "SKILL.md",
+      "bagian": "§3 lock, §6 pipeline",
+      "kapan": "sebelum S0"
+    },
+    {
+      "file": "references/editing-hook-cut-transisi.md",
+      "bagian": "§2, §3, §7, §7a",
+      "kapan": "S4-S10"
+    },
+    {
+      "file": "references/K3-panjang.md",
+      "bagian": "pola pencarian momen + contact sheet",
+      "kapan": "S4"
+    },
+    {
+      "file": "references/taste-sambungan-qc.md",
+      "bagian": "beat map S4 + QC tonton S10",
+      "kapan": "S4 dan S10"
+    }
+  ],
+  "teknik": {
+    "rasio": "ikut brief/target market (keputusan pemilik, sudah jelas); 9:16 bila brief diam; klaim validasi tidak ikut meluas ke rasio lain [T]",
+    "hook": "aksi/reaksi terbaca di frame pertama, tanpa kata",
+    "cut": "potong saat gerak berjalan; J/L-cut satu opsi setara, bukan baku",
+    "transisi": "clean cut dulu; layout blurpad default",
+    "subtitle": "umumnya tanpa kartu; kartu manual K5 belum teruji",
+    "audio": "audio game; loudnorm dinamis 2-pass bila crest tinggi; risiko musik game dicatat",
+    "deteksi_shot": "bawaan shots_detect.py tiga engine (LeanScene+PySceneDetect adaptive+ffmpeg 0,3) [T], batas sepihak cek visual; cadangan ffmpeg gt(scene,0,3)->0,1 + scan diff cv2 + verifikasi visual bila engine tidak tersedia"
+  },
+  "script": [
+    {
+      "tahap": "S0/S12",
+      "status": "bersyarat",
+      "syarat": "hanya bila campaign berbayar; lihat pintu lapisan/campaign",
+      "perintah": "python3 {S}/campaign_rules_check.py --rules campaign-rules.json --tahap produksi"
+    },
+    {
+      "tahap": "S2",
+      "status": "T",
+      "syarat": "vod_signals menulis catatan_k5 tetapi resep mencatat script sinyal menunggu",
+      "perintah": "python3 {S}/vod_signals.py --info info.json --out kandidat.json"
+    },
+    {
+      "tahap": "S2",
+      "status": "T",
+      "syarat": "menunggu keputusan alat deteksi shot (lihat belum_pasti)",
+      "perintah": "python3 {S}/shots_detect.py <sumber.mp4> --out shots.json"
+    },
+    {
+      "tahap": "S4",
+      "status": "T",
+      "syarat": "opt-in gerbang skor rubrik; skor bukan vonis, G-STORY manusia",
+      "perintah": "python3 {S}/moment_score.py --kandidat kandidat.json --scores scores.json --out moments.json"
+    },
+    {
+      "tahap": "S4",
+      "status": "T",
+      "syarat": "bila titik cut sulit dipilih; belum disebut resep K ini",
+      "perintah": "python3 {S}/cut_signals.py <sumber.mp4> --asr <transkrip.json> --out sinyal.json"
+    },
+    {
+      "tahap": "S7",
+      "status": "bersyarat",
+      "syarat": "hanya bila ada kartu dialog",
+      "perintah": "python3 {S}/pause_anchor.py --list-pauses <sumber.mp4> --src-in <dtk> --dur <dtk> --offset <dtk>"
+    },
+    {
+      "tahap": "S8",
+      "status": "inti",
+      "syarat": "preflight dulu",
+      "perintah": "python3 {S}/render.py --config project.json --print"
+    },
+    {
+      "tahap": "S8",
+      "status": "inti",
+      "syarat": "sesudah preflight bersih",
+      "perintah": "python3 {S}/render.py --config project.json"
+    },
+    {
+      "tahap": "S9",
+      "status": "inti",
+      "syarat": "--cuts = batas beat; --zones bila ada zona panel",
+      "perintah": "python3 {S}/qc_all.py --video <video.mp4> --brief brief.json --project project.json --cards cards.json --cuts <batas_beat> --exceptions project.json --frames-dir qc_frames --out qc_report.json"
+    },
+    {
+      "tahap": "S9",
+      "status": "inti",
+      "syarat": "tanpa kartu hasilnya N/A beralasan",
+      "perintah": "python3 {S}/sub_voice_check.py --cards cards.json --script naskah.txt --out svc_report.json"
+    },
+    {
+      "tahap": "S10",
+      "status": "T",
+      "syarat": "bahan QC tonton internal; cek taste hanya WARN kecuali larangan brief",
+      "perintah": "python3 {S}/taste_check.py lembar --video <video.mp4> --out lembar.jpg"
+    },
+    {
+      "tahap": "S10",
+      "status": "inti",
+      "syarat": "salinan mute + audio-only untuk uji internal; bukan uji tonton dingin",
+      "perintah": "python3 {S}/taste_check.py tonton --video <video.mp4> --out-dir uji_tonton"
+    },
+    {
+      "tahap": "S10",
+      "status": "inti",
+      "syarat": "WARN tanpa disposisi = belum dinilai; isi review-sheet dulu",
+      "perintah": "python3 {S}/taste_check.py disposisi --qc qc_report.json --review-sheet review-sheet.md"
+    },
+    {
+      "tahap": "S10",
+      "status": "bersyarat",
+      "syarat": "bila >1 klip satu batch, cek templat lintas klip",
+      "perintah": "python3 {S}/taste_check.py templat-lintas --log <decision-log.json>"
+    },
+    {
+      "tahap": "S11",
+      "status": "inti",
+      "syarat": "pada file final",
+      "perintah": "python3 {S}/brief_audit.py --brief brief.json --qc qc_report.json --svc svc_report.json --caption caption_tiktok.txt --production production.json --manual manual_audit.json --review-sheet review-sheet.md --out brief_audit"
+    }
+  ],
+  "jangan_pakai": [
+    {
+      "script": "pause_anchor.py --script (prop)",
+      "alasan": "dialog/gameplay tempo bervariasi"
+    },
+    {
+      "script": "caption_layout.py, speaker_crop.py",
+      "alasan": "tidak dipakai K5 menurut matriks plan"
+    },
+    {
+      "script": "naskah_to_clipper.py, tts_batch.py, k9_tools.py",
+      "alasan": "jalur K9"
+    }
+  ],
+  "templat": [
+    "templates/brief.schema.json",
+    "templates/project.example.json",
+    "templates/production.example.json",
+    "templates/decision-log.example.json",
+    "templates/review-sheet.md",
+    "templates/production-log.md",
+    "templates/serah-materi.md",
+    "templates/moments.example.json"
+  ],
+  "qc": {
+    "gate": [
+      "G-BRIEF",
+      "G-STORY",
+      "G-CROP",
+      "G-AUTO",
+      "G-HUMAN",
+      "G-FINAL"
+    ],
+    "khusus": "references/K5-gameplay.md §11 QC khusus K5: HUD di frame penuh, risiko musik game tercatat",
+    "lolos_bila": [
+      "qc_all 0 FAIL dan 0 PENDING",
+      "sub_voice_check lapis A 0 FAIL",
+      "brief_audit 0 FAIL dan 0 PENDING",
+      "pemilik setuju eksplisit",
+      "klaim hanya production grade n=1 dalam cakupan F10",
+      "lingkungan dicek env_check.py dan selftest.py --render hijau sebelum produksi (SKILL §8); transkripsi whisper sesuai SKILL S3"
+    ]
+  },
+  "lapisan": {
+    "bila": "campaign berbayar",
+    "pintu": "lapisan/campaign/manifest.json"
+  },
+  "larangan": [
+    "uji tonton dingin/orang asing",
+    "posting, submit, atau join otonom",
+    "crop cover sebagai default memotong facecam/HUD",
+    "mengklaim HUD terbaca dari tile contact sheet",
+    "mengklaim musik game aman Content ID tanpa keputusan pemilik",
+    "memilih layout stack yang belum ada di render.py"
+  ],
+  "belum_pasti": [
+    {
+      "butir": "mode stack belum ada di render.py; default satu-satunya blurpad",
+      "bukti": "references/K5-gameplay.md §7.1"
+    },
+    {
+      "butir": "vod_signals.py sudah menulis catatan_k5 tetapi resep mencatat script sinyal sebagai pekerjaan menunggu",
+      "bukti": "plan tata repo §3; references/K5-gameplay.md"
+    },
+    {
+      "butir": "stable-ts tiny kosong pada audio game; ASR-2 divalidasi per materi",
+      "bukti": "references/K5-gameplay.md ASR"
+    }
+  ]
+}

@@ -200,6 +200,21 @@ def sampel_dari_video(video, model, fps_sampel, tmp):
     return sampel, W, H
 
 
+def _reexec_venv():
+    try:
+        import cv2  # noqa
+        return
+    except Exception:
+        pass
+    for venv in (os.path.expanduser(os.environ.get("CLIPPER_VENV", "~/venv-clipper")),
+                 os.path.expanduser("~/workspace/tools/cutengines")):
+        py = os.path.join(venv, "bin", "python")
+        if not os.environ.get("SPEAKER_CROP_REEXEC") and os.path.exists(py) and os.path.realpath(venv) != os.path.realpath(sys.prefix):
+            os.environ["SPEAKER_CROP_REEXEC"] = "1"
+            os.execv(py, [py, os.path.abspath(__file__)] + sys.argv[1:])
+    print("GAGAL: cv2 tidak ada dan venv ~/venv-clipper tidak ditemukan; pasang opencv-python-headless di venv itu", file=sys.stderr)
+    sys.exit(2)
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--detections", help="JSON deteksi terskrip {lebar, tinggi, sampel:[{t, wajah:[...]}]}")
@@ -209,16 +224,25 @@ def main(argv=None):
     ap.add_argument("--jendela", type=int, default=JENDELA_HALUS)
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
+    if a.video:
+        _reexec_venv()
+        if not os.path.isfile(a.video):
+            print(f"GAGAL: video tidak ada: {a.video}", file=sys.stderr); return 2
+        if not a.model:
+            a.model = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models", "face_detection_yunet_2023mar.onnx")
+        elif not os.path.isfile(a.model):
+            alt = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), a.model)
+            if os.path.isfile(alt): a.model = alt
     if a.detections:
         d = json.load(open(a.detections, encoding="utf-8"))
         sampel, W, H = d["sampel"], int(d["lebar"]), int(d["tinggi"])
         sumber = a.detections
-    elif a.video and a.model:
+    elif a.video:
         with tempfile.TemporaryDirectory(prefix="sc_") as tmp:
             sampel, W, H = sampel_dari_video(a.video, a.model, a.fps_sampel, tmp)
         sumber = a.video
     else:
-        print("butuh --detections, atau --video + --model", file=sys.stderr)
+        print("butuh --detections, atau --video [--model]", file=sys.stderr)
         return 2
     segmen, baris, stat = bangun_rencana(sampel, W, H, a.jendela)
     out = {"sumber": sumber, "ukuran_sumber": [W, H], "target": str(TARGET_W) + ":" + str(TARGET_H),

@@ -69,6 +69,33 @@ Butir gagal = bahan K8; butir tidak berlaku = tulis N/A + alasan, jangan dikoson
 Penilai T1–T11 = agen dan/atau user pada uji internal; tidak ada uji tonton dingin/penonton asing. Salin T1, T2, T7, T8, T11 ke `decision-log.json`
 (`uji_tonton`, `bocor`); `qc_all` memberi WARN bila kosong. Aturan: `references/editing-hook-cut-transisi.md` §7.
 
+## 2d. Skor empat kanal [T] (v0.24.0, `references/editing-hook-cut-transisi.md` §7a) — sesudah render, sebelum §5
+
+Empat kanal dinilai terpisah, urutan visual → audio → naskah → gabungan. Tiap kanal 0–100
+(empat butir @25), lolos ≥60 tanpa veto. **Tidak ada skor total**; vonis klip mengikuti kanal
+terburuk, ditulis sebagai vektor. `belum_dinilai` ≠ lolos; `tidak_berlaku` wajib alasan.
+Salin ke `decision-log.json` blok `kanal`; cek `kanal_lengkap`/`kanal_gagal`/`segmen_visual` hanya WARN.
+
+| Kanal | Sampel | Butir @25 | Skor | Vonis (lolos/tahan/belum_dinilai/tidak_berlaku) | Bukti / disposisi bila tahan |
+|---|---|---|---|---|---|
+| naskah (transkrip) | kata saja, tanpa gambar/overlay | premis / rantai sebab / payoff / berdiri sendiri | | | |
+| audio | audio-only | jelas / sambungan / energi / pembicara dikenali | | | |
+| visual | render bersih tanpa overlay/subtitle, per segmen | subjek terbaca / ada peristiwa / sebab terlihat / tanpa ulangan | | | bukti frame: |
+| gabungan | final utuh | gambar↔ucapan / timing / teks terbaca / judul+payoff | | | |
+
+Vektor vonis: `naskah … / audio … / visual … / gabungan …` — kanal terburuk menentukan TAHAN/lolos editorial.
+
+### Tabel segmen visual gagal — satu baris per segmen, wajib
+Lihat tiap shot tanpa suara (frame penuh, bukan contact sheet 1 fps). Segmen menerus ≥0,5 dtk
+yang tidak menyampaikan apa-apa (di luar end card) = **veto visual**, walau skor visual ≥60.
+Kandidat mesin (`segmen_visual`: entropi rendah, sumber ganda, shot sangat pendek) yang tidak
+gagal tetap dicatat di `kandidat_dilihat` decision log dengan putusan + bukti frame.
+Bila tidak ada segmen gagal: tulis "Tidak ada segmen visual gagal — semua shot dilihat frame penuh."
+
+| Dari (dtk) | Sampai (dtk) | Lama | Alasan tidak menyampaikan apa-apa | Bukti frame | Disposisi (ganti gambar/diterima/ditahan + alasan) |
+|---|---|---|---|---|---|
+| | | | | | |
+
 ## 3. Butir keluhan (K8) — satu baris per keluhan
 | ID | Kata-kata user | Berkas data yang diubah | Perubahan (detik, bukti) | Status |
 |---|---|---|---|---|
@@ -76,6 +103,11 @@ Penilai T1–T11 = agen dan/atau user pada uji internal; tidak ada uji tonton di
 
 ## 4. Regresi
 Butir dari versi sebelumnya yang diperiksa ulang: <daftar ID> — semua tetap terselesaikan? ya/tidak.
+
+## 4b. Disposisi WARN QC [T v0.23.4] — satu baris per WARN, wajib
+| ID cek WARN | Disposisi (diterima/diperbaiki/ditahan/PENDING) + alasan + detik | 
+|---|---|
+| | |
 
 ## 5. Keputusan
 ☐ DISETUJUI (lanjut S11) ☐ DITOLAK (kembali ke K8) — oleh: user · tanggal/jam: <..>

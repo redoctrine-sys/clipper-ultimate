@@ -32,7 +32,7 @@ Baru muncul sesudah ada dua snapshot. Budget yang naik (ditambah brand) tidak di
 
 | Papan | Fee | Minimum tarik | KYC / nama | Jalur cair | Relay | Jendela submit | Catatan |
 |---|---|---|---|---|---|---|---|
-| content-rewards | 10% [T belum tuntas, laporan lain 7%] | $1 | mungkin diminta saat payout pertama [T]; nama harus sama | Whop → bank/PayPal/wallet, Indonesia termasuk | tidak | ±30 menit [T belum terverifikasi brief, per campaign] | fee: laporan lain 7%; tahan ±7 + 3 hari |
+| content-rewards | 10% | $1 | mungkin diminta saat payout pertama [T]; nama harus sama | Whop → bank/PayPal/wallet, Indonesia termasuk | tidak | ±30 menit [T] | fee: laporan lain 7%; tahan ±7 + 3 hari |
 | clipster | 5% | ±$50 | tidak diketahui | transfer IDR menurut sumber [T] | tidak | ≤24 jam [R] | engagement min 0,2% [S] |
 | cliperclip | 0% | Rp10rb, lalu Rp50rb | tidak diketahui | bank/e-wallet Indonesia | tidak | tidak diketahui | tahan 5 hari |
 | clippo | 13% | Rp100rb | KTP + selfie [T] | bank/e-wallet Indonesia | tidak | tidak diketahui | fee tier 13%→0%, dipakai tier awal; PPh 21 belum dihitung |

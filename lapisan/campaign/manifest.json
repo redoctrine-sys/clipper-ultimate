@@ -1,0 +1,135 @@
+{
+  "skema": 1,
+  "id": "campaign",
+  "nama": "Lapisan campaign berbayar",
+  "jenis": "lapisan",
+  "pakai_bila": [
+    "klip K1-K8 untuk campaign berbayar: aturan, gate pra-upload, earnings"
+  ],
+  "bukan_bila": [
+    {
+      "jika": "mencari/meranking campaign",
+      "ke": "hunter"
+    },
+    {
+      "jika": "K9 kanal pemilik",
+      "ke": "K9 tanpa lapisan campaign"
+    }
+  ],
+  "status_validasi": {
+    "kutipan": "# Lapisan campaign berbayar (campaign rewards) — [T] belum divalidasi produksi kita",
+    "sumber": "references/campaign-rewards.md"
+  },
+  "resep": "references/campaign-rewards.md",
+  "baca": [
+    {
+      "file": "SKILL.md",
+      "bagian": "§3 lock, §8 perintah campaign",
+      "kapan": "sebelum S0"
+    },
+    {
+      "file": "references/playbook-clipper-sukses.md",
+      "bagian": "EV, geo, approval pemula [T]",
+      "kapan": "sebelum join"
+    },
+    {
+      "file": "references/aturan-akun-clipper.md",
+      "bagian": "aturan akun per media [T]",
+      "kapan": "sebelum posting"
+    }
+  ],
+  "teknik": {
+    "rasio": "ikut brief campaign/target market kasus induk",
+    "hook": "hook % dan overlay sesuai rules campaign ter-encode",
+    "cut": "ikut kasus induk; materi resmi saja bila brief ketat",
+    "transisi": "ikut kasus induk/brief",
+    "subtitle": "cakupan sesuai brief campaign",
+    "audio": "larangan audio tambahan brief sebagai data prohibitions"
+  },
+  "script": [
+    {
+      "tahap": "S0",
+      "status": "inti",
+      "syarat": "hard gate produksi: rules hilang/templat/status/deadline = DITAHAN",
+      "perintah": "python3 {S}/campaign_rules_check.py --rules campaign-rules.json --tahap produksi"
+    },
+    {
+      "tahap": "S12",
+      "status": "inti",
+      "syarat": "pra-upload fail-closed; DITAHAN bila brief_audit PENDING/FAIL",
+      "perintah": "python3 {S}/campaign_rules_check.py --rules campaign-rules.json --video final.mp4 --title <judul> --caption caption_tiktok.txt --platform <platform> --transcript work/transcript.json --hook-s <dtk> --ack ack.json --qc qc_report.json --brief-audit brief_audit.json"
+    },
+    {
+      "tahap": "S13",
+      "status": "inti",
+      "syarat": "catat submission/earnings lokal manual",
+      "perintah": "python3 {S}/campaign_tracker.py --ledger ledger.json summary"
+    },
+    {
+      "tahap": "S13",
+      "status": "inti",
+      "syarat": "cek kuota pending per grup",
+      "perintah": "python3 {S}/campaign_tracker.py --ledger ledger.json pending --grup <grup> --cap <batas>"
+    },
+    {
+      "tahap": "S12",
+      "status": "inti",
+      "syarat": "sesudah posting disetujui pemilik; catat submission",
+      "perintah": "python3 {S}/campaign_tracker.py --ledger ledger.json add --campaign <campaign> --platform <platform> --channel <channel> --url <url_posting> --posted-at <iso>"
+    },
+    {
+      "tahap": "S12",
+      "status": "inti",
+      "syarat": "sesudah submit di papan; id dari add",
+      "perintah": "python3 {S}/campaign_tracker.py --ledger ledger.json submit --id <id>"
+    }
+  ],
+  "jangan_pakai": [
+    {
+      "script": "campaign_hunter.py, campaign_rank.py",
+      "alasan": "discovery/ranking milik pintu hunter"
+    },
+    {
+      "script": "brief_audit.py sebagai pengganti rules check",
+      "alasan": "audit brief dan hard gate campaign dua gerbang berbeda"
+    }
+  ],
+  "templat": [
+    "templates/campaign-rules.example.json",
+    "templates/posting-checklist.md",
+    "templates/brief.schema.json",
+    "templates/production.example.json",
+    "templates/production-log.md"
+  ],
+  "qc": {
+    "gate": [
+      "G-BRIEF",
+      "G-AUTO",
+      "G-HUMAN",
+      "G-FINAL",
+      "rules produksi",
+      "rules pra-upload"
+    ],
+    "khusus": "references/campaign-rewards.md §5-§6 hard gate + pre-upload fail-closed",
+    "lolos_bila": [
+      "campaign_rules_check produksi exit 0",
+      "campaign_rules_check pra-upload exit 0",
+      "brief_audit 0 FAIL dan 0 PENDING",
+      "pemilik setuju eksplisit sebelum posting/submit"
+    ]
+  },
+  "larangan": [
+    "uji tonton dingin/orang asing",
+    "posting, submit, atau join otonom",
+    "join campaign tanpa keputusan pemilik",
+    "mengarang angka platform tanpa verifikasi hari dipakai",
+    "menyimpan API key/kredensial dari chat",
+    "login papan: Continue with Google dulu, vault hanya bila Google tidak ada/gagal (lock #13)"
+  ],
+  "belum_pasti": [
+    {
+      "butir": "lapisan campaign [T] belum terbukti cair",
+      "bukti": "references/campaign-rewards.md header"
+    }
+  ]
+}

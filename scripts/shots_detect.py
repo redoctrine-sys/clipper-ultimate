@@ -82,6 +82,13 @@ def pyscene_batas(path):
     scenes = detect(path, AdaptiveDetector())
     return [round(s[0].seconds, 3) for s in scenes[1:]]
 
+def _cek_video(path):
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"video tidak ada: {path}")
+    r = subprocess.run(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=codec_type","-of","csv=p=0",path],capture_output=True,text=True)
+    if r.returncode or "video" not in r.stdout:
+        raise ValueError(f"bukan video terbaca ffprobe: {path}: {r.stderr.strip()[-300:]}")
+
 def ffmpeg_batas(path, ambang=0.3):
     # -fps_mode vfr, bukan -vsync: ffmpeg 9.1 menghapus -vsync dan perintah
     # lama diam-diam menghasilkan nol batas (uji 27 Des 2026).
@@ -89,6 +96,8 @@ def ffmpeg_batas(path, ambang=0.3):
                         f"select='gt(scene,{ambang})',showinfo",
                         "-fps_mode", "vfr", "-an", "-f", "null", "-"],
                        capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError(f"ffmpeg scene gagal ({r.returncode}): {r.stderr.strip()[-300:]}")
     return [round(float(x), 3) for x in
             re.findall(r"showinfo.*pts_time:([0-9.]+)", r.stderr)]
 
@@ -125,6 +134,10 @@ def main():
     ap.add_argument("video"); ap.add_argument("--out", default="shots.json")
     ap.add_argument("--tanpa-leanscene", action="store_true")
     a = ap.parse_args()
+    try:
+        _cek_video(a.video)
+    except Exception as e:
+        print(f"GAGAL: {e}", file=sys.stderr); return 2
     # Re-exec ke venv persisten bila engine belum tersedia di python ini.
     if not os.environ.get("SHOTS_DETECT_REEXEC") and not _engine_tersedia():
         py = os.path.join(VENV, "bin", "python")
@@ -145,7 +158,10 @@ def main():
     except Exception as e:
         peringatan.append(f"PySceneDetect adaptive tidak tersedia ({type(e).__name__}: {e}); "
                           "cut layar-dalam-frame bisa terlewat")
-    daftar["ffmpeg"] = [(t, None) for t in ffmpeg_batas(a.video)]
+    try:
+        daftar["ffmpeg"] = [(t, None) for t in ffmpeg_batas(a.video)]
+    except Exception as e:
+        print(f"GAGAL: {e}", file=sys.stderr); return 2
     mesin.append("ffmpeg-scene-0.3")
     if len(daftar) == 1:
         peringatan.append("hanya ffmpeg scene 0.3 yang jalan; hasil jauh di bawah "

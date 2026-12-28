@@ -309,6 +309,28 @@ def main():
         print("GAGAL:", e, file=sys.stderr); sys.exit(2)
     res["konversi_laporan.json"]["sumber_sha256"] = hashlib.sha256(raw).hexdigest()
     os.makedirs(a.out, exist_ok=True)
+    # Konversi ulang (K9-S4) tidak boleh menimpa isian produser di shot_plan lama.
+    _lama = os.path.join(a.out, "shot_plan.json")
+    if os.path.isfile(_lama):
+        try:
+            old = json.load(open(_lama, encoding="utf-8")); new = res["shot_plan.json"]
+            for k in ("hook_akhir_id", "premis_akhir_id"):
+                if old.get(k) is not None: new[k] = old[k]
+            def _shots(plan):
+                out={}
+                for grp in plan.get("ids",[]):
+                    for sh in grp.get("shots",[]): out[sh.get("id") or sh.get("shot")] = sh
+                for sh in plan.get("shots",[]): out[sh.get("id") or sh.get("shot")] = sh
+                return out
+            old_shots=_shots(old)
+            for sid, sh in _shots(new).items():
+                o=old_shots.get(sid)
+                if o:
+                    for k in ("aset","narasi_menambah","label_layar","src_in","gerak","lapis"):
+                        if o.get(k) not in (None,""): sh[k]=o[k]
+            print("shot_plan lama: isian produser dipertahankan pada konversi ulang", file=sys.stderr)
+        except Exception as e:
+            print(f"PERINGATAN: shot_plan lama tidak terbaca, tidak dipertahankan: {e}", file=sys.stderr)
     for name, val in res.items():
         with open(os.path.join(a.out, name), "w", encoding="utf-8", newline="\n") as f:
             f.write(val if isinstance(val, str) else json.dumps(val, ensure_ascii=False, indent=1) + "\n")

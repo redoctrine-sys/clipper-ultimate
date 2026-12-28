@@ -1,0 +1,124 @@
+{
+  "skema": 1,
+  "id": "hunter",
+  "nama": "Campaign Hunter",
+  "jenis": "lapisan",
+  "pakai_bila": [
+    "mencari, meranking, dan men-tracking campaign harian; bukan memproduksi klip"
+  ],
+  "bukan_bila": [
+    {
+      "jika": "produksi klip campaign terpilih",
+      "ke": "kasus K1-K8 + lapisan campaign"
+    },
+    {
+      "jika": "posting/submit/join",
+      "ke": "keputusan pemilik, bukan hunter"
+    }
+  ],
+  "status_validasi": {
+    "kutipan": "# Campaign Hunter — mencari, menilai, dan men-tracking campaign harian ([T])",
+    "sumber": "references/campaign-hunter.md"
+  },
+  "resep": "references/campaign-hunter.md",
+  "baca": [
+    {
+      "file": "references/campaign-rewards.md",
+      "bagian": "§0-§11 aturan bisnis",
+      "kapan": "sebelum ranking"
+    },
+    {
+      "file": "references/hunter-sumber-lain.md",
+      "bagian": "sumber lain + relay payout [T]",
+      "kapan": "loop harian"
+    },
+    {
+      "file": "references/payout-papan.md",
+      "bagian": "matriks payout papan",
+      "kapan": "ranking"
+    },
+    {
+      "file": "loop-negara-bahasa.md",
+      "bagian": "checklist loop negara/bahasa",
+      "kapan": "loop harian"
+    }
+  ],
+  "teknik": {
+    "rasio": "tidak berlaku; catat rasio brief campaign yang ditemukan",
+    "hook": "tidak berlaku; catat syarat hook campaign",
+    "cut": "tidak berlaku",
+    "transisi": "tidak berlaku",
+    "subtitle": "tidak berlaku; catat syarat subtitle campaign",
+    "audio": "tidak berlaku; catat larangan audio campaign"
+  },
+  "script": [
+    {
+      "tahap": "harian",
+      "status": "inti",
+      "syarat": "tracking snapshot + diff; tanpa join/posting/submit",
+      "perintah": "python3 {S}/campaign_hunter.py --tracking --base-dir campaign-hunter --platform tiktok --views-realistis 1000"
+    },
+    {
+      "tahap": "sekali",
+      "status": "inti",
+      "syarat": "discovery sekali jalan ke folder keluaran",
+      "perintah": "python3 {S}/campaign_hunter.py --platform tiktok --views-realistis 1000 --out-dir <folder_snapshot>"
+    },
+    {
+      "tahap": "tracking",
+      "status": "inti",
+      "syarat": "ringkasan earnings lokal",
+      "perintah": "python3 {S}/campaign_tracker.py --ledger campaign-hunter/ledger.json summary"
+    }
+  ],
+  "jangan_pakai": [
+    {
+      "script": "render.py, qc_all.py, sub_voice_check.py, brief_audit.py",
+      "alasan": "produksi klip milik pintu kasus"
+    },
+    {
+      "script": "campaign_rules_check.py",
+      "alasan": "hard gate klip terpilih milik lapisan campaign"
+    },
+    {
+      "script": "campaign_rank.py",
+      "alasan": "warisan: rumusnya duplikasi hunter/papan.py, tidak dipanggil hunter/cron; jangan pakai untuk ranking baru"
+    }
+  ],
+  "templat": [
+    "templates/campaign-rules.example.json",
+    "templates/posting-checklist.md"
+  ],
+  "qc": {
+    "gate": [
+      "validitas campaign",
+      "ranking EV bersih",
+      "tracking harian"
+    ],
+    "khusus": "references/campaign-hunter.md protokol tracking harian + summary kumulatif",
+    "lolos_bila": [
+      "snapshot + diff tersimpan",
+      "gugur dihitung per sebab",
+      "angka platform diverifikasi ulang hari dipakai",
+      "keputusan ambil campaign oleh pemilik"
+    ]
+  },
+  "larangan": [
+    "uji tonton dingin/orang asing",
+    "posting, submit, atau join otonom",
+    "hunter join/posting/submit sendiri",
+    "mengarang endpoint pengganti bila fetch gagal",
+    "data pribadi/akun/earnings masuk repo",
+    "login papan: Continue with Google dulu, vault hanya bila Google tidak ada/gagal (lock #13)"
+  ],
+  "belum_pasti": [
+    {
+      "butir": "hunter [T] belum terbukti cair",
+      "bukti": "references/campaign-hunter.md header"
+    },
+    {
+      "butir": "endpoint papan bisa berubah/ditutup; verifikasi ulang hari dipakai",
+      "bukti": "references/campaign-hunter.md §1"
+    }
+  ]
+}

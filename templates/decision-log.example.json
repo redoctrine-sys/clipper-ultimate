@@ -1,297 +1,346 @@
 {
-  "_contoh": true,
-  "_catatan": "CONTOH FIKTIF. Salin ke folder produksi sebagai decision-log.json, isi ulang semuanya, HAPUS kunci _contoh (selama masih ada, qc_all memberi WARN), lalu tulis \"decision_log\": \"decision-log.json\" di project.json. Semua detik = waktu FINAL kecuali detik_sumber. Aturan: references/editing-hook-cut-transisi.md. Catat hanya keputusan nyata; jangan mengisi alasan sesudahnya untuk membenarkan potongan yang sudah jadi.",
-  "versi_klip": "r2",
-  "rasio_target": {
-    "rasio": "9:16",
-    "ukuran": [
-      1080,
-      1920
-    ],
-    "sumber": "target_market",
-    "target": "TikTok/Reels/Shorts",
-    "alasan": "brief tidak menyebut rasio; target market klip vertikal",
-    "reframe": "blurpad/crop terencana ke canvas target, tidak melar, subjek dan teks penting tidak terpotong, area aman mengikuti rasio target"
-  },
-  "hook": {
-    "payoff": {
-      "kalimat": "Kucing itu ternyata yang membuka pintu kandang",
-      "mulai": 15.2,
-      "selesai": 17.6
-    },
-    "rantai_pertanyaan": [
-      {
-        "pertanyaan": "Siapa yang membuka kandang?",
-        "dibuka": 0.0,
-        "dibayar": 15.2
-      },
-      {
-        "pertanyaan": "Apakah penjaga sadar kandangnya kosong?",
-        "dibuka": 4.1,
-        "dibayar": 9.0
-      }
-    ],
-    "_catatan_skor": "Tiap butir 0-2: janji_dibayar, terbaca_mute, pertanyaan_spesifik, konteks_minimum (2 = tanpa konteks tambahan), gerak_frame0. Skor mengurutkan, bukan memvonis; memilih skor lebih rendah boleh dengan alasan_kalah_skor.",
-    "kandidat": [
-      {
-        "id": "H1",
-        "pembuka": "Pintu kandang terbuka, penjaga berlari",
-        "overlay": "SIAPA YANG MEMBUKA KANDANG INI",
-        "detik_sumber": 41.3,
-        "konteks_minimum": "tidak perlu; kandang kosong terlihat di frame pertama",
-        "skor": {
-          "janji_dibayar": 2,
-          "terbaca_mute": 2,
-          "pertanyaan_spesifik": 2,
-          "konteks_minimum": 2,
-          "gerak_frame0": 1
-        },
-        "makna_utuh": true,
-        "putusan": "pilih",
-        "alasan": "pertanyaan terbaca tanpa suara dan dibayar di 15,2 dtk",
-        "skor_kanal": {
-          "seen": 30,
-          "said": 26,
-          "text": 18,
-          "selaras": 14
-        },
-        "janji_kanal": {
-          "seen": "Pintu kandang terbuka, penjaga berlari",
-          "said": "kalimat pertama membuka taruhan yang sama",
-          "text": "SIAPA YANG MEMBUKA KANDANG INI"
-        }
-      },
-      {
-        "id": "H2",
-        "pembuka": "Penjaga: 'Kita punya masalah'",
-        "detik_sumber": 44.0,
-        "konteks_minimum": "penonton harus tahu ini kebun binatang",
-        "skor": {
-          "janji_dibayar": 1,
-          "terbaca_mute": 0,
-          "pertanyaan_spesifik": 1,
-          "konteks_minimum": 1,
-          "gerak_frame0": 0
-        },
-        "makna_utuh": true,
-        "putusan": "tolak",
-        "alasan": "tanpa suara hanya terlihat wajah; masalahnya belum jelas",
-        "skor_kanal": {
-          "seen": 14,
-          "said": 12,
-          "text": 10,
-          "selaras": 6
-        },
-        "janji_kanal": {
-          "seen": "Penjaga: 'Kita punya masalah'",
-          "said": "kalimat pertama membuka taruhan yang sama",
-          "text": "tanpa overlay"
-        }
-      },
-      {
-        "id": "H3",
-        "pembuka": "Kucing menatap kamera",
-        "detik_sumber": 61.8,
-        "konteks_minimum": "tidak perlu",
-        "skor": {
-          "janji_dibayar": 2,
-          "terbaca_mute": 1,
-          "pertanyaan_spesifik": 0,
-          "konteks_minimum": 2,
-          "gerak_frame0": 0
-        },
-        "makna_utuh": true,
-        "putusan": "tolak",
-        "alasan": "membocorkan payoff sebelum pertanyaannya terbuka",
-        "skor_kanal": {
-          "seen": 20,
-          "said": 8,
-          "text": 12,
-          "selaras": 5
-        },
-        "janji_kanal": {
-          "seen": "Kucing menatap kamera",
-          "said": "kalimat pertama membuka taruhan yang sama",
-          "text": "tanpa overlay"
-        }
-      }
-    ],
-    "_catatan_skor_kanal": "Rubrik tiga kanal 0-100 [T] §2a: seen/35 said/30 text/20 selaras/15, janji_kanal satu frasa per kanal. Wajib untuk kandidat menang DAN kalah. Pita <55 miss, 55-74 sedang, >=75 kuat."
-  },
-  "sambungan": [
-    {
-      "di": 6.0,
-      "jenis": "match_cut",
-      "alasan": "gerak lari penjaga diteruskan gerak kucing ke arah yang sama",
-      "mata_a": [
-        0.52,
-        0.45
-      ],
-      "mata_b": [
-        0.51,
-        0.45
-      ],
-      "arah_a": 0,
-      "arah_b": 8,
-      "ragu": true,
-      "kandidat_frame": [
-        -12,
-        -6,
-        0,
-        6
-      ],
-      "dipilih_frame": -6,
-      "faktor_kalah": "rhythm",
-      "sebab_akibat": "karena penjaga berlari keluar, maka kucing terlihat menyelinap ke kandang"
-    },
-    {
-      "di": 12.0,
-      "jenis": "fade",
-      "alasan": "waktu berpindah dari malam ke pagi",
-      "uji_tanpa": "clean cut terbaca sebagai adegan yang sama; penonton uji mengira masih malam",
-      "mata_a": [
-        0.5,
-        0.4
-      ],
-      "mata_b": [
-        0.45,
-        0.42
-      ],
-      "sebab_akibat": "karena malam berganti pagi, maka kandang kosong ditemukan penjaga"
-    },
-    {
-      "di": 18.0,
-      "jenis": "cut",
-      "alasan": "payoff sudah selesai; end card resmi masuk utuh",
-      "mata_a": [
-        0.5,
-        0.5
-      ],
-      "mata_b": [
-        0.5,
-        0.5
-      ],
-      "sebab_akibat": "karena payoff selesai dan reaksi penjaga terbaca, maka end card resmi masuk"
-    }
+ "_contoh": true,
+ "_catatan": "CONTOH FIKTIF. Salin ke folder produksi sebagai decision-log.json, isi ulang semuanya, HAPUS kunci _contoh (selama masih ada, qc_all memberi WARN), lalu tulis \"decision_log\": \"decision-log.json\" di project.json. Semua detik = waktu FINAL kecuali detik_sumber. Aturan: references/editing-hook-cut-transisi.md. Catat hanya keputusan nyata; jangan mengisi alasan sesudahnya untuk membenarkan potongan yang sudah jadi.",
+ "versi_klip": "r2",
+ "rasio_target": {
+  "rasio": "9:16",
+  "ukuran": [
+   1080,
+   1920
   ],
-  "_catatan_sambungan": "Potong di lagu resmi: tambah \"lagu\": true dan \"frasa_s\" (akhir frasa/downbeat, maks 2 frame dari potongan). rasio_kecepatan (opsional) = kecepatan masuk dibagi keluar. Tiap sambungan wajib sebab_akibat satu kalimat (§3c.4).",
-  "kelengkapan": {
-    "_catatan": "Enam aturan kelengkapan cerita §3c [T] v0.19.0; cek bridge_judul/premis_awal/transisi_end_card/sebab_akibat/durasi_cerita/reaksi_payoff hanya WARN.",
-    "bridge_judul": {
-      "beat": "penjaga menyebut nama kebun binatang di papan gerbang",
-      "pengenal": "judul film di papan gerbang",
-      "mulai": 10.0,
-      "selesai": 11.5
-    },
-    "premis": {
-      "tokoh": "penjaga kandang",
-      "taruhan": "kandangnya kosong dan ia yang disalahkan",
-      "terbaca_sampai": 2.5
-    },
-    "end_card": {
-      "bersuara": true,
-      "napas_dtk": 0.4,
-      "cara": "reaksi penjaga selesai dan audio sumber mereda sebelum kartu judul"
-    },
-    "durasi": {
-      "alasan": "20 dtk dipilih agar premis, bridge, rantai sebab, payoff, dan reaksi muat; versi 14 dtk memotong bridge"
-    },
-    "reaksi_payoff": {
-      "tokoh": "penjaga",
-      "mulai": 17.6,
-      "selesai": 18.0
-    }
+  "sumber": "target_market",
+  "target": "TikTok/Reels/Shorts",
+  "alasan": "brief tidak menyebut rasio; target market klip vertikal",
+  "reframe": "blurpad/crop terencana ke canvas target, tidak melar, subjek dan teks penting tidak terpotong, area aman mengikuti rasio target"
+ },
+ "hook": {
+  "payoff": {
+   "kalimat": "Kucing itu ternyata yang membuka pintu kandang",
+   "mulai": 15.2,
+   "selesai": 17.6,
+   "bukti_frame": "work/bukti-beat/beat-1.jpg"
   },
-  "jl_cut": {
-    "_catatan": "J/L-cut satu opsi teknik setara §3d [T], bukan kewajiban: blok ini boleh kosong/tidak ada bila tidak dipakai, tanpa alasan. Bila dipakai: offset J negatif, L positif, 0,1-1,0 dtk; hanya materi resmi sama, makna utuh, brief melarang = tidak dipakai.",
-    "dipakai": [
-      {
-        "di": 18.0,
-        "jenis": "l_cut",
-        "offset_dtk": 0.4,
-        "sumber": "b.mp4",
-        "sumber_sama": true,
-        "makna_utuh": true,
-        "tujuan": "napas transisi end card: suara adegan mereda di atas awal kartu judul"
-      }
-    ]
-  },
-  "teknik": {
-    "_catatan": "Katalog §3e [T], mulai dari masalah. Tiap entri: teknik, di, masalah, alasan, kalah (pembanding yang ditolak, biasanya clean cut), biaya_dtk (tambah positif, hemat negatif), sumber_sama, makna_utuh. j_cut/l_cut setara teknik lain: boleh ditulis di sini (offset_dtk) atau di blok jl_cut lama. match_cut/cutaway_reaksi/insert_shot/parallel_cut/freeze_frame (durasi_dtk <=1)/crossfade_audio/cold_open_flashback (kembali_di)/smash_cut/jump_cut/eyeline_match/action_match/sound_bridge. whip_pan hanya dari footage; speed_ramp nonaktif. Hanya materi resmi, brief melarang menang.",
-    "dipakai": [
-      {
-        "teknik": "cutaway_reaksi",
-        "di": 17.6,
-        "alasan": "reaksi penjaga membuktikan payoff dan ditahan sebelum end card",
-        "masalah": "payoff tidak mendarat bila langsung ke end card",
-        "kalah": "clean cut langsung ke end card",
-        "biaya_dtk": 0.4,
-        "sumber_sama": true,
-        "makna_utuh": true
-      }
-    ]
-  },
-  "hening": [
-    {
-      "dari": 14.4,
-      "sampai": 15.1,
-      "jenis": "sebelum_bunyi_penting",
-      "alasan": "napas sebelum bunyi gembok jatuh, bunyi asli footage"
-    }
+  "rantai_pertanyaan": [
+   {
+    "pertanyaan": "Siapa yang membuka kandang?",
+    "dibuka": 0.0,
+    "dibayar": 15.2
+   },
+   {
+    "pertanyaan": "Apakah penjaga sadar kandangnya kosong?",
+    "dibuka": 4.1,
+    "dibayar": 9.0
+   }
   ],
-  "uji_tonton": {
-    "penilai": "agen",
-    "normal": {
-      "hasil": "lulus",
-      "temuan": "tidak ada titik ingin menggeser"
+  "_catatan_skor": "Tiap butir 0-2: janji_dibayar, terbaca_mute, pertanyaan_spesifik, konteks_minimum (2 = tanpa konteks tambahan), gerak_frame0. Skor mengurutkan, bukan memvonis; memilih skor lebih rendah boleh dengan alasan_kalah_skor.",
+  "kandidat": [
+   {
+    "id": "H1",
+    "pembuka": "Pintu kandang terbuka, penjaga berlari",
+    "overlay": "SIAPA YANG MEMBUKA KANDANG INI",
+    "detik_sumber": 41.3,
+    "konteks_minimum": "tidak perlu; kandang kosong terlihat di frame pertama",
+    "skor": {
+     "janji_dibayar": 2,
+     "terbaca_mute": 2,
+     "pertanyaan_spesifik": 2,
+     "konteks_minimum": 2,
+     "gerak_frame0": 1
     },
-    "mute": {
-      "hasil": "lulus",
-      "temuan": "pertanyaan hook terbaca di 0-3 dtk"
+    "makna_utuh": true,
+    "putusan": "pilih",
+    "alasan": "pertanyaan terbaca tanpa suara dan dibayar di 15,2 dtk",
+    "skor_kanal": {
+     "seen": 30,
+     "said": 26,
+     "text": 18,
+     "selaras": 14
     },
-    "audio_only": {
-      "hasil": "lulus",
-      "temuan": "tidak ada kata terpotong; cerita utuh"
-    },
-    "frame_beku": {
-      "hasil": "lulus",
-      "temuan": "frame 0, 6, 12, 15 dtk masing-masing punya satu subjek jelas"
-    },
-    "contact_sheet": {
-      "hasil": "lulus",
-      "temuan": "16 frame dibaca 10 dtk, hook sampai payoff bisa diceritakan ulang"
+    "janji_kanal": {
+     "seen": "Pintu kandang terbuka, penjaga berlari",
+     "said": "kalimat pertama membuka taruhan yang sama",
+     "text": "SIAPA YANG MEMBUKA KANDANG INI"
     }
-  },
-  "bocor": [
-    {
-      "dari": 9.0,
-      "sampai": 11.2,
-      "kelas": "berulang",
-      "tindakan": "potong reaksi kedua penjaga; isinya sama dengan reaksi pertama"
+   },
+   {
+    "id": "H2",
+    "pembuka": "Penjaga: 'Kita punya masalah'",
+    "detik_sumber": 44.0,
+    "konteks_minimum": "penonton harus tahu ini kebun binatang",
+    "skor": {
+     "janji_dibayar": 1,
+     "terbaca_mute": 0,
+     "pertanyaan_spesifik": 1,
+     "konteks_minimum": 1,
+     "gerak_frame0": 0
+    },
+    "makna_utuh": true,
+    "putusan": "tolak",
+    "alasan": "tanpa suara hanya terlihat wajah; masalahnya belum jelas",
+    "skor_kanal": {
+     "seen": 14,
+     "said": 12,
+     "text": 10,
+     "selaras": 6
+    },
+    "janji_kanal": {
+     "seen": "Penjaga: 'Kita punya masalah'",
+     "said": "kalimat pertama membuka taruhan yang sama",
+     "text": "tanpa overlay"
     }
+   },
+   {
+    "id": "H3",
+    "pembuka": "Kucing menatap kamera",
+    "detik_sumber": 61.8,
+    "konteks_minimum": "tidak perlu",
+    "skor": {
+     "janji_dibayar": 2,
+     "terbaca_mute": 1,
+     "pertanyaan_spesifik": 0,
+     "konteks_minimum": 2,
+     "gerak_frame0": 0
+    },
+    "makna_utuh": true,
+    "putusan": "tolak",
+    "alasan": "membocorkan payoff sebelum pertanyaannya terbuka",
+    "skor_kanal": {
+     "seen": 20,
+     "said": 8,
+     "text": 12,
+     "selaras": 5
+    },
+    "janji_kanal": {
+     "seen": "Kucing menatap kamera",
+     "said": "kalimat pertama membuka taruhan yang sama",
+     "text": "tanpa overlay"
+    }
+   }
   ],
-  "sebelum_sesudah": [
-    {
-      "putaran": 1,
-      "tuas": "titik potong 6,0 dtk",
-      "sebelum": "potong sesudah penjaga berhenti; mata mencari subjek baru",
-      "sesudah": "potong 6 frame lebih awal saat masih berlari",
-      "alasan": "gerak menyambung, mata tidak perlu mencari"
-    }
-  ],
-  "ab_subtitle": {
-    "a": 0.3,
-    "b": 0.6,
-    "dipilih": "b",
-    "alasan": "versi 0,30 dtk menghasilkan 5 kartu di bawah 1 dtk; penilai lebih nyaman membaca B"
+  "_catatan_skor_kanal": "Rubrik tiga kanal 0-100 [T] §2a: seen/35 said/30 text/20 selaras/15, janji_kanal satu frasa per kanal. Wajib untuk kandidat menang DAN kalah. Pita <55 miss, 55-74 sedang, >=75 kuat."
+ },
+ "sambungan": [
+  {
+   "di": 6.0,
+   "jenis": "match_cut",
+   "alasan": "gerak lari penjaga diteruskan gerak kucing ke arah yang sama",
+   "mata_a": [
+    0.52,
+    0.45
+   ],
+   "mata_b": [
+    0.51,
+    0.45
+   ],
+   "arah_a": 0,
+   "arah_b": 8,
+   "ragu": true,
+   "kandidat_frame": [
+    -12,
+    -6,
+    0,
+    6
+   ],
+   "dipilih_frame": -6,
+   "faktor_kalah": "rhythm",
+   "sebab_akibat": "karena penjaga berlari keluar, maka kucing terlihat menyelinap ke kandang (bukti terlihat/terdengar di 6.0s)"
   },
-  "pasangan_kontras": [
-    {
-      "aturan": "potong saat gerak masih berjalan",
-      "diterima": "r2 @ 6,0 dtk",
-      "ditolak": "r1 @ 6,2 dtk",
-      "beda_satu_hal": "hanya titik potong, 6 frame",
-      "penilai": "user"
-    }
+  {
+   "di": 12.0,
+   "jenis": "fade",
+   "alasan": "waktu berpindah dari malam ke pagi",
+   "uji_tanpa": "clean cut terbaca sebagai adegan yang sama; penonton uji mengira masih malam",
+   "mata_a": [
+    0.5,
+    0.4
+   ],
+   "mata_b": [
+    0.45,
+    0.42
+   ],
+   "sebab_akibat": "karena malam berganti pagi, maka kandang kosong ditemukan penjaga (bukti terlihat/terdengar di 12.0s)"
+  },
+  {
+   "di": 18.0,
+   "jenis": "cut",
+   "alasan": "payoff sudah selesai; end card resmi masuk utuh",
+   "mata_a": [
+    0.5,
+    0.5
+   ],
+   "mata_b": [
+    0.5,
+    0.5
+   ],
+   "sebab_akibat": "karena payoff selesai dan reaksi penjaga terbaca, maka end card resmi masuk (bukti terlihat/terdengar di 18.0s)"
+  }
+ ],
+ "_catatan_sambungan": "Potong di lagu resmi: tambah \"lagu\": true dan \"frasa_s\" (akhir frasa/downbeat, maks 2 frame dari potongan). rasio_kecepatan (opsional) = kecepatan masuk dibagi keluar. Tiap sambungan wajib sebab_akibat satu kalimat (§3c.4).",
+ "kelengkapan": {
+  "_catatan": "Enam aturan kelengkapan cerita §3c [T] v0.19.0; cek bridge_judul/premis_awal/transisi_end_card/sebab_akibat/durasi_cerita/reaksi_payoff hanya WARN.",
+  "bridge_judul": {
+   "beat": "penjaga menyebut nama kebun binatang di papan gerbang",
+   "pengenal": "judul film di papan gerbang",
+   "mulai": 10.0,
+   "selesai": 11.5,
+   "bukti_pencarian": "beat resmi berlogo dicari di seluruh materi; beat ini yang dipakai"
+  },
+  "premis": {
+   "tokoh": "penjaga kandang",
+   "taruhan": "kandangnya kosong dan ia yang disalahkan",
+   "terbaca_sampai": 2.5,
+   "bukti": "frame 0 penjaga besar; kartu 0,5s menyebut kandang kosong; narator terlihat/disebut"
+  },
+  "end_card": {
+   "bersuara": true,
+   "napas_dtk": 0.4,
+   "cara": "reaksi penjaga selesai dan audio sumber mereda sebelum kartu judul",
+   "bukti_napas": "akhir kata terakhir 17,6s sampai end_card.from 18,0s; crossfade tidak dihitung"
+  },
+  "durasi": {
+   "alasan": "20 dtk dipilih agar premis, bridge, rantai sebab, payoff, dan reaksi muat; versi 14 dtk memotong bridge"
+  },
+  "reaksi_payoff": {
+   "tokoh": "penjaga",
+   "mulai": 17.6,
+   "selesai": 18.0
+  }
+ },
+ "jl_cut": {
+  "_catatan": "J/L-cut satu opsi teknik setara §3d [T], bukan kewajiban: blok ini boleh kosong/tidak ada bila tidak dipakai, tanpa alasan. Bila dipakai: offset J negatif, L positif, 0,1-1,0 dtk; hanya materi resmi sama, makna utuh, brief melarang = tidak dipakai.",
+  "dipakai": [
+   {
+    "di": 18.0,
+    "jenis": "l_cut",
+    "offset_dtk": 0.4,
+    "sumber": "b.mp4",
+    "sumber_sama": true,
+    "makna_utuh": true,
+    "rentang": [18.0, 18.4],
+    "tujuan": "napas transisi end card: suara adegan mereda di atas awal kartu judul"
+   }
   ]
+ },
+ "teknik": {
+  "_catatan": "Katalog §3e [T], mulai dari masalah. Tiap entri: teknik, di, masalah, alasan, kalah (pembanding yang ditolak, biasanya clean cut), biaya_dtk (tambah positif, hemat negatif), sumber_sama, makna_utuh. j_cut/l_cut setara teknik lain: boleh ditulis di sini (offset_dtk) atau di blok jl_cut lama. match_cut/cutaway_reaksi/insert_shot/parallel_cut/freeze_frame (durasi_dtk <=1)/crossfade_audio/cold_open_flashback (kembali_di)/smash_cut/jump_cut/eyeline_match/action_match/sound_bridge. whip_pan hanya dari footage; speed_ramp nonaktif. Hanya materi resmi, brief melarang menang.",
+  "dipakai": [
+   {
+    "teknik": "cutaway_reaksi",
+    "di": 17.6,
+    "alasan": "reaksi penjaga membuktikan payoff dan ditahan sebelum end card",
+    "masalah": "payoff tidak mendarat bila langsung ke end card",
+    "kalah": "clean cut langsung ke end card",
+    "biaya_dtk": 0.4,
+    "sumber_sama": true,
+    "makna_utuh": true
+   }
+  ]
+ },
+ "hening": [
+  {
+   "dari": 14.4,
+   "sampai": 15.1,
+   "jenis": "sebelum_bunyi_penting",
+   "alasan": "napas sebelum bunyi gembok jatuh, bunyi asli footage"
+  }
+ ],
+ "uji_tonton": {
+  "penilai": "agen",
+  "normal": {
+   "hasil": "lulus",
+   "temuan": "tidak ada titik ingin menggeser"
+  },
+  "mute": {
+   "hasil": "lulus",
+   "temuan": "pertanyaan hook terbaca di 0-3 dtk"
+  },
+  "audio_only": {
+   "hasil": "lulus",
+   "temuan": "tidak ada kata terpotong; cerita utuh"
+  },
+  "frame_beku": {
+   "hasil": "lulus",
+   "temuan": "frame 0, 6, 12, 15 dtk masing-masing punya satu subjek jelas"
+  },
+  "contact_sheet": {
+   "hasil": "lulus",
+   "temuan": "16 frame dibaca 10 dtk, hook sampai payoff bisa diceritakan ulang"
+  }
+ },
+ "bocor": [
+  {
+   "dari": 9.0,
+   "sampai": 11.2,
+   "kelas": "berulang",
+   "tindakan": "potong reaksi kedua penjaga; isinya sama dengan reaksi pertama"
+  }
+ ],
+ "sebelum_sesudah": [
+  {
+   "putaran": 1,
+   "tuas": "titik potong 6,0 dtk",
+   "sebelum": "potong sesudah penjaga berhenti; mata mencari subjek baru",
+   "sesudah": "potong 6 frame lebih awal saat masih berlari",
+   "alasan": "gerak menyambung, mata tidak perlu mencari"
+  }
+ ],
+ "ab_subtitle": {
+  "a": 0.3,
+  "b": 0.6,
+  "dipilih": "b",
+  "alasan": "versi 0,30 dtk menghasilkan 5 kartu di bawah 1 dtk; penilai lebih nyaman membaca B"
+ },
+ "pasangan_kontras": [
+  {
+   "aturan": "potong saat gerak masih berjalan",
+   "diterima": "r2 @ 6,0 dtk",
+   "ditolak": "r1 @ 6,2 dtk",
+   "beda_satu_hal": "hanya titik potong, 6 frame",
+   "penilai": "user"
+  }
+ ],
+ "kanal": {
+  "_catatan": "Skor empat kanal sesudah render §7a [T] v0.24.0: naskah transkrip/audio/visual/gabungan audio+visual, tiap kanal 0-100 dari empat butir @25, lolos >=60 tanpa veto, TANPA skor total, vonis klip = kanal terburuk (vektor). Visual divonis per segmen; segmen gagal menerus >=0,5 dtk = veto. Mesin menandai kandidat (segmen_visual), penilai memvonis dengan bukti frame. Urutan menilai visual, audio, naskah, gabungan; visual dari render bersih tanpa overlay/subtitle. belum_dinilai != lolos; tidak_berlaku wajib alasan. Kanal tahan wajib disposisi.",
+  "naskah": {
+   "penilai": "agen",
+   "sampel": "transkrip dua ASR, tanpa gambar dan overlay",
+   "butir": {"premis": 21, "rantai_sebab": 20, "payoff": 20, "berdiri_sendiri": 19},
+   "skor": 80,
+   "vonis": "lolos",
+   "bukti": "premis 0-2,5s, sebab 6,0s, payoff 15,2s terbaca dari kata saja"
+  },
+  "audio": {
+   "penilai": "agen",
+   "sampel": "audio-only hasil render + cek lubang_audio/kata_tumpuk",
+   "butir": {"jelas": 20, "sambungan": 19, "energi": 18, "pembicara_dikenali": 18},
+   "skor": 75,
+   "vonis": "lolos",
+   "bukti": "tidak ada kata terpotong/bertumpuk; energi turun sebelum end card 18,0s"
+  },
+  "visual": {
+   "penilai": "agen",
+   "sampel": "render bersih tanpa overlay/subtitle, frame penuh tiap shot + segmen bertanda mesin",
+   "butir": {"subjek_terbaca": 20, "ada_peristiwa": 20, "sebab_terlihat": 19, "tanpa_ulangan": 19},
+   "skor": 78,
+   "vonis": "lolos",
+   "bukti_frame": "work/kanal/v-15.2.jpg",
+   "segmen_gagal": [],
+   "kandidat_dilihat": []
+  },
+  "gabungan": {
+   "penilai": "agen",
+   "sampel": "hasil final utuh sesudah tiga kanal terpisah",
+   "butir": {"gambar_ucapan": 21, "timing": 20, "teks_terbaca": 21, "judul_payoff": 20},
+   "skor": 82,
+   "vonis": "lolos",
+   "bukti": "gambar cocok ucapan di 6,0/15,2s; judul tersambung 10,0-11,5s sebelum end card"
+  }
+ },
+ "rantai_sebab": [
+  {
+   "beat": "kucing membuka kandang",
+   "sebab_akibat": "karena kucing menyelinap 6,0s, maka kandang terbuka 15,2s",
+   "bukti_frame": "work/bukti-beat/beat-1.jpg"
+  }
+ ]
 }
