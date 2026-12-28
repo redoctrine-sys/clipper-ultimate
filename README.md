@@ -2,7 +2,9 @@
 
 Skill produksi video dengan gerbang QC otomatis dan review manusia. Jalur utama: klip campaign clipping dengan rasio mengikuti brief/target market (9:16 default) — dari intake brief sampai berkas final dan paket posting (K1–K8, audit brief terprogram). Sejak v0.9.0 ada jalur kedua, **K9**: video edutainment/dokumenter naratif YouTube 16:9 (3–20 menit) yang dirakit dari naskah skill `script-forge` + aset berlisensi (arsip/CC/stok gratis/AI) — **belum divalidasi produksi**. Skill ini ditulis dan divalidasi lewat produksi nyata per kelas kasus: setiap aturan bertanda **[D]** (terverifikasi di produksi), **[T]** (butuh tes), atau **[A]** (asumsi), dan klaim status per kasus hanya diajukan sejauh bukti produksinya.
 
-Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.29.0** (riwayat: [`changelog.md`](changelog.md)).
+Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.31.0** (riwayat: [`changelog.md`](changelog.md)).
+
+**Gerbang kelayakan v0.31.0 ([T]):** `references/playbook-clipper-sukses.md` §2 langkah 0 — enam gerbang (accepting terbukti di sesi login, content type cocok, creator requirements terpenuhi, brief terbaca, akun bahasa ada, gerbang bayar masuk akal) wajib lolos dengan bukti sebelum produksi; satu belum terbukti = campaign ditahan.
 
 **Naskah produk v0.30.0 ([T], belum divalidasi produksi):** `references/naskah-produk.md` — saduran script-forge (atlas-chronicle-v2) + beegnyc-editing-taste, diperketat review Sonnet: tabel baris klaim (klaim lebih kuat dari sumber = veto naskah), bukti produk input→hasil asli wajib (generatif berlabel bukan pengganti = veto visual), gaya belum dinilai = TAHAN, contoh Stylit ditandai belum lolos.
 

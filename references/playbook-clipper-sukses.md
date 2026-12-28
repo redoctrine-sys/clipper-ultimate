@@ -42,7 +42,43 @@ EV = bruto × lewat floor × approval × geo × budget × (1 − fee) × (1 − 
 bruto = min(views/1k × CPM, cap). Bentuk tanpa geo/relay = historis.
 ```
 
-Filter urut sebelum produksi:
+**Langkah 0 — Gerbang kelayakan (semua harus lolos, dengan bukti,
+sebelum satu frame pun diproduksi) [T] v0.31.0.** Satu saja gagal
+atau belum terbukti = campaign ditahan, bukan diproduksi sambil
+berharap. Dasar 28 Des 2026: tiga klip diproduksi lalu gugur karena
+gerbang yang baru ketahuan sesudahnya — ReelFlow syarat akun 30 hari
++ 1.000 followers, Stylit pause (status API active, sisa budget ada,
+tombol join mati di sesi login), WayinVideo content type UGC with
+face untuk klip faceless; Samsung Belanda yang disaring dulu hari
+yang sama lolos ke penilaian pemilik. Saringan yang sama, hanya
+urutan waktunya yang beda.
+
+1. **Masih menerima klip, terbukti di sesi login.** Status active di
+   API publik tidak cukup (kasus Stylit). Buktinya tombol
+   join/submit hidup atau label accepting clips di halaman login.
+2. **Content type cocok dengan cara produksi kita.** UGC with face,
+   wajib wajah/suara asli, atau wajib tampil di kamera = gugur untuk
+   jalur faceless, kecuali pemilik memutuskan lain untuk campaign itu.
+3. **Creator requirements terpenuhi akun yang akan posting.**
+   Followers minimum, umur akun, wilayah audiens, platform yang
+   diterima — dicek terhadap angka akun klaster hari itu, bukan
+   diasumsikan (kasus ReelFlow).
+4. **Brief dan reference terbaca sebelum produksi.** Bila terkunci
+   join, join dulu (dengan persetujuan pemilik) dan audit briefnya;
+   brief belum terbaca = belum boleh produksi.
+5. **Akun bahasa/niche-nya ada.** Campaign bahasa lain hanya
+   diproduksi bila akun klaster bahasa itu sudah ditetapkan;
+   kalau belum, keputusan akunnya dulu, produksinya sesudah.
+6. **Gerbang bayar masuk akal untuk akun ini.** Geo minimum,
+   engagement minimum, dan floor views dibandingkan dengan baseline
+   akun terukur, bukan harapan.
+
+Hasil gerbang dicatat satu baris per campaign (lolos/gugur + sebab)
+di laporan produksi, supaya gugur karena gerbang terlihat sebelum
+biaya produksi keluar, bukan sesudahnya. Filter EV di bawah hanya
+dijalankan untuk campaign yang lolos langkah 0.
+
+Filter urut sebelum produksi (sesudah langkah 0 lolos):
 
 1. **Budget tersisa + burn rate.** Budget >80% terpakai = risiko kerja
    gratis (heuristik; sisa absolut + burn + jumlah pesaing + waktu
