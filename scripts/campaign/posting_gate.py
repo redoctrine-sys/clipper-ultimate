@@ -144,7 +144,7 @@ def cek_gerbang(g, sha256=None, caption=None, probe=None, qc=None, platform=None
     cap_g, cap = g.get("caption"), caption
     if not isinstance(cap_g, str) or cap is None:
         add("FAIL", "caption", "caption formulir/file caption tidak ada")
-    elif cap_g != cap:
+    elif cap_g.rstrip("\n") != cap.rstrip("\n"):  # N4: baris baru akhir berkas bukan beda; spasi/karakter lain tetap persis
         add("FAIL", "caption", "caption tidak persis sama dengan formulir butir 1")
     else:
         tags = HASHTAG.findall(cap)

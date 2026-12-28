@@ -99,6 +99,13 @@ def main():
     g = gerbang_ok(); g["caption"] = "Momen live? #TheWeeknd #fayewong"
     expect("N2 hashtag_jumlah_brief=2 mengalahkan hitungan 4-5 -> LOLOS",
            vonis(g, cap=g["caption"], rules={"hashtag_jumlah_brief": 2}), "LOLOS")
+    # N4 langkah 6: baris baru di akhir berkas caption bukan beda caption.
+    expect("N4 caption berkas berakhir \\n -> LOLOS", vonis(gerbang_ok(), cap=CAP + "\n"), "LOLOS")
+    g = gerbang_ok(); g["caption"] = CAP + "\n"
+    expect("N4 caption formulir berakhir \\n, berkas tanpa -> LOLOS", vonis(g), "LOLOS")
+    expect("NEGATIF N4 caption beda spasi sebelum \\n tetap TAHAN", vonis(gerbang_ok(), cap=CAP + " \n"), "TAHAN")
+    expect("NEGATIF N4 caption beda satu karakter di tengah tetap TAHAN",
+           vonis(gerbang_ok(), cap=CAP.replace("voice", "voicf") + "\n"), "TAHAN")
     import taste_check as _tc
     _log = {"kanal": {k: {"vonis": "tidak_berlaku", "tidak_berlaku_alasan": "alasan cukup panjang"}
                       for k in ("naskah", "audio", "visual", "gabungan")}}
