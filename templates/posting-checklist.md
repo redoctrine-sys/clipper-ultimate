@@ -4,14 +4,16 @@
 
 Satu-satunya jalan masuk S12. Berlaku **per klip × per platform**: batch 6 klip × 2 platform = 12 gerbang, bukan satu gerbang borongan. Formulir gerbang diisi tertulis (file di folder produksi klip itu, mis. `gerbang-posting-<platform>.md`) **sebelum** halaman upload dibuka dan sebelum tugas posting didelegasikan ke agen/browser mana pun. Tugas posting yang datang tanpa formulir gerbang terisi = **tidak sah; pelaksana wajib berhenti dan meminta formulirnya**, bukan mengingatkan satu-satu di tengah jalan. Pemilik tidak bertugas mengingatkan butir gerbang — formulir ini yang mengingatkan.
 
+**Urutan pengisian wajib dimulai dari tiga butir yang pernah harus diingatkan pemilik satu-satu (29 Des 2026): (1) model caption, (2) pengecekan brief, (3) aturan post Instagram** — baru butir sisanya. Tiga butir pertama kosong = formulir belum mulai, jangan lanjut ke upload.
+
 | # | Butir | Bukti wajib (bukan klaim) | Vonis |
 |---|---|---|---|
-| 1 | Repo acuan dibaca sesi ini | Daftar dokumen yang dibaca (SKILL.md, pintu manifest, taste §4, editing §7a, acuan-engagement, K10 bila musik) | Lolos/Tahan |
+| 1 | Model caption final | Teks caption persis yang akan ditempel: frasa kata kunci + konteks momen + pertanyaan/prompt kirim + 4–5 hashtag (wajib brief termasuk), atau bunyi larangan eksplisit brief yang mengalahkannya | Lolos/Tahan |
 | 2 | Brief lengkap terbaca | Sumber brief lengkap (join + reference/lampiran), bukan ringkasan publik; checklist brief tertulis | Lolos/Tahan |
 | 3 | Audit brief per butir | Tabel per butir vs file final: lane, durasi, sumber footage, teks overlay, larangan — bukti detik/frame/field per butir (taste §4 butir 7) | Lolos/Tahan |
-| 4 | Empat jalur | Vektor visual/audio/naskah/gabungan per klip, tanpa skor total, ≥60 tanpa veto; `belum_dinilai` = Tahan (taste §4 butir 8) | Lolos/Tahan |
-| 5 | Caption final | Teks caption persis yang akan ditempel: frasa kata kunci + konteks momen + pertanyaan/prompt kirim + 4–5 hashtag (wajib brief termasuk), atau bunyi larangan eksplisit brief yang mengalahkannya | Lolos/Tahan |
-| 6 | Resolusi & bitrate file | Angka `ffprobe` file yang diunggah (ukuran, fps, bitrate); IG: 1080×1920 bitrate tinggi + upload kualitas tertinggi bila dari aplikasi | Lolos/Tahan |
+| 4 | Aturan post Instagram / resolusi & bitrate file | Angka `ffprobe` file yang diunggah (ukuran, fps, bitrate); IG: 1080×1920 bitrate tinggi + upload kualitas tertinggi bila dari aplikasi | Lolos/Tahan |
+| 5 | Repo acuan dibaca sesi ini | Daftar dokumen yang dibaca (SKILL.md, pintu manifest, taste §4, editing §7a, acuan-engagement, K10 bila musik) | Lolos/Tahan |
+| 6 | Empat jalur | Vektor visual/audio/naskah/gabungan per klip, tanpa skor total, ≥60 tanpa veto; `belum_dinilai` = Tahan (taste §4 butir 8) | Lolos/Tahan |
 | 7 | Official sound | Nama/link sound persis per platform + mode brief (playing/muted/volume) + offset; diverifikasi terpasang di layar upload **sebelum** tombol publish ditekan | Lolos/Tahan |
 | 8 | Akun, privasi, submit | Akun tujuan, privasi Publik, tujuan submit + jendela submit brief, persetujuan pemilik (G-HUMAN) | Lolos/Tahan |
 

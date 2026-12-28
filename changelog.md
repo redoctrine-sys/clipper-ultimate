@@ -17,7 +17,9 @@ tanpa formulir terisi tidak sah, pelaksana wajib berhenti
 memintanya. Official sound + caption diverifikasi di layar
 upload sebelum publish; bukti sesudah publish ditambah ke
 formulir yang sama. SKILL.md §2 Prinsip 11 + S12 G-POSTING +
-taste §4 butir 9. PATCH, lock/validasi K1–K10 tidak berubah.
+taste §4 butir 9. Urutan pengisian formulir dimulai dari model
+caption, pengecekan brief, aturan post Instagram (perintah
+pemilik menyusul). PATCH, lock/validasi K1–K10 tidak berubah.
 
 ## v0.33.11 — 29 Des 2026 dini hari
 Preventif tidak menganggap-anggap (perintah pemilik sesudah enam
