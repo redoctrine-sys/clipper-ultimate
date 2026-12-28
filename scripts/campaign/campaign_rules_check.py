@@ -519,17 +519,18 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
         v = sp.get(k)
         if v not in (None, False, "", {}, []):
             perlu.append((f"spec_{k}", "spec_must"))
+    import posting_gate as _pg_ack
     bad = []
     for kid, asal in perlu:
         rec = ack.get(kid) if isinstance(ack, dict) else None
         bukti = rec.get("bukti") if isinstance(rec, dict) else None
-        # M6: bukti wajib memuat detik/angka/tautan, bukan klaim "sudah dicek ok"
-        bukti_sah = isinstance(bukti, str) and len(bukti.strip()) >= BUKTI_MIN_CHARS and bool(
-            re.search(r"\d|https?://|\.\w{2,4}\b", bukti))
-        if not (isinstance(rec, dict) and rec.get("diverifikasi") is True and bukti_sah):
+        # M6 lanjutan: aturan bukti yang sama dengan gerbang posting (bukti_sah bersama):
+        # wajib detik/angka bersatuan/kutipan/URL https; "sudah dicek ok.jpg" ditolak.
+        sah = isinstance(bukti, str) and len(bukti.strip()) >= BUKTI_MIN_CHARS and _pg_ack.bukti_sah(bukti)
+        if not (isinstance(rec, dict) and rec.get("diverifikasi") is True and sah):
             bad.append(kid)
     if bad:
-        add("FAIL", "ack_manual", "belum di-ack terverifikasi (butuh {diverifikasi:true, bukti:'≥10 karakter + detik/angka/tautan'}): " + ", ".join(bad))
+        add("FAIL", "ack_manual", "belum di-ack terverifikasi (butuh {diverifikasi:true, bukti:'≥10 karakter + detik/angka bersatuan/kutipan/URL'}): " + ", ".join(bad))
     elif perlu:
         add("PASS", "ack_manual", f"{len(perlu)} butir ber-ack")
     ids = {k for k, _ in perlu}

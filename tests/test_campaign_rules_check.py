@@ -154,9 +154,13 @@ def main():
         ("ack diverifikasi false", {"logo_tampil": {"diverifikasi": False, "bukti": "frame dilihat, logo tampil"}}),
         ("ack diverifikasi string 'true'", {"logo_tampil": {"diverifikasi": "true", "bukti": "frame dilihat, logo tampil"}}),
         ("M6 ack bukti klaim tanpa detik/angka/tautan", {"logo_tampil": {"diverifikasi": True, "bukti": "sudah dicek ok"}}),
+        ("M6 ack bukti 'sudah dicek ok.jpg'", {"logo_tampil": {"diverifikasi": True, "bukti": "sudah dicek ok.jpg"}}),
+        ("M6 ack bukti 'sesuai brief.ok'", {"logo_tampil": {"diverifikasi": True, "bukti": "sesuai brief.ok"}}),
     ]:
         c = clip_ok(); c["ack"] = ack
         expect("NEGATIF " + nama, "ack_manual" in fails(run(rules_ok(), c)), True)
+    c = clip_ok(); c["ack"] = {"logo_tampil": {"diverifikasi": True, "bukti": "logo terlihat 0:03-0:28, frame 84"}}
+    expect("M6 ack bukti detik+frame -> lolos", "ack_manual" in fails(run(rules_ok(), c)), False)
     c = clip_ok(); c["ack"] = None  # jatuh ke rules_ack di berkas aturan
     rr = rules_ok(); rr["rules_ack"] = copy.deepcopy(ACK)
     expect("ack dibaca dari rules_ack berkas bila data klip tak membawa", fails(run(rr, c)), set())
