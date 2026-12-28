@@ -400,7 +400,7 @@ Kunci campaign = (`papan`, `id`). Laporan hari itu memuat:
 
 Satu `ringkasan.md` per hari berisi: total/lolos/gugur + gugur per
 sebab, distribusi bahasa, shortlist teratas, ranking per niche
-beserta teratas tiap niche, **rekomendasi 5 post per kombinasi niche × bahasa (§3.8)**,
+beserta teratas tiap niche, **rekomendasi 5 post per kombinasi top 6 niche × bahasa (§3.8)**,
 lalu bagian
 `## Tracking: diff vs <tanggal sebelumnya>` dengan tabel baru/hilang/
 budget menipis/celah terisi, daftar berubah, tabel celah bahasa, tabel
@@ -598,7 +598,7 @@ hanya papan otomatis publik. Urutan harian tetap:
    utama media sosial, lengkapi profil papan, eksekusi campaign
    terpilih, akun bahasa berikutnya, dan pantauan. Split hari itu
    dilaporkan ringkas, bukan hanya daftar campaign.
-7. **Rekomendasi 5 post per kombinasi niche × bahasa** (§3.8), **summary saran struktur
+7. **Rekomendasi 5 post per kombinasi top 6 niche × bahasa** (§3.8), **summary saran struktur
    akun** (§3.4, tanpa kuota), dan **summary kumulatif** (§3.5)
    menutup laporan.
 
@@ -641,49 +641,70 @@ Aturan mainnya:
    target, distribusi non-follower jalan, akun posting rutin), bukan
    kalender; nurturing lanjut ringan untuk menjaga sinyal niche.
 
-### 3.8 Rekomendasi 5 post per kombinasi niche × bahasa (Skipper, 28 Des 2026; dikoreksi hari yang sama)
+### 3.8 Rekomendasi 5 post per kombinasi top 6 niche × bahasa (Skipper, 28 Des 2026; dikoreksi hari yang sama)
 
 Setiap laporan harian Hunter (§3.6, §4.3) wajib memuat
-**rekomendasi 5 post untuk tiap kombinasi niche × bahasa** — bukan
-lima total. Koreksi Skipper 28 Des 2026: "Dah dibilang tiap
-niche+bahasa 5." Ini rekomendasi pencarian dan urutan produksi,
-bukan izin posting: Hunter tetap tidak join, tidak posting, tidak
-submit tanpa keputusan Skipper (§2.1). Kombinasi mana yang
-dieksekusi hari itu tetap keputusan Skipper (akun bahasa yang ada,
-kapasitas produksi).
+**rekomendasi 5 post untuk tiap kombinasi niche × bahasa di top 6
+perangkingan** — bukan lima total, dan bukan semua kombinasi di
+shortlist. Koreksi Skipper 28 Des 2026: perangkingan niche berikut
+bahasanya sudah dibuat; top 6 dari perangkingan itu yang dikeluarkan
+rekomendasi campaign-nya. Ini rekomendasi pencarian dan urutan
+produksi, bukan izin posting: Hunter tetap tidak join, tidak posting,
+tidak submit tanpa keputusan Skipper (§2.1).
 
-1. **Lima per kombinasi, campaign berbeda.** Untuk tiap kombinasi
-   `niche_utama` (§3.2) × bahasa target audiens yang ada di shortlist
-   lolos §2.2–§2.3, rekomendasikan **5 campaign yang berbeda**.
-   Satu campaign hanya mengisi satu slot di kombinasinya sendiri
-   (niche/bahasa campaign itu); campaign partner yang sama di papan
-   lain (dedupe antar-papan §1.7) dihitung campaign yang sama dan
-   tidak boleh mengisi dua slot. Total rekomendasi hari itu =
-   jumlah kombinasi × sampai 5, bukan lima.
-2. **Kombinasi kurang dari lima dilaporkan apa adanya.** Bila
-   kombinasi hanya punya 1–4 campaign lolos, cantumkan semuanya dan
-   tulis kekurangannya (mis. "2 dari 5, kurang 3"). Kekurangan
-   **tidak** ditutup campaign dari niche/bahasa lain dan gerbang
-   tidak diturunkan demi angka lima.
-3. **Isi baris rekomendasi.** Tiap baris memuat: kombinasi
-   niche × bahasa, urutan 1–5 di kombinasi itu, campaign + papan,
-   negara target bila terbaca (tidak terbaca = bahasa terdeteksi +
-   "negara tidak diketahui", jangan mengarang negara; negara =
-   target audiens, bukan negara asal peserta, §2.2 butir 4; syarat
-   geo audiens brief dicatat terpisah), akun tujuan, CPM,
-   views-to-pay, expected bersih, sisa budget + burn, status
-   gerbang kelayakan, dan hitungan pengulangan (butir 5).
-4. **Urutan di dalam kombinasi.** Dari shortlist lolos sesudah
+1. **Top 6 = enam klaster hasil perangkingan.** Kombinasi top 6
+   diturunkan dari ranking per niche (§3.2) + celah bahasa (§3) dan
+   disintesis jadi tabel keputusan aktif enam klaster di
+   `setup-akun-clipper.md` (satu akun satu bahasa, multi-niche dalam
+   klaster audiens berdekatan). Tabel aktif kini (27 Des 2026):
+   (1) hiburan × Inggris (film/entertainment + musik), (2)
+   edukasi/keuangan × Inggris (edukasi + keuangan/trading), (3)
+   aplikasi/edukasi × Jerman (aplikasi/produk + edukasi), (4)
+   produk/teknologi × Belanda (aplikasi/produk + teknologi/AI), (5)
+   hiburan/aplikasi × Arab (film/entertainment + aplikasi/produk),
+   (6) musik/hiburan × Spanyol (musik + film/entertainment). Prancis
+   watch, bukan top 6. Bila perangkingan harian berubah persisten,
+   usulan perubahan top 6 dicatat di summary saran struktur akun
+   (§3.4); tabel aktif hanya berubah atas keputusan Skipper, bukan
+   diganti diam-diam oleh skor satu hari — skor kombinasi sampel
+   kecil (1 campaign) tidak boleh mengalahkan perangkingan.
+2. **Lima per kombinasi top 6, campaign berbeda.** Untuk tiap
+   kombinasi top 6, rekomendasikan **5 campaign yang berbeda** dari
+   shortlist lolos §2.2–§2.3 yang `niche_utama`-nya masuk klaster itu
+   dan bahasa targetnya bahasa klaster itu. Satu campaign hanya
+   mengisi satu slot; campaign partner yang sama di papan lain
+   (dedupe antar-papan §1.7) dihitung campaign yang sama. Kombinasi
+   di luar top 6 tidak dikeluarkan rekomendasinya (tetap ada di
+   shortlist/ranking biasa). Total rekomendasi hari itu = 6
+   kombinasi × sampai 5, bukan lima dan bukan semua kombinasi.
+3. **Kombinasi kurang dari lima dilaporkan apa adanya.** Bila
+   kombinasi top 6 hanya punya 1–4 campaign lolos, cantumkan
+   semuanya dan tulis kekurangannya (mis. "2 dari 5, kurang 3").
+   Kekurangan **tidak** ditutup campaign dari niche/bahasa lain dan
+   gerbang tidak diturunkan demi angka lima.
+4. **Isi baris rekomendasi.** Tiap baris memuat: peringkat top 6 +
+   kombinasi niche × bahasa, urutan 1–5 di kombinasi itu, campaign +
+   papan, `niche_utama` campaign itu, negara target bila terbaca
+   (tidak terbaca = bahasa terdeteksi + "negara tidak diketahui",
+   jangan mengarang negara; negara = target audiens, bukan negara
+   asal peserta, §2.2 butir 4; syarat geo audiens brief dicatat
+   terpisah), akun tujuan, CPM, views-to-pay, expected bersih, sisa
+   budget + burn, status gerbang kelayakan, dan hitungan pengulangan
+   (butir 6).
+5. **Urutan di dalam kombinasi.** Dari shortlist lolos sesudah
    gerbang kelayakan (playbook §2 langkah 0) dan saringan materi,
    diurutkan EV bersih/payment score, sisa budget vs burn, dan
-   floor views vs baseline akun. Campaign yang sudah terbukti gugur
-   gerbang hari itu (pause, syarat akun tidak terpenuhi, UGC wajah
-   untuk akun faceless, materi tidak akses) dikeluarkan dari slot
-   dan dicatat alasannya, diganti urutan berikutnya di kombinasi
-   yang sama. Angka yang tidak masuk akal (mis. CPM jauh di atas
-   pasar) wajib diverifikasi di sesi login sebelum masuk slot
-   utama; sebelum terbukti, ia cadangan berlabel anomali.
-5. **Pengulangan antarhari maksimal 4 kali.** Campaign yang sama
+   floor views vs baseline akun; EV seri dimenangkan bukti gerbang
+   yang lebih kuat. Campaign yang sudah terbukti gugur gerbang hari
+   itu (pause, syarat akun tidak terpenuhi, UGC wajah untuk akun
+   faceless, materi tidak akses) dikeluarkan dari slot dan dicatat
+   alasannya, diganti urutan berikutnya di kombinasi yang sama.
+   Angka yang tidak masuk akal (mis. CPM judul ≠ CPM data) wajib
+   diverifikasi di sesi login sebelum masuk slot utama; sebelum
+   terbukti, ia cadangan berlabel anomali — kecuali campaign itu
+   satu-satunya isi kombinasi, maka tetap dicantumkan dengan label
+   anomali + kekurangan kombinasinya, tidak disebut siap produksi.
+6. **Pengulangan antarhari maksimal 4 kali.** Campaign yang sama
    dengan hari sebelumnya boleh direkomendasikan lagi di
    kombinasinya, tetapi maksimal **4 hari berturut-turut** masuk
    rekomendasi utama kombinasi itu; hari ke-5 berturut-turut wajib
@@ -693,15 +714,17 @@ kapasitas produksi).
    rentetan sampai hari ini (mis. "ke-3 dari maks 4") dan total
    hari pernah direkomendasikan. Di antara kandidat bernilai
    berdekatan, campaign baru menang atas pengulangan.
-6. **Riwayat rekomendasi dicatat per kombinasi.** Tiap hari
+7. **Riwayat rekomendasi dicatat per kombinasi top 6.** Tiap hari
    rekomendasi utama disimpan ke file lokal
-   `campaign-hunter/rekomendasi-harian.json` (tanggal, niche,
-   bahasa, urutan, `papan`, `id`, negara/bahasa target, status
-   gerbang) supaya hitungan butir 5 dibaca dari catatan, bukan
-   ingatan. File ini data lokal mesin ini, tidak ikut repo
-   (`.gitignore` menutup `campaign-hunter/`). Hari tanpa laporan
-   Hunter memutus rentetan berturut-turut.
-7. **Status gerbang jujur per baris.** Baris hanya disebut "siap
+   `campaign-hunter/rekomendasi-harian.json` (tanggal, peringkat
+   top 6, klaster, niche, bahasa, urutan, `papan`, `id`,
+   negara/bahasa target, status gerbang) supaya hitungan butir 6
+   dibaca dari catatan, bukan ingatan. File ini data lokal mesin
+   ini, tidak ikut repo (`.gitignore` menutup `campaign-hunter/`).
+   Hari tanpa laporan Hunter memutus rentetan berturut-turut.
+   Koreksi lingkup di hari yang sama mengganti entri hari itu, bukan
+   menumpuknya.
+8. **Status gerbang jujur per baris.** Baris hanya disebut "siap
    produksi" bila enam gerbang kelayakan lolos dengan bukti hari
    itu. Sisanya berlabel **"belum terbukti"** beserta gerbang yang
    belum terbukti (mis. accepting sesi login, brief terkunci join,
@@ -709,8 +732,8 @@ kapasitas produksi).
    Skipper). Cadangan per kombinasi (urutan ke-6 dan seterusnya)
    dicantumkan ringkas supaya slot yang gugur saat pemeriksaan
    gerbang punya pengganti tanpa pencarian ulang.
-8. **Penggantian slot.** Bila campaign gugur sesudah laporan
+9. **Penggantian slot.** Bila campaign gugur sesudah laporan
    (pause, budget habis, brief tidak cocok), penggantinya campaign
-   berbeda berikutnya dari cadangan kombinasi niche × bahasa yang
-   sama; penggantian dicatat di riwayat hari itu dan hitungan
-   pengulangan pengganti mengikuti butir 5.
+   berbeda berikutnya dari cadangan kombinasi top 6 yang sama;
+   penggantian dicatat di riwayat hari itu dan hitungan pengulangan
+   pengganti mengikuti butir 6.
