@@ -1,5 +1,24 @@
 # Changelog — clipper-ultimate
 
+## v0.33.13 — 29 Des 2026 (branch perbaikan/gerbang-review-29des, belum merge)
+Perbaikan review repo 29 Des langkah 1–11, tiap uji negatif terbukti
+gagal di kode lama sebelum perbaikan: (1) T3 kanal_lengkap/kanal_gagal/
+decision_log hilang = PENDING menahan (qc_all exit 2), brief_audit
+menampilkan kanal; (2) T1/T5 pra-upload tanpa --qc/--brief-audit/--video
+= FAIL, jalan keluar beralasan tercatat, durasi ffprobe; (3) T2 geo/
+engagement belum terukur = FAIL, --geo-risiko-diterima beralasan;
+(4) T7 manual tidak menutup cek mesin PENDING tanpa overrides_auto;
+(5) T8 pending cap/budget ≥98%/draft-first dicek gerbang (deadline/
+budget "tidak diketahui" tetap WARN menunggu keputusan pemilik);
+(6) T4 posting_gate.py + gerbang JSON wajib --gerbang; (7) T6 profil
+encode ig_tinggi CRF18/slow/12M [T] + ambang bitrate gerbang;
+(8) M1–M3 EV bruto bersyarat floor, geo terukur di bawah syarat = 0,
+rata-rata views dibatasi median x4; (9) M4–M6 ack rusak FAIL tercatat,
+teks terlarang di kartu/ucapan, bukti ack wajib detik/angka/tautan;
+(10) M7 dashboard POST Origin/Host asing 403; (11) M8/lainnya header
+requirements, arti views_realistis disamakan (gate), env_report ignored.
+PATCH, lock/validasi K1–K10 tidak berubah. Main tidak disentuh.
+
 ## v0.33.12 — 29 Des 2026 dini hari
 Gerbang posting tunggal fail-closed (perintah pemilik sesudah
 harus mengingatkan captioning dan aturan resolusi IG satu-satu

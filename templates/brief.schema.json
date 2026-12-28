@@ -90,14 +90,20 @@
         },
         "ukuran": {
           "type": "array",
-          "items": { "type": "integer", "minimum": 1 },
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
           "minItems": 2,
           "maxItems": 2,
           "description": "ukuran eksplisit [lebar, tinggi] px bila brief menyebutnya; harus cocok dengan rasio"
         },
         "sumber": {
           "type": "string",
-          "enum": ["brief", "target_market"],
+          "enum": [
+            "brief",
+            "target_market"
+          ],
           "description": "dari mana rasio ini: disebut brief, atau dipilih mengikuti target market/platform tujuan"
         },
         "target": {
@@ -221,7 +227,25 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": ["match_cut", "cutaway_reaksi", "insert_shot", "parallel_cut", "speed_ramp", "freeze_frame", "crossfade_audio", "cold_open_flashback", "smash_cut", "jump_cut", "whip_pan", "motivated_cut", "eyeline_match", "action_match", "sound_bridge", "j_cut", "l_cut"]
+            "enum": [
+              "match_cut",
+              "cutaway_reaksi",
+              "insert_shot",
+              "parallel_cut",
+              "speed_ramp",
+              "freeze_frame",
+              "crossfade_audio",
+              "cold_open_flashback",
+              "smash_cut",
+              "jump_cut",
+              "whip_pan",
+              "motivated_cut",
+              "eyeline_match",
+              "action_match",
+              "sound_bridge",
+              "j_cut",
+              "l_cut"
+            ]
           },
           "description": "nama teknik §3e yang dilarang brief; cek teknik FAIL bila decision log memakainya"
         },
@@ -490,7 +514,9 @@
               "efek_tambahan",
               "profil_ketat",
               "materi_resmi",
-              "rasio"
+              "rasio",
+              "kanal_lengkap",
+              "kanal_gagal"
             ],
             "description": "id cek otomatis yang setara (pemetaan 1:1 untuk brief_audit); kosong = hanya manual"
           }

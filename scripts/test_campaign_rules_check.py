@@ -38,9 +38,20 @@ ACK = {"logo_tampil": {"diverifikasi": True, "bukti": "frame 12,4 dtk dilihat, l
 
 
 def clip_ok():
+    # T1/T5 review 29 Des: pra-upload wajib video (sha) + laporan QC + brief_audit bersih
     return {"durasi_s": 45.0, "platform": "youtube", "judul": "Cerita BRAND seru #iklan",
-            "caption": "Lihat #promo bersama @merek", "ucapan": "Halo, ini Nama Produk! baru.", "hook_s": 5.0,
-            "submit_hari_ini": 0, "ack": copy.deepcopy(ACK)}
+            "caption": "Cerita seru? Lihat #promo #iklan #film #musik bersama @merek", "ucapan": "Halo, ini Nama Produk! baru.", "hook_s": 5.0,
+            "submit_hari_ini": 0, "ack": copy.deepcopy(ACK), "video_sha256": "a" * 64,
+            "qc": {"video_sha256": "a" * 64, "cek": [{"id": "format", "status": "PASS"}]},
+            "brief_audit": {"item": [{"id": "C1", "hasil": "PASS"}]},
+            "ledger": {"grup": {"g1": {"pending_cap": 5}}, "klip": []}, "grup": "g1",
+            "probe": {"lebar": 1080, "tinggi": 1920, "fps": 30.0, "bitrate_kbps": 8500},
+            "gerbang": {"platform": "youtube", "video_sha256": "a" * 64,
+                        "caption": "Cerita seru? Lihat #promo #iklan #film #musik bersama @merek",
+                        "hashtag_wajib": ["#promo"],
+                        "ffprobe": {"lebar": 1080, "tinggi": 1920, "fps": 30.0, "bitrate_kbps": 8500},
+                        "butir": {str(i): {"vonis": "lolos", "bukti": f"bukti butir {i} 12,4 dtk"} for i in range(1, 9)},
+                        "kanal": {k: {"vonis": "lolos", "skor": 72} for k in ("naskah", "audio", "visual", "gabungan")}}}
 
 
 def run(rules, clip=None, tahap="pra-upload", **kw):
@@ -105,7 +116,7 @@ def main():
     for nama, upd, kunci in cases:
         c = clip_ok(); c.update(upd)
         expect("NEGATIF " + nama, kunci in fails(run(rules_ok(), c)), True)
-    c = clip_ok(); c.update(judul="Cerita BRAND #IKLAN", caption="#PROMO dari @MEREK")
+    c = clip_ok(); c.update(judul="Cerita BRAND #IKLAN", caption="#PROMO #IKLAN #FILM #MUSIK dari @MEREK"); c["gerbang"]["caption"] = c["caption"]
     expect("teks wajib tak peduli huruf besar (kecuali yang case-sensitive)", fails(run(rules_ok(), c)), set())
 
     # --- ucapan wajib ---
@@ -140,6 +151,7 @@ def main():
         ("ack bukti terlalu pendek", {"logo_tampil": {"diverifikasi": True, "bukti": "ok"}}),
         ("ack diverifikasi false", {"logo_tampil": {"diverifikasi": False, "bukti": "frame dilihat, logo tampil"}}),
         ("ack diverifikasi string 'true'", {"logo_tampil": {"diverifikasi": "true", "bukti": "frame dilihat, logo tampil"}}),
+        ("M6 ack bukti klaim tanpa detik/angka/tautan", {"logo_tampil": {"diverifikasi": True, "bukti": "sudah dicek ok"}}),
     ]:
         c = clip_ok(); c["ack"] = ack
         expect("NEGATIF " + nama, "ack_manual" in fails(run(rules_ok(), c)), True)
@@ -156,6 +168,11 @@ def main():
     rr = rules_ok(); rr["manual"] = [{"butir": "x"}]
     expect("NEGATIF butir manual tanpa id", "manual" in fails(run(rr, clip_ok())), True)
 
+    expect("M5 teks terlarang di kartu video -> DITAHAN",
+           "teks_terlarang" in fails(run(rules_ok(), dict(clip_ok(), teks_kartu="promo GRATIS hari ini"))), True)
+    expect("M5 teks terlarang di ucapan -> DITAHAN",
+           "teks_terlarang" in fails(run(rules_ok(), dict(clip_ok(), ucapan="nama produk gratis untuk semua"))), True)
+
     # --- v0.14.0: papan, "tidak diketahui", geo/engagement, jendela submit, caption, QC final ---
     st = lambda rr, nama, c=None, tahap="pra-upload": next((s for s, n, _ in run(rr, c or clip_ok(), tahap) if n == nama), None)
     import papan
@@ -169,15 +186,18 @@ def main():
     rr = rules_ok(); rr["campaign"].update(deadline="entah", sisa_budget_usd="entah")
     expect("NEGATIF nilai ngawur tetap FAIL", (st(rr, "campaign.deadline"), st(rr, "campaign.sisa_budget_usd")), ("FAIL", "FAIL"))
     US = {"negara": ["US"], "min_persen": 40}
-    for nama, geo, akun, want in [("terpenuhi", US, 45, ("PASS", "PASS")), ("di bawah syarat", US, 12, ("PASS", "FAIL")), ("akun belum terukur", US, None, ("PASS", "WARN")),
+    for nama, geo, akun, want in [("terpenuhi", US, 45, ("PASS", "PASS")), ("di bawah syarat", US, 12, ("PASS", "FAIL")), ("akun belum terukur", US, None, ("PASS", "FAIL")),
                                   ("tidak diketahui", "tidak diketahui", None, ("WARN", None)), ("tanpa syarat", {"negara": [], "min_persen": 0}, None, ("PASS", None)),
                                   ("bentuk salah", {"negara": "US", "min_persen": 40}, 45, ("FAIL", None)), ("persen 140", {"negara": ["US"], "min_persen": 140}, 45, ("FAIL", None)),
                                   ("negara tanpa ambang", {"negara": ["US"], "min_persen": 0}, 45, ("FAIL", None))]:
         rr = dict(rules_ok(), geo=geo); c = dict(clip_ok(), geo_persen=akun)
         expect(f"geo {nama}", (st(rr, "aturan.geo", c), st(rr, "klip.geo", c)), want)
-    for nama, eng, akun, want in [("terpenuhi", 0.2, 0.31, ("PASS", "PASS")), ("di bawah syarat", 0.2, 0.1, ("PASS", "FAIL")), ("belum terukur", 0.2, None, ("PASS", "WARN")), ("nilai salah", "tinggi", 1, ("FAIL", None))]:
+    for nama, eng, akun, want in [("terpenuhi", 0.2, 0.31, ("PASS", "PASS")), ("di bawah syarat", 0.2, 0.1, ("PASS", "FAIL")), ("belum terukur", 0.2, None, ("PASS", "FAIL")), ("nilai salah", "tinggi", 1, ("FAIL", None))]:
         rr = dict(rules_ok(), engagement_min_persen=eng); c = dict(clip_ok(), engagement_pct=akun)
         expect(f"engagement {nama}", (st(rr, "aturan.engagement", c), st(rr, "klip.engagement", c)), want)
+    expect("T2 geo belum terukur + --geo-risiko-diterima beralasan -> WARN lolos",
+           (st(dict(rules_ok(), geo=US), "klip.geo", dict(clip_ok(), geo_risiko_diterima="akun baru, pemilik terima risiko")),
+            crc.verdict(run(dict(rules_ok(), geo=US), dict(clip_ok(), geo_risiko_diterima="akun baru, pemilik terima risiko")))), ("WARN", "LOLOS"))
     def jendela(p, v):
         rr = rules_ok(); rr["campaign"]["platform"] = p; rr["submit_deadline_jam_setelah_tayang"] = v
         return st(rr, "aturan.jendela_submit"), crc.jendela_submit_menit(rr)[0]
@@ -191,31 +211,48 @@ def main():
     qc = lambda sha="a" * 64, s="PASS", mbps=3.4: {"video_sha256": sha, "cek": [{"id": "format", "status": s}, {"id": "bitrate", "status": "WARN", "bukti": {"mbps": mbps}}]}
     rr = dict(rules_ok(), wajib_qc=True); C = lambda **k: dict(clip_ok(), **dict({"video_sha256": "a" * 64}, **k))
     for nama, c, want in [("sha cocok, bersih", C(qc=qc()), "PASS"), ("laporan milik file lain", C(qc=qc("b" * 64)), "FAIL"), ("laporan tanpa sha", C(qc=qc(None)), "FAIL"), ("masih PENDING", C(qc=qc(s="PENDING")), "FAIL"),
-                          ("ada FAIL", C(qc=qc(s="FAIL")), "FAIL"), ("laporan rusak", C(qc={}), "FAIL"), ("video tak diberikan", C(qc=qc(), video_sha256=None), "FAIL"), ("wajib_qc tanpa laporan", C(), "FAIL")]:
+                          ("ada FAIL", C(qc=qc(s="FAIL")), "FAIL"), ("laporan rusak", C(qc={}), "FAIL"), ("video tak diberikan", C(qc=qc(), video_sha256=None), "FAIL"), ("wajib_qc tanpa laporan", C(qc=None), "FAIL")]:
         expect("qc_final " + nama, st(rr, "qc_final", c), want)
-    expect("KONTROL tanpa wajib_qc, tanpa laporan -> WARN terlihat", st(rules_ok(), "qc_final"), "WARN")
+    expect("T1 tanpa --qc -> FAIL walau wajib_qc tidak disetel", st(rules_ok(), "qc_final", dict(clip_ok(), qc=None)), "FAIL")
+    expect("T1 --tanpa-qc beralasan -> WARN tercatat, vonis lolos",
+           (st(rules_ok(), "qc_final", dict(clip_ok(), qc=None, tanpa_qc="QC manual pemilik 29 Des")), crc.verdict(run(rules_ok(), dict(clip_ok(), qc=None, tanpa_qc="QC manual pemilik 29 Des")))), ("WARN", "LOLOS"))
+    expect("T5 tanpa video -> DITAHAN", crc.verdict(run(rules_ok(), dict(clip_ok(), video_sha256=None))), "DITAHAN")
+    expect("T5 durasi diketik beda dari probe -> DITAHAN",
+           crc.verdict(run(rules_ok(), dict(clip_ok(), durasi_ketik=45.0, durasi_probe=30.0))), "DITAHAN")
     # v0.23.4: brief_audit PENDING -> DITAHAN (Sonnet ronde-3)
     au = lambda hasil: {"item": [{"id": "AUTO-t_dengar", "hasil": hasil}, {"id": "C1", "hasil": "PASS"}]}
-    expect("brief_audit PENDING/FAIL -> DITAHAN; bersih PASS; tanpa laporan WARN; wajib tanpa laporan FAIL",
+    expect("T1 brief_audit PENDING/FAIL -> DITAHAN; bersih PASS; tanpa laporan FAIL; --tanpa-brief-audit WARN",
            [st(rules_ok(), "brief_audit", dict(clip_ok(), brief_audit=au(h))) for h in ("PENDING", "FAIL", "PASS")]
-           + [st(rules_ok(), "brief_audit"), st(dict(rules_ok(), wajib_brief_audit=True), "brief_audit")],
-           ["FAIL", "FAIL", "PASS", "WARN", "FAIL"])
+           + [st(rules_ok(), "brief_audit", dict(clip_ok(), brief_audit=None)),
+              st(rules_ok(), "brief_audit", dict(clip_ok(), brief_audit=None, tanpa_brief_audit="audit manual pemilik"))],
+           ["FAIL", "FAIL", "PASS", "FAIL", "WARN"])
     expect("brief_audit PENDING menahan vonis pra-upload", crc.verdict(run(rules_ok(), dict(clip_ok(), brief_audit=au("PENDING")))), "DITAHAN")
     rr = dict(rules_ok(), bitrate_min_kbps=3000)
     expect("bitrate brief: 3.400 PASS, 2.500 FAIL, tak terukur FAIL", [st(rr, "bitrate_min", C(qc=qc(mbps=m))) for m in (3.4, 2.5, None)], ["PASS", "FAIL", "FAIL"])
+
+    # T8 review 29 Des: pending cap, budget terpakai, draft-first
+    led = lambda cap, n=0: {"grup": {"g1": {"pending_cap": cap}}, "klip": [{"grup": "g1", "status": "pending"}] * n}
+    expect("T8 batas pending tidak diketahui -> DITAHAN", crc.verdict(run(rules_ok(), dict(clip_ok(), ledger=led(None)))), "DITAHAN")
+    expect("T8 pending penuh -> DITAHAN", crc.verdict(run(rules_ok(), dict(clip_ok(), ledger=led(2, 2)))), "DITAHAN")
+    expect("T8 tanpa ledger/grup -> DITAHAN", crc.verdict(run(rules_ok(), dict(clip_ok(), ledger=None, grup=None))), "DITAHAN")
+    rr = rules_ok(); rr["campaign"]["budget_terpakai_persen"] = 98
+    expect("T8 budget terpakai 98% -> DITAHAN", crc.verdict(run(rr, clip_ok())), "DITAHAN")
+    rr = rules_ok(); rr["campaign"]["pre_approval"] = True
+    expect("T8 draft-first tanpa draft-id -> DITAHAN; dengan draft-id lolos",
+           (crc.verdict(run(rr, clip_ok())), crc.verdict(run(rr, dict(clip_ok(), draft_id="d-1")))), ("DITAHAN", "LOLOS"))
 
     # --- CLI end-to-end (berkas nyata di tmp; tanpa jaringan) ---
     w = tempfile.mkdtemp(prefix="crc_test_")
     try:
         rp = os.path.join(w, "campaign-rules.json"); json.dump(rules_ok(), open(rp, "w"))
         ap = os.path.join(w, "ack.json"); json.dump({"rules_ack": ACK}, open(ap, "w"))
-        cp = os.path.join(w, "caption.txt"); open(cp, "w").write("Lihat #promo bersama @merek")
+        cp = os.path.join(w, "caption.txt"); open(cp, "w").write("Cerita seru? Lihat #promo #iklan #film #musik bersama @merek")
         tp = os.path.join(w, "tr.json"); json.dump({"transcription": [{"text": "Halo, ini"}, {"text": "nama produk kami"}]}, open(tp, "w"))
         base = [sys.executable, os.path.join(HERE, "campaign_rules_check.py"), "--today", "2026-12-21"]
         full = base + ["--rules", rp, "--duration", "45", "--title", "Cerita BRAND seru #iklan", "--caption", cp,
                        "--platform", "youtube", "--transcript", tp, "--hook-s", "5", "--submit-hari-ini", "0", "--ack", ap]
         p = subprocess.run(full, capture_output=True, text=True)
-        expect("CLI lolos penuh -> rc 0", (p.returncode, "VONIS: LOLOS" in p.stdout), (0, True))
+        expect("T1/T5 reproduksi review: --duration tanpa video/QC/audit -> DITAHAN rc 1", (p.returncode, "VONIS: DITAHAN" in p.stdout), (1, True))
         p = subprocess.run(full[:-2], capture_output=True, text=True)  # tanpa --ack
         expect("CLI tanpa ack -> rc 1", (p.returncode, "ack_manual" in p.stdout), (1, True))
         p = subprocess.run(base + ["--rules", os.path.join(w, "tidak-ada.json")], capture_output=True, text=True)
@@ -225,21 +262,38 @@ def main():
         bad = os.path.join(w, "rusak.json"); open(bad, "w").write("{bukan json")
         p = subprocess.run(base + ["--rules", bad], capture_output=True, text=True)
         expect("CLI berkas JSON rusak -> rc 1", (p.returncode, "rusak" in p.stdout), (1, True))
+        ackbad = os.path.join(w, "ack-rusak.json"); open(ackbad, "w").write("{bukan json")
+        outbad = os.path.join(w, "lap-ack.json")
+        p = subprocess.run(full + ["--ack", ackbad, "--out", outbad], capture_output=True, text=True)
+        expect("M4 CLI --ack rusak -> DITAHAN tanpa traceback, --out tetap tertulis",
+               (p.returncode, "ack_rusak" in p.stdout, "Traceback" in p.stderr, json.load(open(outbad))["vonis"]), (1, True, False, "DITAHAN"))
         p = subprocess.run(base + ["--rules", rp, "--tahap", "produksi"], capture_output=True, text=True)
         expect("CLI --tahap produksi -> rc 0", p.returncode, 0)
         outp = os.path.join(w, "lap.json")
         subprocess.run(full + ["--out", outp], capture_output=True, text=True)
-        expect("CLI --out menulis laporan JSON", json.load(open(outp))["vonis"], "LOLOS")
+        expect("CLI --out menulis laporan JSON vonis DITAHAN", json.load(open(outp))["vonis"], "DITAHAN")
         if shutil.which("ffmpeg") and shutil.which("ffprobe"):
             import _testkit
             vp = os.path.join(w, "k.mp4"); _testkit.make_av(vp, size="320x568", dur=3)
             p = subprocess.run(base + ["--rules", rp, "--video", vp, "--title", "x"], capture_output=True, text=True)
             expect("CLI durasi dari ffprobe: 3 dtk < 30 -> FAIL klip.durasi", "FAIL klip.durasi" in p.stdout, True)
             qp = os.path.join(w, "qc.json"); json.dump(qc(crc.sha256_berkas(vp)), open(qp, "w"))
-            p = subprocess.run(full + ["--video", vp, "--qc", qp], capture_output=True, text=True)
-            expect("CLI --qc sha256 file nyata cocok -> rc 0", (p.returncode, "PASS qc_final" in p.stdout), (0, True))
+            aup = os.path.join(w, "au.json"); json.dump({"item": [{"id": "C1", "hasil": "PASS"}]}, open(aup, "w"))
+            ledp = os.path.join(w, "ledger.json"); json.dump({"grup": {"g1": {"pending_cap": 5}}, "klip": []}, open(ledp, "w"))
+            import posting_gate as _pg
+            gdoc = copy.deepcopy(clip_ok()["gerbang"]); gdoc["video_sha256"] = crc.sha256_berkas(vp); gdoc["ffprobe"] = _pg.probe_video(vp)
+            gp = os.path.join(w, "gerbang.json"); json.dump(gdoc, open(gp, "w"))
+            rr3 = rules_ok(); rr3["dur_min_s"] = 1
+            rp3 = os.path.join(w, "rules3.json"); json.dump(rr3, open(rp3, "w"))
+            full3 = [x if x != rp else rp3 for x in full]
+            p = subprocess.run(full3 + ["--video", vp, "--qc", qp, "--brief-audit", aup, "--ledger", ledp, "--grup", "g1", "--gerbang", gp], capture_output=True, text=True)
+            expect("T5 CLI --duration 45 beda probe 3 dtk -> DITAHAN", (p.returncode, "durasi_ketik" in p.stdout), (1, True))
+            full3 = [x for x in full3 if x not in ("--duration", "45")]
+            full3[full3.index("--hook-s") + 1] = "0.5"
+            p = subprocess.run(full3 + ["--video", vp, "--qc", qp, "--brief-audit", aup, "--ledger", ledp, "--grup", "g1", "--gerbang", gp], capture_output=True, text=True)
+            expect("CLI --qc sha256 file nyata cocok + audit bersih -> rc 0", (p.returncode, "PASS qc_final" in p.stdout), (0, True))
             open(vp, "ab").write(b"x")
-            p = subprocess.run(full + ["--video", vp, "--qc", qp], capture_output=True, text=True)
+            p = subprocess.run(full3 + ["--video", vp, "--qc", qp, "--brief-audit", aup, "--ledger", ledp, "--grup", "g1", "--gerbang", gp], capture_output=True, text=True)
             expect("CLI --qc: video berubah sesudah QC -> rc 1", (p.returncode, "milik file lain" in p.stdout), (1, True))
         else:
             print("SKIP uji ffprobe (ffmpeg tidak ada)")

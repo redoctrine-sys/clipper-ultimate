@@ -735,6 +735,12 @@ def make_handler(data_dir, ledger_path=None, akun_path=None):
                 self._json({"error": str(e)}, 500)
 
         def do_POST(self):
+            # M7 review 29 Des: tolak POST dari Origin/Host asing (CSRF halaman web lain)
+            origin = self.headers.get("Origin") or ""
+            host = (self.headers.get("Host") or "").split(":")[0]
+            origin_host = urlparse(origin).hostname if origin else None
+            if host not in ("127.0.0.1", "localhost") or (origin and origin_host not in ("127.0.0.1", "localhost")):
+                self._json({"error": "Origin/Host asing ditolak"}, 403); return
             if urlparse(self.path).path == "/api/hunter/run":
                 started = run_hunter(data_dir)
                 self._json({"started": started, "hunter": HUNTER},

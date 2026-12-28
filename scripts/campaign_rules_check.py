@@ -20,7 +20,7 @@ v0.14.0 [T]: semua papan di papan.py dikenal; deadline/sisa budget boleh "tidak 
 `geo` {negara, min_persen} + `engagement_min_persen` dibandingkan dengan --geo-persen/--engagement akun (di bawah syarat = FAIL, belum
 terukur = WARN); `caption_must` = token utuh di CAPTION saja; jendela submit = yang terpendek antara berkas aturan dan papan;
 --qc qc_report.json: sha256 video final harus sama dengan --video, tanpa FAIL/PENDING (`wajib_qc: true` = laporan wajib ada).
-v0.23.4 [T]: --brief-audit brief-audit.json; PENDING/FAIL di audit = pra-upload DITAHAN (`wajib_brief_audit: true` = laporan wajib ada).
+v0.23.4 [T]: --brief-audit brief-audit.json; PENDING/FAIL = DITAHAN. Review 29 Des T1/T5: pra-upload tanpa --qc/--brief-audit/--video = FAIL bawaan (jalan keluar --tanpa-qc/--tanpa-brief-audit beralasan tercatat); durasi selalu ffprobe, --duration beda >1 frame = FAIL.
 Exit: 0 = LOLOS, 1 = DITAHAN, 2 = salah pakai (argumen).
 """
 import argparse, datetime, hashlib, json, os, re, subprocess, sys
@@ -105,10 +105,12 @@ def cek_qc(rules, clip, add):
     """Laporan qc_all untuk file yang benar-benar diunggah."""
     q, bmin = clip.get("qc"), rules.get("bitrate_min_kbps")
     if q is None:
-        if rules.get("wajib_qc") is True or _num(bmin) and bmin > 0:
-            add("FAIL", "qc_final", "wajib_qc/bitrate_min_kbps diisi tetapi --qc tidak diberikan: ditahan")
+        # T1 review 29 Des: pra-upload tanpa --qc = FAIL secara bawaan; jalan keluar eksplisit beralasan saja.
+        alasan = clip.get("tanpa_qc")
+        if isinstance(alasan, str) and alasan.strip():
+            add("WARN", "qc_final", f"TIDAK DIPERIKSA — pengecualian --tanpa-qc: {alasan.strip()}")
         else:
-            add("WARN", "qc_final", "TIDAK DIPERIKSA — beri --qc qc_report.json dan --video")
+            add("FAIL", "qc_final", "--qc tidak diberikan: ditahan (beri --qc qc_report.json, atau --tanpa-qc \"alasan\" tercatat)")
         return
     cek = q.get("cek") if isinstance(q, dict) else None
     if not isinstance(cek, list) or not cek:
@@ -138,10 +140,11 @@ def cek_brief_audit(rules, clip, add):
     PENDING=1]. Tanpa laporan: WARN, kecuali rules wajib_brief_audit=true -> FAIL. Jangan klaim lolos penuh."""
     au = clip.get("brief_audit")
     if au is None:
-        if rules.get("wajib_brief_audit") is True:
-            add("FAIL", "brief_audit", "wajib_brief_audit diisi tetapi --brief-audit tidak diberikan: ditahan")
+        alasan = clip.get("tanpa_brief_audit")
+        if isinstance(alasan, str) and alasan.strip():
+            add("WARN", "brief_audit", f"TIDAK DIPERIKSA — pengecualian --tanpa-brief-audit: {alasan.strip()}")
         else:
-            add("WARN", "brief_audit", "TIDAK DIPERIKSA — beri --brief-audit work/brief-audit.json; PENDING di audit menahan pra-upload")
+            add("FAIL", "brief_audit", "--brief-audit tidak diberikan: ditahan (beri --brief-audit work/brief-audit.json, atau --tanpa-brief-audit \"alasan\" tercatat)")
         return
     item = au.get("item") if isinstance(au, dict) else None
     if not isinstance(item, list) or not item:
@@ -297,6 +300,11 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
 
     # ---------- tahap pra-upload: data klip ----------
     clip = clip or {}
+    if not clip.get("video_sha256"):
+        add("FAIL", "klip.video", "--video file final wajib di pra-upload (sha256 + durasi ffprobe); tanpa video = ditahan (T5)")
+    dk, dp = clip.get("durasi_ketik"), clip.get("durasi_probe")
+    if _num(dk) and _num(dp) and abs(dk - dp) > 1 / 30:
+        add("FAIL", "klip.durasi_ketik", f"--duration {dk:g} dtk beda dari ffprobe {dp:.3f} dtk (>1 frame): durasi diukur, bukan diketik (T5)")
     d = clip.get("durasi_s")
     if not _num(d):
         add("FAIL", "klip.durasi", "durasi tidak diketahui (beri --video atau --duration): tidak diketahui = ditahan")
@@ -322,14 +330,15 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
         add("FAIL", "klip.teks", "ada aturan teks tetapi judul/caption tidak diberikan (--title/--caption)")
     else:
         teks = "\n".join(x for x in (title, cap) if x)
+        teks_semua = "\n".join(x for x in (title, cap, clip.get("teks_kartu"), clip.get("ucapan")) if x)  # M5
         miss = [t for t in must if not _find_token(teks, t, False)] + [t for t in must_cs if not _find_token(teks, t, True)]
-        hit = [t for t in banned if t.casefold() in teks.casefold()]  # terlarang: substring, sengaja konservatif
+        hit = [t for t in banned if t.casefold() in teks_semua.casefold()]  # terlarang: substring, sengaja konservatif
         if miss:
             add("FAIL", "teks_wajib", "tidak ada di judul+caption: " + ", ".join(miss))
         elif must or must_cs:
             add("PASS", "teks_wajib", f"{len(must) + len(must_cs)} butir ada")
         if hit:
-            add("FAIL", "teks_terlarang", "ada di judul/caption: " + ", ".join(hit))
+            add("FAIL", "teks_terlarang", "ada di judul/caption/kartu/ucapan: " + ", ".join(hit))
         elif banned:
             add("PASS", "teks_terlarang", f"{len(banned)} butir tidak muncul")
 
@@ -342,11 +351,47 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
         if not syarat:
             continue
         if not _num(nilai):
-            add("WARN", nama, f"akun belum terukur ({opsi}); syarat ≥{syarat:g}%. Ukur di analytics, catat lewat campaign_tracker ukur")
+            # T2 review 29 Des: syarat aktif + angka kosong = FAIL; risiko diterima eksplisit beralasan = WARN.
+            alasan = clip.get("geo_risiko_diterima")
+            if isinstance(alasan, str) and alasan.strip():
+                add("WARN", nama, f"akun belum terukur ({opsi}); syarat ≥{syarat:g}% — risiko diterima: {alasan.strip()}")
+            else:
+                add("FAIL", nama, f"akun belum terukur ({opsi}); syarat ≥{syarat:g}% = ditahan. Ukur di analytics, atau --geo-risiko-diterima \"alasan\"")
         else:
             add("PASS" if nilai >= syarat else "FAIL", nama, f"akun {nilai:g}%, syarat ≥{syarat:g}%")
     cek_qc(rules, clip, add)
     cek_brief_audit(rules, clip, add)
+    # T4 review 29 Des: gerbang posting tunggal wajib dicek mesin di pra-upload
+    gerbang = clip.get("gerbang")
+    if gerbang is None:
+        add("FAIL", "klip.gerbang_posting", "--gerbang gerbang-posting-<platform>.json wajib: tanpa formulir = DILARANG POSTING (T4)")
+    else:
+        import posting_gate as _pg
+        hasil_g = _pg.cek_gerbang(gerbang, clip.get("video_sha256"), clip.get("caption"), clip.get("probe"))
+        buruk_g = [f"{n}: {d}" for st, n, d in hasil_g if st == "FAIL"]
+        if buruk_g: add("FAIL", "klip.gerbang_posting", "; ".join(buruk_g[:6]))
+        else: add("PASS", "klip.gerbang_posting", "8/8 butir + sha/caption/ffprobe/kanal lolos mesin")
+    # T8 review 29 Des: pending cap / budget terpakai / draft-first (campaign-rewards §5-6)
+    led, grup = clip.get("ledger"), clip.get("grup")
+    if not isinstance(led, dict) or not grup:
+        add("FAIL", "klip.pending", "--ledger + --grup wajib di pra-upload: batas pending tidak diketahui = anggap penuh (T8)")
+    else:
+        try:
+            import campaign_tracker as _ct
+            n, cap, pesan = _ct.pending_report(led, grup)
+        except Exception as e:
+            add("FAIL", "klip.pending", f"ledger tidak terbaca: {e}")
+        else:
+            if cap is None or n >= cap: add("FAIL", "klip.pending", f"pending {n}/{cap}: {pesan}")
+            else: add("PASS", "klip.pending", f"pending {n}/{cap}: {pesan}")
+    btp = camp.get("budget_terpakai_persen")
+    if btp is not None:
+        if not _num(btp) or not 0 <= btp <= 100: add("FAIL", "campaign.budget_terpakai_persen", f"{btp!r} tidak sah")
+        elif btp >= 98: add("FAIL", "campaign.budget_terpakai_persen", f"{btp:g}% terpakai ≥98%: ditahan (T8)")
+        else: add("PASS", "campaign.budget_terpakai_persen", f"{btp:g}% terpakai")
+    if camp.get("pre_approval") is True or rules.get("pre_approval") is True:
+        if clip.get("draft_id"): add("PASS", "klip.draft_id", str(clip["draft_id"]))
+        else: add("FAIL", "klip.draft_id", "campaign draft-first (pre_approval) tanpa --draft-id: ditahan (T8)")
 
     spoken_rules = [t for t in _lst(rules, "must_spoken") if isinstance(t, str) and t]
     if spoken_rules:
@@ -396,11 +441,14 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
     bad = []
     for kid, asal in perlu:
         rec = ack.get(kid) if isinstance(ack, dict) else None
-        if not (isinstance(rec, dict) and rec.get("diverifikasi") is True
-                and isinstance(rec.get("bukti"), str) and len(rec["bukti"].strip()) >= BUKTI_MIN_CHARS):
+        bukti = rec.get("bukti") if isinstance(rec, dict) else None
+        # M6: bukti wajib memuat detik/angka/tautan, bukan klaim "sudah dicek ok"
+        bukti_sah = isinstance(bukti, str) and len(bukti.strip()) >= BUKTI_MIN_CHARS and bool(
+            re.search(r"\d|https?://|\.\w{2,4}\b", bukti))
+        if not (isinstance(rec, dict) and rec.get("diverifikasi") is True and bukti_sah):
             bad.append(kid)
     if bad:
-        add("FAIL", "ack_manual", "belum di-ack terverifikasi (butuh {diverifikasi:true, bukti:'≥10 karakter'}): " + ", ".join(bad))
+        add("FAIL", "ack_manual", "belum di-ack terverifikasi (butuh {diverifikasi:true, bukti:'≥10 karakter + detik/angka/tautan'}): " + ", ".join(bad))
     elif perlu:
         add("PASS", "ack_manual", f"{len(perlu)} butir ber-ack")
     ids = {k for k, _ in perlu}
@@ -430,6 +478,14 @@ def main(argv=None):
     ap.add_argument("--qc", help="qc_report.json dari qc_all untuk file --video yang sama")
     ap.add_argument("--brief-audit", help="brief-audit.json dari brief_audit.py; PENDING/FAIL = DITAHAN (v0.23.4)")
     ap.add_argument("--geo-persen", type=float, help="persen views akun dari negara yang disyaratkan (analytics)")
+    ap.add_argument("--cards", help="cards.json: teks kartu ikut cek teks terlarang (M5)")
+    ap.add_argument("--gerbang", help="gerbang-posting-<platform>.json wajib pra-upload (T4)")
+    ap.add_argument("--ledger", help="ledger campaign_tracker.json untuk batas pending (T8)")
+    ap.add_argument("--grup", help="grup di ledger (T8)")
+    ap.add_argument("--draft-id", help="id draf untuk campaign draft-first/pre_approval (T8)")
+    ap.add_argument("--geo-risiko-diterima", help="syarat geo/engagement aktif tetapi akun belum terukur; wajib alasan (T2)")
+    ap.add_argument("--tanpa-qc", help="jalan keluar eksplisit tanpa --qc; wajib alasan, tercatat di --out (T1)")
+    ap.add_argument("--tanpa-brief-audit", help="jalan keluar eksplisit tanpa --brief-audit; wajib alasan, tercatat di --out (T1)")
     ap.add_argument("--engagement", type=float, help="engagement akun, persen")
     a = ap.parse_args(argv)
 
@@ -449,7 +505,8 @@ def main(argv=None):
         return 2
 
     clip = {"platform": a.platform, "judul": a.title, "hook_s": a.hook_s, "submit_hari_ini": a.submit_hari_ini,
-            "geo_persen": a.geo_persen, "engagement_pct": a.engagement}
+            "geo_persen": a.geo_persen, "engagement_pct": a.engagement,
+            "tanpa_qc": a.tanpa_qc, "tanpa_brief_audit": a.tanpa_brief_audit, "geo_risiko_diterima": a.geo_risiko_diterima, "grup": a.grup, "draft_id": a.draft_id}
     if a.tahap == "pra-upload" and rules is not None:
         if a.video and os.path.isfile(a.video):
             clip["video_sha256"] = sha256_berkas(a.video)
@@ -458,26 +515,49 @@ def main(argv=None):
                 clip["qc"] = json.load(open(a.qc, encoding="utf-8"))
             except (ValueError, OSError):
                 clip["qc"] = {}   # hilang/rusak -> FAIL di cek_qc
+        if a.gerbang:
+            try: clip["gerbang"] = json.load(open(a.gerbang, encoding="utf-8"))
+            except (ValueError, OSError): clip["gerbang"] = {}
+        if a.video and os.path.isfile(a.video):
+            try:
+                import posting_gate as _pg2; clip["probe"] = _pg2.probe_video(a.video)
+            except Exception: clip["probe"] = None
+        if a.ledger:
+            try: clip["ledger"] = json.load(open(a.ledger, encoding="utf-8"))
+            except (ValueError, OSError): clip["ledger"] = {}
         if a.brief_audit:
             try:
                 clip["brief_audit"] = json.load(open(a.brief_audit, encoding="utf-8"))
             except (ValueError, OSError):
                 clip["brief_audit"] = {}   # hilang/rusak -> FAIL di cek_brief_audit
-        d = a.duration
-        if d is None and a.video:
+        d = None
+        if a.video and os.path.isfile(a.video):
             try:
                 d = probe_duration(a.video)
             except Exception as e:
                 print(f"WARN ffprobe gagal ({e}); durasi tidak diketahui", file=sys.stderr)
         clip["durasi_s"] = d
+        clip["durasi_ketik"], clip["durasi_probe"] = a.duration, d
         if a.caption is not None:
             clip["caption"] = open(a.caption, encoding="utf-8").read() if os.path.isfile(a.caption) else a.caption
         if a.transcript:
             clip["ucapan"] = load_spoken(a.transcript)
+        if a.cards:
+            try:
+                cj = json.load(open(a.cards, encoding="utf-8"))
+                kartu = cj["cards"] if isinstance(cj, dict) else cj
+                clip["teks_kartu"] = "\n".join(str(c.get("text", "")) for c in kartu if isinstance(c, dict))
+            except (ValueError, OSError, KeyError, TypeError):
+                clip["teks_kartu"] = open(a.cards, encoding="utf-8", errors="replace").read() if os.path.isfile(a.cards) else ""
         if a.ack:
-            ad = json.load(open(a.ack, encoding="utf-8"))
-            clip["ack"] = ad.get("rules_ack", ad) if isinstance(ad, dict) else {}
+            try:
+                ad = json.load(open(a.ack, encoding="utf-8"))
+                clip["ack"] = ad.get("rules_ack", ad) if isinstance(ad, dict) else {}
+            except (ValueError, OSError) as e:
+                clip["ack"] = {}; clip["ack_rusak"] = str(e)  # M4: FAIL tercatat, --out tetap ditulis
     res = check_rules(rules, clip, today, a.tahap, a.max_umur_cek_hari, a.skipper_putuskan)
+    if clip.get("ack_rusak"):
+        res = [("FAIL", "ack_rusak", f"berkas --ack rusak: {clip['ack_rusak']}")] + res
     if err:
         res = [("FAIL", "berkas_aturan", err + " — campaign tanpa berkas aturan ter-encode = ditahan")]
     for s, n, dtl in res:
@@ -485,7 +565,7 @@ def main(argv=None):
     v = verdict(res)
     print(f"VONIS: {v}" + ("" if v == "LOLOS" else " — klip/campaign TIDAK boleh lanjut sampai semua FAIL dibetulkan (fail-closed)"))
     if a.out:
-        json.dump({"vonis": v, "tahap": a.tahap, "hasil": [{"status": s, "cek": n, "detail": d} for s, n, d in res]},
+        json.dump({"vonis": v, "tahap": a.tahap, "pengecualian": {k: v2 for k, v2 in (("tanpa_qc", a.tanpa_qc), ("tanpa_brief_audit", a.tanpa_brief_audit), ("geo_risiko_diterima", a.geo_risiko_diterima)) if v2}, "hasil": [{"status": s, "cek": n, "detail": d} for s, n, d in res]},
                   open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return 0 if v == "LOLOS" else 1
 

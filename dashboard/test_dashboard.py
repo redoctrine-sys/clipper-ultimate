@@ -101,6 +101,14 @@ with tempfile.TemporaryDirectory() as td:
     aka = json.load(urllib.request.urlopen(base + "/api/akun"))
     check("api akun kosong", aka["total_akun"] == 0 and aka["ada_file"] is False)
     check("halaman memuat bagian Akun", "Akun" in page and "/api/akun" in page)
+    # M7 review 29 Des: POST hunter/run dari Origin asing ditolak 403
+    req = urllib.request.Request(base + "/api/hunter/run", data=b"", method="POST",
+                                 headers={"Origin": "https://contoh.com"})
+    try:
+        urllib.request.urlopen(req); kode = 200
+    except urllib.error.HTTPError as e:
+        kode = e.code
+    check("M7 POST hunter/run Origin asing -> 403", kode == 403)
     srv.shutdown()
 
 # --- Earnings: ledger contoh sementara (bukan data asli) ---

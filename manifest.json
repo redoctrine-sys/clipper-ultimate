@@ -317,6 +317,16 @@
       "peran": "sinyal non-transkrip ke kandidat.json (K3)",
       "status": "opt-in",
       "venv": "sistem (pustaka standar + ffmpeg/ffprobe)"
+    },
+    "posting_gate.py": {
+      "peran": "gerbang posting tunggal fail-closed per klip x platform (T4)",
+      "status": "inti",
+      "venv": "sistem (pustaka standar + ffprobe)"
+    },
+    "test_posting_gate.py": {
+      "peran": "uji posting_gate",
+      "status": "uji",
+      "venv": "sistem"
     }
   }
 }

@@ -2,7 +2,7 @@
 """taste_check.py — cek dan alat bantu EDITING (hook, cut, transisi, subtitle, bunyi, retensi, skor empat kanal) — v0.28.0 [T].
 Aturan + rujukan: references/editing-hook-cut-transisi.md. Dipanggil qc_all.py (bila --project ada); bukan pipeline kedua.
 
-STATUS HASIL. Semua cek taste = PASS/WARN, tidak pernah FAIL. Dua cek bukan taste melainkan larangan BRIEF, dan FAIL hanya bila
+STATUS HASIL. Cek taste = PASS/WARN; pengecualian penahan: kanal_lengkap/kanal_gagal/decision_log hilang = PENDING (T3 review 29 Des). Dua cek bukan taste melainkan larangan BRIEF, dan FAIL hanya bila
 brief menyatakannya: `prohibitions.audio_tambahan: true` -> `audio_tambahan`; `prohibitions.efek_tambahan: true` -> `efek_tambahan`.
 Aturan taste naik ke FAIL hanya dengan >=3 pasangan kontras diterima/ditolak + kontrol positif yang tetap lolos.
 
@@ -89,6 +89,10 @@ def _isi(x, n=8): return isinstance(x, str) and len(x.strip()) >= n and not x.st
 def _titik(p): return isinstance(p, (list, tuple)) and len(p) == 2 and all(_num(v) for v in p)
 def _ring(r, n=5): return "; ".join(r[:n]) + (f"; … +{len(r) - n} lagi" if len(r) > n else "")
 def _vonis(cid, buruk, baik, **ev): return chk(cid, "WARN" if buruk else "PASS", "[T] " + (_ring(buruk) if buruk else baik), temuan=buruk, **ev)
+def _vonis_kanal(cid, buruk, baik, **ev):
+    # Review 29 Des T3: empat jalur adalah cek PENAHAN, bukan taste WARN. belum_dinilai/tahan/blok hilang
+    # = PENDING -> qc_all exit 2 -> brief_audit/campaign gate menahan. PASS hanya bila lengkap & lolos.
+    return chk(cid, "PENDING" if buruk else "PASS", "[T] " + (_ring(buruk) if buruk else baik), temuan=buruk, **ev)
 
 def is_k9(pj, brief): return bool(pj.get("chunk_segments") or pj.get("still_fast")) or _d(_d(brief).get("campaign")).get("kasus") == "K9"
 
@@ -978,12 +982,12 @@ def vektor_kanal(log):
     return out
 
 def cek_kanal_lengkap(log):
-    """Blok `kanal` decision log lengkap dan konsisten [T v0.24.0 §7a]. Hanya WARN.
+    """Blok `kanal` decision log lengkap dan konsisten [T v0.24.0 §7a]. PENDING menahan (T3 review 29 Des).
     Tiap kanal: vonis lolos/tahan/belum_dinilai/tidak_berlaku(+alasan); lolos/tahan wajib skor 0-100,
     empat butir @25 yang jumlahnya = skor, penilai, sampel, bukti; visual wajib bukti frame.
     Skor <60 tidak boleh vonis lolos; tahan pada skor >=60 wajib veto/alasan tertulis. Skor total dilarang."""
     k = _kanal4(log); bad = []
-    if not k: return _vonis("kanal_lengkap", ["blok kanal empat kanal belum ada di decision log (§7a: naskah/audio/visual/gabungan, tanpa skor total)"], "", vektor=vektor_kanal(log))
+    if not k: return _vonis_kanal("kanal_lengkap", ["blok kanal empat kanal belum ada di decision log (§7a: naskah/audio/visual/gabungan, tanpa skor total)"], "", vektor=vektor_kanal(log))
     if any(x in k for x in ("total", "skor_total", "rata_rata")): bad.append("kanal memuat skor total/rata-rata: dilarang, vonis klip mengikuti kanal terburuk sebagai vektor (§7a)")
     for nama in KANAL4:
         e = _d(k.get(nama)); v = e.get("vonis")
@@ -1021,10 +1025,10 @@ def cek_kanal_lengkap(log):
                     bad.append(f"kanal visual: segmen_gagal {g.get('dari')}-{g.get('sampai')}s belum lengkap (dari/sampai/alasan/bukti_frame)")
         elif not _isi(e.get("bukti")):
             bad.append(f"kanal {nama}: bukti penilaian belum dicatat")
-    return _vonis("kanal_lengkap", bad, "empat kanal lengkap: " + " / ".join(f"{n} {vektor_kanal(log)[n]}" for n in KANAL4), vektor=vektor_kanal(log))
+    return _vonis_kanal("kanal_lengkap", bad, "empat kanal lengkap: " + " / ".join(f"{n} {vektor_kanal(log)[n]}" for n in KANAL4), vektor=vektor_kanal(log))
 
 def cek_kanal_gagal(log):
-    """Kanal tahan / veto yang diabaikan [T v0.24.0 §7a]. Hanya WARN; vonis TAHAN menahan posting
+    """Kanal tahan / veto yang diabaikan [T v0.24.0 §7a]. PENDING menahan mesin (T3); vonis TAHAN menahan posting
     secara editorial walau bukan FAIL mesin. Kanal tahan wajib disposisi tertulis."""
     k = _kanal4(log); bad = []
     for nama in KANAL4:
@@ -1038,7 +1042,7 @@ def cek_kanal_gagal(log):
     for g in _l(vis.get("segmen_gagal")):
         if _num(g.get("dari")) and _num(g.get("sampai")) and g["sampai"] - g["dari"] >= VETO_VISUAL_MIN - 1e-9 and vis.get("vonis") == "lolos":
             bad.append(f"kanal visual: segmen gagal {g['dari']:.1f}-{g['sampai']:.1f}s >= {VETO_VISUAL_MIN} dtk = veto, tetapi vonis lolos")
-    return _vonis("kanal_gagal", bad, "tidak ada kanal tahan/veto: " + " / ".join(f"{n} {vektor_kanal(log)[n]}" for n in KANAL4), vektor=vektor_kanal(log))
+    return _vonis_kanal("kanal_gagal", bad, "tidak ada kanal tahan/veto: " + " / ".join(f"{n} {vektor_kanal(log)[n]}" for n in KANAL4), vektor=vektor_kanal(log))
 
 def _entropi_frame(video, fps=ENTROPI_FPS, lebar=72):
     """Entropi ternormalisasi (0-1) per sampel frame abu-abu; [] bila video tidak terbaca.
@@ -1115,7 +1119,7 @@ def semua(pj, brief, cards, pj_dir=".", video=None, d=None, exc=()):
     t_end = qc_all.end_card_start(cards, pj, d)[0]; r = [cek_audio_tambahan(pj, brief), cek_efek_tambahan(pj, brief)]
     log, galat = muat_log(pj, pj_dir)
     if is_k9(pj, brief): r.append(chk("decision_log", "PASS", "tidak berlaku: K9 (hook dan naskah milik script-forge; transisi milik rencana shot)", aktif=False))
-    elif log is None: r.append(chk("decision_log", "WARN", "[T] " + (galat or "TIDAK ADA — hook, sambungan, uji tonton, dan bocor belum tercatat (project.json `decision_log`, templates/decision-log.example.json)"), aktif=False))
+    elif log is None: r.append(chk("decision_log", "PENDING", "[T] " + (galat or "TIDAK ADA — hook, sambungan, uji tonton, dan bocor belum tercatat (project.json `decision_log`, templates/decision-log.example.json)"), aktif=False))
     else: r += [cek_hook(log, cards, t_end), cek_hook_kanal(log), cek_sambungan(log, pj), cek_bukti_beat(log, pj_dir)] + cek_kelengkapan(log, pj, t_end, d, brief, cards, video) + [cek_log(log, t_end), cek_naskah_produk(log), cek_kanal_lengkap(log), cek_kanal_gagal(log), cek_segmen_visual(pj, log, video, t_end)]
     if cards: r += [cek_area(cards, pj, brief), cek_sinyal(cards)]
     r.append(cek_potong_kata(pj, pj_dir))

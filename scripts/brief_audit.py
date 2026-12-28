@@ -38,7 +38,7 @@ def L(path): return json.load(open(path, encoding="utf-8")) if path else None
 
 AUTO_IDS = ("durasi", "format", "loudness", "digital_silence", "frame_hitam", "kartu_lint", "teks_kartu", "hashtag", "tag", "cta", "larangan_ai", "hook",
             "sfx", "vo_suara", "t_dengar", "hook_frame0", "celah_kartu", "cakupan_ucapan", "kartu_sumber",
-            "audio_tambahan", "efek_tambahan", "profil_ketat", "materi_resmi", "rasio")
+            "audio_tambahan", "efek_tambahan", "profil_ketat", "materi_resmi", "rasio", "kanal_lengkap", "kanal_gagal")
 
 def galat_brief(B):
     """Pelanggaran skema yang membuat audit salah atau crash (v0.12.6). [] = sah. Tidak butuh paket jsonschema."""
@@ -319,6 +319,14 @@ def auto_checks(B, Q, S, P, cap, review_text=None):
     if t is not None: A["t_dengar"] = t
     for cid, hasil in (("profil_ketat", check_profil_ketat(B, P)), ("materi_resmi", check_materi_resmi(B, P))):
         if hasil is not None: A[cid] = hasil
+    # T3 review 29 Des: empat jalur ikut audit. Absen di qc_report = PENDING (belum dinilai != lolos),
+    # WARN/PENDING dari qc_all = PENDING, FAIL tetap FAIL.
+    for cid in ("kanal_lengkap", "kanal_gagal"):
+        c = qc.get(cid)
+        if not c: A[cid] = ("PENDING", "qc_report tidak berisi cek empat jalur ini — ulangi qc_all dengan --project ber-decision-log")
+        elif c["status"] == "PASS": A[cid] = ("PASS", c["detail"])
+        elif c["status"] == "FAIL": A[cid] = ("FAIL", c["detail"])
+        else: A[cid] = ("PENDING", c["detail"])
     return A
 
 def main():
@@ -350,6 +358,10 @@ def main():
                 eff = "FAIL"; ev.append(f"KONFLIK otomatis={au[0]} vs manual={man[0]}; cek profil ketat/materi resmi tidak bisa ditimpa manual")
             elif m.get("overrides_auto"): eff = man[0]; ev.append(f"manual menimpa otomatis: {m['overrides_auto']}")
             else: eff = "FAIL"; ev.append(f"KONFLIK otomatis={au[0]} vs manual={man[0]}")
+        elif man and au and au[0] == "PENDING" and it.get("auto") in ("hashtag", "tag", "cta", "durasi", "format", "loudness"):
+            # T7 review 29 Des: bukti manual tidak menutup cek mesin yang belum jalan.
+            if m.get("overrides_auto"): eff = man[0]; ev.append(f"manual menimpa PENDING mesin: {m['overrides_auto']}")
+            else: eff = "PENDING"; ev.append("cek mesin PENDING belum jalan; manual PASS tanpa overrides_auto tidak menutupnya (T7)")
         elif man: eff = man[0]
         elif au and au[0] != "PENDING": eff = au[0]
         else: eff = "PENDING"

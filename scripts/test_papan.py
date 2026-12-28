@@ -14,7 +14,7 @@ def expect(nama, got, want):
 
 
 def main():
-    dasar = dict(papan="content-rewards", cpm=5, views_to_pay=1000, views_realistis=1000, cap=750, rata_views=4000, approved=100, approval=0.5, terpakai_persen=50)
+    dasar = dict(papan="content-rewards", cpm=5, views_to_pay=1000, views_median_ev=1000, cap=750, rata_views=4000, approved=100, approval=0.5, terpakai_persen=50)
     ev = lambda **k: P.ev_bersih(**dict(dasar, **k))
     r = ev()
     expect("EV dihitung tangan: 20 × 0,5 floor × 0,5 approval × 0,9", (r["ev_usd"], r["asumsi"]), (4.5, []))
@@ -32,12 +32,17 @@ def main():
     ev_gate = P.ev_bersih(**lemah, views_median_ev=P.MEDIAN_VIEWS_EV)
     expect("median EV bawaan 1000, floor vtp=1000 = 0,5, bruto 1000 views",
            (P.MEDIAN_VIEWS_EV, ev_gate["faktor"]["lewat_floor"], ev_gate["faktor"]["views"]), (1000, 0.5, 1000))
-    expect("median eksplisit menang atas nama lama views_realistis",
-           P.ev_bersih(**lemah, views_realistis=2000, views_median_ev=1000)["ev_usd"], ev_gate["ev_usd"])
+    expect("median EV eksplisit 2000 menaikkan bruto floor",
+           P.ev_bersih(**lemah, views_median_ev=2000)["faktor"]["views"], 2000)
     US = {"negara": ["US"], "min_persen": 40}
-    expect("geo: terpenuhi 1; separuh ambang 0,5; belum terukur = penalti + asumsi",
-           (ev(geo=US, geo_akun={"US": 45})["faktor"]["geo"], ev(geo=US, geo_akun={"US": 20})["faktor"]["geo"], ev(geo=US)["faktor"]["geo"], any("belum terukur" in x for x in ev(geo=US)["asumsi"])), (1.0, 0.5, 0.5, True))
-    expect("geo tier-1 menjumlah negara yang terukur", P.faktor_geo({"negara": list(P.TIER1), "min_persen": 60}, {"US": 30, "GB": 15})[0], 0.75)
+    expect("M2 geo: terpenuhi 1; terukur di bawah syarat = 0 (FAIL bayaran 0); belum terukur = penalti + asumsi",
+           (ev(geo=US, geo_akun={"US": 45})["faktor"]["geo"], ev(geo=US, geo_akun={"US": 20})["faktor"]["geo"], ev(geo=US)["faktor"]["geo"], any("belum terukur" in x for x in ev(geo=US)["asumsi"])), (1.0, 0.0, 0.5, True))
+    expect("M2 geo tier-1 jumlah 45 < 60 -> 0; 65 >= 60 -> 1",
+           (P.faktor_geo({"negara": list(P.TIER1), "min_persen": 60}, {"US": 30, "GB": 15})[0],
+            P.faktor_geo({"negara": list(P.TIER1), "min_persen": 60}, {"US": 40, "GB": 25})[0]), (0.0, 1.0))
+    expect("M1 bruto bersyarat floor: CPM $1 floor 2000 median 1000 -> bruto $2",
+           P.ev_bersih("content-rewards", 1, 2000, cap=750, approval=0.5, terpakai_persen=50)["faktor"]["bruto_usd"], 2.0)
+    expect("M3 rata-rata views juara dibatasi median x4", ev(rata_views=900000, approved=100)["faktor"]["views"], 4000)
     expect("budget: 80% aman, 89% separuh, 98% nol", [round(P.faktor_budget(x)[0], 3) for x in (80, 89, 98, 100)], [1.0, 0.5, 0.0, 0.0])
     expect("budget: sisa 3,5 hari = 0,5 walau baru 10% terpakai", P.faktor_budget(10, 3.5)[0], 0.5)
     expect("sampel kecil: rata-rata viral tidak dipakai", (ev(approved=5, rata_views=900000)["faktor"]["views"], ev()["faktor"]["views"]), (1000, 4000))

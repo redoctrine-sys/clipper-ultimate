@@ -145,8 +145,8 @@ def rank(data, fmt, platform, views_realistis, min_budget_usd=DEF_MIN_BUDGET_USD
         geo = papan_data.geo_dari_aturan(c["geo"]) or papan_data.geo_dari_teks(c["teks"])
         if pt is None and isinstance(bps, (int, float)):
             pt = bps / 100
-        ev = papan_data.ev_bersih(c["papan"], cpm, vtp, views_median_ev, c["cap_usd"], tv / ap if exp is not None else None, ap,
-                                  approval, geo, geo_akun, pt)
+        ev = papan_data.ev_bersih(c["papan"], cpm, vtp, cap=c["cap_usd"], rata_views=tv / ap if exp is not None else None, approved=ap,
+                                  approval=approval, geo=geo, geo_akun=geo_akun, terpakai_persen=pt, views_median_ev=views_median_ev)
         shortlist.append({"id": c["id"], "nama": c["nama"], "papan": c["papan"], "ev_bersih_usd": ev["ev_usd"], "ev_faktor": ev["faktor"],
                           "ev_asumsi": ev["asumsi"], "cpm_usd": cpm, "min_payout_usd": mp,
                           "views_to_pay": round(vtp) if vtp is not None else None,

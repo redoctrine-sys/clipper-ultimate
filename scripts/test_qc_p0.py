@@ -105,6 +105,9 @@ def siapkan(w, n, o):
           "segments": [{"type": "clip", "src": "a.mp4", "dur": END}, {"type": "clip", "src": "b.mp4", "dur": D - END}],
           "audio": {"items": [{"role": "source", "src": "a.mp4", "src_in": IN, "at": 0, "dur": END}, {"role": "source", "src": "b.mp4", "src_in": 5, "at": END, "dur": D - END}]}}
     if dirender is not None: pj["cards"] = "cards.json"
+    # T3 review 29 Des: project tanpa decision log = PENDING; fixture kontrol memakai log templat lengkap
+    _log = json.load(open(os.path.join(HERE, "..", "templates", "decision-log.example.json"), encoding="utf-8"))
+    pj["decision_log"] = {k: v for k, v in _log.items() if k != "_contoh"}
     tq = o.get("tq", ["asr_a.json", "asr_b.json"])
     if tq: pj["transkrip_qc"] = [{"src": "a.mp4", "berkas": tq}]
     pj.update(o.get("pj", {})); J("project.json", pj); return d, cards is not None

@@ -35,7 +35,8 @@ def run(w, expect, skip):
         pj["decision_log"] = log; return {c["id"]: c["status"] for c in T.semua(pj, brief or {}, cards, w, d=20.0, **k)}
     dasar = baris()
     expect("TASTE KONTROL templat decision log + project contoh: semua cek PASS", dasar, {k: "PASS" for k in ("audio_tambahan", "efek_tambahan", "hook_kandidat", "hook_kanal", "sambungan", "bukti_beat", "bridge_judul", "premis_awal", "transisi_end_card", "sebab_akibat", "durasi_cerita", "reaksi_payoff", "jl_cut", "teknik", "log_taste", "kanal_lengkap", "kanal_gagal", "segmen_visual", "area_aman", "sinyal_tunggal", "potong_kata", "peta_sambungan", "lubang_audio", "kata_tumpuk", "napas_sambungan", "perintah_aksi", "ritme_shot", "payoff_utuh", "naskah_produk")})
-    def cacat(nama, cid, f, status="WARN", brief=None):
+    def cacat(nama, cid, f, status=None, brief=None):
+        if status is None: status = "PENDING" if cid in ("kanal_lengkap", "kanal_gagal") else "WARN"  # review 29 Des T3: empat jalur menahan
         got = baris(f, brief); dasar_b = baris(None, brief)
         expect(f"TASTE cacat | {nama}", {k: v for k, v in got.items() if v != dasar_b.get(k)}, {c: status for c in ([cid] if isinstance(cid, str) else cid)})
     K = lambda log, n: log["hook"]["kandidat"][n]; KEL = lambda l: l["kelengkapan"]
@@ -202,7 +203,7 @@ def run(w, expect, skip):
     def tahan_visual(p, l, c):
         veto_visual(p, l, c); KN(l, "visual").update(vonis="tahan", veto=True, veto_alasan="segmen 21,9-22,6 tidak menyampaikan apa-apa",
                                                      disposisi="ditahan: ganti gambar saja 21,9-22,6, audio tetap")
-    cacat("kanal visual TAHAN berdisposisi tetap WARN, vonis klip kanal terburuk", "kanal_gagal", tahan_visual)
+    cacat("kanal visual TAHAN berdisposisi = PENDING menahan, vonis klip kanal terburuk", "kanal_gagal", tahan_visual)
     cacat("kanal tahan tanpa disposisi", "kanal_gagal", lambda p, l, c: (tahan_visual(p, l, c), KN(l, "visual").pop("disposisi")))
     expect("TASTE vektor kanal tanpa total; belum dinilai terbaca apa adanya",
            (T.vektor_kanal(log0), T.vektor_kanal({})), ({"naskah": "lolos", "audio": "lolos", "visual": "lolos", "gabungan": "lolos"},
@@ -266,7 +267,7 @@ def run(w, expect, skip):
     asing = lambda p, l, c: p["audio"]["items"].append({"role": "source", "src": "lagu.mp3", "at": 0, "dur": 5})
     expect("TASTE audio asing menyamar role=source -> WARN; terdaftar di berkas_resmi -> PASS", [baris(asing, dict(B(audio_tambahan=True), **x))["audio_tambahan"] for x in ({}, {"footage": {"berkas_resmi": ["lagu.mp3"]}})], ["WARN", "PASS"])
     expect("TASTE brief ketat: fade FAIL, clean cut PASS", [baris(f, KETAT)["efek_tambahan"] for f in (None, tanpa_fade)], ["FAIL", "PASS"])
-    expect("TASTE K9 dan tanpa log: tidak ada cek hook/sambungan palsu", [(x["decision_log"], "sambungan" in x) for x in ({c["id"]: c["status"] for c in T.semua(p, {}, [], w, d=20.0)} for p in (dict(proyek(), still_fast=True), proyek()))], [("PASS", False), ("WARN", False)])
+    expect("TASTE K9 dan tanpa log: tidak ada cek hook/sambungan palsu", [(x["decision_log"], "sambungan" in x) for x in ({c["id"]: c["status"] for c in T.semua(p, {}, [], w, d=20.0)} for p in (dict(proyek(), still_fast=True), proyek()))], [("PASS", False), ("PENDING", False)])
     rusak = {"hook": [], "sambungan": {"a": 1}, "uji_tonton": "x", "bocor": "x", "hening": 3, "pasangan_kontras": [1], "sebelum_sesudah": None, "ab_subtitle": []}
     pj = proyek(); pj["decision_log"] = rusak; expect("TASTE log berbentuk rusak: WARN, bukan crash", {c["status"] for c in T.semua(pj, {}, KARTU, w, d=20.0) if c["id"] in ("hook_kandidat", "sambungan", "bukti_beat", "bridge_judul", "premis_awal", "transisi_end_card", "sebab_akibat", "durasi_cerita", "reaksi_payoff", "log_taste")}, {"WARN"})
     # --- cek pada video
@@ -333,10 +334,10 @@ def run(w, expect, skip):
         a, b, c = [f.result() for f in (ex.submit(qc, "baik", pj, {}), ex.submit(qc, "taste", pj_buruk, {}), ex.submit(qc, "musik", pj_musik, dict(B(audio_tambahan=True), manual_items=[{"id": "B2", "requirement": "tanpa musik/SFX/VO tambahan", "auto": "audio_tambahan"}])))]
     expect("TASTE qc_all: log lengkap -> PASS, exit 0", (a[0], a[1]["hook_kandidat"], a[1]["sambungan"], a[1]["bridge_judul"], a[1]["sebab_akibat"], a[1]["log_taste"], a[1]["frame_beku"]), (0, "PASS", "PASS", "PASS", "PASS", "PASS", "PASS"))
     expect("TASTE qc_all: hook_piksel ikut dilaporkan (WARN/PASS saja, tidak mengubah kode keluar)", ("hook_piksel" in a[1], a[1].get("hook_piksel") in ("PASS", "WARN")), (True, True))
-    expect("TASTE qc_all: cacat taste -> WARN, kode keluar tetap 0", (b[0], b[1]["decision_log"]), (0, "WARN"))
+    expect("TASTE qc_all: decision log hilang -> PENDING, exit 2 (T3)", (b[0], b[1]["decision_log"]), (2, "PENDING"))
     expect("TASTE qc_all: musik terlarang -> FAIL, exit 1", (c[0], c[1]["audio_tambahan"]), (1, "FAIL"))
     au = lambda tag: (subprocess.run([sys.executable, os.path.join(HERE, "brief_audit.py"), "--brief", P(f"b_{tag}.json"), "--qc", P(f"qc_{tag}.json"), "--out", P("au_" + tag)], capture_output=True), {r["id"]: r["hasil"] for r in json.load(open(P(f"au_{tag}.json"), encoding="utf-8"))["item"]})[1]
-    expect("TASTE brief_audit: butir larangan musik FAIL; brief tanpa larangan tidak mendapat baris baru", (au("musik")["B2"], [k for k in au("baik") if "tambahan" in k]), ("FAIL", []))
+    expect("TASTE brief_audit: butir larangan musik FAIL; kanal_lengkap/gagal tampil PASS di audit baik (T3)", (au("musik")["B2"], au("baik").get("AUTO-kanal_lengkap"), au("baik").get("AUTO-kanal_gagal")), ("FAIL", "PASS", "PASS"))
     try: import jsonschema
     except ImportError: return skip("TASTE skema brief", "jsonschema tidak terpasang")
     sk = json.load(open(os.path.join(HERE, "..", "templates", "brief.schema.json"), encoding="utf-8")); sah = lambda x: not list(jsonschema.Draft202012Validator(sk).iter_errors(dict(_testkit.mini_brief(), **x)))

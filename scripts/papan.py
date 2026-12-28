@@ -6,7 +6,7 @@ Sumber angka: references/campaign-rewards.md §1, campaign-hunter.md §1, hunter
 ditampilkan begitu, tidak pernah diisi tebakan. Semua angka [T]; cek ulang di halaman papan pada hari dipakai.
 
 EV bersih per klip (USD), semua faktor ikut dilaporkan:
-  bruto   = min(views per klip ÷ 1.000 × CPM, cap)
+  bruto   = min(max(views, views_to_pay) ÷ 1.000 × CPM, cap)  # bersyarat lewat floor (M1)
   EV      = bruto × lewat_floor × approval × geo × budget × (1 − fee) × (1 − relay)
   python3 papan.py             matriks payout
   python3 papan.py --markdown  tabel untuk references/payout-papan.md (uji menuntut dokumen = keluaran ini)
@@ -108,7 +108,7 @@ def faktor_geo(geo, geo_akun):
     kenal = [geo_akun[k] for k in geo["negara"] if k in (geo_akun or {})]
     label = f"{geo['min_persen']:g}% {'/'.join(geo['negara'])}"
     if not kenal: return GEO_TAK_TAHU, f"syarat geo {label}, % akun belum terukur (dipakai {GEO_TAK_TAHU:g})"
-    return min(1.0, sum(kenal) / geo["min_persen"]), None
+    return (1.0 if sum(kenal) >= geo["min_persen"] else 0.0), None  # M2: di bawah syarat = FAIL, bayaran 0
 
 
 def faktor_budget(terpakai_persen=None, hari_sisa=None):
@@ -120,19 +120,21 @@ def faktor_budget(terpakai_persen=None, hari_sisa=None):
     return min(f), asumsi
 
 
-def ev_bersih(papan, cpm, views_to_pay, views_realistis=None, cap=None, rata_views=None, approved=None, approval=None,
+def ev_bersih(papan, cpm, views_to_pay, cap=None, rata_views=None, approved=None, approval=None,
               geo=None, geo_akun=None, terpakai_persen=None, hari_sisa=None, views_median_ev=None):
     """-> {"ev_usd": angka|None, "faktor": {...}, "asumsi": [...]}. CPM/floor tidak diketahui -> None, bukan 0.
     Median EV = views_median_ev (bawaan MEDIAN_VIEWS_EV=1000), BUKAN ambang saring views-to-pay.
-    views_realistis = nama lama median EV, hanya untuk kompatibilitas pemanggil lama."""
-    median = views_median_ev if views_median_ev is not None else (views_realistis if views_realistis is not None else MEDIAN_VIEWS_EV)
+    views_realistis di hunter/rank = ambang saring (gate); nama itu tidak dipakai di sini (M8/lainnya)."""
+    median = views_median_ev if views_median_ev is not None else MEDIAN_VIEWS_EV
     if not (_n(cpm) and cpm > 0 and _n(views_to_pay) and _n(median) and median > 0):
         return {"ev_usd": None, "faktor": None, "asumsi": ["CPM atau views-to-pay tidak diketahui: EV tidak dihitung"]}
     a = []
-    if _n(rata_views) and _n(approved) and approved >= SAMPEL_KECIL: views = rata_views
+    if _n(rata_views) and _n(approved) and approved >= SAMPEL_KECIL:
+        views = min(rata_views, median * 4)  # M3 [T]: rata-rata didominasi juara dibatasi median kita x4
+        if views < rata_views: a.append(f"rata-rata views campaign {rata_views:.0f} dibatasi median EV x4 = {views:.0f}")
     else:
         views = median; a.append(f"rata-rata views campaign tidak andal/tidak ada: dipakai median views EV kita {median:.0f} (terpisah dari ambang saring)")
-    bruto = views / 1000 * cpm
+    bruto = max(views, views_to_pay) / 1000 * cpm  # M1: bayaran bersyarat lewat floor, dikali peluang lewat_floor
     if _n(cap) and cap > 0: bruto = min(bruto, cap)
     else: a.append("cap payout tidak diketahui")
     floor = 1 / (1 + views_to_pay / median)   # [T] median kita = views_median_ev, ekor panjang: floor = median -> 50%

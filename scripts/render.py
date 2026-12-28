@@ -479,10 +479,19 @@ def video_cmd(cfg, work, outv, write):
     else:  # tanpa keywords -> jalur drawtext LAMA, tidak berubah (perintah --print identik v4.2)
         dt = cards_filters(cfg, work, total_s, write)
         if dt: fc.append(f"[{acc}]" + ",".join(dt) + "[vout]"); last = "vout"
-    e = cfg.get("encode", {})
     return (["ffmpeg", "-y", "-hide_banner"] + ins + ["-filter_complex", ";".join(fc), "-map", f"[{last}]", "-an", "-frames:v", str(total_f),
-            "-c:v", "libx264", "-preset", e.get("preset", "veryfast"), "-b:v", e.get("vbitrate", "3200k"),
-            "-maxrate", e.get("maxrate", "3800k"), "-bufsize", e.get("bufsize", "7600k"), "-pix_fmt", "yuv420p", "-r", str(fps), outv]), total_s
+            "-c:v", "libx264"] + encode_args(cfg) + ["-pix_fmt", "yuv420p", "-r", str(fps), outv]), total_s
+
+def encode_args(cfg):
+    """Argumen encode video. Bawaan lock #2 (±3,4 Mbps); profil ig_tinggi (T6 review 29 Des):
+    CRF 18 preset slow maxrate 12M bufsize 24M untuk Reel IG agar tidak pecah terkompres ulang.
+    Angka ig_tinggi [T]: uji di satu Reel sebelum dikunci; ambang gerbang posting bitrate_min_kbps."""
+    e = cfg.get("encode", {}) if isinstance(cfg, dict) else {}
+    if e.get("profil") == "ig_tinggi":
+        return ["-preset", e.get("preset", "slow"), "-crf", str(e.get("crf", 18)),
+                "-maxrate", e.get("maxrate", "12M"), "-bufsize", e.get("bufsize", "24M")]
+    return ["-preset", e.get("preset", "veryfast"), "-b:v", e.get("vbitrate", "3200k"),
+            "-maxrate", e.get("maxrate", "3800k"), "-bufsize", e.get("bufsize", "7600k")]
 
 # ------------------------------------------------------------------ audio
 def audio_cmd(cfg, mix, T):

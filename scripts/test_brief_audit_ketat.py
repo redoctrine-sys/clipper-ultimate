@@ -47,7 +47,7 @@ def prod_ok():
 
 def qc_ok():
     ids = ("durasi", "format", "loudness", "digital_silence", "frame_hitam", "kartu_lint",
-           "hook_frame0", "celah_kartu", "cakupan_ucapan", "audio_tambahan", "efek_tambahan")
+           "hook_frame0", "celah_kartu", "cakupan_ucapan", "audio_tambahan", "efek_tambahan", "kanal_lengkap", "kanal_gagal")  # T3: empat jalur wajib di qc_report
     return {"durasi": 30.0, "cek": [{"id": c, "status": "PASS", "detail": "ok"} for c in ids]}
 
 
@@ -218,7 +218,7 @@ def main():
             out = os.path.join(w, "audit")
             cmd = [sys.executable, os.path.join(HERE, "brief_audit.py"),
                    "--brief", tulis("brief.json", B), "--qc", tulis("qc.json", qc or qc_ok()),
-                   "--svc", tulis("svc.json", SVC_OK), "--caption", tulis("caption.txt", cap),
+                   "--svc", tulis("svc.json", SVC_OK)] + ([] if cap is None else ["--caption", tulis("caption.txt", cap)]) + [
                    "--production", tulis("production.json", P),
                    "--manual", tulis("manual.json", manual or {}), "--out", out]
             r = subprocess.run(cmd, capture_output=True, text=True)
@@ -257,6 +257,13 @@ def main():
                 "tidak bisa ditimpa" in rows["P1"]["bukti"], "tidak bisa ditimpa" in rows["M1"]["bukti"]),
                (1, "FAIL", "FAIL", True, True))
 
+        # T7 review 29 Des: manual PASS tidak menutup cek mesin PENDING (hashtag tanpa caption)
+        b = brief_ketat(); b["manual_items"] = [{"id": "H1", "requirement": "hashtag wajib", "auto": "hashtag"}]
+        rc, rows = cli(b, prod_ok(), None, {"H1": {"result": "PASS", "evidence": "ada"}})
+        expect("T7 manual PASS atas hashtag PENDING -> tetap PENDING rc 2", (rc, rows["H1"]["hasil"]), (2, "PENDING"))
+        rc, rows = cli(b, prod_ok(), None, {"H1": {"result": "PASS", "evidence": "caption dicek di layar 12,4 dtk", "overrides_auto": "caption tidak diekspor, dicek visual"}})
+        expect("T7 manual + overrides_auto beralasan -> H1 PASS (rc 2: tag/cta tetap PENDING tanpa caption)", (rc, rows["H1"]["hasil"]), (2, "PASS"))
+
         b = brief_ketat()
         for k in ("profil", "materi_resmi"): b.pop(k)
         b["hook"]["overlay_wajib"] = False; b["subtitle"]["cakupan"] = "sebagian"
@@ -265,9 +272,9 @@ def main():
         p = prod_ok(); p.pop("sumber_dipakai")
         qc_dasar = {"durasi": 30.0, "cek": [c for c in qc_ok()["cek"]
                                             if c["id"] in ("durasi", "format", "loudness", "digital_silence",
-                                                           "frame_hitam", "kartu_lint")]}
+                                                           "frame_hitam", "kartu_lint", "kanal_lengkap", "kanal_gagal")]}  # T3
         rc, rows = cli(b, p, CAPTION_OK, qc=qc_dasar)
-        expect("CLI non-ketat perilaku lama -> rc 0, tanpa baris profil/materi",
+        expect("CLI non-ketat tanpa profil/materi, kanal lengkap -> rc 0, tanpa baris profil/materi",
                (rc, "AUTO-profil_ketat" in rows, "AUTO-materi_resmi" in rows), (0, False, False))
     finally:
         shutil.rmtree(w, ignore_errors=True)

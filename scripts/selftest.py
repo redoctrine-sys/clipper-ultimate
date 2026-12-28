@@ -267,7 +267,7 @@ def main():
                all(k in _schema["properties"]["manual_items"]["items"]["properties"]["auto"]["enum"] for k in ("sfx", "vo_suara", "t_dengar")), True)
         # --- F8.5-d: C21 (sfx) di brief_audit.auto_checks + F8.5-b vo_suara + F8.3-d t_dengar
         _B0 = {"manual_items": []}
-        _Q0 = {"cek": [{"id": c, "status": "PASS", "detail": "ok"} for c in ("durasi", "format", "loudness", "digital_silence", "frame_hitam", "kartu_lint")], "durasi": 35.0}
+        _Q0 = {"cek": [{"id": c, "status": "PASS", "detail": "ok"} for c in ("durasi", "format", "loudness", "digital_silence", "frame_hitam", "kartu_lint", "kanal_lengkap", "kanal_gagal")], "durasi": 35.0}
         _A = lambda P, rt=None: brief_audit.auto_checks(_B0, _Q0, None, P, None, rt)
         expect("F8.5-d C21: tanpa blok sfx -> N/A", _A({})["sfx"][0], "N/A")
         expect("F8.5-d C21: sfx jumlah 0 + catatan -> N/A", _A({"sfx": {"jumlah": 0, "catatan": "TIDAK ADA SFX"}})["sfx"][0], "N/A")
@@ -304,7 +304,7 @@ def main():
                                    "--production", prod, "--manual", _mf, "--out", os.path.join(w, "audit_cli")] + list(extra), capture_output=True, text=True)
         _c1 = _bacli(_pf_ok, ("--review-sheet", _rsf))
         _j1 = json.load(open(os.path.join(w, "audit_cli.json")))
-        expect("CLI brief_audit: bersih (C21 N/A + t_dengar PASS) -> rc 0, 10 baris", _c1.returncode == 0 and len(_j1["item"]) == 10 and _j1["ringkasan"]["FAIL"] == 0 and _j1["ringkasan"]["PENDING"] == 0, True)
+        expect("CLI brief_audit: bersih (C21 N/A + t_dengar PASS) -> rc 0, 12 baris (termasuk kanal T3)", _c1.returncode == 0 and len(_j1["item"]) == 12 and _j1["ringkasan"]["FAIL"] == 0 and _j1["ringkasan"]["PENDING"] == 0, True)
         expect("CLI brief_audit: baris AUTO-sfx = N/A", [r["hasil"] for r in _j1["item"] if r["id"] == "AUTO-sfx"], ["N/A"])
         _c2 = _bacli(_pf_bad)
         _j2 = json.load(open(os.path.join(w, "audit_cli.json")))

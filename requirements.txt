@@ -1,4 +1,4 @@
-# clipper-ultimate v0.24.0 — dependensi Python (pip install -r requirements.txt)
+# clipper-ultimate v0.33.12 — dependensi Python (pip install -r requirements.txt)
 # Skrip produksi inti (render, qc_all, pause_anchor, naskah_to_clipper, k9_tools, tts_batch) = pustaka standar + ffmpeg/ffprobe.
 # Paket di bawah dipakai untuk uji dan fitur opsional:
 jsonschema>=4.0        # selftest.py: validasi templates/brief.schema.json (tanpa ini 3 uji skema ditulis LEWAT)
