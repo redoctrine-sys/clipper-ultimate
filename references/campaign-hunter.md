@@ -108,9 +108,10 @@ penggantinya. Angka platform wajib diverifikasi ulang pada hari dipakai.
   tarik Rp10rb pertama lalu Rp50rb, tahan 5 hari [R riset] — belum
   divalidasi cair [T].
 - Konsekuensi ambang: budget campaign CliperClip kecil (Rp500rb–Rp10jt);
-  dengan ambang sisa budget bawaan $300, yang lolos hanya campaign
-  berbudget besar. Itu dibaca apa adanya di laporan gugur per sebab,
-  bukan ambangnya yang dilonggarkan diam-diam.
+  dengan ambang sisa budget bawaan $150 (dilonggarkan terbatas atas
+  keputusan Skipper 28 Des 2026 dari $300), campaign berbudget kecil
+  tetap banyak yang gugur. Itu dibaca apa adanya di laporan gugur per
+  sebab, bukan ambangnya yang dilonggarkan lagi diam-diam.
 
 ### 1.7 Papan tambahan dari hunter-sumber-lain.md (terpasang 23 Des 2026 [T])
 
@@ -186,7 +187,8 @@ menang) — campaign partner yang sama hanya dihitung sekali.
 ### 2.2 Saring shortlist (urutan tetap, §3)
 
 1. Status aktif, platform tujuan diterima, tidak private.
-2. Sisa budget cukup berarti (ambang hunter bawaan $300; budget hampir
+2. Sisa budget cukup berarti (ambang hunter bawaan **$150**, longgar
+   terbatas keputusan Skipper 28 Des 2026 dari $300; budget hampir
    habis `budgetProgressBps ≥ 9800` gugur).
 3. Jenis clipping atau faceless UGC; UGC wajah/suara → label butuh
    keputusan Skipper.
@@ -213,8 +215,11 @@ terlalu ketat kelihatan angkanya.
   didiskon di `payment_score`. Celah media (terutama Facebook) membawa
   faktor probabilitas distribusi/originality, bukan expected mentah.
 - **Views-to-pay** = `min_payout ÷ CPM × 1.000`. Gate: harus ≤ views
-  realistis per klip (bawaan hunter 1.000; sesuaikan dengan riwayat
-  channel tujuan dan nyatakan asumsinya).
+  realistis per klip (bawaan hunter **2.000**, longgar terbatas
+  keputusan Skipper 28 Des 2026 dari 1.000; sesuaikan dengan riwayat
+  channel tujuan dan nyatakan asumsinya). Pelonggaran dua ambang ini
+  hanya saringan kandidat Hunter; gerbang kelayakan sebelum produksi
+  (playbook §2 langkah 0) tidak ikut dilonggarkan.
 - `payment_score`: expected diutamakan, didiskon sampel kecil, dibonus
   sisa budget sehat dan views-to-pay rendah. CPM tinggi sendirian
   bukan alasan memilih.
@@ -343,7 +348,7 @@ lalu diff-nya dibaca sebagai sinyal — bukan sekadar daftar baru.
 
 ```bash
 python3 scripts/campaign_hunter.py --tracking --base-dir campaign-hunter \
-  --platform tiktok --views-realistis 1000
+  --platform tiktok --views-realistis 2000 --min-budget-usd 150
 ```
 
 - Snapshot hari itu disimpan ke `campaign-hunter/<YYYY-MM-DD>/`:
@@ -401,7 +406,7 @@ Kunci campaign = (`papan`, `id`). Laporan hari itu memuat:
 
 Satu `ringkasan.md` per hari berisi: total/lolos/gugur + gugur per
 sebab, distribusi bahasa, shortlist teratas, ranking per niche
-beserta teratas tiap niche, **rekomendasi 5 post per kombinasi top 6 niche × bahasa (§3.8)**,
+beserta teratas tiap niche, **rekomendasi 60 kandidat: 10 per kombinasi top 6 niche × bahasa + pengisi niche/bahasa lain bila top 6 kurang (§3.8)**,
 lalu bagian
 `## Tracking: diff vs <tanggal sebelumnya>` dengan tabel baru/hilang/
 budget menipis/celah terisi, daftar berubah, tabel celah bahasa, tabel
@@ -600,7 +605,8 @@ hanya papan otomatis publik. Urutan harian tetap:
    utama media sosial, lengkapi profil papan, eksekusi campaign
    terpilih, akun bahasa berikutnya, dan pantauan. Split hari itu
    dilaporkan ringkas, bukan hanya daftar campaign.
-7. **Rekomendasi 5 post per kombinasi top 6 niche × bahasa** (§3.8), **summary saran struktur
+7. **Rekomendasi 60 kandidat — 10 per kombinasi top 6 niche × bahasa,
+   kekurangan top 6 ditutup pengisi niche/bahasa lain** (§3.8), **summary saran struktur
    akun** (§3.4, tanpa kuota), dan **summary kumulatif** (§3.5)
    menutup laporan.
 
@@ -643,16 +649,49 @@ Aturan mainnya:
    target, distribusi non-follower jalan, akun posting rutin), bukan
    kalender; nurturing lanjut ringan untuk menjaga sinyal niche.
 
-### 3.8 Rekomendasi 5 post per kombinasi top 6 niche × bahasa (Skipper, 28 Des 2026; dikoreksi hari yang sama)
+### 3.8 Rekomendasi 60 kandidat: 10 per kombinasi top 6 + pengisi niche/bahasa lain (Skipper, 28 Des 2026; dikoreksi hari yang sama, dinaikkan 5→10, lalu kombinasi pelonggaran + pengisi)
 
 Setiap laporan harian Hunter (§3.6, §4.3) wajib memuat
-**rekomendasi 5 post untuk tiap kombinasi niche × bahasa di top 6
-perangkingan** — bukan lima total, dan bukan semua kombinasi di
-shortlist. Koreksi Skipper 28 Des 2026: perangkingan niche berikut
-bahasanya sudah dibuat; top 6 dari perangkingan itu yang dikeluarkan
-rekomendasi campaign-nya. Ini rekomendasi pencarian dan urutan
+**60 kandidat rekomendasi**: dulu **10 campaign untuk tiap kombinasi
+niche × bahasa di top 6 perangkingan** (target 6 × 10), lalu slot yang
+masih kosong karena kombinasi top 6 kekurangan campaign ditutup
+**pengisi dari niche dan/atau bahasa lain** di luar top 6. Keputusan
+Skipper 28 Des 2026 memilih kombinasi keduanya: (a) saringan Hunter
+dilonggarkan terbatas — sisa budget bawaan $300→**$150** dan
+views-to-pay bawaan 1.000→**2.000** (§2.2–§2.3) — dan (b) sisa slot
+menuju 60 diisi niche/bahasa lain. Pengisi berlabel jelas "pengisi di
+luar top 6" dan **tidak** mengubah kekurangan kombinasi top 6 yang
+tetap dilaporkan apa adanya. Jumlah 10 per kombinasi sejalan target
+posting 10 klip per hari (§3.8 butir 10). Ini rekomendasi pencarian dan urutan
 produksi, bukan izin posting: Hunter tetap tidak join, tidak posting,
 tidak submit tanpa keputusan Skipper (§2.1).
+
+> **ATURAN MENGIKAT — rekomendasi campaign kombinasi (keputusan
+> Skipper, 28 Des 2026).** Target rekomendasi harian adalah **60
+> campaign kandidat**, dicapai dengan **kombinasi keduanya**, bukan
+> salah satu saja:
+>
+> 1. **Longgarkan saringan Hunter secara terbatas:** sisa budget
+>    minimum **$150** (sebelumnya $300) dan views-to-pay maksimum
+>    **2.000 views** (sebelumnya 1.000). Hanya dua ambang ini yang
+>    dilonggarkan; gerbang kelayakan sebelum produksi (playbook §2
+>    langkah 0), saringan materi, dan QC **tidak** ikut dilonggarkan.
+> 2. **Isi dulu top 6:** tiap kombinasi niche × bahasa di top 6
+>    perangkingan mendapat **10 campaign berbeda** (6 × 10 = 60).
+>    Kekurangan tiap kombinasi tetap dilaporkan apa adanya
+>    (mis. "2 dari 10, kurang 8") dan tidak disamarkan.
+> 3. **Tutup sisa slot dengan pengisi:** slot kosong menuju total 60
+>    diisi campaign berbeda dari **niche dan/atau bahasa lain di
+>    luar top 6**, lolos saringan longgar terbatas yang sama,
+>    dicantumkan terpisah berlabel **"pengisi di luar top 6"**, dan
+>    tidak dihitung sebagai isi kombinasi top 6 mana pun.
+> 4. **Bila tetap kurang dari 60:** laporkan total apa adanya.
+>    Ambang tidak dilonggarkan lagi dan gerbang tidak diturunkan
+>    demi mencapai angka 60.
+> 5. Pengulangan campaign yang sama maksimal **4 hari
+>    berturut-turut** (butir 6), berlaku untuk isi top 6 maupun
+>    pengisi; riwayat dicatat di `rekomendasi-harian.json`
+>    (butir 7).
 
 1. **Top 6 = enam klaster hasil perangkingan.** Kombinasi top 6
    diturunkan dari ranking per niche (§3.2) + celah bahasa (§3) dan
@@ -670,22 +709,29 @@ tidak submit tanpa keputusan Skipper (§2.1).
    (§3.4); tabel aktif hanya berubah atas keputusan Skipper, bukan
    diganti diam-diam oleh skor satu hari — skor kombinasi sampel
    kecil (1 campaign) tidak boleh mengalahkan perangkingan.
-2. **Lima per kombinasi top 6, campaign berbeda.** Untuk tiap
-   kombinasi top 6, rekomendasikan **5 campaign yang berbeda** dari
-   shortlist lolos §2.2–§2.3 yang `niche_utama`-nya masuk klaster itu
-   dan bahasa targetnya bahasa klaster itu. Satu campaign hanya
-   mengisi satu slot; campaign partner yang sama di papan lain
-   (dedupe antar-papan §1.7) dihitung campaign yang sama. Kombinasi
-   di luar top 6 tidak dikeluarkan rekomendasinya (tetap ada di
-   shortlist/ranking biasa). Total rekomendasi hari itu = 6
-   kombinasi × sampai 5, bukan lima dan bukan semua kombinasi.
-3. **Kombinasi kurang dari lima dilaporkan apa adanya.** Bila
-   kombinasi top 6 hanya punya 1–4 campaign lolos, cantumkan
-   semuanya dan tulis kekurangannya (mis. "2 dari 5, kurang 3").
-   Kekurangan **tidak** ditutup campaign dari niche/bahasa lain dan
-   gerbang tidak diturunkan demi angka lima.
+2. **Sepuluh per kombinasi top 6, campaign berbeda.** Untuk tiap
+   kombinasi top 6, rekomendasikan **10 campaign yang berbeda** dari
+   shortlist lolos §2.2–§2.3 (ambang longgar terbatas $150/2.000)
+   yang `niche_utama`-nya masuk klaster itu dan bahasa targetnya
+   bahasa klaster itu. Satu campaign hanya mengisi satu slot;
+   campaign partner yang sama di papan lain (dedupe antar-papan §1.7)
+   dihitung campaign yang sama. Kombinasi di luar top 6 hanya masuk
+   sebagai pengisi butir 3, bukan rekomendasi utama kombinasi.
+3. **Kekurangan top 6 ditutup pengisi menuju total 60.** Bila
+   kombinasi top 6 hanya punya 1–9 campaign lolos, cantumkan
+   semuanya dan tulis kekurangannya (mis. "2 dari 10, kurang 8").
+   Sesudah keenam kombinasi diisi semampunya, slot kosong menuju
+   total **60 kandidat** diisi campaign berbeda dari niche dan/atau
+   bahasa lain di luar top 6, lolos saringan longgar terbatas yang
+   sama (§2.2–§2.3), diurutkan EV bersih/payment score, sisa budget
+   vs burn, dan floor views. Pengisi dicantumkan di bagian terpisah
+   berlabel "pengisi di luar top 6" dengan niche, bahasa, dan akun
+   tujuannya sendiri; ia tidak dihitung sebagai isi kombinasi top 6
+   mana pun. Bila kolam pengisi pun kurang, total <60 dilaporkan apa
+   adanya — ambang tidak dilonggarkan lagi dan gerbang kelayakan
+   tidak diturunkan demi angka 60.
 4. **Isi baris rekomendasi.** Tiap baris memuat: peringkat top 6 +
-   kombinasi niche × bahasa, urutan 1–5 di kombinasi itu, campaign +
+   kombinasi niche × bahasa, urutan 1–10 di kombinasi itu, campaign +
    papan, `niche_utama` campaign itu, negara target bila terbaca
    (tidak terbaca = bahasa terdeteksi + "negara tidak diketahui",
    jangan mengarang negara; negara = target audiens, bukan negara
@@ -709,17 +755,19 @@ tidak submit tanpa keputusan Skipper (§2.1).
 6. **Pengulangan antarhari maksimal 4 kali.** Campaign yang sama
    dengan hari sebelumnya boleh direkomendasikan lagi di
    kombinasinya, tetapi maksimal **4 hari berturut-turut** masuk
-   rekomendasi utama kombinasi itu; hari ke-5 berturut-turut wajib
-   diganti campaign lain di kombinasi yang sama, walau EV-nya
-   tertinggi, dan baru boleh masuk lagi sesudah minimal satu hari
-   tidak direkomendasikan. Hitungan ditampilkan per baris:
+   rekomendasi utama kombinasi itu (pengisi: daftar pengisi); hari
+   ke-5 berturut-turut wajib diganti campaign lain di kombinasi yang
+   sama (pengisi: pengisi berikutnya), walau EV-nya tertinggi, dan
+   baru boleh masuk lagi sesudah minimal satu hari tidak
+   direkomendasikan. Hitungan ditampilkan per baris:
    rentetan sampai hari ini (mis. "ke-3 dari maks 4") dan total
    hari pernah direkomendasikan. Di antara kandidat bernilai
    berdekatan, campaign baru menang atas pengulangan.
-7. **Riwayat rekomendasi dicatat per kombinasi top 6.** Tiap hari
-   rekomendasi utama disimpan ke file lokal
-   `campaign-hunter/rekomendasi-harian.json` (tanggal, peringkat
-   top 6, klaster, niche, bahasa, urutan, `papan`, `id`,
+7. **Riwayat rekomendasi dicatat per kombinasi top 6 + pengisi.**
+   Tiap hari 60 kandidat disimpan ke file lokal
+   `campaign-hunter/rekomendasi-harian.json` (tanggal, jenis
+   `top6`/`pengisi`, peringkat top 6 atau null untuk pengisi,
+   klaster, niche, bahasa, urutan, `papan`, `id`,
    negara/bahasa target, status gerbang) supaya hitungan butir 6
    dibaca dari catatan, bukan ingatan. File ini data lokal mesin
    ini, tidak ikut repo (`.gitignore` menutup `campaign-hunter/*`
@@ -732,11 +780,33 @@ tidak submit tanpa keputusan Skipper (§2.1).
    itu. Sisanya berlabel **"belum terbukti"** beserta gerbang yang
    belum terbukti (mis. accepting sesi login, brief terkunci join,
    akun bahasa belum ada, aplikasi/UGC wajah butuh keputusan
-   Skipper). Cadangan per kombinasi (urutan ke-6 dan seterusnya)
+   Skipper). Cadangan per kombinasi (urutan ke-11 dan seterusnya)
    dicantumkan ringkas supaya slot yang gugur saat pemeriksaan
    gerbang punya pengganti tanpa pencarian ulang.
-9. **Penggantian slot.** Bila campaign gugur sesudah laporan
+9. **Penggantian slot.** Bila campaign top 6 gugur sesudah laporan
    (pause, budget habis, brief tidak cocok), penggantinya campaign
-   berbeda berikutnya dari cadangan kombinasi top 6 yang sama;
-   penggantian dicatat di riwayat hari itu dan hitungan pengulangan
-   pengganti mengikuti butir 6.
+   berbeda berikutnya dari cadangan kombinasi top 6 yang sama; bila
+   cadangan kombinasi itu habis, slotnya menjadi pengisi niche/bahasa
+   lain berikutnya. Campaign pengisi yang gugur diganti pengisi
+   berikutnya. Penggantian dicatat di riwayat hari itu dan hitungan
+   pengulangan pengganti mengikuti butir 6.
+10. **Target posting 10 klip per hari (Skipper, 28 Des 2026).**
+    Rekomendasi 10 per kombinasi top 6 adalah stok pilihan; target
+    eksekusinya **10 klip berbeda terposting + tersubmit per hari**
+    dari kombinasi akun yang aktif (kini klaster Inggris hiburan;
+    kombinasi tanpa akun belum bisa dieksekusi). Sepuluh itu klip
+    berbeda, boleh dari campaign yang sama maksimal 2–3 klip per
+    campaign per hari dan tersebar ke media yang brief izinkan
+    (TikTok/Instagram/YouTube/Facebook sesuai campaign), bukan satu
+    klip dibanjiri ke semua media dan bukan repost edit yang sama.
+    Syarat ritme: stok siap minimum **20 klip** lolos QC + penilaian
+    Skipper (2 hari cadangan); di bawah 10 stok, hari itu fokus
+    produksi. Corong harian mengikuti hasil saring terukur (28 Des:
+    ±11% kandidat lolos gerbang): saring 50–60 kandidat → 5–7
+    campaign lolos gerbang → produksi 12–14 klip → 10 lolos QC +
+    penilaian → 10 terposting tersebar sepanjang hari, submit
+    sesudah posting. Kekurangan ditutup stok; bila stok habis dan
+    yang lolos gerbang kurang, hari itu <10 dan dilaporkan apa
+    adanya — gerbang kelayakan dan QC tidak diturunkan demi angka
+    sepuluh. Posting tetap keputusan Skipper per batch; Hunter
+    tidak join/posting/submit otonom.

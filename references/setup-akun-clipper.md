@@ -14,6 +14,21 @@ targetnya. Bahasa atau klaster kedua berarti akun kedua, tidak dicampur.
 
 ## Langkah setup
 
+0. **Region akun ditentukan saat registrasi — putuskan sebelum daftar.**
+   Pelajaran 28 Des 2026: TikTok @richeez11 (klaster Inggris hiburan)
+   region-nya **Indonesia** (terbaca Settings > Manage account > Account
+   information: "Your account region is initially set based on the time
+   and place of registration") walau bahasa diatur English (US) dan
+   daftarnya pakai Gmail — region bukan dari SIM/email, melainkan
+   lokasi/IP saat registrasi, dan tidak ada menu untuk menggantinya.
+   Akibatnya audiens tes awal condong ke negara region, bukan bahasa
+   target; gerbang geo campaign (mis. ≥40% views AS Cloud Girl) jadi
+   belum terbukti. Untuk akun berikutnya: bila target audiens negara
+   tertentu, lokasi/IP saat registrasi (mis. VPN negara target) harus
+   diputuskan **sebelum** akun dibuat, lalu region diverifikasi di
+   pengaturan sesudah jadi dan dicatat di `campaign-hunter/akun.json`
+   (field `region_akun`). Jangan klaim akun "akun AS/Inggris" hanya dari
+   bahasa pengaturannya.
 1. **Email khusus clipper** terpisah dari email pribadi, satu identitas per
    bahasa/klaster. Akun baru tidak dibuat diam-diam; login dan kelola akun
    oleh agen atas perintah Skipper (lock #13: Google dulu, baru vault); OTP

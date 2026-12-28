@@ -422,7 +422,10 @@ def selisih_hari(prev, meta):
         except (KeyError,ValueError,TypeError): pass
     return None
 
-def evaluate(c, platform, views_realistis, min_budget_usd=300, approval=None, geo_akun=None):
+DEFAULT_VIEWS_REALISTIS=2000  # Skipper 28 Des 2026: longgar terbatas dari 1000
+DEFAULT_MIN_BUDGET_USD=150  # Skipper 28 Des 2026: longgar terbatas dari $300
+
+def evaluate(c, platform, views_realistis=DEFAULT_VIEWS_REALISTIS, min_budget_usd=DEFAULT_MIN_BUDGET_USD, approval=None, geo_akun=None):
     alasan, label = [], []
     if not c["aktif"]: alasan.append("tidak aktif")
     if c["private"]: alasan.append("private")
@@ -530,7 +533,7 @@ def _tambah(grup,nama,h,lolos,cpm=None,vtp=None,expected=None):
     if cpm: g["cpm"].append(cpm)
     if expected is not None: g["expected"].append(expected)
     if vtp: g["vtp"].append(vtp)
-def analisis_celah_media(hasil, views_realistis=1000):
+def analisis_celah_media(hasil, views_realistis=DEFAULT_VIEWS_REALISTIS):
     """Celah media [T]: platform, format, kategori, durasi. Kepadatan approved/creator
     adalah angka level campaign (papan tidak memecahnya per platform) — dibaca sebagai
     kepadatan campaign yang menerima platform itu, bukan clipper khusus platform itu."""
@@ -794,7 +797,7 @@ URUTAN_PAPAN = ("content-rewards","clipster","cliperclip","clippo","ssemble","tr
 def _nama_norm(nama):
     t=re.sub(r"\|\s*\$?[\d.,]+\s*cpm.*$","",str(nama or "").casefold())
     return re.sub(r"[^a-z0-9]+","",t)
-def hunt(cr_items, clipster_items, platform="tiktok", views_realistis=1000, min_budget_usd=300, cliperclip_items=None, kurs_idr=KURS_IDR_DEFAULT, papan_items=None, approval=None, geo_akun=None):
+def hunt(cr_items, clipster_items, platform="tiktok", views_realistis=DEFAULT_VIEWS_REALISTIS, min_budget_usd=DEFAULT_MIN_BUDGET_USD, cliperclip_items=None, kurs_idr=KURS_IDR_DEFAULT, papan_items=None, approval=None, geo_akun=None):
     hasil, seen, nama_seen, duplikat = [], set(), {}, []
     sumber = {"content-rewards":cr_items,"clipster":clipster_items,"cliperclip":cliperclip_items or []}
     sumber.update(papan_items or {})
@@ -1182,8 +1185,8 @@ def snapshot_sebelumnya(base_dir, tanggal):
 
 def main(argv=None):
     ap=argparse.ArgumentParser(description="Campaign Hunter: discovery publik + shortlist + tracking harian [T].")
-    ap.add_argument("--platform",default="tiktok"); ap.add_argument("--views-realistis",type=float,default=1000)
-    ap.add_argument("--min-budget-usd",type=float,default=300)
+    ap.add_argument("--platform",default="tiktok"); ap.add_argument("--views-realistis",type=float,default=DEFAULT_VIEWS_REALISTIS)
+    ap.add_argument("--min-budget-usd",type=float,default=DEFAULT_MIN_BUDGET_USD)
     ap.add_argument("--kurs-idr",type=float,default=KURS_IDR_DEFAULT,help="kurs kasar IDR/USD [T] untuk papan rupiah (CliperClip)")
     ap.add_argument("--out-dir",help="folder keluaran sekali jalan (tanpa tracking)")
     ap.add_argument("--tracking",action="store_true",help="simpan ke <base-dir>/<tanggal>/ + diff vs snapshot sebelumnya")

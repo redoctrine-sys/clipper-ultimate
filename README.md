@@ -2,13 +2,13 @@
 
 Skill produksi video dengan gerbang QC otomatis dan review manusia. Jalur utama: klip campaign clipping dengan rasio mengikuti brief/target market (9:16 default) — dari intake brief sampai berkas final dan paket posting (K1–K8, audit brief terprogram). Sejak v0.9.0 ada jalur kedua, **K9**: video edutainment/dokumenter naratif YouTube 16:9 (3–20 menit) yang dirakit dari naskah skill `script-forge` + aset berlisensi (arsip/CC/stok gratis/AI) — **belum divalidasi produksi**. Skill ini ditulis dan divalidasi lewat produksi nyata per kelas kasus: setiap aturan bertanda **[D]** (terverifikasi di produksi), **[T]** (butuh tes), atau **[A]** (asumsi), dan klaim status per kasus hanya diajukan sejauh bukti produksinya.
 
-Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.33.1** (riwayat: [`changelog.md`](changelog.md)).
+Dokumen utama: [`SKILL.md`](SKILL.md) — baca itu dulu; semua resep per kasus dan skrip dirujuk dari sana. Versi kini: **v0.33.3** (riwayat: [`changelog.md`](changelog.md)).
 
 **Sumber video di atas 720p v0.33.1 ([T]):** aturan umum semua use case (K1–K10) — cari/ambil format resmi tertinggi yang tersedia, target di atas 720p (≥1080 diutamakan), jangan terima default 720p bila format lebih tinggi ada; `ffprobe` sebelum edit, faktor upscale tercatat, hanya ≤720p = deviasi tercatat dan upscale >2× TAHAN/blurpad (`SKILL.md` §2 Prinsip 9 + S1 + §6a).
 
 **Klip musik K10 v0.33.0 ([T], belum divalidasi produksi):** `references/K10-musik.md` — audio-first, jendela hook lagu dipilih dulu, mode audio brief, banner janji persisten.
 
-**Rekomendasi 5 post per kombinasi top 6 niche × bahasa v0.32.2 ([T]):** `references/campaign-hunter.md` §3.8 — laporan harian Hunter memuat 5 campaign berbeda per kombinasi hanya untuk top 6 klaster niche × bahasa hasil perangkingan (tabel keputusan aktif `references/setup-akun-clipper.md`), bukan lima total dan bukan semua kombinasi; kombinasi kurang dari lima dilaporkan apa adanya; pengulangan antarhari maksimal 4 hari berturut-turut per kombinasi.
+**Rekomendasi 60 kandidat Hunter + target 10 post/hari v0.33.3 ([T]):** `references/campaign-hunter.md` §3.8 — laporan harian Hunter memuat 10 campaign berbeda per kombinasi top 6 klaster niche × bahasa (target 60); saringan dilonggarkan terbatas (sisa budget ≥$150, views-to-pay ≤2.000) dan slot kosong karena kombinasi top 6 kurang ditutup pengisi niche/bahasa lain berlabel jelas, kekurangan kombinasi tetap dilaporkan; pengulangan antarhari maksimal 4 hari berturut-turut; target eksekusi 10 klip berbeda terposting+tersubmit per hari, stok siap minimum 20.
 
 **Gerbang kelayakan v0.31.0 ([T]):** `references/playbook-clipper-sukses.md` §2 langkah 0 — enam gerbang (accepting terbukti di sesi login, content type cocok, creator requirements terpenuhi, brief terbaca, akun bahasa ada, gerbang bayar masuk akal) wajib lolos dengan bukti sebelum produksi; satu belum terbukti = campaign ditahan.
 
