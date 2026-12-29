@@ -457,7 +457,8 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
         hasil_g = _pg.cek_gerbang(gerbang, clip.get("video_sha256"), clip.get("caption"), clip.get("probe"),
                                   qc=clip.get("qc"), platform=clip.get("platform"), rules=rules,
                                   qc_dikecualikan=clip.get("qc") is None and pengecualian_sah(rules, clip.get("tanpa_qc"))[0],
-                                  ledger_posting=clip.get("ledger_posting"), delegasi=clip.get("delegasi"))
+                                  ledger_posting=clip.get("ledger_posting"), delegasi=clip.get("delegasi"),
+                                  brief_sha256=clip.get("brief_sha256"))
         buruk_g = [f"{n}: {d}" for st, n, d in hasil_g if st == "FAIL"]
         if buruk_g: add("FAIL", "klip.gerbang_posting", "; ".join(buruk_g[:6]))
         else: add("PASS", "klip.gerbang_posting", "8/8 butir + sha/caption/ffprobe/kanal + izin pemilik/rate limit/delegasi/stop condition lolos mesin")
@@ -569,6 +570,7 @@ def main(argv=None):
     ap.add_argument("--ledger", help="ledger campaign_tracker.json untuk batas pending (T8)")
     ap.add_argument("--ledger-posting", help="ledger timestamp posting lokal JSON: rate limit + stop condition gerbang (v0.34.4)")
     ap.add_argument("--delegasi", help="delegasi JSON hasil posting_gate --buat-delegasi; dicocokkan mesin (v0.34.4)")
+    ap.add_argument("--brief", help="berkas brief lengkap tersimpan workspace; sha dicocokkan checklist_brief gerbang (v0.34.5)")
     ap.add_argument("--grup", help="grup di ledger (T8)")
     ap.add_argument("--draft-id", help="id draf untuk campaign draft-first/pre_approval (T8)")
     ap.add_argument("--geo-risiko-diterima", help="syarat geo/engagement aktif tetapi akun belum terukur; wajib alasan (T2)")
@@ -619,6 +621,8 @@ def main(argv=None):
         if a.delegasi:
             try: clip["delegasi"] = json.load(open(a.delegasi, encoding="utf-8"))
             except (ValueError, OSError): clip["delegasi"] = {}
+        if a.brief and os.path.isfile(a.brief):
+            clip["brief_sha256"] = sha256_berkas(a.brief)
         if a.brief_audit:
             try:
                 clip["brief_audit"] = json.load(open(a.brief_audit, encoding="utf-8"))

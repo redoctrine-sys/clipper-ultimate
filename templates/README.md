@@ -17,6 +17,7 @@ Skema dan contoh isian. Salin ke folder produksi, jangan diisi di sini. Naik: [R
 | [production-log.md](production-log.md) | Log produksi | Sepanjang produksi |
 | [posting-checklist.md](posting-checklist.md) | Gerbang posting tunggal, 8 butir | S12 |
 | [gerbang-posting.example.json](gerbang-posting.example.json) | Formulir gerbang untuk `posting_gate.py` (izin pemilik, rate limit, delegasi, stop condition v0.34.4) | S12 |
+| [checklist-brief.example.json](checklist-brief.example.json) | Checklist based brief mendetail per butir, wajib sebelum produksi/delegasi (v0.34.5) | S0/S12 |
 | [ledger-posting.example.json](ledger-posting.example.json) | Ledger timestamp posting lokal untuk rate limit + stop condition `posting_gate.py --ledger-posting` | S12 |
 | [naskah-contoh-k9.md](naskah-contoh-k9.md) | Contoh naskah script-forge (fiktif) | K9 |
 | [aset_ledger.example.json](aset_ledger.example.json) | Ledger lisensi aset | K9 |

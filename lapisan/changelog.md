@@ -2,6 +2,10 @@
 
 Perubahan campaign berbayar dan Campaign Hunter. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.5 — 29 Des 2026
+
+- `campaign/manifest.json`: perintah gerbang + pra-upload memuat `--brief brief-lengkap.md`, syarat S12 menyebut checklist brief mendetail, templat checklist brief terdaftar.
+
 ## v0.34.4 — 29 Des 2026
 
 - `campaign/manifest.json`: perintah gerbang posting + pra-upload memuat `--ledger-posting` dan `--delegasi` (anti-ban + anti-lupa v0.34.4), syarat pintu S12 menyebut izin pemilik default TAHAN, rate limit [T], delegasi digenerate formulir, stop condition; templat ledger posting terdaftar.

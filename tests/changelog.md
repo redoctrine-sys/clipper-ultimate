@@ -2,6 +2,10 @@
 
 Perubahan uji. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.5 — 29 Des 2026
+
+- `test_posting_gate.py`: uji checklist brief (tanpa checklist, brief tak diberikan/sha beda, 9 kategori hilang satu-satu, platform demand tanpa butir termasuk YouTube/Facebook, butir tahan/bukti klaim/tuntutan kosong, brief_path kosong, tidak_berlaku beralasan, delegasi memuat + menyusut checklist, kelengkapan sha brief beda); terbukti gagal di kode v0.34.4. `test_campaign_rules_check.py`: fixture checklist + CLI `--brief`.
+
 ## v0.34.4 — 29 Des 2026
 
 - `test_posting_gate.py`: uji anti-ban + anti-lupa (tanpa izin/batch beda/platform tak terizin/nama kosong/izin telat, tanpa ledger, burst 8 post/15 menit, jeda 10 menit, post ketiga sejam, ramp akun baru 2/hari, akun lama 5/hari, delegasi generate + mismatch caption/sound/platform, tanpa delegasi/official sound, stop condition 5 status peringatan + peringatan sebelum izin baru, kelengkapan batch beda); terbukti gagal di kode v0.34.3 sebelum perbaikan. `test_campaign_rules_check.py`: fixture izin/ledger/delegasi + CLI `--ledger-posting`/`--delegasi`.

@@ -25,6 +25,13 @@ platform); delegasi posting digenerate dari formulir (--buat-delegasi) dan dicoc
 mesin (caption/official sound/platform beda = FAIL); peringatan platform di ledger
 (processing gagal/review/CAPTCHA/suspended/disabled) sesudah izin = batch berhenti,
 lanjut wajib izin pemilik baru. Tanpa izin/ledger/delegasi = FAIL.
+v0.34.5 checklist brief mendetail (perintah pemilik): brief LENGKAP wajib tersimpan
+di workspace (brief_path + brief_sha256 dicocokkan berkas --brief), checklist per
+butir brief wajib sebelum produksi/delegasi — kategori platform_demand (satu butir
+per platform demand, termasuk YouTube/Facebook bila dituntut), lane, durasi, sumber,
+teks, official_sound, caption_hashtag_tag, geo_engagement, larangan, submit — tiap
+butir tuntutan brief + vonis + bukti audit file final; kosong/belum terbukti = TAHAN.
+Delegasi memuat checklist itu; delegasi tanpa checklist brief tidak sah.
   python3 posting_gate.py --gerbang gerbang-posting-instagram.json --video final.mp4 \\
       --caption caption.txt --platform instagram --qc qc_report.json --rules campaign-rules.json
 """
@@ -43,6 +50,8 @@ STATUS_POSTING = {"terposting", "terjadwal", "processing", "published", "schedul
 STATUS_PERINGATAN = {"processing_gagal", "review", "captcha", "suspended", "disabled",
                      "peringatan", "under_review", "content_review"}
 MODE_SOUND = {"official_terdengar", "official_dimute_audio_klip", "tanpa_official_brief"}
+KATEGORI_CHECKLIST_BRIEF = ("platform_demand", "lane", "durasi", "sumber", "teks", "official_sound",
+                            "caption_hashtag_tag", "geo_engagement", "larangan", "submit")
 
 def _num(x): return isinstance(x, (int, float)) and not isinstance(x, bool)
 
@@ -188,13 +197,15 @@ def buat_delegasi(g):
         "official_sound": sound,
         "waktu_rencana_posting": g.get("waktu_rencana_posting"),
         "izin_pemilik": {"nama": izin.get("nama"), "waktu": izin.get("waktu"), "batch": izin.get("batch")},
+        "checklist_brief": copy.deepcopy(g.get("checklist_brief")) if isinstance(g.get("checklist_brief"), dict) else None,
         "instruksi": (
             f"Post HANYA ke {plat} akun {akun.get('handle')} pada {g.get('waktu_rencana_posting')}. "
             f"Caption persis: {g.get('caption')!r}. Official sound persis: {sound.get('nama')!r} "
             f"oleh {sound.get('artis')!r}, mode {sound.get('mode')!r}"
             + (f", url {sound.get('url')}" if sound.get("url") else "") +
             ". Platform demand brief batch ini: " + ", ".join(x for x in demand if x) +
-            ". DILARANG mengganti caption/sound/platform, DILARANG posting platform lain dari delegasi ini, "
+            ". Checklist brief mendetail terlampir di delegasi ini (checklist_brief): kerjakan/audit tiap butirnya, "
+            "butir kosong/belum terbukti = berhenti. DILARANG mengganti caption/sound/platform, DILARANG posting platform lain dari delegasi ini, "
             "DILARANG burst: satu post lalu berhenti. Peringatan platform apa pun "
             "(processing gagal/review/CAPTCHA/suspended) = STOP batch, catat di ledger, lapor; "
             "lanjut hanya dengan izin pemilik baru."),
@@ -252,6 +263,8 @@ def _cek_izin_sound_delegasi(g, plat_form, add, delegasi):
         for kunci in ("nama", "artis", "mode", "url"):
             if ds.get(kunci) != mau["official_sound"].get(kunci):
                 beda.append(f"official_sound.{kunci} delegasi {ds.get(kunci)!r} != formulir {mau['official_sound'].get(kunci)!r}")
+        if delegasi.get("checklist_brief") != mau["checklist_brief"]:
+            beda.append("checklist_brief delegasi beda/menyusut dari formulir (delegasi tanpa checklist brief tidak sah)")
         if beda:
             add("FAIL", "delegasi", "; ".join(beda))
         else:
@@ -328,6 +341,71 @@ def _cek_rate_stop(g, plat_form, add, ledger_posting, waktu_izin, rencana):
     else:
         add("PASS", "stop_condition", "tidak ada peringatan platform sesudah izin pemilik")
 
+def _cek_checklist_brief(g, demand, add, brief_sha256):
+    """Checklist brief mendetail fail-closed (v0.34.5): brief lengkap tersimpan +
+    butir per kategori + satu butir per platform demand + audit bukti per butir."""
+    cb = g.get("checklist_brief") if isinstance(g.get("checklist_brief"), dict) else None
+    if not cb:
+        add("FAIL", "checklist_brief",
+            "wajib checklist based brief mendetail sebelum produksi/delegasi; tanpa checklist delegasi tidak sah")
+        return
+    masalah = []
+    if not (isinstance(cb.get("brief_path"), str) and cb["brief_path"].strip()):
+        masalah.append("brief_path kosong: brief lengkap wajib tersimpan di workspace")
+    sha_cb = cb.get("brief_sha256")
+    if not (isinstance(sha_cb, str) and re.fullmatch(r"[0-9a-fA-F]{64}", sha_cb or "")):
+        masalah.append("brief_sha256 checklist bukan sha256 sah")
+    elif not brief_sha256:
+        masalah.append("berkas brief lengkap tidak diberikan (--brief): sha tidak bisa dicocokkan")
+    elif sha_cb.casefold() != str(brief_sha256).casefold():
+        masalah.append("sha256 brief lengkap beda dari checklist (brief berubah/belum tersimpan apa adanya)")
+    butir = cb.get("butir") if isinstance(cb.get("butir"), list) else None
+    if not butir:
+        masalah.append("butir checklist kosong")
+        butir = []
+    kategori_ada, platform_ada, id_ada = set(), set(), set()
+    for i, b in enumerate(butir):
+        if not isinstance(b, dict):
+            masalah.append(f"butir[{i}] rusak"); continue
+        kat, bid = b.get("kategori"), b.get("id")
+        label = bid or f"butir[{i}]"
+        if kat not in KATEGORI_CHECKLIST_BRIEF:
+            masalah.append(f"{label}: kategori {kat!r} tidak dikenal"); continue
+        kategori_ada.add(kat)
+        if not (isinstance(bid, str) and bid.strip()):
+            masalah.append(f"{label}: id kosong")
+        elif bid in id_ada:
+            masalah.append(f"{label}: id ganda")
+        id_ada.add(bid)
+        if not (isinstance(b.get("tuntutan"), str) and b["tuntutan"].strip()):
+            masalah.append(f"{label}: tuntutan brief kosong (checklist wajib based brief apa adanya)")
+        if kat == "platform_demand":
+            plat_b, _ = normal_platform(b.get("platform"))
+            if plat_b is None:
+                masalah.append(f"{label}: butir platform_demand wajib field platform")
+            else:
+                platform_ada.add(plat_b)
+        if b.get("vonis") == "tidak_berlaku":
+            if not (isinstance(b.get("tidak_berlaku_alasan"), str) and b["tidak_berlaku_alasan"].strip()):
+                masalah.append(f"{label}: tidak_berlaku tanpa alasan brief")
+        elif b.get("vonis") != "lolos":
+            masalah.append(f"{label}: vonis {b.get('vonis')!r} bukan lolos (belum terbukti = TAHAN)")
+        elif not bukti_sah(b.get("bukti")):
+            masalah.append(f"{label}: bukti audit file final wajib angka/detik/kutipan")
+    hilang_kat = [k for k in KATEGORI_CHECKLIST_BRIEF if k not in kategori_ada]
+    if hilang_kat:
+        masalah.append("kategori checklist hilang: " + ", ".join(hilang_kat))
+    if demand:
+        hilang_plat = sorted(demand - platform_ada)
+        if hilang_plat:
+            masalah.append("platform demand tanpa butir checklist sendiri: " + ", ".join(hilang_plat))
+    if masalah:
+        add("FAIL", "checklist_brief", "; ".join(masalah))
+    else:
+        add("PASS", "checklist_brief",
+            f"{len(butir)} butir, {len(kategori_ada)}/{len(KATEGORI_CHECKLIST_BRIEF)} kategori, "
+            f"platform {sorted(platform_ada)}, brief {cb['brief_path']} sha cocok")
+
 def cek_kelengkapan_platform(formulir):
     """Penutup batch per klip: satu formulir per platform demand brief, tidak kurang/lebih.
     Semua formulir wajib sha video sama dan demand sama. -> [(status, nama, detail)]"""
@@ -352,6 +430,11 @@ def cek_kelengkapan_platform(formulir):
         add("FAIL", "kelengkapan_platform",
             f"batch_id/izin batch beda atau hilang antar formulir: batch {sorted(str(x) for x in batch)}, izin {sorted(str(x) for x in izin_batch)}")
         return out
+    brief_shas = {(g.get("checklist_brief") or {}).get("brief_sha256")
+                  if isinstance(g.get("checklist_brief"), dict) else None for g in formulir}
+    if len(brief_shas) != 1 or None in brief_shas or "" in brief_shas:
+        add("FAIL", "kelengkapan_platform", "brief_sha256 checklist beda/hilang antar formulir (brief tidak sama)")
+        return out
     plats = [normal_platform(g.get("platform"))[0] for g in formulir]
     if None in plats:
         add("FAIL", "kelengkapan_platform", "ada formulir tanpa platform"); return out
@@ -370,7 +453,7 @@ def cek_kelengkapan_platform(formulir):
     return out
 
 def cek_gerbang(g, sha256=None, caption=None, probe=None, qc=None, platform=None, rules=None,
-                qc_dikecualikan=False, ledger_posting=None, delegasi=None):
+                qc_dikecualikan=False, ledger_posting=None, delegasi=None, brief_sha256=None):
     """-> [(status, nama, detail)] PASS|FAIL|WARN (WARN tidak menahan; v0.34.2: platform tak dikenal). probe = dict probe_video() file yang diunggah.
     qc = laporan qc_all; platform = platform tujuan; rules = berkas aturan campaign."""
     out = []
@@ -481,6 +564,7 @@ def cek_gerbang(g, sha256=None, caption=None, probe=None, qc=None, platform=None
         else:
             add("PASS", f"kanal_{nama}", f"lolos {skor:g}")
     _cek_kanal_qc(g, qc, qc_dikecualikan, add)
+    _cek_checklist_brief(g, demand, add, brief_sha256)
     waktu_izin, rencana = _cek_izin_sound_delegasi(g, plat_form, add, delegasi)
     _cek_rate_stop(g, plat_form, add, ledger_posting, waktu_izin, rencana)
     return out
@@ -499,6 +583,7 @@ def main(argv=None):
     ap.add_argument("--rules", help="campaign-rules.json; hashtag wajib + hashtag_jumlah_brief dari aturan")
     ap.add_argument("--ledger-posting", help="ledger timestamp posting lokal JSON (rate limit + stop condition v0.34.4)")
     ap.add_argument("--delegasi", help="delegasi JSON hasil --buat-delegasi; dicocokkan mesin ke formulir")
+    ap.add_argument("--brief", help="berkas brief lengkap tersimpan workspace; sha256 dicocokkan checklist_brief (v0.34.5)")
     ap.add_argument("--buat-delegasi", metavar="FORMULIR",
                     help="generate delegasi posting dari formulir gerbang (bukan teks bebas), tulis ke --out/stdout")
     ap.add_argument("--out")
@@ -545,8 +630,9 @@ def main(argv=None):
     if a.delegasi:
         try: delegasi = json.load(open(a.delegasi, encoding="utf-8"))
         except (ValueError, OSError): delegasi = {}
+    brief_sha = sha256_berkas(a.brief) if a.brief and os.path.isfile(a.brief) else None
     res = cek_gerbang(g, sha, cap, probe, qc=qc, platform=a.platform, rules=rules,
-                      ledger_posting=ledger_posting, delegasi=delegasi)
+                      ledger_posting=ledger_posting, delegasi=delegasi, brief_sha256=brief_sha)
     for s, n, d in res: print(f"{s:4} {n}" + (f": {d}" if d else ""))
     v = verdict(res); print(f"VONIS GERBANG: {v}" + ("" if v == "LOLOS" else " — DILARANG POSTING"))
     if a.out:

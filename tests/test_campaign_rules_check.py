@@ -48,13 +48,15 @@ def clip_ok():
             "brief_audit": {"item": [{"id": "C1", "hasil": "PASS"}]},
             "ledger": {"grup": {"g1": {"pending_cap": 5}}, "klip": []}, "grup": "g1",
             "probe": {"lebar": 1080, "tinggi": 1920, "fps": 30.0, "bitrate_kbps": 8500},
-            "ledger_posting": [],
+            "ledger_posting": [], "brief_sha256": "c" * 64,
             "gerbang": {"platform": "youtube", "platform_demand_brief": ["youtube"], "video_sha256": "a" * 64,
                         "batch_id": "batch-uji", "izin_pemilik": {"nama": "Skipper", "waktu": "2026-12-30T08:00:00+07:00",
                         "batch": "batch-uji", "platform": ["youtube"], "kutipan": "post batch ini"},
                         "akun": {"handle": "@richyclipster", "tanggal_dibuat": "2026-11-01"},
                         "waktu_rencana_posting": "2026-12-30T10:00:00+07:00",
                         "official_sound": {"nama": "Lagu Uji", "artis": "Artis Uji", "mode": "official_terdengar"},
+                        "checklist_brief": {"brief_path": "produksi/uji/brief-lengkap.md", "brief_sha256": "c" * 64,
+                                            "butir": [{'id': 'platform_youtube', 'kategori': 'platform_demand', 'platform': 'youtube', 'tuntutan': 'post YouTube', 'vonis': 'lolos', 'bukti': 'formulir youtube 1 dari 1'}, {'id': 'lane', 'kategori': 'lane', 'tuntutan': 'lane uji', 'vonis': 'lolos', 'bukti': 'frame 0:02 lane'}, {'id': 'durasi', 'kategori': 'durasi', 'tuntutan': '30-60 dtk', 'vonis': 'lolos', 'bukti': 'ffprobe 45 dtk'}, {'id': 'sumber', 'kategori': 'sumber', 'tuntutan': 'sumber resmi', 'vonis': 'lolos', 'bukti': 'sumber 1920x1080'}, {'id': 'teks', 'kategori': 'teks', 'tuntutan': 'teks wajib', 'vonis': 'lolos', 'bukti': 'teks frame 0:01'}, {'id': 'official_sound', 'kategori': 'official_sound', 'tuntutan': 'official sound', 'vonis': 'lolos', 'bukti': 'mode official_terdengar 0 dtk'}, {'id': 'caption_hashtag_tag', 'kategori': 'caption_hashtag_tag', 'tuntutan': '#promo @merek', 'vonis': 'lolos', 'bukti': 'caption 4/4 hashtag'}, {'id': 'geo_engagement', 'kategori': 'geo_engagement', 'tuntutan': 'geo uji', 'vonis': 'lolos', 'bukti': 'geo 40% syarat'}, {'id': 'larangan', 'kategori': 'larangan', 'tuntutan': 'tanpa spam', 'vonis': 'lolos', 'bukti': '0/2 spam boost'}, {'id': 'submit', 'kategori': 'submit', 'tuntutan': 'submit sesudah post', 'vonis': 'lolos', 'bukti': 'submit 1 jam'}]},
                         "caption": "Cerita seru? Lihat #promo #iklan #film #musik bersama @merek",
                         "hashtag_wajib": ["#promo"],
                         "ffprobe": {"lebar": 1080, "tinggi": 1920, "fps": 30.0, "bitrate_kbps": 8500},
@@ -326,6 +328,9 @@ def main():
         c = clip_ok(); c["platform"] = nama_klip; c["gerbang"]["platform"] = nama_form; c["gerbang"]["platform_demand_brief"] = [nama_aturan]
         c["probe"]["bitrate_kbps"] = kbps; c["gerbang"]["ffprobe"]["bitrate_kbps"] = kbps
         c["gerbang"]["izin_pemilik"]["platform"] = [nama_aturan]
+        c["gerbang"]["checklist_brief"]["butir"].append(
+            {"id": "platform_aturan", "kategori": "platform_demand", "platform": nama_aturan,
+             "tuntutan": "post " + nama_aturan, "vonis": "lolos", "bukti": "formulir platform 1 dari 1"})
         import posting_gate as _pgy; c["delegasi"] = _pgy.buat_delegasi(c["gerbang"])
         return rr, c
     rr, c = ig("Instagram", "Instagram", "Instagram", 3046)
@@ -391,18 +396,21 @@ def main():
             gdoc = copy.deepcopy(clip_ok()["gerbang"]); gdoc["video_sha256"] = crc.sha256_berkas(vp); gdoc["ffprobe"] = _pg.probe_video(vp)
             gp = os.path.join(w, "gerbang.json"); json.dump(gdoc, open(gp, "w"))
             lpp = os.path.join(w, "ledger-posting.json"); json.dump([], open(lpp, "w"))
+            brp = os.path.join(w, "brief-lengkap.md"); open(brp, "w").write("brief lengkap uji\n")
+            gdoc["checklist_brief"]["brief_sha256"] = crc.sha256_berkas(brp)
+            json.dump(gdoc, open(gp, "w"))
             dp = os.path.join(w, "delegasi.json"); json.dump(_pg.buat_delegasi(gdoc), open(dp, "w"))
             rr3 = rules_ok(); rr3["dur_min_s"] = 1
             rp3 = os.path.join(w, "rules3.json"); json.dump(rr3, open(rp3, "w"))
             full3 = [x if x != rp else rp3 for x in full]
-            p = subprocess.run(full3 + ["--video", vp, "--qc", qp, "--brief-audit", aup, "--ledger", ledp, "--grup", "g1", "--gerbang", gp, "--ledger-posting", lpp, "--delegasi", dp], capture_output=True, text=True)
+            p = subprocess.run(full3 + ["--video", vp, "--qc", qp, "--brief-audit", aup, "--ledger", ledp, "--grup", "g1", "--gerbang", gp, "--ledger-posting", lpp, "--delegasi", dp, "--brief", brp], capture_output=True, text=True)
             expect("T5 CLI --duration 45 beda probe 3 dtk -> DITAHAN", (p.returncode, "durasi_ketik" in p.stdout), (1, True))
             full3 = [x for x in full3 if x not in ("--duration", "45")]
             full3[full3.index("--hook-s") + 1] = "0.5"
-            p = subprocess.run(full3 + ["--video", vp, "--qc", qp, "--brief-audit", aup, "--ledger", ledp, "--grup", "g1", "--gerbang", gp, "--ledger-posting", lpp, "--delegasi", dp], capture_output=True, text=True)
+            p = subprocess.run(full3 + ["--video", vp, "--qc", qp, "--brief-audit", aup, "--ledger", ledp, "--grup", "g1", "--gerbang", gp, "--ledger-posting", lpp, "--delegasi", dp, "--brief", brp], capture_output=True, text=True)
             expect("CLI --qc sha256 file nyata cocok + audit bersih -> rc 0", (p.returncode, "PASS qc_final" in p.stdout), (0, True))
             open(vp, "ab").write(b"x")
-            p = subprocess.run(full3 + ["--video", vp, "--qc", qp, "--brief-audit", aup, "--ledger", ledp, "--grup", "g1", "--gerbang", gp, "--ledger-posting", lpp, "--delegasi", dp], capture_output=True, text=True)
+            p = subprocess.run(full3 + ["--video", vp, "--qc", qp, "--brief-audit", aup, "--ledger", ledp, "--grup", "g1", "--gerbang", gp, "--ledger-posting", lpp, "--delegasi", dp, "--brief", brp], capture_output=True, text=True)
             expect("CLI --qc: video berubah sesudah QC -> rc 1", (p.returncode, "milik file lain" in p.stdout), (1, True))
         else:
             print("SKIP uji ffprobe (ffmpeg tidak ada)")

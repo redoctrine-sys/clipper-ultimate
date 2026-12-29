@@ -1,0 +1,102 @@
+{
+ "_contoh": "Checklist based brief mendetail (v0.34.5): dibuat dari brief LENGKAP yang tersimpan di workspace SEBELUM produksi/delegasi, bukan ringkasan publik. Satu butir platform_demand per platform yang dituntut brief (TikTok/Instagram/YouTube/Facebook satu-satu, hapus yang tidak dituntut) + minimal satu butir tiap kategori lane, durasi, sumber, teks, official_sound, caption_hashtag_tag, geo_engagement, larangan, submit. Tiap butir: tuntutan brief apa adanya, vonis lolos + bukti audit file final berangka/detik/kutipan, atau tidak_berlaku + tidak_berlaku_alasan dari brief. Kosong/tahan/bukti klaim = TAHAN mesin. Blok ini disalin persis ke checklist_brief formulir gerbang-posting-<platform>.json; brief_sha256 = sha256 berkas brief lengkap, dicocokkan mesin lewat --brief. Delegasi tanpa checklist ini tidak sah.",
+ "brief_path": "produksi/<campaign>/brief-lengkap.md",
+ "brief_sha256": "<sha256 berkas brief lengkap>",
+ "butir": [
+  {
+   "id": "platform_tiktok",
+   "kategori": "platform_demand",
+   "platform": "tiktok",
+   "tuntutan": "<tuntutan brief apa adanya>",
+   "vonis": "tahan",
+   "bukti": ""
+  },
+  {
+   "id": "platform_instagram",
+   "kategori": "platform_demand",
+   "platform": "instagram",
+   "tuntutan": "<tuntutan brief apa adanya>",
+   "vonis": "tahan",
+   "bukti": ""
+  },
+  {
+   "id": "platform_youtube",
+   "kategori": "platform_demand",
+   "platform": "youtube",
+   "tuntutan": "<hanya bila brief menuntut YouTube; hapus bila tidak>",
+   "vonis": "tahan",
+   "bukti": ""
+  },
+  {
+   "id": "platform_facebook",
+   "kategori": "platform_demand",
+   "platform": "facebook",
+   "tuntutan": "<hanya bila brief menuntut Facebook; hapus bila tidak>",
+   "vonis": "tahan",
+   "bukti": ""
+  },
+  {
+   "id": "lane",
+   "kategori": "lane",
+   "tuntutan": "<tuntutan brief apa adanya>",
+   "vonis": "tahan",
+   "bukti": ""
+  },
+  {
+   "id": "durasi",
+   "kategori": "durasi",
+   "tuntutan": "<tuntutan brief apa adanya>",
+   "vonis": "tahan",
+   "bukti": ""
+  },
+  {
+   "id": "sumber",
+   "kategori": "sumber",
+   "tuntutan": "<tuntutan brief apa adanya>",
+   "vonis": "tahan",
+   "bukti": ""
+  },
+  {
+   "id": "teks",
+   "kategori": "teks",
+   "tuntutan": "<tuntutan brief apa adanya>",
+   "vonis": "tahan",
+   "bukti": ""
+  },
+  {
+   "id": "official_sound",
+   "kategori": "official_sound",
+   "tuntutan": "<tuntutan brief apa adanya>",
+   "vonis": "tahan",
+   "bukti": ""
+  },
+  {
+   "id": "caption_hashtag_tag",
+   "kategori": "caption_hashtag_tag",
+   "tuntutan": "<tuntutan brief apa adanya>",
+   "vonis": "tahan",
+   "bukti": ""
+  },
+  {
+   "id": "geo_engagement",
+   "kategori": "geo_engagement",
+   "tuntutan": "<tuntutan brief apa adanya>",
+   "vonis": "tahan",
+   "bukti": ""
+  },
+  {
+   "id": "larangan",
+   "kategori": "larangan",
+   "tuntutan": "<tuntutan brief apa adanya>",
+   "vonis": "tahan",
+   "bukti": ""
+  },
+  {
+   "id": "submit",
+   "kategori": "submit",
+   "tuntutan": "<tuntutan brief apa adanya>",
+   "vonis": "tahan",
+   "bukti": ""
+  }
+ ]
+}

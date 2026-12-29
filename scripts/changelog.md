@@ -2,6 +2,11 @@
 
 Perubahan script produksi. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.5 — 29 Des 2026
+
+- `campaign/posting_gate.py`: checklist brief mendetail fail-closed — formulir wajib `checklist_brief` {brief_path tersimpan workspace, brief_sha256 dicocokkan berkas `--brief`, butir[]}: kategori wajib platform_demand + lane, durasi, sumber, teks, official_sound, caption_hashtag_tag, geo_engagement, larangan, submit; satu butir platform_demand per platform demand brief (termasuk YouTube/Facebook); tiap butir tuntutan brief apa adanya + vonis lolos ber-bukti audit (angka/detik/kutipan) atau tidak_berlaku beralasan; kosong/tahan/kategori hilang = TAHAN. Delegasi memuat checklist yang sama persis, delegasi tanpa/menyusut checklist = FAIL. `--kelengkapan` menolak sha brief beda antar formulir.
+- `campaign/campaign_rules_check.py`: pra-upload meneruskan `--brief` (sha brief lengkap) ke gerbang posting.
+
 ## v0.34.4 — 29 Des 2026
 
 - `campaign/posting_gate.py`: anti-ban + anti-lupa fail-closed. Status posting default TAHAN: formulir wajib `izin_pemilik` {nama, waktu ISO berzona, batch = `batch_id`, platform memuat platform formulir, tidak sesudah waktu rencana}; `official_sound` terstruktur {nama, artis, mode, url}; delegasi posting digenerate dari formulir (`buat_delegasi()` / `--buat-delegasi`) dan wajib dicocokkan (`--delegasi`: caption/sound/platform/demand/batch/sha beda = FAIL, teks bebas ditolak). Rate limit mesin [T] dari ledger timestamp posting lokal (`--ledger-posting`): jeda minimum 30 menit, maks 2/jam, maks/hari per platform ramp akun baru (<14 hari 2, 14–29 hari 3, ≥30 hari 5) — ambang kehati-hatian kita, bukan angka resmi platform; burst 9 reel/15 menit (IG disabled 29 Des) ditolak sebelum upload. Stop condition: entri ledger peringatan (processing_gagal/review/captcha/suspended/disabled) akun+platform sama sesudah waktu izin = FAIL batch berhenti, lanjut wajib izin pemilik baru. Tanpa izin/ledger/delegasi = FAIL. `--kelengkapan` juga menolak batch/izin beda antar formulir.

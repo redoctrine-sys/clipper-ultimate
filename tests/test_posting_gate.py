@@ -22,6 +22,30 @@ def gerbang_ok():
                              "kutipan": "post batch ini"},
             "akun": {"handle": "@richyclipster", "tanggal_dibuat": "2026-11-01"},
             "waktu_rencana_posting": "2026-12-30T10:00:00+07:00",
+            "checklist_brief": {"brief_path": "produksi/uji/brief-lengkap.md", "brief_sha256": "c" * 64,
+                "butir": [
+                    {"id": "platform_tiktok", "kategori": "platform_demand", "platform": "tiktok",
+                     "tuntutan": "post TikTok", "vonis": "lolos", "bukti": "formulir tiktok ada 1 dari 2"},
+                    {"id": "platform_instagram", "kategori": "platform_demand", "platform": "instagram",
+                     "tuntutan": "post Instagram", "vonis": "lolos", "bukti": "formulir instagram ada 2 dari 2"},
+                    {"id": "lane", "kategori": "lane", "tuntutan": "lane live performance",
+                     "vonis": "lolos", "bukti": "frame 0:02 panggung live"},
+                    {"id": "durasi", "kategori": "durasi", "tuntutan": "12-60 dtk",
+                     "vonis": "lolos", "bukti": "ffprobe 34,5 dtk"},
+                    {"id": "sumber", "kategori": "sumber", "tuntutan": "footage Dropbox resmi saja",
+                     "vonis": "lolos", "bukti": "sumber Dropbox 1920x1080"},
+                    {"id": "teks", "kategori": "teks", "tuntutan": "banner judul-penyanyi + lirik",
+                     "vonis": "lolos", "bukti": "banner terbaca frame 0:01"},
+                    {"id": "sound", "kategori": "official_sound", "tuntutan": "official sound dimute, audio klip terdengar",
+                     "vonis": "lolos", "bukti": "mode official_dimute_audio_klip 0 dtk"},
+                    {"id": "caption", "kategori": "caption_hashtag_tag", "tuntutan": "#TheWeeknd #fayewong",
+                     "vonis": "lolos", "bukti": "caption 4/4 hashtag wajib ada"},
+                    {"id": "geo", "kategori": "geo_engagement", "tuntutan": "mayoritas Tier 1, engagement >1%",
+                     "vonis": "lolos", "bukti": "risiko geo tercatat 40% syarat"},
+                    {"id": "larangan", "kategori": "larangan", "tuntutan": "tanpa boost/collab/spam",
+                     "vonis": "lolos", "bukti": "0/2 boost collab"},
+                    {"id": "submit", "kategori": "submit", "tuntutan": "submit sesudah post, simpan 30 hari",
+                     "vonis": "lolos", "bukti": "submit dalam 1 jam"}]},
             "official_sound": {"nama": "Hong Kong", "artis": "The Weeknd ft. Faye Wong",
                                "mode": "official_dimute_audio_klip",
                                "url": "https://www.instagram.com/reels/audio/1402379988262389/"},
@@ -39,7 +63,7 @@ def qc_ok(skor=72):
         {"id": "kanal_gagal", "status": "PASS", "detail": "tidak ada kanal tahan", "bukti": dict(bukti)}]}
 
 def vonis(g, sha=SHA, cap=CAP, probe=None, qc="__bawaan__", platform="instagram", rules=None,
-          ledger="__bawaan__", delegasi="__bawaan__"):
+          ledger="__bawaan__", delegasi="__bawaan__", brief_sha="__bawaan__"):
     pr = PROBE if probe is None else probe
     kw = {}
     if ledger != "__tanpa__":
@@ -47,6 +71,8 @@ def vonis(g, sha=SHA, cap=CAP, probe=None, qc="__bawaan__", platform="instagram"
     if delegasi != "__tanpa__":
         buat = getattr(G, "buat_delegasi", None)
         kw["delegasi"] = buat(g) if (delegasi == "__bawaan__" and buat) else (None if delegasi == "__bawaan__" else delegasi)
+    if brief_sha != "__tanpa__":
+        kw["brief_sha256"] = "c" * 64 if brief_sha == "__bawaan__" else brief_sha
     try:
         return G.verdict(G.cek_gerbang(g, sha, cap, pr, qc=qc_ok() if qc == "__bawaan__" else qc,
                                        platform=platform, rules=rules, **kw))
@@ -142,10 +168,14 @@ def main():
     g = gerbang_ok(); g["platform"] = "Instagram"
     expect("v0.34.2 formulir 'Instagram' untuk --platform instagram -> LOLOS (bukan beda platform)", vonis(g, platform="instagram"), "LOLOS")
     g = gerbang_ok(); g["platform"] = "YouTube Shorts"; g["platform_demand_brief"] = ["youtube"]; g["izin_pemilik"]["platform"] = ["youtube"]; g["ffprobe"] = dict(PROBE)
+    g["checklist_brief"]["butir"].append({"id": "platform_youtube", "kategori": "platform_demand", "platform": "youtube",
+        "tuntutan": "post YouTube Shorts", "vonis": "lolos", "bukti": "formulir youtube ada 1 dari 1"})
     expect("v0.34.2 formulir 'YouTube Shorts' untuk --platform youtube -> LOLOS", vonis(g, platform="youtube"), "LOLOS")
     g = gerbang_ok(); g["platform"] = "tiktok"
     expect("v0.34.2 formulir tiktok untuk 'Instagram' tetap TAHAN", vonis(g, platform="Instagram"), "TAHAN")
     g = gerbang_ok(); g["platform"] = "linkedin"; g["platform_demand_brief"] = ["linkedin"]; g["izin_pemilik"]["platform"] = ["linkedin"]
+    g["checklist_brief"]["butir"].append({"id": "platform_linkedin", "kategori": "platform_demand", "platform": "linkedin",
+        "tuntutan": "post LinkedIn", "vonis": "lolos", "bukti": "formulir linkedin ada 1 dari 1"})
     res = G.cek_gerbang(g, SHA, CAP, PROBE, qc=qc_ok(), platform="LinkedIn")
     expect("v0.34.2 platform tak dikenal -> baris WARN platform_dikenal terlihat",
            any(s == "WARN" and n == "platform_dikenal" for s, n, _ in res), True)
@@ -237,6 +267,48 @@ def main():
     tt = gerbang_ok(); tt["platform"] = "tiktok"; ig = gerbang_ok()
     ig["izin_pemilik"] = dict(ig["izin_pemilik"], batch="batch-lain"); ig["batch_id"] = "batch-lain"
     expect("v0.34.4 kelengkapan izin/batch beda antar formulir -> TAHAN",
+           G.verdict(G.cek_kelengkapan_platform([tt, ig])), "TAHAN")
+
+    # v0.34.5 checklist brief mendetail wajib: brief tersimpan + butir per kategori,
+    # platform demand satu-satu, audit bukti per butir, kosong = TAHAN.
+    g = gerbang_ok(); g.pop("checklist_brief")
+    expect("v0.34.5 tanpa checklist brief -> TAHAN", vonis(g), "TAHAN")
+    expect("v0.34.5 brief lengkap tidak diberikan untuk dicocokkan sha -> TAHAN",
+           vonis(gerbang_ok(), brief_sha="__tanpa__"), "TAHAN")
+    expect("v0.34.5 sha brief beda dari checklist -> TAHAN", vonis(gerbang_ok(), brief_sha="d" * 64), "TAHAN")
+    for kat in ("lane", "durasi", "sumber", "teks", "official_sound", "caption_hashtag_tag",
+                "geo_engagement", "larangan", "submit"):
+        g = gerbang_ok()
+        g["checklist_brief"]["butir"] = [b for b in g["checklist_brief"]["butir"] if b["kategori"] != kat]
+        expect(f"v0.34.5 checklist tanpa kategori {kat} -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok()
+    g["checklist_brief"]["butir"] = [b for b in g["checklist_brief"]["butir"] if b.get("platform") != "instagram"]
+    expect("v0.34.5 platform demand instagram tanpa butir sendiri -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["platform_demand_brief"] = ["tiktok", "instagram", "youtube", "facebook"]
+    g["izin_pemilik"]["platform"] = ["tiktok", "instagram", "youtube", "facebook"]
+    expect("v0.34.5 demand youtube+facebook tanpa butir platform -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["checklist_brief"]["butir"][2]["vonis"] = "tahan"
+    expect("v0.34.5 butir checklist tahan -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["checklist_brief"]["butir"][2]["bukti"] = "sudah dicek"
+    expect("v0.34.5 butir checklist bukti klaim -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["checklist_brief"]["butir"][2]["tuntutan"] = ""
+    expect("v0.34.5 butir checklist tanpa tuntutan brief -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["checklist_brief"]["brief_path"] = ""
+    expect("v0.34.5 brief lengkap tanpa path tersimpan workspace -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok()
+    for b in g["checklist_brief"]["butir"]:
+        if b["kategori"] == "geo_engagement":
+            b.update(vonis="tidak_berlaku", bukti="", tidak_berlaku_alasan="brief tidak mensyaratkan geo")
+    expect("v0.34.5 butir tidak_berlaku beralasan -> LOLOS", vonis(g), "LOLOS")
+    d = G.buat_delegasi(gerbang_ok()) if getattr(G, "buat_delegasi", None) else {}
+    expect("v0.34.5 delegasi memuat checklist brief + path/sha brief",
+           ((d.get("checklist_brief") or {}).get("brief_path"),
+            len((d.get("checklist_brief") or {}).get("butir") or [])), ("produksi/uji/brief-lengkap.md", 11))
+    dd = copy.deepcopy(d); dd["checklist_brief"]["butir"] = dd["checklist_brief"]["butir"][:3]
+    expect("v0.34.5 delegasi checklist menyusut dari formulir -> TAHAN", vonis(gerbang_ok(), delegasi=dd), "TAHAN")
+    tt = gerbang_ok(); tt["platform"] = "tiktok"; ig = gerbang_ok()
+    ig["checklist_brief"] = copy.deepcopy(ig["checklist_brief"]); ig["checklist_brief"]["brief_sha256"] = "d" * 64
+    expect("v0.34.5 kelengkapan sha brief beda antar formulir -> TAHAN",
            G.verdict(G.cek_kelengkapan_platform([tt, ig])), "TAHAN")
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0

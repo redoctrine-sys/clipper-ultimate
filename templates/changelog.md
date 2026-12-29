@@ -2,6 +2,10 @@
 
 Perubahan skema dan templat. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.5 — 29 Des 2026
+
+- `checklist-brief.example.json` baru: checklist based brief mendetail per butir (platform demand satu-satu + 9 kategori wajib) dari brief lengkap tersimpan workspace, wajib sebelum produksi/delegasi. `gerbang-posting.example.json` memuat blok `checklist_brief`; `posting-checklist.md` + README templat mencatat aturan tegasnya.
+
 ## v0.34.4 — 29 Des 2026
 
 - `gerbang-posting.example.json`: field wajib `batch_id`, `izin_pemilik`, `akun`, `waktu_rencana_posting`, `official_sound` terstruktur + tata cara delegasi digenerate formulir. `ledger-posting.example.json` baru: ledger timestamp posting lokal untuk rate limit [T] + stop condition. `posting-checklist.md`: anti-ban + anti-lupa (default TAHAN, rate limit, delegasi dari formulir, stop di peringatan pertama).
