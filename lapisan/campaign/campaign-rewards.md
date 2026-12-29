@@ -205,8 +205,8 @@ yang sudah ada:
 Perintah pra-upload lengkap (satu perintah yang sama di SKILL.md §8 dan pintu `lapisan/campaign`; tambah `--draft-id <id>` bila campaign draft-first/pre_approval):
 
 ```bash
-python3 scripts/posting_gate.py --gerbang gerbang-posting-<platform>.json --video final.mp4 --caption caption_<platform>.txt --platform <platform> --qc qc_report.json --rules campaign-rules.json
-python3 scripts/campaign_rules_check.py --rules campaign-rules.json --video final.mp4 --title "..." --caption caption_<platform>.txt --platform <platform> --transcript work/transcript.json --hook-s <dtk> --ack ack.json --qc qc_report.json --brief-audit brief_audit.json --gerbang gerbang-posting-<platform>.json --ledger ledger.json --grup <grup>
+python3 scripts/campaign/posting_gate.py --gerbang gerbang-posting-<platform>.json --video final.mp4 --caption caption_<platform>.txt --platform <platform> --qc qc_report.json --rules campaign-rules.json
+python3 scripts/campaign/campaign_rules_check.py --rules campaign-rules.json --video final.mp4 --title "..." --caption caption_<platform>.txt --platform <platform> --transcript work/transcript.json --hook-s <dtk> --ack ack.json --qc qc_report.json --brief-audit brief_audit.json --gerbang gerbang-posting-<platform>.json --ledger ledger.json --grup <grup>
 ```
 
 Flag pengecualian (`--tanpa-qc`/`--tanpa-brief-audit`/`--geo-risiko-diterima`) bukan jalan pintas: hanya berlaku bila berkas aturan `boleh_pengecualian: true` dan alasan `<Nama> YYYY-MM-DD: <alasan>` ≥20 karakter (N1).

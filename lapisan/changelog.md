@@ -2,6 +2,10 @@
 
 Perubahan campaign berbayar dan Campaign Hunter. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.1 — 29 Des 2026
+
+- `campaign/campaign-rewards.md` + `campaign/manifest.json`: perintah pra-upload lengkap satu pintu termasuk `scripts/campaign/posting_gate.py`, versi disamakan (N3).
+
 ## v0.34.0 — 29 Des 2026
 
 - Enam dokumen campaign pindah dari `references/` ke `campaign/`, tiga dokumen Hunter ke `hunter/`.

@@ -2,6 +2,10 @@
 
 Perubahan skema dan templat. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.1 — 29 Des 2026
+
+- `campaign-rules.example.json`: kunci `boleh_pengecualian` bawaan `false` (N1); `gerbang-posting.example.json`: bukti berangka/detik/kutipan (N2).
+
 ## v0.34.0 — 29 Des 2026
 
 - Tidak ada berkas pindah; hanya rujukan path di dalam templat yang disesuaikan.

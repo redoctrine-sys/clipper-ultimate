@@ -2,6 +2,13 @@
 
 Perubahan script produksi. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.1 — 29 Des 2026
+
+- `campaign/campaign_rules_check.py`: flag pengecualian hanya berlaku bila `boleh_pengecualian: true` dan alasan `<Nama> YYYY-MM-DD: <alasan>` ≥20 karakter (N1); deadline/budget "tidak diketahui"/kosong = FAIL, tanpa batas hanya eksplisit ber-bukti (N5); bukti ack memakai `bukti_sah()` bersama (M6); geo templat tanpa syarat, tebakan teks label tidak mengurangi EV (geo).
+- `campaign/posting_gate.py`: bukti butir wajib angka/detik/kutipan/URL, kanal dicocokkan laporan QC, hashtag dari aturan, ambang bitrate minimum per platform di kode (instagram 6000 [T], unggah Reel pengunci tertunda), platform wajib cocok (N2); caption newline di akhir tidak ditolak (N4).
+- `campaign/campaign_hunter.py`, `campaign/campaign_rank.py`, `campaign/papan.py`: penyesuaian geo templat/EV.
+- `render-qc/taste_check.py`: penyesuaian N2.
+
 ## v0.34.0 — 29 Des 2026
 
 - 23 script produksi pindah ke empat kelompok: `render-qc/`, `materi/`, `campaign/`, `k9/`. Script satu kelompok hanya mengimpor script di folder yang sama.

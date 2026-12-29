@@ -2,6 +2,10 @@
 
 Perubahan uji. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.1 — 29 Des 2026
+
+- Uji negatif N1/N2/N3/N5/N4/M6/geo di `test_campaign_rules_check.py`, `test_posting_gate.py`, `test_cek_manifest.py`, `test_campaign_hunter.py`, `test_campaign_rank.py`: tiap uji terbukti gagal di kode lama sebelum perbaikan dipasang.
+
 ## v0.34.0 — 29 Des 2026
 
 - Folder baru: 24 berkas uji dari `scripts/` (22 script, `_testkit.py`, dan satu fixture) dikumpulkan di sini.
