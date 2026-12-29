@@ -2,6 +2,10 @@
 
 Perubahan skema dan templat. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.4 — 29 Des 2026
+
+- `gerbang-posting.example.json`: field wajib `batch_id`, `izin_pemilik`, `akun`, `waktu_rencana_posting`, `official_sound` terstruktur + tata cara delegasi digenerate formulir. `ledger-posting.example.json` baru: ledger timestamp posting lokal untuk rate limit [T] + stop condition. `posting-checklist.md`: anti-ban + anti-lupa (default TAHAN, rate limit, delegasi dari formulir, stop di peringatan pertama).
+
 ## v0.34.3 — 29 Des 2026
 
 - `gerbang-posting.example.json`: field wajib `platform_demand_brief` semua platform demand brief + penutup batch `--kelengkapan`. `posting-checklist.md`: kelengkapan platform demand brief — delegasi menyebut tiap platform, hitungan laporan klip × platform demand, platform belum terposting disebut belum bukan diam.

@@ -16,15 +16,33 @@ platform_demand_brief = SEMUA platform yang dituntut brief untuk klip itu (TikTo
 TikTok, Instagram ya IG); demand tidak boleh menyusut dari platforms berkas aturan.
 Batch hanya boleh ditutup sesudah --kelengkapan membuktikan satu formulir per platform
 demand (tidak ada yang hilang, tidak ganda, sha+demand sama antar formulir).
+v0.34.4 anti-ban + anti-lupa (IG @richyclipster disabled permanen 29 Des 2026 sesudah
+9 reel burst ±15 menit via Business Suite; pemilik: "Kamu kularang posting mulai
+sekarang"): status posting DEFAULT TAHAN — formulir wajib izin_pemilik bernama
+bertanggal per batch+platform; rate limit mesin dari ledger timestamp posting lokal
+(jeda/maks per jam/maks per hari ramp akun baru, ambang [T] bukan angka resmi
+platform); delegasi posting digenerate dari formulir (--buat-delegasi) dan dicocokkan
+mesin (caption/official sound/platform beda = FAIL); peringatan platform di ledger
+(processing gagal/review/CAPTCHA/suspended/disabled) sesudah izin = batch berhenti,
+lanjut wajib izin pemilik baru. Tanpa izin/ledger/delegasi = FAIL.
   python3 posting_gate.py --gerbang gerbang-posting-instagram.json --video final.mp4 \\
       --caption caption.txt --platform instagram --qc qc_report.json --rules campaign-rules.json
 """
-import argparse, hashlib, json, os, re, subprocess, sys
+import argparse, copy, datetime, hashlib, json, os, re, subprocess, sys
 from papan import normal_platform, PLATFORM_POSTING  # v0.34.2: satu normalisasi platform bersama
 
 KANAL = ("naskah", "audio", "visual", "gabungan")
 HASHTAG = re.compile(r"#[\w]+", re.UNICODE)
 BITRATE_MIN_KBPS = {"instagram": 6000}  # [T] T6/N2; Langkah 4 uji unggah nyata tertunda, angka belum dikunci hasil Reel
+# v0.34.4 rate limit anti-burst [T]: ambang kehati-hatian kita, BUKAN angka resmi platform mana pun.
+JEDA_MIN_MENIT = 30          # [T] jeda minimum antarpost akun+platform sama
+MAKS_PER_JAM = 2             # [T] maks post akun+platform sama dalam jendela 60 menit
+def maks_per_hari(umur_hari):  # [T] ramp akun baru: <14 hari 2/hari, 14-29 hari 3/hari, >=30 hari 5/hari per platform
+    return 2 if umur_hari < 14 else (3 if umur_hari < 30 else 5)
+STATUS_POSTING = {"terposting", "terjadwal", "processing", "published", "scheduled"}
+STATUS_PERINGATAN = {"processing_gagal", "review", "captcha", "suspended", "disabled",
+                     "peringatan", "under_review", "content_review"}
+MODE_SOUND = {"official_terdengar", "official_dimute_audio_klip", "tanpa_official_brief"}
 
 def _num(x): return isinstance(x, (int, float)) and not isinstance(x, bool)
 
@@ -132,6 +150,184 @@ def _demand_platform(g):
         out.add(n)
     return out
 
+def _parse_waktu(v):
+    """ISO datetime berzona waktu -> datetime aware, selain itu None."""
+    if not isinstance(v, str) or not v.strip():
+        return None
+    try:
+        d = datetime.datetime.fromisoformat(v.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return d if d.tzinfo is not None else None
+
+def _parse_tanggal(v):
+    if not isinstance(v, str):
+        return None
+    try:
+        return datetime.date.fromisoformat(v.strip()[:10])
+    except ValueError:
+        return None
+
+def buat_delegasi(g):
+    """Delegasi posting DIGENERATE dari formulir gerbang (v0.34.4), bukan teks bebas.
+    Caption/official sound/platform/batch/sha disalin persis; pelaksana tidak mengarang."""
+    g = g if isinstance(g, dict) else {}
+    plat, _ = normal_platform(g.get("platform"))
+    demand = [normal_platform(x)[0] for x in (g.get("platform_demand_brief") or [])]
+    sound = copy.deepcopy(g.get("official_sound")) if isinstance(g.get("official_sound"), dict) else {}
+    izin = g.get("izin_pemilik") if isinstance(g.get("izin_pemilik"), dict) else {}
+    akun = g.get("akun") if isinstance(g.get("akun"), dict) else {}
+    return {
+        "jenis": "delegasi_posting_dari_gerbang",
+        "batch_id": g.get("batch_id"),
+        "platform": plat,
+        "platform_demand_brief": [x for x in demand if x],
+        "akun": akun.get("handle"),
+        "video_sha256": g.get("video_sha256"),
+        "caption": g.get("caption"),
+        "official_sound": sound,
+        "waktu_rencana_posting": g.get("waktu_rencana_posting"),
+        "izin_pemilik": {"nama": izin.get("nama"), "waktu": izin.get("waktu"), "batch": izin.get("batch")},
+        "instruksi": (
+            f"Post HANYA ke {plat} akun {akun.get('handle')} pada {g.get('waktu_rencana_posting')}. "
+            f"Caption persis: {g.get('caption')!r}. Official sound persis: {sound.get('nama')!r} "
+            f"oleh {sound.get('artis')!r}, mode {sound.get('mode')!r}"
+            + (f", url {sound.get('url')}" if sound.get("url") else "") +
+            ". Platform demand brief batch ini: " + ", ".join(x for x in demand if x) +
+            ". DILARANG mengganti caption/sound/platform, DILARANG posting platform lain dari delegasi ini, "
+            "DILARANG burst: satu post lalu berhenti. Peringatan platform apa pun "
+            "(processing gagal/review/CAPTCHA/suspended) = STOP batch, catat di ledger, lapor; "
+            "lanjut hanya dengan izin pemilik baru."),
+    }
+
+def _cek_izin_sound_delegasi(g, plat_form, add, delegasi):
+    """Izin pemilik (default TAHAN) + official sound terstruktur + delegasi cocok formulir.
+    -> waktu_izin (datetime|None)"""
+    rencana = _parse_waktu(g.get("waktu_rencana_posting"))
+    if rencana is None:
+        add("FAIL", "waktu_rencana_posting", "wajib ISO berzona waktu (mis. 2026-12-30T10:00:00+07:00) untuk rate limit")
+    izin = g.get("izin_pemilik") if isinstance(g.get("izin_pemilik"), dict) else None
+    waktu_izin = _parse_waktu(izin.get("waktu")) if izin else None
+    if not izin:
+        add("FAIL", "izin_pemilik", "status posting DEFAULT TAHAN/dilarang: wajib izin_pemilik bernama bertanggal per batch+platform")
+    else:
+        masalah = []
+        if not (isinstance(izin.get("nama"), str) and izin["nama"].strip()):
+            masalah.append("nama pemilik kosong")
+        if waktu_izin is None:
+            masalah.append("waktu izin bukan ISO berzona waktu")
+        if not g.get("batch_id") or izin.get("batch") != g.get("batch_id"):
+            masalah.append(f"batch izin {izin.get('batch')!r} != batch_id formulir {g.get('batch_id')!r}")
+        plat_izin = {normal_platform(x)[0] for x in (izin.get("platform") or [])} - {None}
+        if plat_form and plat_form not in plat_izin:
+            masalah.append(f"izin platform {sorted(plat_izin)} tidak memuat {plat_form}")
+        if waktu_izin and rencana and waktu_izin > rencana:
+            masalah.append("izin diberikan sesudah waktu rencana posting")
+        if masalah:
+            add("FAIL", "izin_pemilik", "; ".join(masalah))
+        else:
+            add("PASS", "izin_pemilik", f"{izin['nama'].strip()} {izin['waktu']} batch {izin['batch']} platform {sorted(plat_izin)}")
+    sound = g.get("official_sound") if isinstance(g.get("official_sound"), dict) else None
+    if not sound:
+        add("FAIL", "official_sound", "wajib terstruktur {nama, artis, mode, url}: delegasi tidak boleh menebak sound")
+    elif sound.get("mode") not in MODE_SOUND:
+        add("FAIL", "official_sound", f"mode {sound.get('mode')!r} tidak dikenal {sorted(MODE_SOUND)}")
+    elif sound["mode"] == "tanpa_official_brief" and not (isinstance(sound.get("alasan"), str) and sound["alasan"].strip()):
+        add("FAIL", "official_sound", "mode tanpa_official_brief wajib alasan brief eksplisit")
+    elif sound["mode"] != "tanpa_official_brief" and not (isinstance(sound.get("nama"), str) and sound["nama"].strip()):
+        add("FAIL", "official_sound", "nama official sound kosong")
+    else:
+        add("PASS", "official_sound", f"{sound.get('nama')!r} mode {sound['mode']}")
+    if not isinstance(delegasi, dict):
+        add("FAIL", "delegasi", "delegasi wajib digenerate dari formulir (--buat-delegasi); teks bebas = DILARANG POSTING")
+    else:
+        mau = buat_delegasi(g)
+        beda = []
+        for kunci in ("batch_id", "platform", "akun", "video_sha256", "caption", "waktu_rencana_posting"):
+            if delegasi.get(kunci) != mau[kunci]:
+                beda.append(f"{kunci} delegasi {delegasi.get(kunci)!r} != formulir {mau[kunci]!r}")
+        if {normal_platform(x)[0] for x in (delegasi.get("platform_demand_brief") or [])} != set(mau["platform_demand_brief"]):
+            beda.append("platform_demand_brief delegasi beda dari formulir")
+        ds = delegasi.get("official_sound") if isinstance(delegasi.get("official_sound"), dict) else {}
+        for kunci in ("nama", "artis", "mode", "url"):
+            if ds.get(kunci) != mau["official_sound"].get(kunci):
+                beda.append(f"official_sound.{kunci} delegasi {ds.get(kunci)!r} != formulir {mau['official_sound'].get(kunci)!r}")
+        if beda:
+            add("FAIL", "delegasi", "; ".join(beda))
+        else:
+            add("PASS", "delegasi", "caption/sound/platform/batch/sha persis formulir gerbang")
+    return waktu_izin, rencana
+
+def _cek_rate_stop(g, plat_form, add, ledger_posting, waktu_izin, rencana):
+    """Rate limit [T] + stop condition dari ledger timestamp posting lokal (v0.34.4)."""
+    if ledger_posting is None:
+        add("FAIL", "rate_limit", "ledger timestamp posting lokal wajib (--ledger-posting): tanpa ledger burst tidak terbukti aman")
+        add("FAIL", "stop_condition", "ledger tidak ada: peringatan platform tidak bisa dicek")
+        return
+    entri = ledger_posting
+    if isinstance(entri, dict):
+        entri = entri.get("posting") or entri.get("entri") or entri.get("klip")
+    if not isinstance(entri, list):
+        add("FAIL", "rate_limit", "ledger posting harus daftar entri {platform, akun, waktu, status}")
+        add("FAIL", "stop_condition", "ledger posting rusak")
+        return
+    akun = g.get("akun") if isinstance(g.get("akun"), dict) else {}
+    handle = akun.get("handle").strip().casefold() if isinstance(akun.get("handle"), str) else None
+    lahir = _parse_tanggal(akun.get("tanggal_dibuat"))
+    if not handle or lahir is None:
+        add("FAIL", "rate_limit", "formulir wajib akun {handle, tanggal_dibuat} untuk ramp akun baru")
+        return
+    if rencana is None:
+        add("FAIL", "rate_limit", "waktu_rencana_posting tidak sah: rate limit tidak bisa dihitung")
+        return
+    umur = (rencana.date() - lahir).days
+    if umur < 0:
+        add("FAIL", "rate_limit", "tanggal_dibuat akun sesudah waktu rencana posting")
+        return
+    sama, rusak, peringatan = [], 0, []
+    for e in entri:
+        if not isinstance(e, dict):
+            rusak += 1; continue
+        plat_e, _ = normal_platform(e.get("platform"))
+        akun_e = e.get("akun").strip().casefold() if isinstance(e.get("akun"), str) else None
+        waktu_e = _parse_waktu(e.get("waktu"))
+        status = str(e.get("status") or "").strip().casefold().replace(" ", "_").replace("-", "_")
+        if plat_e is None or not akun_e or waktu_e is None or not status:
+            rusak += 1; continue
+        if plat_e != plat_form or akun_e != handle:
+            continue
+        if status in STATUS_PERINGATAN:
+            peringatan.append((waktu_e, status))
+        elif status in STATUS_POSTING:
+            sama.append(waktu_e)
+    if rusak:
+        add("FAIL", "rate_limit", f"{rusak} entri ledger rusak/tidak lengkap: fail-closed")
+        return
+    masalah = []
+    if sama:
+        jeda = min(abs((rencana - t).total_seconds()) / 60 for t in sama)
+        if jeda < JEDA_MIN_MENIT:
+            masalah.append(f"jeda {jeda:.0f} menit < minimum {JEDA_MIN_MENIT} menit [T] dari post akun+platform sama")
+    sejam = sum(1 for t in sama if abs((rencana - t).total_seconds()) < 3600)
+    if sejam >= MAKS_PER_JAM:
+        masalah.append(f"{sejam} post dalam jendela 60 menit, maks {MAKS_PER_JAM} [T] (burst ditolak)")
+    hari_ini = sum(1 for t in sama if t.astimezone(rencana.tzinfo).date() == rencana.date())
+    maks_hari = maks_per_hari(umur)
+    if hari_ini >= maks_hari:
+        masalah.append(f"sudah {hari_ini} post {plat_form} hari ini, maks {maks_hari}/hari [T] untuk akun umur {umur} hari")
+    if masalah:
+        add("FAIL", "rate_limit", "; ".join(masalah))
+    else:
+        add("PASS", "rate_limit",
+            f"akun umur {umur} hari: {hari_ini}/{maks_hari} hari ini, {sejam}/{MAKS_PER_JAM} per jam, jeda min {JEDA_MIN_MENIT} menit [T]")
+    sesudah = [(t, st) for t, st in peringatan if waktu_izin is None or t > waktu_izin]
+    if sesudah:
+        t, st = max(sesudah)
+        add("FAIL", "stop_condition",
+            f"peringatan platform {st} {t.isoformat()} sesudah izin: batch BERHENTI, lanjut wajib izin pemilik baru")
+    else:
+        add("PASS", "stop_condition", "tidak ada peringatan platform sesudah izin pemilik")
+
 def cek_kelengkapan_platform(formulir):
     """Penutup batch per klip: satu formulir per platform demand brief, tidak kurang/lebih.
     Semua formulir wajib sha video sama dan demand sama. -> [(status, nama, detail)]"""
@@ -149,6 +345,13 @@ def cek_kelengkapan_platform(formulir):
     shas = {g.get("video_sha256") for g in formulir}
     if len(shas) != 1 or None in shas or "" in shas:
         add("FAIL", "kelengkapan_platform", "video_sha256 beda/hilang antar formulir (bukan satu klip)"); return out
+    batch = {g.get("batch_id") for g in formulir}
+    izin_batch = {(g.get("izin_pemilik") or {}).get("batch") if isinstance(g.get("izin_pemilik"), dict) else None
+                  for g in formulir}
+    if len(batch) != 1 or None in batch or "" in batch or izin_batch != batch:
+        add("FAIL", "kelengkapan_platform",
+            f"batch_id/izin batch beda atau hilang antar formulir: batch {sorted(str(x) for x in batch)}, izin {sorted(str(x) for x in izin_batch)}")
+        return out
     plats = [normal_platform(g.get("platform"))[0] for g in formulir]
     if None in plats:
         add("FAIL", "kelengkapan_platform", "ada formulir tanpa platform"); return out
@@ -167,7 +370,7 @@ def cek_kelengkapan_platform(formulir):
     return out
 
 def cek_gerbang(g, sha256=None, caption=None, probe=None, qc=None, platform=None, rules=None,
-                qc_dikecualikan=False):
+                qc_dikecualikan=False, ledger_posting=None, delegasi=None):
     """-> [(status, nama, detail)] PASS|FAIL|WARN (WARN tidak menahan; v0.34.2: platform tak dikenal). probe = dict probe_video() file yang diunggah.
     qc = laporan qc_all; platform = platform tujuan; rules = berkas aturan campaign."""
     out = []
@@ -278,6 +481,8 @@ def cek_gerbang(g, sha256=None, caption=None, probe=None, qc=None, platform=None
         else:
             add("PASS", f"kanal_{nama}", f"lolos {skor:g}")
     _cek_kanal_qc(g, qc, qc_dikecualikan, add)
+    waktu_izin, rencana = _cek_izin_sound_delegasi(g, plat_form, add, delegasi)
+    _cek_rate_stop(g, plat_form, add, ledger_posting, waktu_izin, rencana)
     return out
 
 def verdict(res):
@@ -292,8 +497,22 @@ def main(argv=None):
     ap.add_argument("--platform", help="platform tujuan; wajib sama dengan platform formulir")
     ap.add_argument("--qc", help="qc_report.json dari qc_all; vektor+skor kanal dicocokkan ke formulir")
     ap.add_argument("--rules", help="campaign-rules.json; hashtag wajib + hashtag_jumlah_brief dari aturan")
+    ap.add_argument("--ledger-posting", help="ledger timestamp posting lokal JSON (rate limit + stop condition v0.34.4)")
+    ap.add_argument("--delegasi", help="delegasi JSON hasil --buat-delegasi; dicocokkan mesin ke formulir")
+    ap.add_argument("--buat-delegasi", metavar="FORMULIR",
+                    help="generate delegasi posting dari formulir gerbang (bukan teks bebas), tulis ke --out/stdout")
     ap.add_argument("--out")
     a = ap.parse_args(argv)
+    if a.buat_delegasi:
+        try: g = json.load(open(a.buat_delegasi, encoding="utf-8"))
+        except (ValueError, OSError) as e:
+            print(f"FAIL delegasi: formulir tidak terbaca: {e}"); return 1
+        teks = json.dumps(buat_delegasi(g), ensure_ascii=False, indent=1)
+        if a.out:
+            open(a.out, "w", encoding="utf-8").write(teks + "\n"); print(f"delegasi ditulis: {a.out}")
+        else:
+            print(teks)
+        return 0
     if a.kelengkapan:
         formulir = []
         for path in a.kelengkapan:
@@ -319,7 +538,15 @@ def main(argv=None):
     if a.rules:
         try: rules = json.load(open(a.rules, encoding="utf-8"))
         except (ValueError, OSError): rules = {}
-    res = cek_gerbang(g, sha, cap, probe, qc=qc, platform=a.platform, rules=rules)
+    ledger_posting = delegasi = None
+    if a.ledger_posting:
+        try: ledger_posting = json.load(open(a.ledger_posting, encoding="utf-8"))
+        except (ValueError, OSError): ledger_posting = {"rusak": True}
+    if a.delegasi:
+        try: delegasi = json.load(open(a.delegasi, encoding="utf-8"))
+        except (ValueError, OSError): delegasi = {}
+    res = cek_gerbang(g, sha, cap, probe, qc=qc, platform=a.platform, rules=rules,
+                      ledger_posting=ledger_posting, delegasi=delegasi)
     for s, n, d in res: print(f"{s:4} {n}" + (f": {d}" if d else ""))
     v = verdict(res); print(f"VONIS GERBANG: {v}" + ("" if v == "LOLOS" else " — DILARANG POSTING"))
     if a.out:

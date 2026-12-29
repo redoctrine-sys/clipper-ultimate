@@ -16,6 +16,15 @@ PROBE = {"lebar": 1080, "tinggi": 1920, "fps": 30.0, "bitrate_kbps": 8500}
 
 def gerbang_ok():
     return {"platform": "instagram", "platform_demand_brief": ["tiktok", "instagram"], "video_sha256": SHA, "caption": CAP,
+            "batch_id": "batch-2026-12-30-a",
+            "izin_pemilik": {"nama": "Skipper", "waktu": "2026-12-30T08:00:00+07:00",
+                             "batch": "batch-2026-12-30-a", "platform": ["tiktok", "instagram"],
+                             "kutipan": "post batch ini"},
+            "akun": {"handle": "@richyclipster", "tanggal_dibuat": "2026-11-01"},
+            "waktu_rencana_posting": "2026-12-30T10:00:00+07:00",
+            "official_sound": {"nama": "Hong Kong", "artis": "The Weeknd ft. Faye Wong",
+                               "mode": "official_dimute_audio_klip",
+                               "url": "https://www.instagram.com/reels/audio/1402379988262389/"},
             "hashtag_wajib": ["#TheWeeknd", "#fayewong"],
             "butir": {str(i): {"vonis": "lolos", "bukti": f"bukti butir {i} tercatat 12,4 dtk"} for i in range(1, 9)},
             "ffprobe": dict(PROBE),
@@ -29,10 +38,20 @@ def qc_ok(skor=72):
         {"id": "kanal_lengkap", "status": "PASS", "detail": "empat kanal lengkap", "bukti": dict(bukti)},
         {"id": "kanal_gagal", "status": "PASS", "detail": "tidak ada kanal tahan", "bukti": dict(bukti)}]}
 
-def vonis(g, sha=SHA, cap=CAP, probe=None, qc="__bawaan__", platform="instagram", rules=None):
+def vonis(g, sha=SHA, cap=CAP, probe=None, qc="__bawaan__", platform="instagram", rules=None,
+          ledger="__bawaan__", delegasi="__bawaan__"):
     pr = PROBE if probe is None else probe
-    return G.verdict(G.cek_gerbang(g, sha, cap, pr, qc=qc_ok() if qc == "__bawaan__" else qc,
-                                   platform=platform, rules=rules))
+    kw = {}
+    if ledger != "__tanpa__":
+        kw["ledger_posting"] = [] if ledger == "__bawaan__" else ledger
+    if delegasi != "__tanpa__":
+        buat = getattr(G, "buat_delegasi", None)
+        kw["delegasi"] = buat(g) if (delegasi == "__bawaan__" and buat) else (None if delegasi == "__bawaan__" else delegasi)
+    try:
+        return G.verdict(G.cek_gerbang(g, sha, cap, pr, qc=qc_ok() if qc == "__bawaan__" else qc,
+                                       platform=platform, rules=rules, **kw))
+    except TypeError:
+        return "ERROR"
 
 def main():
     expect("gerbang lengkap -> LOLOS", vonis(gerbang_ok()), "LOLOS")
@@ -122,11 +141,11 @@ def main():
     expect("v0.34.2 '  IG  Reels ' + 3046 kbps -> TAHAN", vonis(g_low("  IG  Reels "), probe=LOW, platform="instagram"), "TAHAN")
     g = gerbang_ok(); g["platform"] = "Instagram"
     expect("v0.34.2 formulir 'Instagram' untuk --platform instagram -> LOLOS (bukan beda platform)", vonis(g, platform="instagram"), "LOLOS")
-    g = gerbang_ok(); g["platform"] = "YouTube Shorts"; g["platform_demand_brief"] = ["youtube"]; g["ffprobe"] = dict(PROBE)
+    g = gerbang_ok(); g["platform"] = "YouTube Shorts"; g["platform_demand_brief"] = ["youtube"]; g["izin_pemilik"]["platform"] = ["youtube"]; g["ffprobe"] = dict(PROBE)
     expect("v0.34.2 formulir 'YouTube Shorts' untuk --platform youtube -> LOLOS", vonis(g, platform="youtube"), "LOLOS")
     g = gerbang_ok(); g["platform"] = "tiktok"
     expect("v0.34.2 formulir tiktok untuk 'Instagram' tetap TAHAN", vonis(g, platform="Instagram"), "TAHAN")
-    g = gerbang_ok(); g["platform"] = "linkedin"; g["platform_demand_brief"] = ["linkedin"]
+    g = gerbang_ok(); g["platform"] = "linkedin"; g["platform_demand_brief"] = ["linkedin"]; g["izin_pemilik"]["platform"] = ["linkedin"]
     res = G.cek_gerbang(g, SHA, CAP, PROBE, qc=qc_ok(), platform="LinkedIn")
     expect("v0.34.2 platform tak dikenal -> baris WARN platform_dikenal terlihat",
            any(s == "WARN" and n == "platform_dikenal" for s, n, _ in res), True)
@@ -163,6 +182,62 @@ def main():
     ig3 = gerbang_ok(); ig3["video_sha256"] = "b" * 64
     expect("v0.34.3 kelengkapan sha video beda antar formulir -> TAHAN",
            G.verdict(G.cek_kelengkapan_platform([tt, ig3])), "TAHAN")
+
+    # v0.34.4 anti-ban + anti-lupa (IG disabled 29 Des: 9 reel burst): izin pemilik,
+    # rate limit ledger, delegasi dari formulir, stop condition. Ambang [T].
+    def entri(waktu, status="terposting", platform="instagram", akun="@richyclipster"):
+        return {"platform": platform, "akun": akun, "waktu": waktu, "status": status}
+    g = gerbang_ok(); g.pop("izin_pemilik")
+    expect("v0.34.4 tanpa izin pemilik (default TAHAN) -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["izin_pemilik"]["batch"] = "batch-lain"
+    expect("v0.34.4 izin batch beda -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["izin_pemilik"]["platform"] = ["tiktok"]
+    expect("v0.34.4 izin tidak memuat platform formulir -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["izin_pemilik"]["nama"] = "  "
+    expect("v0.34.4 izin tanpa nama pemilik -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["izin_pemilik"]["waktu"] = "2026-12-30T11:00:00+07:00"
+    expect("v0.34.4 izin sesudah waktu rencana -> TAHAN", vonis(g), "TAHAN")
+    expect("v0.34.4 tanpa ledger posting -> TAHAN", vonis(gerbang_ok(), ledger="__tanpa__"), "TAHAN")
+    burst = [entri(f"2026-12-30T09:{45 + i * 2:02d}:00+07:00") for i in range(8)]
+    expect("v0.34.4 burst 8 post/15 menit (kasus IG 29 Des) -> TAHAN", vonis(gerbang_ok(), ledger=burst), "TAHAN")
+    expect("v0.34.4 jeda 10 menit dari post terakhir -> TAHAN",
+           vonis(gerbang_ok(), ledger=[entri("2026-12-30T09:50:00+07:00")]), "TAHAN")
+    g = gerbang_ok(); g["waktu_rencana_posting"] = "2026-12-30T10:01:00+07:00"
+    expect("v0.34.4 post ketiga dalam 1 jam -> TAHAN",
+           vonis(g, ledger=[entri("2026-12-30T09:02:00+07:00"), entri("2026-12-30T09:32:00+07:00")]), "TAHAN")
+    g = gerbang_ok(); g["akun"]["tanggal_dibuat"] = "2026-12-28"
+    dua = [entri("2026-12-30T07:00:00+07:00"), entri("2026-12-30T08:00:00+07:00")]
+    expect("v0.34.4 akun baru 2 hari sudah 2 post hari ini (ramp maks 2) -> TAHAN", vonis(g, ledger=dua), "TAHAN")
+    expect("v0.34.4 akun baru 2 hari baru 1 post hari ini -> LOLOS", vonis(g, ledger=dua[:1]), "LOLOS")
+    lima = [entri(f"2026-12-30T0{5 + i}:00:00+07:00") for i in range(5)]
+    expect("v0.34.4 akun lama sudah 5 post platform ini hari ini -> TAHAN", vonis(gerbang_ok(), ledger=lima), "TAHAN")
+    expect("v0.34.4 ledger platform/akun lain tidak menghitung -> LOLOS",
+           vonis(gerbang_ok(), ledger=[entri("2026-12-30T09:50:00+07:00", platform="tiktok"),
+                                        entri("2026-12-30T09:55:00+07:00", akun="@lain")]), "LOLOS")
+    buat = getattr(G, "buat_delegasi", None)
+    d = buat(gerbang_ok()) if buat else {}
+    expect("v0.34.4 delegasi digenerate dari formulir (caption/sound/platform persis)",
+           (d.get("caption"), (d.get("official_sound") or {}).get("nama"), d.get("platform"),
+            d.get("platform_demand_brief")), (CAP, "Hong Kong", "instagram", ["tiktok", "instagram"]))
+    for kunci, nilai in (("caption", CAP + "!"), ("platform", "tiktok")):
+        dd = copy.deepcopy(d); dd[kunci] = nilai
+        expect(f"v0.34.4 delegasi {kunci} beda dari formulir -> TAHAN", vonis(gerbang_ok(), delegasi=dd), "TAHAN")
+    dd = copy.deepcopy(d); dd.setdefault("official_sound", {})["nama"] = "WOKE UP"
+    expect("v0.34.4 delegasi sound beda (salah lagu 29 Des) -> TAHAN", vonis(gerbang_ok(), delegasi=dd), "TAHAN")
+    expect("v0.34.4 tanpa delegasi -> TAHAN", vonis(gerbang_ok(), delegasi="__tanpa__"), "TAHAN")
+    g = gerbang_ok(); g.pop("official_sound")
+    expect("v0.34.4 formulir tanpa official_sound -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["official_sound"]["mode"] = "bebas"
+    expect("v0.34.4 mode official sound tidak dikenal -> TAHAN", vonis(g), "TAHAN")
+    for st in ("processing_gagal", "review", "captcha", "suspended", "disabled"):
+        expect(f"v0.34.4 peringatan {st} sesudah izin -> batch berhenti TAHAN",
+               vonis(gerbang_ok(), ledger=[entri("2026-12-30T09:00:00+07:00", status=st)]), "TAHAN")
+    expect("v0.34.4 peringatan sebelum izin baru pemilik -> LOLOS",
+           vonis(gerbang_ok(), ledger=[entri("2026-12-30T07:00:00+07:00", status="captcha")]), "LOLOS")
+    tt = gerbang_ok(); tt["platform"] = "tiktok"; ig = gerbang_ok()
+    ig["izin_pemilik"] = dict(ig["izin_pemilik"], batch="batch-lain"); ig["batch_id"] = "batch-lain"
+    expect("v0.34.4 kelengkapan izin/batch beda antar formulir -> TAHAN",
+           G.verdict(G.cek_kelengkapan_platform([tt, ig])), "TAHAN")
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0
 

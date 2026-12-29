@@ -57,14 +57,14 @@
       "tahap": "S12",
       "status": "inti",
       "syarat": "pra-upload fail-closed; DITAHAN bila brief_audit PENDING/FAIL",
-      "syarat": "gerbang posting tunggal per klip x platform sebelum halaman upload dibuka; bukti berangka/detik/kutipan, kanal cocok laporan QC",
-      "perintah": "python3 {S}/campaign/posting_gate.py --gerbang gerbang-posting-<platform>.json --video final.mp4 --caption caption_<platform>.txt --platform <platform> --qc qc_report.json --rules campaign-rules.json"
+      "syarat": "gerbang posting tunggal per klip x platform sebelum halaman upload dibuka; bukti berangka/detik/kutipan, kanal cocok laporan QC, izin pemilik per batch+platform (default TAHAN), rate limit ledger [T], delegasi digenerate formulir, stop condition peringatan platform (v0.34.4); delegasi dibuat dulu: posting_gate.py --buat-delegasi gerbang-posting-<platform>.json --out delegasi-<platform>.json",
+      "perintah": "python3 {S}/campaign/posting_gate.py --gerbang gerbang-posting-<platform>.json --video final.mp4 --caption caption_<platform>.txt --platform <platform> --qc qc_report.json --rules campaign-rules.json --ledger-posting ledger-posting.json --delegasi delegasi-<platform>.json"
     },
     {
       "tahap": "S12",
       "status": "inti",
       "syarat": "pra-upload fail-closed; DITAHAN bila brief_audit PENDING/FAIL, gerbang/QC/platform/aturan tidak cocok, atau pending penuh (tambah --draft-id <id> bila draft-first)",
-      "perintah": "python3 {S}/campaign/campaign_rules_check.py --rules campaign-rules.json --video final.mp4 --title <judul> --caption caption_<platform>.txt --platform <platform> --transcript work/transcript.json --hook-s <dtk> --ack ack.json --qc qc_report.json --brief-audit brief_audit.json --gerbang gerbang-posting-<platform>.json --ledger ledger.json --grup <grup>"
+      "perintah": "python3 {S}/campaign/campaign_rules_check.py --rules campaign-rules.json --video final.mp4 --title <judul> --caption caption_<platform>.txt --platform <platform> --transcript work/transcript.json --hook-s <dtk> --ack ack.json --qc qc_report.json --brief-audit brief_audit.json --gerbang gerbang-posting-<platform>.json --ledger ledger.json --grup <grup> --ledger-posting ledger-posting.json --delegasi delegasi-<platform>.json"
     },
     {
       "tahap": "S13",
@@ -104,6 +104,7 @@
   "templat": [
     "templates/campaign-rules.example.json",
     "templates/gerbang-posting.example.json",
+    "templates/ledger-posting.example.json",
     "templates/posting-checklist.md",
     "templates/brief.schema.json",
     "templates/production.example.json",

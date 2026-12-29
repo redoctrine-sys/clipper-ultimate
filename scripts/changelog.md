@@ -2,6 +2,11 @@
 
 Perubahan script produksi. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.4 — 29 Des 2026
+
+- `campaign/posting_gate.py`: anti-ban + anti-lupa fail-closed. Status posting default TAHAN: formulir wajib `izin_pemilik` {nama, waktu ISO berzona, batch = `batch_id`, platform memuat platform formulir, tidak sesudah waktu rencana}; `official_sound` terstruktur {nama, artis, mode, url}; delegasi posting digenerate dari formulir (`buat_delegasi()` / `--buat-delegasi`) dan wajib dicocokkan (`--delegasi`: caption/sound/platform/demand/batch/sha beda = FAIL, teks bebas ditolak). Rate limit mesin [T] dari ledger timestamp posting lokal (`--ledger-posting`): jeda minimum 30 menit, maks 2/jam, maks/hari per platform ramp akun baru (<14 hari 2, 14–29 hari 3, ≥30 hari 5) — ambang kehati-hatian kita, bukan angka resmi platform; burst 9 reel/15 menit (IG disabled 29 Des) ditolak sebelum upload. Stop condition: entri ledger peringatan (processing_gagal/review/captcha/suspended/disabled) akun+platform sama sesudah waktu izin = FAIL batch berhenti, lanjut wajib izin pemilik baru. Tanpa izin/ledger/delegasi = FAIL. `--kelengkapan` juga menolak batch/izin beda antar formulir.
+- `campaign/campaign_rules_check.py`: pra-upload meneruskan `--ledger-posting` + `--delegasi` ke gerbang posting.
+
 ## v0.34.3 — 29 Des 2026
 
 - `campaign/posting_gate.py`: formulir wajib `platform_demand_brief` (semua platform demand brief klip itu, memuat platform formulir sendiri, tidak menyusut dari `platforms` berkas aturan); mode penutup batch `--kelengkapan gerbang-posting-*.json` + `cek_kelengkapan_platform()` fail-closed — platform demand hilang (kasus IG 29 Des), formulir ganda, platform di luar demand, demand/sha beda antar formulir = TAHAN, batch belum selesai.

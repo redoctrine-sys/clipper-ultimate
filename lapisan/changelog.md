@@ -2,6 +2,10 @@
 
 Perubahan campaign berbayar dan Campaign Hunter. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.4 — 29 Des 2026
+
+- `campaign/manifest.json`: perintah gerbang posting + pra-upload memuat `--ledger-posting` dan `--delegasi` (anti-ban + anti-lupa v0.34.4), syarat pintu S12 menyebut izin pemilik default TAHAN, rate limit [T], delegasi digenerate formulir, stop condition; templat ledger posting terdaftar.
+
 ## v0.34.1 — 29 Des 2026
 
 - `campaign/campaign-rewards.md` + `campaign/manifest.json`: perintah pra-upload lengkap satu pintu termasuk `scripts/campaign/posting_gate.py`, versi disamakan (N3).
