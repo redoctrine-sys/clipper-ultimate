@@ -2,6 +2,11 @@
 
 Perubahan uji. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.2 — 29 Des 2026
+
+- `test_posting_gate.py`, `test_campaign_rules_check.py`: uji normalisasi platform (kapital, alias, spasi, platform tak dikenal) dan persen di akhir bukti; tiap uji baru terbukti gagal di kode v0.34.1.
+- `test_dokumen.py`: cek baru, perintah `S/<script>.py` atau `{S}/<script>.py` di dokumen/manifest harus menunjuk script yang ada (menangkap path lama campaign_tracker.py tanpa folder kelompok di SKILL.md).
+
 ## v0.34.1 — 29 Des 2026
 
 - Uji negatif N1/N2/N3/N5/N4/M6/geo di `test_campaign_rules_check.py`, `test_posting_gate.py`, `test_cek_manifest.py`, `test_campaign_hunter.py`, `test_campaign_rank.py`: tiap uji terbukti gagal di kode lama sebelum perbaikan dipasang.

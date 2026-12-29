@@ -2,6 +2,12 @@
 
 Perubahan script produksi. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.2 — 29 Des 2026
+
+- `campaign/papan.py`: `normal_platform()` + `PLATFORM_POSTING`/`ALIAS_PLATFORM`, satu normalisasi nama platform (huruf besar/kecil, spasi/garis bawah/strip, alias reels/shorts/ig/yt/fb/twitter).
+- `campaign/posting_gate.py`: platform formulir dan `--platform` dicocokkan setelah dinormalkan, ambang bitrate memakai nama kanonik (`"Instagram"`/`"reels"` tidak lagi lepas dari ambang 6000 kbps); platform tak dikenal = baris WARN `platform_dikenal`. `bukti_sah()`: angka persen di akhir teks atau sebelum spasi diterima; docstring mencatat batasnya (cek bentuk, bukan kebenaran). Ambang 6000 kbps dan 4–5 hashtag tidak diubah.
+- `campaign/campaign_rules_check.py`: `--platform` dan `platforms` campaign dicocokkan setelah dinormalkan; platform tak dikenal = WARN `klip.platform_dikenal`.
+
 ## v0.34.1 — 29 Des 2026
 
 - `campaign/campaign_rules_check.py`: flag pengecualian hanya berlaku bila `boleh_pengecualian: true` dan alasan `<Nama> YYYY-MM-DD: <alasan>` ≥20 karakter (N1); deadline/budget "tidak diketahui"/kosong = FAIL, tanpa batas hanya eksplisit ber-bukti (N5); bukti ack memakai `bukti_sah()` bersama (M6); geo templat tanpa syarat, tebakan teks label tidak mengurangi EV (geo).

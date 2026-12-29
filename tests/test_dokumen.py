@@ -91,6 +91,15 @@ def main():
             if p not in ada and p not in folder and p not in BUKAN_REPO: buruk.add(f"{f}: {p}")
     expect("path repo yang disebut dokumen dan kode nyata", buruk)
 
+    # 3b. perintah berbentuk S/<berkas>.py atau {S}/<berkas>.py (S = scripts/) menunjuk script yang ada (v0.34.2)
+    buruk = set()
+    pola_s = re.compile(r"(?<![\w/.$-])\{?S\}?/([\w./-]+\.py)\b")
+    for f in semua:
+        if f.startswith("riwayat/") or not f.endswith((".md", ".json")): continue
+        for m in pola_s.finditer(baca(f)):
+            if "scripts/" + m.group(1) not in ada: buruk.add(f"{f}: S/{m.group(1)}")
+    expect("perintah S/<script>.py menunjuk script yang ada", buruk)
+
     # 4. changelog: root <-> folder
     root = baca("changelog.md"); buruk = set(); versi = lambda s: tuple(int(x) for x in re.findall(r"\d+", s)[:3])
     baris = {m.group(1): m.group(0) for m in re.finditer(r"(?m)^\| \[?(v\d+\.\d+\.\d+[\w.-]*)\]?.*$", root)}

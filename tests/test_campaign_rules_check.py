@@ -306,6 +306,21 @@ def main():
     c = clip_ok(); c["gerbang"]["butir"]["2"]["bukti"] = "sudah dicek"
     expect("NEGATIF N2 bukti butir gerbang klaim 'sudah dicek' -> DITAHAN", crc.verdict(run(rules_ok(), c)), "DITAHAN")
 
+    # v0.34.2: nama platform dinormalkan (aturan, --platform, formulir) dan platform tak dikenal ditandai.
+    def ig(nama_aturan, nama_klip, nama_form, kbps):
+        rr = rules_ok(); rr["platforms"] = [nama_aturan]
+        c = clip_ok(); c["platform"] = nama_klip; c["gerbang"]["platform"] = nama_form
+        c["probe"]["bitrate_kbps"] = kbps; c["gerbang"]["ffprobe"]["bitrate_kbps"] = kbps
+        return rr, c
+    rr, c = ig("Instagram", "Instagram", "Instagram", 3046)
+    expect("v0.34.2 'Instagram' kapital semua + 3046 kbps -> DITAHAN (ambang IG)", crc.verdict(run(rr, c)), "DITAHAN")
+    rr, c = ig("Instagram", "instagram", "IG", 8500)
+    expect("v0.34.2 aturan 'Instagram', --platform instagram, formulir 'IG', 8500 kbps -> LOLOS", crc.verdict(run(rr, c)), "LOLOS")
+    rr, c = ig("LinkedIn", "linkedin", "linkedin", 8500)
+    r_ld = run(rr, c)
+    expect("v0.34.2 platform tak dikenal -> WARN klip.platform_dikenal terlihat",
+           any(s == "WARN" and n == "klip.platform_dikenal" for s, n, _ in r_ld), True)
+
     # T8 review 29 Des: pending cap, budget terpakai, draft-first
     led = lambda cap, n=0: {"grup": {"g1": {"pending_cap": cap}}, "klip": [{"grup": "g1", "status": "pending"}] * n}
     expect("T8 batas pending tidak diketahui -> DITAHAN", crc.verdict(run(rules_ok(), dict(clip_ok(), ledger=led(None)))), "DITAHAN")

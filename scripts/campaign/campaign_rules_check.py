@@ -391,13 +391,16 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
         else:
             add("PASS", "klip.durasi", f"{d:.2f} dtk dalam {dmin}–{dmax}")
 
-    pl = clip.get("platform")
+    pl, pl_dikenal = papan_data.normal_platform(clip.get("platform"))   # v0.34.2: satu normalisasi bersama
+    plats_n = [papan_data.normal_platform(x)[0] for x in plats]
     if not pl:
         add("FAIL", "klip.platform", "platform tujuan tidak diberikan (--platform)")
-    elif pl not in plats:
-        add("FAIL", "klip.platform", f"{pl!r} tidak ada di platforms campaign {plats}")
+    elif pl not in plats_n:
+        add("FAIL", "klip.platform", f"{clip.get('platform')!r} ({pl}) tidak ada di platforms campaign {plats}")
     else:
         add("PASS", "klip.platform", pl)
+        if not pl_dikenal:
+            add("WARN", "klip.platform_dikenal", f"platform {pl!r} tidak dikenal ({', '.join(papan_data.PLATFORM_POSTING)}): ambang bitrate platform di gerbang tidak berlaku, cek manual")
 
     title, cap = clip.get("judul"), clip.get("caption")
     must = [t for t in _lst(rules, "text_must") + _lst(rules, "must_text") if isinstance(t, str) and t]

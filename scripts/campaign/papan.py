@@ -18,6 +18,24 @@ TAK_TAHU = "tidak diketahui"
 # "memang tidak ada" dinyatakan eksplisit dengan nilai khusus ini + bukti di berkas aturan.
 TANPA_DEADLINE = "tanpa deadline"
 TANPA_BATAS = "tanpa batas"
+
+# v0.34.2: SATU normalisasi nama platform tujuan posting, dipakai posting_gate dan campaign_rules_check.
+# Huruf besar/kecil, spasi/garis bawah/strip, dan alias format (reels, shorts) jadi satu nama kanonik,
+# supaya ambang dan pencocokan per platform tidak lepas karena ejaan. Nama di luar daftar dikembalikan
+# apa adanya (huruf kecil) dengan dikenal=False, dan pemanggil wajib menandainya, bukan diam.
+PLATFORM_POSTING = ("tiktok", "instagram", "youtube", "facebook", "threads", "snapchat", "x")
+ALIAS_PLATFORM = {"ig": "instagram", "reels": "instagram", "reel": "instagram", "instagram reels": "instagram",
+                  "ig reels": "instagram", "instagram reel": "instagram", "shorts": "youtube", "yt": "youtube",
+                  "youtube shorts": "youtube", "yt shorts": "youtube", "fb": "facebook", "facebook reels": "facebook",
+                  "twitter": "x", "tik tok": "tiktok"}
+
+
+def normal_platform(nama):
+    """-> (nama_kanonik|None, dikenal). None bila kosong/bukan teks."""
+    if not isinstance(nama, str) or not nama.strip(): return None, False
+    k = " ".join(re.split(r"[\s_-]+", nama.strip().casefold()))
+    k = ALIAS_PLATFORM.get(k, k)
+    return k, k in PLATFORM_POSTING
 APPROVAL_PEMULA = 0.03      # tengah rentang teramati 2–4% (playbook §2) [T]; ganti dengan approval sendiri begitu ada data
 FEE_TAK_TAHU = 0.10         # asumsi [A] saat fee papan tidak diketahui; selalu ditulis di `asumsi`
 RELAY_PERSEN = 2.0          # margin relay ±2% [T]

@@ -113,6 +113,30 @@ def main():
     expect("N2 taste_check mengeluarkan vektor+skor_kanal ke laporan QC",
            (_hasil["status"], sorted(_hasil["bukti"]["vektor"]), sorted(_hasil["bukti"]["skor_kanal"])),
            ("PASS", ["audio", "gabungan", "naskah", "visual"], ["audio", "gabungan", "naskah", "visual"]))
+    # v0.34.2: nama platform dinormalkan satu fungsi bersama (huruf besar/kecil, spasi, alias).
+    LOW = dict(PROBE, bitrate_kbps=3046)
+    def g_low(nama):
+        g = gerbang_ok(); g["platform"] = nama; g["ffprobe"] = dict(LOW); return g
+    expect("v0.34.2 'Instagram' kapital + 3046 kbps -> TAHAN (ambang IG berlaku)", vonis(g_low("Instagram"), probe=LOW, platform="Instagram"), "TAHAN")
+    expect("v0.34.2 alias 'reels' + 3046 kbps -> TAHAN", vonis(g_low("reels"), probe=LOW, platform="reels"), "TAHAN")
+    expect("v0.34.2 '  IG  Reels ' + 3046 kbps -> TAHAN", vonis(g_low("  IG  Reels "), probe=LOW, platform="instagram"), "TAHAN")
+    g = gerbang_ok(); g["platform"] = "Instagram"
+    expect("v0.34.2 formulir 'Instagram' untuk --platform instagram -> LOLOS (bukan beda platform)", vonis(g, platform="instagram"), "LOLOS")
+    g = gerbang_ok(); g["platform"] = "YouTube Shorts"; g["ffprobe"] = dict(PROBE)
+    expect("v0.34.2 formulir 'YouTube Shorts' untuk --platform youtube -> LOLOS", vonis(g, platform="youtube"), "LOLOS")
+    g = gerbang_ok(); g["platform"] = "tiktok"
+    expect("v0.34.2 formulir tiktok untuk 'Instagram' tetap TAHAN", vonis(g, platform="Instagram"), "TAHAN")
+    g = gerbang_ok(); g["platform"] = "linkedin"
+    res = G.cek_gerbang(g, SHA, CAP, PROBE, qc=qc_ok(), platform="LinkedIn")
+    expect("v0.34.2 platform tak dikenal -> baris WARN platform_dikenal terlihat",
+           any(s == "WARN" and n == "platform_dikenal" for s, n, _ in res), True)
+    expect("v0.34.2 normal_platform: kapital/spasi/alias", [G.normal_platform(x) for x in ("Instagram", " ig reels", "YT Shorts", "TikTok", "linkedin")],
+           [("instagram", True), ("instagram", True), ("youtube", True), ("tiktok", True), ("linkedin", False)])
+    # v0.34.2: persen di akhir teks atau sebelum spasi diterima sebagai angka bersatuan.
+    expect("v0.34.2 bukti_sah '... 100%' di akhir teks -> True", G.bukti_sah("caption cocok 100%"), True)
+    expect("v0.34.2 bukti_sah '98,5 % lolos' (spasi sesudah %) -> True", G.bukti_sah("audit brief 98,5 % lolos"), True)
+    expect("v0.34.2 bukti_sah klaim tanpa angka tetap False", G.bukti_sah("sudah dicek semua aman"), False)
+    expect("v0.34.2 bukti_sah 'pct%x' tetap butuh angka", G.bukti_sah("sesuai brief %x"), False)
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0
 

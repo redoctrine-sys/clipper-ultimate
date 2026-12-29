@@ -15,6 +15,7 @@ platform formulir wajib ada serta sama dengan --platform.
       --caption caption.txt --platform instagram --qc qc_report.json --rules campaign-rules.json
 """
 import argparse, hashlib, json, os, re, subprocess, sys
+from papan import normal_platform, PLATFORM_POSTING  # v0.34.2: satu normalisasi platform bersama
 
 KANAL = ("naskah", "audio", "visual", "gabungan")
 HASHTAG = re.compile(r"#[\w]+", re.UNICODE)
@@ -28,7 +29,7 @@ _BUKTI_POLOS = (
     r"https://\S+",
     r"[\"“][^\"”]{2,}[\"”]",
     r"\b\d{1,2}:\d{2}(?::\d{2})?\b",
-    r"\d+(?:[.,]\d+)?\s*(?:dtk|detik|frame|fps|kbps|mbps|%|px|views?|kata|butir|skor|menit|jam)\b",
+    r"\d+(?:[.,]\d+)?\s*(?:(?:dtk|detik|frame|fps|kbps|mbps|px|views?|kata|butir|skor|menit|jam)\b|%)",  # v0.34.2: % tanpa \b (\b sesudah % tak pernah cocok di akhir teks/sebelum spasi)
     r"\b(?:frame|detik|dtk|skor\w*|butir)\s*\d+(?:[.,]\d+)?",
     r"\d+\s*[x×]\s*\d+",
     r"\d+\s*(?:/|dari)\s*\d+",
@@ -36,7 +37,11 @@ _BUKTI_POLOS = (
 BUKTI_SAH_RE = re.compile("|".join(_BUKTI_POLOS), re.IGNORECASE)
 
 def bukti_sah(bukti):
-    """True bila bukti memuat angka/detik/kutipan/URL, bukan hanya klaim."""
+    """True bila bukti memuat angka/detik/kutipan/URL, bukan hanya klaim.
+    BATAS (v0.34.2): ini cek BENTUK, bukan kebenaran. "ok 3 detik" atau "sudah dicek 0:03" lolos
+    karena memuat angka bersatuan/detik; mesin tidak bisa tahu angkanya benar. Daftar frasa terlarang
+    sengaja tidak ditambah (mudah diakali dan menolak bukti sah). Kebenaran bukti = tanggung jawab
+    pengisi + G-HUMAN."""
     return isinstance(bukti, str) and len(bukti.strip()) >= 8 and bool(BUKTI_SAH_RE.search(bukti))
 
 def probe_video(path):
@@ -111,20 +116,24 @@ def _cek_kanal_qc(g, qc, qc_dikecualikan, add):
 
 def cek_gerbang(g, sha256=None, caption=None, probe=None, qc=None, platform=None, rules=None,
                 qc_dikecualikan=False):
-    """-> [(status, nama, detail)] PASS|FAIL. probe = dict probe_video() file yang diunggah.
+    """-> [(status, nama, detail)] PASS|FAIL|WARN (WARN tidak menahan; v0.34.2: platform tak dikenal). probe = dict probe_video() file yang diunggah.
     qc = laporan qc_all; platform = platform tujuan; rules = berkas aturan campaign."""
     out = []
     def add(st, nama, det=""): out.append((st, nama, det))
     if not isinstance(g, dict):
         add("FAIL", "gerbang", "formulir gerbang hilang/rusak: DILARANG POSTING"); return out
-    plat_form = g.get("platform")
-    if not (isinstance(plat_form, str) and plat_form.strip()):
+    plat_form, form_dikenal = normal_platform(g.get("platform"))
+    plat_tuju, tuju_dikenal = normal_platform(platform)
+    if plat_form is None:
         add("FAIL", "platform", "platform formulir wajib ada")
-    elif platform and plat_form != platform:
-        add("FAIL", "platform", f"formulir untuk {plat_form!r} dipakai untuk {platform!r}")
+    elif plat_tuju and plat_form != plat_tuju:
+        add("FAIL", "platform", f"formulir untuk {g.get('platform')!r} ({plat_form}) dipakai untuk {platform!r} ({plat_tuju})")
     else:
         add("PASS", "platform", plat_form)
-    plat_efektif = platform or plat_form
+    plat_efektif = plat_tuju or plat_form
+    if plat_efektif and not (tuju_dikenal if plat_tuju else form_dikenal):
+        # v0.34.2: platform di luar daftar tidak punya ambang bitrate bawaan; tandai, jangan diam.
+        add("WARN", "platform_dikenal", f"platform {plat_efektif!r} tidak dikenal ({', '.join(PLATFORM_POSTING)}): ambang bitrate platform tidak berlaku, cek manual")
     butir = g.get("butir") if isinstance(g.get("butir"), dict) else {}
     for i in range(1, 9):
         b = butir.get(str(i)) if isinstance(butir.get(str(i)), dict) else {}
