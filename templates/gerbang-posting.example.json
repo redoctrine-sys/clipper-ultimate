@@ -1,5 +1,5 @@
 {
- "_contoh": "Satu formulir per klip x per platform; platform wajib sama dengan --platform tujuan. Isi bukti nyata berangka/detik/kutipan (klaim 'sudah dicek'/'sesuai brief'/'ok'/'aman'/'beres' tanpa itu ditolak mesin); posting_gate.py menolak bukti klaim, sha/caption/ffprobe tidak cocok, kanal belum_dinilai, dan vektor+skor kanal yang beda dari laporan QC (--qc). Hashtag wajib juga diambil dari berkas aturan (--rules caption_must/text_must); jumlah hashtag 4-5 kecuali hashtag_jumlah_brief di aturan. bitrate_min_kbps formulir hanya boleh menaikkan ambang kode per platform (instagram 6000 kbps [T]). Urutan isi: 1 caption, 2-3 brief, 4 Instagram/resolusi, lalu sisanya.",
+ "_contoh": "Satu formulir per klip x per platform demand brief. platform_demand_brief WAJIB memuat SEMUA platform yang dituntut brief klip ini (TikTok ya TikTok, Instagram ya IG) dan sama di semua formulir klip itu; demand tidak boleh menyusut dari platforms berkas aturan. Batch ditutup hanya sesudah posting_gate.py --kelengkapan gerbang-posting-*.json membuktikan satu formulir per platform demand (hilang/ganda = batch belum selesai). Satu formulir per klip x per platform; platform wajib sama dengan --platform tujuan. Isi bukti nyata berangka/detik/kutipan (klaim 'sudah dicek'/'sesuai brief'/'ok'/'aman'/'beres' tanpa itu ditolak mesin); posting_gate.py menolak bukti klaim, sha/caption/ffprobe tidak cocok, kanal belum_dinilai, dan vektor+skor kanal yang beda dari laporan QC (--qc). Hashtag wajib juga diambil dari berkas aturan (--rules caption_must/text_must); jumlah hashtag 4-5 kecuali hashtag_jumlah_brief di aturan. bitrate_min_kbps formulir hanya boleh menaikkan ambang kode per platform (instagram 6000 kbps [T]). Urutan isi: 1 caption, 2-3 brief, 4 Instagram/resolusi, lalu sisanya.",
  "bitrate_min_kbps": 6000,
  "butir": {
   "1": {
@@ -60,5 +60,9 @@
   }
  },
  "platform": "instagram",
- "video_sha256": "<sha256 file final yang diunggah>"
+ "video_sha256": "<sha256 file final yang diunggah>",
+ "platform_demand_brief": [
+  "tiktok",
+  "instagram"
+ ]
 }

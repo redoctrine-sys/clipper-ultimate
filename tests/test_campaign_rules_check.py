@@ -48,7 +48,7 @@ def clip_ok():
             "brief_audit": {"item": [{"id": "C1", "hasil": "PASS"}]},
             "ledger": {"grup": {"g1": {"pending_cap": 5}}, "klip": []}, "grup": "g1",
             "probe": {"lebar": 1080, "tinggi": 1920, "fps": 30.0, "bitrate_kbps": 8500},
-            "gerbang": {"platform": "youtube", "video_sha256": "a" * 64,
+            "gerbang": {"platform": "youtube", "platform_demand_brief": ["youtube"], "video_sha256": "a" * 64,
                         "caption": "Cerita seru? Lihat #promo #iklan #film #musik bersama @merek",
                         "hashtag_wajib": ["#promo"],
                         "ffprobe": {"lebar": 1080, "tinggi": 1920, "fps": 30.0, "bitrate_kbps": 8500},
@@ -309,7 +309,7 @@ def main():
     # v0.34.2: nama platform dinormalkan (aturan, --platform, formulir) dan platform tak dikenal ditandai.
     def ig(nama_aturan, nama_klip, nama_form, kbps):
         rr = rules_ok(); rr["platforms"] = [nama_aturan]
-        c = clip_ok(); c["platform"] = nama_klip; c["gerbang"]["platform"] = nama_form
+        c = clip_ok(); c["platform"] = nama_klip; c["gerbang"]["platform"] = nama_form; c["gerbang"]["platform_demand_brief"] = [nama_aturan]
         c["probe"]["bitrate_kbps"] = kbps; c["gerbang"]["ffprobe"]["bitrate_kbps"] = kbps
         return rr, c
     rr, c = ig("Instagram", "Instagram", "Instagram", 3046)

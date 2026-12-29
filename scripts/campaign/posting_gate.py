@@ -11,6 +11,11 @@ kanal_gagal PASS di laporan QC (--qc), hashtag wajib juga dari berkas aturan (--
 caption_must + text_must berawalan #; hashtag_jumlah_brief mengalahkan hitungan 4–5),
 ambang bitrate minimum per platform di kode (formulir hanya boleh menaikkan), dan
 platform formulir wajib ada serta sama dengan --platform.
+v0.34.3 (IG kelupaan 29 Des 2026, delegasi hanya TikTok): formulir wajib memuat
+platform_demand_brief = SEMUA platform yang dituntut brief untuk klip itu (TikTok ya
+TikTok, Instagram ya IG); demand tidak boleh menyusut dari platforms berkas aturan.
+Batch hanya boleh ditutup sesudah --kelengkapan membuktikan satu formulir per platform
+demand (tidak ada yang hilang, tidak ganda, sha+demand sama antar formulir).
   python3 posting_gate.py --gerbang gerbang-posting-instagram.json --video final.mp4 \\
       --caption caption.txt --platform instagram --qc qc_report.json --rules campaign-rules.json
 """
@@ -114,6 +119,53 @@ def _cek_kanal_qc(g, qc, qc_dikecualikan, add):
     else:
         add("PASS", "kanal_qc", "vektor+skor kanal cocok laporan QC (kanal_lengkap/kanal_gagal PASS)")
 
+def _demand_platform(g):
+    """Set platform demand brief ternormalkan, atau None bila field hilang/salah bentuk."""
+    v = g.get("platform_demand_brief") if isinstance(g, dict) else None
+    if not isinstance(v, list) or not v:
+        return None
+    out = set()
+    for x in v:
+        n, _ = normal_platform(x)
+        if n is None:
+            return None
+        out.add(n)
+    return out
+
+def cek_kelengkapan_platform(formulir):
+    """Penutup batch per klip: satu formulir per platform demand brief, tidak kurang/lebih.
+    Semua formulir wajib sha video sama dan demand sama. -> [(status, nama, detail)]"""
+    out = []
+    def add(st, nama, det=""): out.append((st, nama, det))
+    if not isinstance(formulir, list) or not formulir or not all(isinstance(g, dict) for g in formulir):
+        add("FAIL", "kelengkapan_platform", "daftar formulir kosong/rusak: batch belum bisa ditutup"); return out
+    demands = [_demand_platform(g) for g in formulir]
+    if any(d is None for d in demands):
+        add("FAIL", "kelengkapan_platform", "ada formulir tanpa platform_demand_brief sah"); return out
+    if len({frozenset(d) for d in demands}) != 1:
+        add("FAIL", "kelengkapan_platform", "platform_demand_brief beda antar formulir: " +
+            "; ".join(",".join(sorted(d)) for d in demands)); return out
+    demand = demands[0]
+    shas = {g.get("video_sha256") for g in formulir}
+    if len(shas) != 1 or None in shas or "" in shas:
+        add("FAIL", "kelengkapan_platform", "video_sha256 beda/hilang antar formulir (bukan satu klip)"); return out
+    plats = [normal_platform(g.get("platform"))[0] for g in formulir]
+    if None in plats:
+        add("FAIL", "kelengkapan_platform", "ada formulir tanpa platform"); return out
+    ganda = sorted({x for x in plats if plats.count(x) > 1})
+    hilang = sorted(demand - set(plats)); lebih = sorted(set(plats) - demand)
+    if ganda:
+        add("FAIL", "kelengkapan_platform", "formulir ganda platform: " + ", ".join(ganda))
+    if hilang:
+        add("FAIL", "kelengkapan_platform", "platform demand brief belum ada formulirnya: " + ", ".join(hilang) +
+            " — batch BELUM selesai, jangan lapor terposting penuh")
+    if lebih:
+        add("FAIL", "kelengkapan_platform", "formulir platform di luar demand brief: " + ", ".join(lebih))
+    if not (ganda or hilang or lebih):
+        add("PASS", "kelengkapan_platform",
+            f"{len(plats)}/{len(demand)} platform demand lengkap: " + ", ".join(sorted(demand)))
+    return out
+
 def cek_gerbang(g, sha256=None, caption=None, probe=None, qc=None, platform=None, rules=None,
                 qc_dikecualikan=False):
     """-> [(status, nama, detail)] PASS|FAIL|WARN (WARN tidak menahan; v0.34.2: platform tak dikenal). probe = dict probe_video() file yang diunggah.
@@ -134,6 +186,23 @@ def cek_gerbang(g, sha256=None, caption=None, probe=None, qc=None, platform=None
     if plat_efektif and not (tuju_dikenal if plat_tuju else form_dikenal):
         # v0.34.2: platform di luar daftar tidak punya ambang bitrate bawaan; tandai, jangan diam.
         add("WARN", "platform_dikenal", f"platform {plat_efektif!r} tidak dikenal ({', '.join(PLATFORM_POSTING)}): ambang bitrate platform tidak berlaku, cek manual")
+    demand = _demand_platform(g)
+    if demand is None:
+        add("FAIL", "platform_demand_brief",
+            "wajib daftar semua platform demand brief klip ini (mis. [\"tiktok\", \"instagram\"]); tanpa itu platform bisa kelupaan")
+    elif plat_form and plat_form not in demand:
+        add("FAIL", "platform_demand_brief", f"platform formulir {plat_form} tidak ada di demand {sorted(demand)}")
+    else:
+        aturan = (rules or {}).get("platforms") if isinstance(rules, dict) else None
+        if isinstance(aturan, list) and aturan:
+            set_aturan = {normal_platform(x)[0] for x in aturan} - {None}
+            if set_aturan and set_aturan != demand:
+                add("FAIL", "platform_demand_brief",
+                    f"demand formulir {sorted(demand)} != platforms aturan {sorted(set_aturan)} (demand tidak boleh menyusut)")
+            else:
+                add("PASS", "platform_demand_brief", ", ".join(sorted(demand)) + " cocok platforms aturan")
+        else:
+            add("PASS", "platform_demand_brief", ", ".join(sorted(demand)))
     butir = g.get("butir") if isinstance(g.get("butir"), dict) else {}
     for i in range(1, 9):
         b = butir.get(str(i)) if isinstance(butir.get(str(i)), dict) else {}
@@ -216,13 +285,26 @@ def verdict(res):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Gerbang posting tunggal fail-closed (T4/N2).")
-    ap.add_argument("--gerbang", required=True); ap.add_argument("--video", required=True)
+    ap.add_argument("--gerbang"); ap.add_argument("--video")
+    ap.add_argument("--kelengkapan", nargs="+", metavar="FORMULIR",
+                    help="mode penutup batch: semua gerbang-posting-<platform>.json satu klip; exit 0 hanya bila tiap platform demand brief ada tepat satu formulir")
     ap.add_argument("--caption", help="berkas teks caption ATAU teks langsung")
     ap.add_argument("--platform", help="platform tujuan; wajib sama dengan platform formulir")
     ap.add_argument("--qc", help="qc_report.json dari qc_all; vektor+skor kanal dicocokkan ke formulir")
     ap.add_argument("--rules", help="campaign-rules.json; hashtag wajib + hashtag_jumlah_brief dari aturan")
     ap.add_argument("--out")
     a = ap.parse_args(argv)
+    if a.kelengkapan:
+        formulir = []
+        for path in a.kelengkapan:
+            try: formulir.append(json.load(open(path, encoding="utf-8")))
+            except (ValueError, OSError) as e: formulir.append(None); print(f"FAIL kelengkapan_platform: {path}: {e}")
+        res = cek_kelengkapan_platform(formulir)
+        for s, n, d in res: print(f"{s:4} {n}" + (f": {d}" if d else ""))
+        v = verdict(res); print(f"VONIS KELENGKAPAN PLATFORM: {v}" + ("" if v == "LOLOS" else " — batch BELUM selesai"))
+        return 0 if v == "LOLOS" else 1
+    if not a.gerbang or not a.video:
+        ap.error("--gerbang dan --video wajib (atau pakai --kelengkapan)")
     try: g = json.load(open(a.gerbang, encoding="utf-8"))
     except (ValueError, OSError) as e: g = None; print(f"FAIL gerbang: {e}")
     cap = None

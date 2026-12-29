@@ -15,7 +15,7 @@ SHA = "a" * 64
 PROBE = {"lebar": 1080, "tinggi": 1920, "fps": 30.0, "bitrate_kbps": 8500}
 
 def gerbang_ok():
-    return {"platform": "instagram", "video_sha256": SHA, "caption": CAP,
+    return {"platform": "instagram", "platform_demand_brief": ["tiktok", "instagram"], "video_sha256": SHA, "caption": CAP,
             "hashtag_wajib": ["#TheWeeknd", "#fayewong"],
             "butir": {str(i): {"vonis": "lolos", "bukti": f"bukti butir {i} tercatat 12,4 dtk"} for i in range(1, 9)},
             "ffprobe": dict(PROBE),
@@ -122,11 +122,11 @@ def main():
     expect("v0.34.2 '  IG  Reels ' + 3046 kbps -> TAHAN", vonis(g_low("  IG  Reels "), probe=LOW, platform="instagram"), "TAHAN")
     g = gerbang_ok(); g["platform"] = "Instagram"
     expect("v0.34.2 formulir 'Instagram' untuk --platform instagram -> LOLOS (bukan beda platform)", vonis(g, platform="instagram"), "LOLOS")
-    g = gerbang_ok(); g["platform"] = "YouTube Shorts"; g["ffprobe"] = dict(PROBE)
+    g = gerbang_ok(); g["platform"] = "YouTube Shorts"; g["platform_demand_brief"] = ["youtube"]; g["ffprobe"] = dict(PROBE)
     expect("v0.34.2 formulir 'YouTube Shorts' untuk --platform youtube -> LOLOS", vonis(g, platform="youtube"), "LOLOS")
     g = gerbang_ok(); g["platform"] = "tiktok"
     expect("v0.34.2 formulir tiktok untuk 'Instagram' tetap TAHAN", vonis(g, platform="Instagram"), "TAHAN")
-    g = gerbang_ok(); g["platform"] = "linkedin"
+    g = gerbang_ok(); g["platform"] = "linkedin"; g["platform_demand_brief"] = ["linkedin"]
     res = G.cek_gerbang(g, SHA, CAP, PROBE, qc=qc_ok(), platform="LinkedIn")
     expect("v0.34.2 platform tak dikenal -> baris WARN platform_dikenal terlihat",
            any(s == "WARN" and n == "platform_dikenal" for s, n, _ in res), True)
@@ -137,6 +137,32 @@ def main():
     expect("v0.34.2 bukti_sah '98,5 % lolos' (spasi sesudah %) -> True", G.bukti_sah("audit brief 98,5 % lolos"), True)
     expect("v0.34.2 bukti_sah klaim tanpa angka tetap False", G.bukti_sah("sudah dicek semua aman"), False)
     expect("v0.34.2 bukti_sah 'pct%x' tetap butuh angka", G.bukti_sah("sesuai brief %x"), False)
+    # v0.34.3: demand platform brief wajib terdaftar; batch tidak boleh tutup dengan platform hilang (IG kelupaan 29 Des).
+    g = gerbang_ok(); g.pop("platform_demand_brief")
+    expect("v0.34.3 formulir tanpa platform_demand_brief -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["platform_demand_brief"] = ["tiktok"]
+    expect("v0.34.3 demand tidak memuat platform formulir sendiri -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok()
+    expect("v0.34.3 demand formulir menyusut dari platforms aturan -> TAHAN",
+           vonis(g, rules={"platforms": ["tiktok", "instagram", "youtube"]}), "TAHAN")
+    expect("v0.34.3 demand cocok platforms aturan (alias) -> LOLOS",
+           vonis(gerbang_ok(), rules={"platforms": ["TikTok", "IG Reels"]}), "LOLOS")
+    ig = gerbang_ok(); tt = gerbang_ok(); tt["platform"] = "tiktok"
+    expect("v0.34.3 kelengkapan tiktok+instagram lengkap -> LOLOS",
+           G.verdict(G.cek_kelengkapan_platform([tt, ig])), "LOLOS")
+    expect("v0.34.3 kelengkapan IG hilang (kasus 29 Des) -> TAHAN",
+           G.verdict(G.cek_kelengkapan_platform([tt])), "TAHAN")
+    expect("v0.34.3 kelengkapan formulir ganda platform sama -> TAHAN",
+           G.verdict(G.cek_kelengkapan_platform([tt, tt, ig])), "TAHAN")
+    yt = gerbang_ok(); yt["platform"] = "youtube"
+    expect("v0.34.3 kelengkapan platform di luar demand -> TAHAN",
+           G.verdict(G.cek_kelengkapan_platform([tt, ig, yt])), "TAHAN")
+    ig2 = gerbang_ok(); ig2["platform_demand_brief"] = ["instagram"]
+    expect("v0.34.3 kelengkapan demand beda antar formulir -> TAHAN",
+           G.verdict(G.cek_kelengkapan_platform([tt, ig2])), "TAHAN")
+    ig3 = gerbang_ok(); ig3["video_sha256"] = "b" * 64
+    expect("v0.34.3 kelengkapan sha video beda antar formulir -> TAHAN",
+           G.verdict(G.cek_kelengkapan_platform([tt, ig3])), "TAHAN")
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0
 

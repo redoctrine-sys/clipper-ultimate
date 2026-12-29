@@ -2,6 +2,10 @@
 
 Perubahan uji. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.3 — 29 Des 2026
+
+- `test_posting_gate.py`: uji demand platform (hilang, tidak memuat platform sendiri, menyusut dari aturan) + kelengkapan batch (lengkap, IG hilang, ganda, di luar demand, demand/sha beda); terbukti gagal di kode v0.34.2 sebelum perbaikan. `test_campaign_rules_check.py`: fixture gerbang memuat `platform_demand_brief`.
+
 ## v0.34.2 — 29 Des 2026
 
 - `test_posting_gate.py`, `test_campaign_rules_check.py`: uji normalisasi platform (kapital, alias, spasi, platform tak dikenal) dan persen di akhir bukti; tiap uji baru terbukti gagal di kode v0.34.1.

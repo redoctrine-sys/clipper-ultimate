@@ -2,6 +2,10 @@
 
 Perubahan script produksi. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.3 — 29 Des 2026
+
+- `campaign/posting_gate.py`: formulir wajib `platform_demand_brief` (semua platform demand brief klip itu, memuat platform formulir sendiri, tidak menyusut dari `platforms` berkas aturan); mode penutup batch `--kelengkapan gerbang-posting-*.json` + `cek_kelengkapan_platform()` fail-closed — platform demand hilang (kasus IG 29 Des), formulir ganda, platform di luar demand, demand/sha beda antar formulir = TAHAN, batch belum selesai.
+
 ## v0.34.2 — 29 Des 2026
 
 - `campaign/papan.py`: `normal_platform()` + `PLATFORM_POSTING`/`ALIAS_PLATFORM`, satu normalisasi nama platform (huruf besar/kecil, spasi/garis bawah/strip, alias reels/shorts/ig/yt/fb/twitter).

@@ -2,6 +2,10 @@
 
 Perubahan skema dan templat. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.3 — 29 Des 2026
+
+- `gerbang-posting.example.json`: field wajib `platform_demand_brief` semua platform demand brief + penutup batch `--kelengkapan`. `posting-checklist.md`: kelengkapan platform demand brief — delegasi menyebut tiap platform, hitungan laporan klip × platform demand, platform belum terposting disebut belum bukan diam.
+
 ## v0.34.1 — 29 Des 2026
 
 - `campaign-rules.example.json`: kunci `boleh_pengecualian` bawaan `false` (N1); `gerbang-posting.example.json`: bukti berangka/detik/kutipan (N2).

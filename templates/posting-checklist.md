@@ -1,8 +1,10 @@
 # Checklist posting & submit (S12) — berbantuan, BUKAN otomasi
 
-## GERBANG POSTING TUNGGAL — fail-closed, tanpa bukti tidak posting (v0.33.12)
+## GERBANG POSTING TUNGGAL — fail-closed, tanpa bukti tidak posting (v0.33.12; kelengkapan platform v0.34.3)
 
 Satu-satunya jalan masuk S12. Berlaku **per klip × per platform**: batch 6 klip × 2 platform = 12 gerbang, bukan satu gerbang borongan. Formulir gerbang diisi tertulis sebagai JSON (file di folder produksi klip itu, `gerbang-posting-<platform>.json`, templat `templates/gerbang-posting.example.json`) dan **wajib lolos mesin** `scripts/campaign/posting_gate.py --gerbang … --video final.mp4 --caption caption.txt` (T4 review 29 Des; juga wajib `--gerbang` di `campaign_rules_check.py` pra-upload) **sebelum** halaman upload dibuka dan sebelum tugas posting didelegasikan ke agen/browser mana pun. Tugas posting yang datang tanpa formulir gerbang terisi = **tidak sah; pelaksana wajib berhenti dan meminta formulirnya**, bukan mengingatkan satu-satu di tengah jalan. Pemilik tidak bertugas mengingatkan butir gerbang — formulir ini yang mengingatkan.
+
+**Kelengkapan platform demand brief (v0.34.3, IG kelupaan 29 Des 2026):** sebelum formulir pertama dibuat, daftar platform demand brief klip itu ditulis apa adanya — brief menuntut TikTok + Instagram berarti dua formulir, dua delegasi, dua link; TikTok saja tidak pernah menutup batch. Tiap formulir memuat `platform_demand_brief` yang sama (semua platform demand, bukan platform formulir itu saja) dan mesin menolak demand yang menyusut dari `platforms` berkas aturan. Delegasi posting wajib menyebut tiap platform demand satu-satu. Batch/klip hanya boleh dilaporkan selesai/terposting penuh sesudah `python3 scripts/campaign/posting_gate.py --kelengkapan gerbang-posting-*.json` exit 0 (satu formulir per platform demand, sha + demand sama) dan link tiap platform tercatat di formulirnya; platform demand yang belum terposting = laporan menyebutnya belum, bukan diam. Hitungan laporan = klip × platform demand (10 klip × TikTok+IG = 20 post, bukan 10).
 
 **Urutan pengisian wajib dimulai dari tiga butir yang pernah harus diingatkan pemilik satu-satu (29 Des 2026): (1) model caption, (2) pengecekan brief, (3) aturan post Instagram** — baru butir sisanya. Tiga butir pertama kosong = formulir belum mulai, jangan lanjut ke upload.
 
