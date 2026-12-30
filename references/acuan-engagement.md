@@ -188,6 +188,29 @@ hashtag tidak menolong sebelum frame-0 beres.
   hapus-repost (repost menghanguskan views/komentar dan bisa
   melanggar larangan repost brief).
 
+- **Kesesuaian konten jalur teks (31 Des 2026 01:56): gerbang 0b,
+  plafon bukan lantai.** Kata kasar tertulis paling mahal di
+  judul/thumbnail/overlay/banner/caption — permukaan yang paling
+  mudah dibaca classifier. YouTube (aturan Jul 2025): kata kasar
+  kuat di 7 detik pertama kini boleh full ads, aturan lama "7 detik
+  pertama harus bersih" **dicabut, jangan dipakai**; yang dihukum:
+  kata sedang di judul/thumbnail = limited ads, kata kuat di
+  judul/thumbnail = no ads, kata kasar di kebanyakan kalimat =
+  limited, slur di mana pun = no ads; bleep/asterisk dihitung
+  bersih. **Jangan pernah tulis kata kasar kuat di
+  overlay/banner/judul/caption, termasuk mengutip dialog/lirik.**
+- **Label #ad pajaknya kecil di akun kecil (31 Des 2026 01:56):**
+  posting sponsor kreator 1–10 rb follower 0,91× engagement lazim
+  vs >1 jt follower 0,50× (Virev 20,2 jt post IG/391.731 kreator);
+  #ad saja 0,73×, label paid-partnership saja 0,67×, dua-duanya
+  0,61× vs posting normal; studi terkontrol (Waltenrath 2024,
+  65.354 post): sampai 60,1% selisih engagement iklan berasal dari
+  sifat iklannya, bukan labelnya. #ad wajib brief **tidak
+  disembunyikan dan tidak ditakuti**; jangan tumpuk label platform
+  + #ad + hard-sell bila hanya satu bentuk yang diwajibkan
+  brief/hukum (0,61× vs 0,73×). Bentuk disclosure brief tetap
+  menang atas angka ini. [T]
+
 ## 3. Jalur audio
 
 - Trending/official sound **7,99×** views lazim akun vs bicara sendiri
@@ -234,6 +257,23 @@ hashtag tidak menolong sebelum frame-0 beres.
   untuk memilih segmen di dalam lagu sama, bukan mengejar lagu ramai.
   Voiceover audio utama 1,95× views dalam-akun (Postdom, save/share
   netral), konsisten suara sendiri > stok. [T]
+- **Kata kasar terucap memangkas breakout, bukan median
+  (31 Des 2026 01:56):** 3.765 transkrip video pendek [T vendor]:
+  median views berkata kasar 17.386 vs bersih 15.827 (praktis
+  sama), tapi menembus 1 jt views bersih **4,96%** vs kasar
+  **2,20%** (2,25×), rata-rata 363 rb vs 119 rb. Hierarki kata
+  (median): hell 56,2 rb (n=123), damn 53,9 rb (90), shit 18,3 rb
+  (165), fuck 12,4 rb (235) — kata kuat 4,5× di bawah kata
+  ringan. 11 video kasar yang menembus 1 jt polanya sama: kata
+  kasar di tengah, bukan hook 3 detik pertama, kata ringan.
+  TikTok/IG tidak menerbitkan aturan kata kasar terpisah — klaim
+  "satu f-word = shadowban" tidak berdasar resmi. Audio resmi
+  campaign terkunci tidak bisa di-bleep tanpa melanggar brief:
+  tuas sahnya **pilihan segmen** — kata kuat jatuh di
+  hook/detik pertama = segmen terlemah untuk breakout; segmen
+  sama dengan kata kasar di tengah/hanya kata ringan
+  mempertahankan plafon. VO/TTS sendiri: tidak ada alasan
+  memasukkan kata kasar. [T]
 - **Acuan QC audio:** suara pertama detik 0, satu sumber bunyi dominan,
   reaksi terdengar sesudah payoff, napas sambungan utuh (§7a.7(e));
   hitung **kata/menit jam-dinding** klip jadi, target ±148+ — di bawah
@@ -294,6 +334,25 @@ hashtag tidak menolong sebelum frame-0 beres.
   sesudah ±20 klip seformat. Kompleksitas objek (banyak benda
   bersaing) berhubungan negatif engagement (880 iklan); adegan
   sederhana menaikkan sinkroni atensi (eye-tracking 42 PSA). [T]
+- **Kekerasan grafis/sugestif tidak direkomendasikan; ketegangan
+  dan reaksi aman (31 Des 2026 01:56):** IG tidak
+  merekomendasikan ke non-follower: kekerasan, seksual
+  eksplisit/sugestif, promosi produk teregulasi
+  (tembakau/vape/produk dewasa/farmasi), penurunan berat
+  badan/operasi kosmetik. TikTok membatasi 18+/tidak layak FYF:
+  kekerasan fiksi grafis, darah berlebihan, perkelahian grafis,
+  momen menjelang cedera serius, perilaku seksual sugestif
+  dewasa. Momen film terkuat manusia (tusukan, darah, adegan
+  sugestif) persis kategori yang dipotong classifier; momen
+  **sebelum** (ketegangan, ancaman belum terjadi) dan
+  **sesudahnya** (reaksi wajah) bentuk aman adegan yang sama —
+  contoh ronde ini klip horor ketegangan/reaksi 130–140 rb likes
+  vs tusukan+darah eksplisit 2.500 likes (akun beda ukuran,
+  petunjuk bentuk bukan bukti sebab). Pilihan segmen digeser dari
+  momen dampak ke sebelum/sesudahnya. Produk teregulasi membawa
+  gerbang rekomendasi bawaan berapa pun bagus editnya — masuk
+  penilaian EV Hunter sebagai pengali risiko, bukan kejutan
+  sesudah posting. [T]
 - **Acuan QC visual:** gerbang frame-0 (subjek utuh besar + bergerak/
   mid-aksi + janji terbaca tanpa suara) sebagai veto visual; still
   di-zoom semu dan panel poligon = kubu rendah (pelajaran Sad Baby/
@@ -378,6 +437,23 @@ hashtag tidak menolong sebelum frame-0 beres.
   Jarak posting <1 jam tidak dihukum distribusi di dataset ini —
   fakta distribusi saja, aturan maks 5/hari + jeda 30 menit kita
   aturan anti-burst pemilik, tidak dilonggarkan temuan ini. [T]
+- **Tiga gerbang berurutan (31 Des 2026 01:56):** tahap 0
+  originalitas, tahap 0b kesesuaian konten (kata kasar
+  kuat/grafis/sugestif/teregulasi → tidak direkomendasikan atau
+  18+), tahap 1 hook. Gejalanya sama (views berhenti ratusan,
+  posting tetap hidup), tidak bisa dibedakan dari views saja —
+  hanya status akun/video: TikTok "unavailable to some
+  audiences", IG Account Status rekomendasi, YouTube Studio
+  filter Age-Restriction. Age-restricted YouTube memotong <18 +
+  signed-out + embed sekaligus dan bisa dipicu
+  thumbnail/judul/deskripsi saja. Median kita 107 jauh di bawah
+  plafon ini: kata kasar/kekerasan **bukan** penjelasan klip
+  rendah hari ini, penjelasan utama tetap tahap 0/1 + audiens
+  uji. Tapi EV campaign ditopang breakout (video terbaik akun
+  tipikal 42× median), jadi momen paling grafis/eksplisit
+  memangkas ekor yang membayar tanpa menaikkan median. Seleksi
+  momen menilai hook+payoff+emosi **dan** plafon kesesuaiannya,
+  terutama campaign horor/thriller dan musik eksplisit. [T]
 - Seleksi momen mengalahkan edit: 1 jam podcast hanya 3–6 momen
   berdiri sendiri; skor virality otomatis anti-prediktif (terbaik 64,
   terburuk 87) — skor hanya antrean review, bukan penentu posting.
@@ -442,11 +518,52 @@ Brief lengkap + checklist brief + QC per butir tetap wajib lebih dulu
     tidak dinilai <700 views, satu flop tidak didiagnosis shadowban,
     durasi tidak dipanjangkan demi angka antar-akun?
 
+19. QC kesesuaian konten tiga cek tertulis: (a) kata kasar kuat
+    di hook 3 detik pertama, overlay/banner, judul, atau
+    caption? (b) darah/kekerasan grafis/perilaku seksual
+    sugestif/produk teregulasi terlihat di frame mana pun?
+    (c) disclosure #ad sesuai brief tanpa menumpuk bentuk yang
+    tidak diwajibkan? Satu "ya" di (a)/(b) bukan otomatis TAHAN
+    — catatan plafon: median tidak turun, peluang breakout
+    turun ±separuh; keputusan lanjut/ganti segmen dicatat sadar.
+    Brief melarang edit (bleep/asterisk tidak sah) = ganti
+    segmen, bukan langgar brief.
+20. Segmen film/musik dipilih ketegangan sebelum + reaksi
+    sesudah momen dampak, bukan tusukan/darah/sugestifnya; kata
+    kasar kuat tidak di detik pertama dan tidak pernah tertulis
+    di overlay/judul/caption; aturan lama kata kasar 7 detik
+    pertama YouTube tidak dipakai (dicabut Jul 2025).
+21. Diagnosis klip rendah: cek status kesesuaian (TikTok
+    unavailable-to-some-audiences, IG Account Status, YouTube
+    Age-Restriction) sebelum menyimpulkan hook salah; urutan
+    gerbang 0 originalitas → 0b kesesuaian → 1 hook.
+
 Butir yang gagal karena brief = catat "brief menang". Butir yang gagal
 tanpa alasan brief = perbaiki atau catat penyimpangan sadar di
 production-log; jangan diam-diam lewat.
 
 ## 7. Riwayat stack
+
+- **31 Des 2026 ronde 01:56 (v0.34.13):** stack gerbang
+  kesesuaian konten atas perintah pemilik. Kesesuaian = plafon
+  bukan lantai: kata kasar median sama (17.386 vs 15.827, 3.765
+  transkrip [T vendor]) tapi tembus 1 jt bersih 4,96% vs kasar
+  2,20% (2,25×); kata kuat fuck median 12,4 rb (n=235) 4,5× di
+  bawah kata ringan hell 56,2 rb; breakout kasar polanya kata di
+  tengah bukan hook. YouTube aturan 7 detik pertama dicabut Jul
+  2025; yang dihukum kata kasar di judul/thumbnail + kepadatan
+  kebanyakan kalimat — jangan tulis kata kuat di
+  overlay/banner/judul/caption walau mengutip dialog/lirik.
+  #ad akun 1–10 rb follower 0,91× (Virev 20,2 jt post), sampai
+  60,1% selisih sifat iklan bukan label (Waltenrath 2024,
+  65.354 post); jangan tumpuk label platform+#ad (0,61× vs
+  0,73×). IG/TikTok tidak merekomendasikan kekerasan
+  grafis/darah/sugestif/produk teregulasi ke non-follower;
+  segmen digeser ketegangan sebelum + reaksi sesudah dampak.
+  Diagnosis tiga gerbang 0/0b/1 + cek status kesesuaian.
+  Checklist §6 butir 19–21. Semua [T] belum tervalidasi produksi
+  kita; median kita 107 di bawah plafon, bukan penjelasan klip
+  rendah hari ini.
 
 - **28 Des 2026 ronde studi:** urutan scroll→bertahan→aksi; hook
   ≤1,5 dtk/84% teks/tipe hook; subtitle +5–12%; trending 7,99× vs
