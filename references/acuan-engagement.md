@@ -52,6 +52,35 @@ hashtag tidak menolong sebelum frame-0 beres.
 - Tipe hook (median views/follower, n=768): POV 90×, pattern interrupt
   65×, sensory 69×, curiosity gap 60×, bold claim 31×, result-first 21×.
   Curiosity gap paling sering dipakai, bukan yang terjauh.
+- **Koreksi curiosity gap (30 Des 2026 01:56):** loop terbuka yang
+  menggantung saja hanya **1,29×** views lazim akun (n=2.233, Blossom),
+  di bawah video lazim 2,35× — angka 60× di atas dari klip yang sudah
+  viral (bias penyintas). Pertanyaan pembuka wajib ditutup/dipertajam
+  di tengah (re-hook §5), bukan dibiarkan menggantung. [T]
+- **Teks dekoratif kalah di populasi besar (30 Des 2026 07:56):**
+  38.872 TikTok — tanpa kata 1,25×, subtitle polos **1,02×**, teks
+  besar tengah 0,73×, highlight karaoke **0,61×**, animasi kata-per-kata
+  **0,48×** views lazim akun (Virlo via ringkasan; jenis video bisa
+  berbeda, [T vendor]). Ini mengoreksi norma karaoke ronde tonton:
+  karaoke umum di penyintas, belum terbukti penyebab. Default teks =
+  subtitle polos terbaca; karaoke/highlight hanya bila brief menuntut
+  atau uji varian gaya teks pada footage sama membuktikan menang.
+  Lirik musik verbatim tetap wajib per K10/brief — yang diuji gaya
+  tampilnya, bukan keberadaan liriknya.
+- **Blok bebas teks (30 Des 2026 07:56):** kosongkan atas 14%,
+  bawah 35%, sisi 6% frame (Meta iklan Reels, UI organik nyaris sama);
+  blok bebas ±950×979 px pada 1080×1920, kontras ≥4,5:1. QC teks
+  mencatat persen frame tertutup teks + teks di luar blok bebas;
+  tumpukan banner+subtitle+karaoke belum pernah diukur — ukur mulai
+  sekarang. [T]
+- **Uji hook terukur (30 Des 2026 01:56):** satu footage, tiga kalimat
+  pembuka = 2.758 vs 85.878 vs 747.760 views (±271×, trial reels satu
+  kreator). Momen terkuat diuji 2–3 kalimat pembuka berurutan, bukan
+  satu varian lalu momennya disalahkan. Trial Reels membeli reach
+  non-follower (median 14.800 vs 6.400) tapi likes/view turun 1,4%
+  vs 4,1% dan butuh akun profesional ≥200 follower; nilai dari skip
+  rate/reach non-follower. Di platform tanpa trial resmi jangan
+  duplikat momen sama di akun sama (originalitas). [T]
 - Subtitle/caption menaikkan watch time **5–12%** (Meta +12%, Instapage
   +5%, YouTube +7,32%); klaim 40–80% tidak terverifikasi.
 - **Banner janji persisten ATAU subtitle sejak frame-0, sering keduanya**
@@ -154,6 +183,23 @@ hashtag tidak menolong sebelum frame-0 beres.
   korelasi tempo↔views 0,003, 97 rb video). Yang bocor adalah jeda:
   mentah 179 kpm saat bicara tapi 131 kpm jam-dinding; sesudah edit
   148 kpm tanpa mempercepat suara (ronde 19:56).
+- **Suara AI per jenis (30 Des 2026 07:56):** 554.252 video/4.691
+  kreator (Zhang dkk., stacked DiD+matching) — suara AI menurunkan
+  engagement kreator beridentitas vokal mapan, **menaikkan** kreator
+  kurang berpengalaman seperti akun baru kita; makin kongruen dengan
+  identitas vokal, makin kecil penurunannya. Per jenis [T vendor
+  10.000 klip]: edukasi/fakta AI menang watch 61 vs 57, cerita
+  personal kalah **42 vs 56**. Aturan: **satu suara TTS tetap per
+  akun** sebagai identitas, jangan ganti-ganti; VO AI untuk
+  aplikasi/edukasi/fakta, hindari naskah cerita personal/film (audio
+  asli/dialog lebih aman); pitch cenderung rendah bila pilihan ada
+  (iklan TikTok, Int. J. Inf. Mgmt 2025). Label suara sendiri +17%
+  views vs lagu library dalam profil sama (4,47 jt post, korelasi)
+  tidak mengalahkan official sound brief musik.
+- **Potongan jatuh di beat (30 Des 2026 01:56):** cut visual di beat
+  musik **6,35×** views lazim (n=12.993, Blossom), teknik pacing
+  terkuat dataset itu. Klip musik dicek dua-duanya: batas frasa lirik
+  (K10) DAN potongan visual jatuh di beat. [T]
 - **Acuan QC audio:** suara pertama detik 0, satu sumber bunyi dominan,
   reaksi terdengar sesudah payoff, napas sambungan utuh (§7a.7(e));
   hitung **kata/menit jam-dinding** klip jadi, target ±148+ — di bawah
@@ -180,6 +226,22 @@ hashtag tidak menolong sebelum frame-0 beres.
 - Segmen kosong hanya ditoleransi di tepi oleh brand/fandom kuat;
   di tengah tidak ada segmen tanpa informasi (sejalan veto visual
   §7a segmen ≥0,5 dtk).
+- **Variasi tipe shot > potongan cepat (30 Des 2026 01:56):**
+  perubahan sudut/lokasi/tipe shot **6,16×** (n=1.399) vs shot
+  berganti tiap 1–2 dtk 3,39× (n=8.091) vs satu shot panjang tenang
+  **2,22×** (n=1.857), video lazim 2,35× (Blossom 51.548). Tidak
+  bertabrakan dengan 0–1 cut di 3 dtk pertama: frame-0 satu gambar
+  terbaca, lalu perubahan sudut/skala/jenis gambar di tengah. Klip
+  film satu shot utuh = kategori 2,22×; bila brief melarang edit,
+  pilih momen yang variasi shotnya bawaan adegan. [T]
+- **Wajah bukan tuas (30 Des 2026 07:56, koreksi ronde tonton):**
+  1,25 jt video/16.737 kanal — berwajah +3% antar-kanal tapi **−6%
+  di dalam kanal sama**. Yang bekerja: ekspresi **bahagia/terkejut**
+  terbaca kecil (takut/marah buruk), arah tatapan (ke kamera =
+  berhenti, ke payoff/teks = mengalihkan), brightness frame-0
+  (terang+sentimen positif share **+18%**, 127.843 video). Skor
+  visual mengganti "ada wajah" jadi tiga cek itu; uji murah kecilkan
+  frame-0 ke ±168 px, emosi masih terbaca atau tidak. [T]
 - **Acuan QC visual:** gerbang frame-0 (subjek utuh besar + bergerak/
   mid-aksi + janji terbaca tanpa suara) sebagai veto visual; still
   di-zoom semu dan panel poligon = kubu rendah (pelajaran Sad Baby/
@@ -212,6 +274,37 @@ hashtag tidak menolong sebelum frame-0 beres.
   niche), tapi loop rate runtuh seiring durasi (15 dtk 28% → 60 dtk 6%
   [T model]) — varian loop hanya klip aksi tunggal **≤15 dtk**, jangan
   paksa ke klip cerita 20–45 dtk; akhir tuntas tetap benar untuk cerita.
+- **Re-hook tengah (30 Des 2026 01:56):** klip >25 dtk wajib satu
+  re-hook di detik ±12–20 (pertanyaan baru/payoff terlihat/perubahan
+  shot/taruhan naik); klip >30 dtk re-hook tiap 15–25 dtk. Loop
+  terbuka pembuka tanpa penutup tengah = 1,29×, di bawah lazim
+  (n=2.233). [T]
+- **Momen jenuh (30 Des 2026 01:56) [praktik, belum ada dataset
+  publik]:** momen paling jelas ditemukan semua klipper di jam yang
+  sama; klip identik membagi audiens sama. Sebelum produksi search
+  hashtag campaign/judul sumber di platform tujuan, catat jumlah klip
+  momen+hook sama; **≥3 → ganti momen atau sudut janji berarti**,
+  bukan ganti caption/border (duplikat kosmetik). Penjelasan keempat
+  views rendah kita sesudah hook, originalitas, geo.
+- **Umur tren/perhatian (30 Des 2026 01:56):** hampir separuh tren
+  TikTok hilang dalam 5 hari, hanya 27% lewat 2 minggu (Publicis,
+  7 pasar termasuk Indonesia). Tren suara jendela posting hari 2–5;
+  event film/musik puncak 1–2 minggu sekitar rilis. Hunter mencatat
+  hari sejak rilis/event + arah kurva sound/hashtag; CPM campaign
+  yang perhatiannya sudah lewat didiskon, tidak dibandingkan mentah. [T]
+- **Part 2 hanya untuk pemenang (30 Des 2026 07:56):** 3.505 pasangan
+  Part 1–2 — Part 1 ≥5× median akun → Part 2 median 3,57× median,
+  menang 74% lawan video baru, tapi hanya 21% views Part 1; Part 1
+  <0,5× → Part 2 **0,36×**. Ambang praktis ±2× median: di bawah itu
+  jangan buat lanjutan. Seri format lemah reach (1,28× vs 2,26×)
+  tapi membeli follow (contoh tak terkontrol 1,7 vs 0,03 follower/
+  1.000 views); catat **follower baru per 1.000 views** terpisah dari
+  views — relevan gerbang campaign 1K+ followers. Klip lepas mengejar
+  reach, seri mengejar follow; jangan nilai seri dari views saja. [T]
+- **Jangan pancing komentar (30 Des 2026 07:56):** "comment/tag a
+  friend" −8% views (4,47 jt post), video umpan debat 1,86× di bawah
+  lazim. Pertanyaan caption membeli komentar (+26,19%), bukan views
+  (+2%). [T]
 - Seleksi momen mengalahkan edit: 1 jam podcast hanya 3–6 momen
   berdiri sendiri; skor virality otomatis anti-prediktif (terbaik 64,
   terburuk 87) — skor hanya antrean review, bukan penentu posting.
@@ -245,8 +338,22 @@ Brief lengkap + checklist brief + QC per butir tetap wajib lebih dulu
    larangan eksplisit brief yang mengalahkan, dicatat "brief
    menang" (penyerapan caption + caption-algoritma, 28 Des 2026).
 9. Durasi mengikuti kelengkapan janji; varian loop hanya ≤15 dtk?
-10. Sesudah posting dicatat: viewed%, retensi 3 dtk, share/1.000,
-    engagement, %geo — dibandingkan ke acuan ronde berikutnya.
+10. Sebelum produksi: cek kejenuhan momen (search hashtag/judul,
+    ≥3 klip momen+hook sama = ganti momen/sudut) + umur perhatian
+    sumber (hari sejak rilis; tren suara hari 2–5, event 1–2 minggu)?
+11. Klip >25 dtk punya re-hook tengah detik ±12–20; loop terbuka
+    ditutup/dipertajam; variasi tipe shot sesudah frame-0; potongan
+    musik jatuh di beat selain batas frasa lirik?
+12. Teks polos default (karaoke hanya brief/uji varian menang),
+    persen frame tertutup teks + blok bebas atas 14%/bawah 35%/
+    sisi 6% tercatat; ekspresi frame-0 terbaca di ±168 px, arah
+    tatapan sesuai tugas, brightness tidak gelap?
+13. VO AI: satu suara TTS tetap per akun, hanya aplikasi/edukasi/
+    fakta, bukan cerita personal/film? Part 2 hanya bila Part 1
+    ≥2× median akun?
+14. Sesudah posting dicatat: viewed%, retensi 3 dtk, share/1.000,
+    engagement, %geo, follower baru/1.000 views — dibandingkan ke
+    acuan ronde berikutnya.
 
 Butir yang gagal karena brief = catat "brief menang". Butir yang gagal
 tanpa alasan brief = perbaiki atau catat penyimpangan sadar di
@@ -283,6 +390,24 @@ production-log; jangan diam-diam lewat.
   (pertanyaan spesifik + 4–5 hashtag) selama brief tidak melarang
   eksplisit; brief diam tidak membatalkan. Ditulis di §2 + checklist
   §6 butir 8 + `templates/posting-checklist.md`.
+- **30 Des 2026 ronde 01:56 + 07:56 (v0.34.6):** stack dua ronde
+  terbaru atas perintah pemilik. 01:56: momen jenuh [praktik] cek
+  ≥3 klip sama sebelum produksi, umur tren Publicis (separuh hilang
+  5 hari, 27% lewat 2 minggu; suara hari 2–5, event 1–2 minggu),
+  loop terbuka saja 1,29× (n=2.233) + re-hook tengah >25 dtk,
+  variasi tipe shot 6,16× vs potongan cepat 3,39× vs satu shot
+  2,22×, cut di beat 6,35× (n=12.993), uji 2–3 hook (271× satu
+  footage; trial reach 14.800 vs 6.400, likes/view 1,4% vs 4,1%).
+  07:56 bias penyintas: teks dekoratif kalah populasi 38.872
+  (polos 1,02×, karaoke 0,61×, kata-per-kata 0,48×) mengoreksi norma
+  karaoke ronde tonton + blok bebas teks Meta; suara AI 554.252
+  video membantu kreator belum mapan, edukasi menang cerita kalah
+  42 vs 56 [T vendor], satu TTS tetap per akun; wajah bukan tuas
+  1,25 jt video (−6% dalam kanal), ekspresi bahagia/terkejut +
+  tatapan + brightness share +18%; Part 2 hanya pemenang 3.505
+  pasangan (≥5× → 3,57×/21% Part 1, <0,5× → 0,36×), seri membeli
+  follow, catat follower/1.000 views. Semua [T] belum tervalidasi
+  produksi kita.
 - **28 Des 2026 malam, caption-algoritma (v0.33.9):** pemilik
   meminta knowledge bagaimana caption membantu algoritma, diserap
   dan di-push, edit caption terposting bila bisa. Temuan: caption

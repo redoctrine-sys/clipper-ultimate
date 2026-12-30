@@ -2,6 +2,10 @@
 
 Perubahan acuan lintas kasus. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.6 — 30 Des 2026
+
+- `acuan-engagement.md`: stack ronde engagement 30 Des 01:56 (momen jenuh cek ≥3 klip sama, umur tren Publicis, loop terbuka 1,29× + re-hook tengah, variasi tipe shot 6,16× vs satu shot 2,22×, cut di beat 6,35×, uji 2–3 hook 271×/trial) dan 07:56 bias penyintas (teks dekoratif kalah populasi 38.872: polos 1,02× karaoke 0,61× kata-per-kata 0,48× + blok bebas teks; suara AI 554.252 video per jenis, satu TTS tetap per akun; wajah bukan tuas −6% dalam kanal, ekspresi/tatapan/brightness; Part 2 hanya pemenang ≥2× median, follower/1.000 views). Koreksi di tempat atas norma karaoke dan "ada wajah" ronde tonton; checklist §6 butir 10–14. Semua [T] belum tervalidasi produksi; lock/validasi tidak berubah.
+
 ## v0.34.0 — 29 Des 2026
 
 - Folder ini kini hanya berisi acuan lintas kasus (10 dokumen). Resep kasus pindah ke [kasus/](../kasus/README.md), dokumen campaign dan Hunter ke [lapisan/](../lapisan/README.md).
