@@ -2,6 +2,10 @@
 
 Perubahan skema dan templat. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.10 — 30 Des 2026
+
+- `posting-checklist.md`, `gerbang-posting.example.json`, `ledger-posting.example.json`: rate limit diselaraskan perintah pemilik 30 Des 2026 malam — maks 5 post/hari PER PLATFORM, total maks 10/hari (YouTube 5 + TikTok 5), tanpa ramp umur akun; jeda min 30 menit + maks 2/jam + stop-on-warning tetap.
+
 ## v0.34.7 — 30 Des 2026
 
 - `posting-checklist.md`, `gerbang-posting.example.json`, `ledger-posting.example.json`: rate limit diselaraskan perintah pemilik 30 Des 2026 — maks 5 post/hari TOTAL lintas platform/akun tanpa ramp umur akun; jeda min 30 menit + maks 2/jam + stop-on-warning tetap.

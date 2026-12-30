@@ -249,13 +249,23 @@ def main():
                   entri("2026-12-30T07:00:00+07:00", platform="tiktok", akun="@richeez11"),
                   entri("2026-12-30T08:00:00+07:00", platform="youtube", akun="@richyclipster"),
                   entri("2026-12-30T09:00:00+07:00", platform="facebook", akun="@lain")]
-    expect("v0.34.7 total 5 post hari ini lintas platform/akun -> TAHAN",
-           vonis(gerbang_ok(), ledger=total_lima), "TAHAN")
+    expect("v0.34.10 total 5 post hari ini lintas platform, platform formulir baru 2 -> LOLOS (5 per platform)",
+           vonis(gerbang_ok(), ledger=total_lima), "LOLOS")
     expect("v0.34.7 total 4 post hari ini lintas platform/akun, post ke-5 -> LOLOS",
            vonis(gerbang_ok(), ledger=total_lima[:4]), "LOLOS")
     expect("v0.34.7 jeda tepat 30 menit tetap LOLOS",
            vonis(gerbang_ok(), ledger=[entri("2026-12-30T09:30:00+07:00")]), "LOLOS")
-    expect("v0.34.7 ledger platform/akun lain belum capai total 5 -> LOLOS",
+    # v0.34.10: maks 5/hari PER PLATFORM, total maks 10 (YouTube 5 + TikTok 5)
+    sepuluh = [entri(f"2026-12-30T0{i}:00:00+07:00", platform="youtube", akun="@richyclipster") for i in range(5)] + \
+              [entri(f"2026-12-30T0{i}:30:00+07:00", platform="tiktok", akun="@richeez11") for i in range(5)]
+    expect("v0.34.10 total 10 post hari ini (5 YouTube + 5 TikTok) -> TAHAN",
+           vonis(gerbang_ok(), ledger=sepuluh), "TAHAN")
+    gt = gerbang_ok(); gt["platform"] = "tiktok"
+    expect("v0.34.10 YouTube sudah 5, TikTok baru 4, post TikTok ke-5 -> LOLOS",
+           vonis(gt, platform="tiktok", ledger=sepuluh[:9]), "LOLOS")
+    expect("v0.34.10 TikTok sudah 5 hari ini, post TikTok ke-6 -> TAHAN",
+           vonis(gt, platform="tiktok", ledger=sepuluh[5:]), "TAHAN")
+    expect("v0.34.7 ledger platform/akun lain belum capai plafon -> LOLOS",
            vonis(gerbang_ok(), ledger=[entri("2026-12-30T09:50:00+07:00", platform="tiktok"),
                                         entri("2026-12-30T09:55:00+07:00", akun="@lain")]), "LOLOS")
     buat = getattr(G, "buat_delegasi", None)

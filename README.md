@@ -1,6 +1,6 @@
 # Clipper Ultimate
 
-Skill produksi video dengan gerbang QC otomatis dan review manusia. Versi: **v0.34.9** ([changelog](changelog.md)).
+Skill produksi video dengan gerbang QC otomatis dan review manusia. Versi: **v0.34.10** ([changelog](changelog.md)).
 
 - **Klip campaign (K1–K8, K10):** dari brief sampai file final dan paket posting, dengan rasio mengikuti brief (9:16 default).
 - **K9, belum divalidasi produksi:** video edutainment YouTube 16:9, 3–20 menit, dari naskah `script-forge` dan aset berlisensi.

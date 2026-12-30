@@ -2,6 +2,11 @@
 
 Perubahan uji. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.10 — 30 Des 2026
+
+- `test_posting_gate.py`: uji plafon per platform — total 5 lintas platform dengan platform formulir baru 2 LOLOS, total 10 (5 YouTube + 5 TikTok) TAHAN, YouTube penuh 5 tapi TikTok baru 4 post TikTok ke-5 LOLOS, TikTok sudah 5 post ke-6 TAHAN.
+- `test_rekomendasi_hunter.py`: uji perangkingan terpisah — daftar YouTube hanya penerima YouTube (TikTok-saja/Meta tidak masuk), daftar TikTok urut EV platform itu, campaign penerima keduanya ada di kedua daftar dengan field `platform`.
+
 ## v0.34.9 — 30 Des 2026
 
 - `test_papan.py`: uji bobot platform (YouTube 1,5/TikTok 1,0/Meta 0, platform terbaik, Meta-saja 0, kosong netral, alias Shorts).

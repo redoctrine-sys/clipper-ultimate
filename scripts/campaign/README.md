@@ -5,7 +5,7 @@ Mencari campaign, menahan klip yang melanggar, dan mencatat hasil. Naik: [script
 | Berkas | Isi | Kapan dipakai |
 |---|---|---|
 | [campaign_hunter.py](campaign_hunter.py) | Discovery publik, shortlist, tracking harian | Hunter harian [T] |
-| [rekomendasi_hunter.py](rekomendasi_hunter.py) | Menyusun 60 kandidat rekomendasi | Sesudah Hunter |
+| [rekomendasi_hunter.py](rekomendasi_hunter.py) | Menyusun 60 kandidat rekomendasi per platform (YouTube/TikTok terpisah) | Sesudah Hunter |
 | [papan.py](papan.py) | Data papan dan rumus EV; modul bersama | Dipanggil script lain |
 | [campaign_rules_check.py](campaign_rules_check.py) | Hard gate aturan campaign | S0 dan S12 |
 | [posting_gate.py](posting_gate.py) | Gerbang posting per klip dan platform | S12 |

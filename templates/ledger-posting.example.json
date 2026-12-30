@@ -1,5 +1,5 @@
 {
- "_contoh": "Ledger timestamp posting LOKAL (tidak ikut repo produksi). Satu entri per post/peringatan per akun+platform, dicatat sesudah tiap post dan tiap peringatan platform. Dipakai posting_gate.py --ledger-posting untuk rate limit (jeda min 30 menit + maks 2/jam akun+platform sama [T], maks 5 post/hari TOTAL lintas platform/akun tanpa ramp umur akun, perintah pemilik 30 Des 2026) + stop condition (peringatan sesudah izin = batch berhenti). status posting: terposting|terjadwal|processing. status peringatan: processing_gagal|review|captcha|suspended|disabled. waktu ISO berzona waktu.",
+ "_contoh": "Ledger timestamp posting LOKAL (tidak ikut repo produksi). Satu entri per post/peringatan per akun+platform, dicatat sesudah tiap post dan tiap peringatan platform. Dipakai posting_gate.py --ledger-posting untuk rate limit (jeda min 30 menit + maks 2/jam akun+platform sama [T], maks 5 post/hari PER PLATFORM total maks 10/hari (YouTube 5 + TikTok 5) tanpa ramp umur akun, perintah pemilik 30 Des 2026 malam) + stop condition (peringatan sesudah izin = batch berhenti). status posting: terposting|terjadwal|processing. status peringatan: processing_gagal|review|captcha|suspended|disabled. waktu ISO berzona waktu.",
  "posting": [
   {
    "platform": "instagram",

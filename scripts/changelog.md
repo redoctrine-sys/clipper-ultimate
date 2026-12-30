@@ -2,6 +2,11 @@
 
 Perubahan script produksi. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.10 — 30 Des 2026
+
+- `campaign/posting_gate.py`: plafon harian jadi per platform atas perintah pemilik 30 Des 2026 malam ("Gapapa 10. Anggap 2 platform ini adalah perankingan berbeda aja. Jadi sort by platform"): `MAKS_PER_HARI_PER_PLATFORM = 5` dihitung dari entri ledger platform formulir hari itu (lintas akun), `MAKS_PER_HARI_TOTAL = 10` (YouTube 5 + TikTok 5). Jeda minimum 30 menit + maks 2/jam akun+platform sama, stop-on-warning, tanpa ramp tidak dilonggarkan.
+- `campaign/rekomendasi_hunter.py`: perangkingan terpisah per platform — `susun_per_platform()` keluar daftar YouTube dan TikTok masing-masing 60 kandidat (10 per kombinasi top 6 + pengisi) hanya dari campaign penerima platform itu, urut payment_score platform itu (EV × bobot YouTube 1,5×/TikTok 1,0×); campaign penerima keduanya boleh di kedua daftar; tidak ada daftar Meta. Baris + riwayat memuat `platform`, batas pengulangan 4 hari dihitung per platform (riwayat lama tanpa platform berlaku semua).
+
 ## v0.34.9 — 30 Des 2026
 
 - `campaign/papan.py`: `BOBOT_PLATFORM` + `bobot_platform()` (platform terbaik campaign; Meta saja 0). `campaign_hunter.py`: `payment_score` = EV × bobot, Meta-saja gugur. `campaign_rank.py` + `rekomendasi_hunter.py`: urut `payment_score`, bobot 0 tidak direkomendasikan.

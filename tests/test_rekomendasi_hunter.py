@@ -36,6 +36,24 @@ def main():
     # kolam tipis: total apa adanya
     r3 = R.susun(pool[:5], [], tgl)
     expect("kurang dari 60 apa adanya", (r3["total"], r3["kurang_total"]), (5, 55))
+    # v0.34.10 perangkingan terpisah per platform: YouTube dan TikTok daftar sendiri
+    pool2 = []
+    for i in range(12):
+        x = c(300 + i, "musik", "inggris", 100 - i); x["platforms"] = ["youtube", "tiktok"]; pool2.append(x)
+    for i in range(3):
+        x = c(400 + i, "musik", "inggris", 200 - i); x["platforms"] = ["tiktok"]; pool2.append(x)
+    for i in range(2):
+        x = c(500 + i, "musik", "inggris", 300 - i); x["platforms"] = ["instagram"]; pool2.append(x)
+    rp = R.susun_per_platform(pool2, [], tgl)
+    yt = [x["id"] for x in rp["per_platform"]["youtube"]["rekomendasi"]]
+    tt = [x["id"] for x in rp["per_platform"]["tiktok"]["rekomendasi"]]
+    expect("v0.34.10 daftar YouTube hanya penerima YouTube, TikTok-saja/Meta tidak masuk",
+           (len(yt), any(i.startswith("4") or i.startswith("5") for i in yt)), (10, False))
+    expect("v0.34.10 daftar TikTok urut EV platform itu, TikTok-saja EV tinggi di depan",
+           tt[:3], ["400", "401", "402"])
+    expect("v0.34.10 campaign penerima keduanya boleh di kedua daftar, field platform tercatat",
+           ("303" in yt and "303" in tt,
+            {x["platform"] for x in rp["rekomendasi"]}), (True, {"youtube", "tiktok"}))
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0
 

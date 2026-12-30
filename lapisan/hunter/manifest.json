@@ -73,7 +73,7 @@
     {
       "tahap": "rekomendasi",
       "status": "inti",
-      "syarat": "susun rekomendasi 60 kandidat §3.8 dari shortlist lolos + riwayat; tanpa join/posting/submit",
+      "syarat": "susun rekomendasi 60 kandidat per platform (YouTube + TikTok terpisah, sort by platform) §3.8 dari shortlist lolos + riwayat; tanpa join/posting/submit",
       "perintah": "python3 {S}/campaign/rekomendasi_hunter.py --input <hasil-normalisasi.json> --riwayat campaign-hunter/rekomendasi-harian.json --out <rekomendasi.json>"
     }
   ],
@@ -100,7 +100,7 @@
       "validitas campaign",
       "ranking EV bersih",
       "tracking harian",
-      "rekomendasi 60 kandidat §3.8"
+      "rekomendasi 60 kandidat per platform §3.8"
     ],
     "khusus": "lapisan/hunter/campaign-hunter.md protokol tracking harian + summary kumulatif",
     "lolos_bila": [
