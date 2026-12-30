@@ -2,6 +2,10 @@
 
 Perubahan acuan lintas kasus. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.12 — 31 Des 2026
+
+- `panduan-agent-baru.md` baru: kodifikasi rasa edit pemilik (ditolak: tanpa hook, narasi/penekanan footage lemah, pecah, subtitle kosong/bocor, payoff tak tuntas, generatif jelek, momen jenuh; diterima: cerita konflik–taruhan–payoff terbukti visual), contoh diterima vs ditolak dianonimkan tanpa data akun/snapshot/earnings, alur kerja harian lengkap Hunter→saring→brief→produksi→QC empat kanal→caption/geo→gerbang posting→pantau→belajar, struktur akun, batas yang tidak ikut repo, cara melapor. Perintah pemilik agar agent lain bisa meniru dari repo saja.
+
 ## v0.34.8 — 30 Des 2026
 
 - `acuan-engagement.md`: stack ronde engagement 30 Des 13:56 (Postdom 1.272 video/160 akun dalam-akun, pengali membesar sampel 3 terbaik+3 terburuk — arah saja; Creafico 24.373 TikTok/2.769 akun; tempo×nada 41.761 lagu). Kontinuitas format persis pengganti penyaji tetap faceless (1,40× vs orang berganti 0,69×, hipotesis turunan uji ±20 klip seformat), frame-0 tempat nyata 2,28× vs close-up produk 0,56× mengoreksi konteks produk-dulu +17% data iklan, hook peran/kredensial 3,16× (n=30 arah saja), listicle save 1,39×/demo 1,58× vs cerita orang-pertama 0,75×, akhiran rekap 1,52× vs "let me know below" 0,61×, teks hook sedang 1,40× vs kartu judul besar 0,38×, tempo×nada ≥140 BPM mayor 9.851 vs minor 2.850 pemakaian (3,5×), kadens vokal 2,5–3,5 suku kata/detik (≥5 jatuh 43%), lantai median akun <1k follower 327 views vs median kita 107, share median 0,00/1.000 di bawah 700 views normal, flop <25% median 9,77% video berikutnya median 3,53×, durasi panjang tidak terbukti dalam-akun. Checklist §6 butir 15–18. Semua [T] belum tervalidasi produksi; lock/validasi tidak berubah.

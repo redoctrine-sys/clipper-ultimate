@@ -17,6 +17,7 @@ Acuan yang dipakai lintas kasus. Resep per kasus ada di [kasus/](../kasus/README
 | Berkas | Isi | Kapan dipakai |
 |---|---|---|
 | [taste-sambungan-qc.md](taste-sambungan-qc.md) | Beat map, sambungan, QC tonton, loop sesudah posting | S4 dan S10 |
+| [panduan-agent-baru.md](panduan-agent-baru.md) | Kodifikasi rasa edit pemilik, contoh diterima/ditolak, alur kerja harian lengkap | Agent baru: baca pertama sesudah SKILL.md |
 | [acuan-engagement.md](acuan-engagement.md) | Stack acuan engagement empat jalur dan checklist sebelum posting | Memilih momen, QC, dan sebelum posting |
 
 ## Lingkungan dan sumber
