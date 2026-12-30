@@ -393,9 +393,14 @@ def ranking_per_niche(hasil, top_per_niche=10):
     return out
 
 def _pasang_ev(out):
-    """Hitung ulang EV dari `ev_masukan` (dipakai evaluate, lalu lagi sesudah burn rate diketahui)."""
+    """Hitung ulang EV dari `ev_masukan` (dipakai evaluate, lalu lagi sesudah burn rate diketahui).
+    payment_score = EV bersih x bobot platform terbaik campaign (YouTube 1,5x, TikTok 1,0x,
+    Meta 0/diskip; papan.BOBOT_PLATFORM [T] n=2). ev_bersih_usd tetap EV tanpa bobot."""
     ev=papan_data.ev_bersih(**out["ev_masukan"])
-    out.update({"payment_score":ev["ev_usd"],"ev_bersih_usd":ev["ev_usd"],"ev_faktor":ev["faktor"],"ev_asumsi":ev["asumsi"]})
+    bobot, terbaik = papan_data.bobot_platform(out.get("platforms"))
+    skor = round(ev["ev_usd"] * bobot, 4) if ev["ev_usd"] is not None else None
+    out.update({"payment_score":skor,"ev_bersih_usd":ev["ev_usd"],"ev_faktor":ev["faktor"],"ev_asumsi":ev["asumsi"],
+                "bobot_platform":bobot,"platform_bobot_terbaik":terbaik})
     return out
 
 def _urut_ev(r): return (r["payment_score"] is None, -(r["payment_score"] or 0), r["views_to_pay"] or 0, -(r["sisa_budget_usd"] or 0))
@@ -433,6 +438,8 @@ def evaluate(c, platform, views_realistis=DEFAULT_VIEWS_GATE, min_budget_usd=DEF
     if not c["aktif"]: alasan.append("tidak aktif")
     if c["private"]: alasan.append("private")
     if not c["platform_diterima"]: alasan.append(f"platform {platform} tidak diterima/tidak ada payout")
+    if c.get("platforms") and papan_data.bobot_platform(c["platforms"])[0] == 0:
+        alasan.append("hanya platform Meta (Instagram/Facebook/Threads diskip pemilik, bobot 0)")
     txt = c["teks"].casefold()
     kena = papan_data.kena_terlarang(txt, BANNED)
     if kena: alasan.append("kategori terlarang: "+",".join(kena))

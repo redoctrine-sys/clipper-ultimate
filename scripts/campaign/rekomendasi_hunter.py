@@ -54,6 +54,8 @@ def _baris(c, jenis, peringkat, klaster, urutan, ulang):
             "campaign": c.get("nama"), "cpm_usd": c.get("cpm_usd"),
             "views_to_pay": c.get("views_to_pay"),
             "ev_bersih_usd": c.get("ev_bersih_usd", c.get("payment_score")),
+            "payment_score": c.get("payment_score", c.get("ev_bersih_usd")),
+            "bobot_platform": c.get("bobot_platform"),
             "sisa_budget_usd": c.get("sisa_budget_usd"),
             "burn_usd_per_hari": c.get("burn_usd_per_hari"),
             "pengulangan_berturut": ulang, "status_gerbang": "belum terbukti"}
@@ -62,11 +64,13 @@ def _baris(c, jenis, peringkat, klaster, urutan, ulang):
 def susun(shortlist, riwayat=None, tanggal=None):
     tanggal = tanggal or date.today()
     ulang = rentetan(riwayat, tanggal)
-    # urut EV bersih turun; urutan masukan jadi penentu seri
+    # urut payment_score turun = EV bersih x bobot platform (YouTube 1,5x, TikTok 1,0x,
+    # Meta 0/diskip [T]); snapshot lama tanpa payment_score jatuh-balik ke EV bersih.
+    # Campaign bobot 0 (Meta saja) tidak masuk rekomendasi.
+    def skor(c): return c.get("payment_score", c.get("ev_bersih_usd"))
     kandidat = sorted(enumerate(shortlist or []),
-                      key=lambda t: (t[1].get("ev_bersih_usd", t[1].get("payment_score")) is None,
-                                     -(t[1].get("ev_bersih_usd", t[1].get("payment_score")) or 0), t[0]))
-    kandidat = [c for _, c in kandidat]
+                      key=lambda t: (skor(t[1]) is None, -(skor(t[1]) or 0), t[0]))
+    kandidat = [c for _, c in kandidat if c.get("bobot_platform") != 0]
     dipakai, baris, ringkas = set(), [], []
     def cocok_top6(c):
         return next((t for t in TOP6 if c.get("niche_utama") in t[2]

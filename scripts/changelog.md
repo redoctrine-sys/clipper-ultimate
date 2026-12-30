@@ -2,6 +2,10 @@
 
 Perubahan script produksi. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.9 — 30 Des 2026
+
+- `campaign/papan.py`: `BOBOT_PLATFORM` + `bobot_platform()` (platform terbaik campaign; Meta saja 0). `campaign_hunter.py`: `payment_score` = EV × bobot, Meta-saja gugur. `campaign_rank.py` + `rekomendasi_hunter.py`: urut `payment_score`, bobot 0 tidak direkomendasikan.
+
 ## v0.34.7 — 30 Des 2026
 
 - `campaign/posting_gate.py`: ramp akun baru v0.34.4 (2/3/5 per hari per platform menurut umur) dicabut atas perintah pemilik 30 Des 2026 ("Gapapa 5 post perhari"). Plafon baru `MAKS_PER_HARI_TOTAL = 5`: maks 5 post/hari TOTAL lintas platform/akun dihitung dari semua entri posting ledger hari itu. Jeda minimum 30 menit + maks 2/jam akun+platform sama [T] dan stop-on-warning tidak dilonggarkan; jeda 90 menit antrean hari itu jadwal batch, bukan ambang mesin.

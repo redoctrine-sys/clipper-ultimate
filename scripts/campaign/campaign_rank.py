@@ -93,6 +93,9 @@ def rank(data, fmt, platform, views_realistis, min_budget_usd=DEF_MIN_BUDGET_USD
         alasan, flag = [], []
         if not c["platform_diterima"]:
             alasan.append(f"platform {platform} tidak diterima/ tidak ada entri payout")
+        bobot, _terbaik = papan_data.bobot_platform([platform])
+        if bobot == 0:
+            alasan.append("platform Meta diskip pemilik (bobot 0)")
         kena = papan_data.kena_terlarang(c["teks"], banned_words)
         if kena:
             alasan.append("kata gambling/adult di deskripsi: " + ", ".join(kena) + " (periksa manual; heuristik)")
@@ -150,12 +153,14 @@ def rank(data, fmt, platform, views_realistis, min_budget_usd=DEF_MIN_BUDGET_USD
             pt = bps / 100
         ev = papan_data.ev_bersih(c["papan"], cpm, vtp, cap=c["cap_usd"], rata_views=tv / ap if exp is not None else None, approved=ap,
                                   approval=approval, geo=geo, geo_akun=geo_akun, terpakai_persen=pt, views_median_ev=views_median_ev)
-        shortlist.append({"id": c["id"], "nama": c["nama"], "papan": c["papan"], "ev_bersih_usd": ev["ev_usd"], "ev_faktor": ev["faktor"],
+        shortlist.append({"id": c["id"], "nama": c["nama"], "papan": c["papan"], "ev_bersih_usd": ev["ev_usd"],
+                          "payment_score": round(ev["ev_usd"] * bobot, 4) if ev["ev_usd"] is not None else None,
+                          "bobot_platform": bobot, "ev_faktor": ev["faktor"],
                           "ev_asumsi": ev["asumsi"], "cpm_usd": cpm, "min_payout_usd": mp,
                           "views_to_pay": round(vtp) if vtp is not None else None,
                           "expected_usd_per_clip": round(exp, 4) if exp is not None else None,
                           "sisa_budget_usd": sisa, "flag": flag})
-    shortlist.sort(key=lambda r: (r["ev_bersih_usd"] is None, -(r["ev_bersih_usd"] or 0), r["views_to_pay"] or 0))
+    shortlist.sort(key=lambda r: (r["payment_score"] is None, -(r["payment_score"] or 0), r["views_to_pay"] or 0))
     return {"parameter": {"format": fmt, "platform": platform, "views_gate": views_realistis, "views_median_ev": views_median_ev, "views_realistis": views_realistis, "min_budget_usd": min_budget_usd,
                           "ambang_bps_tutup": BPS_TUTUP, "catatan": "semua ambang [T]; keputusan mengambil campaign = Skipper"},
             "shortlist": shortlist, "ditolak": ditolak, "di_luar_ranking": luar}

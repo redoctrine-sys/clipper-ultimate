@@ -36,6 +36,19 @@ def normal_platform(nama):
     k = " ".join(re.split(r"[\s_-]+", nama.strip().casefold()))
     k = ALIAS_PLATFORM.get(k, k)
     return k, k in PLATFORM_POSTING
+def bobot_platform(platforms):
+    """-> (bobot, platform_terbaik|None). Campaign diranking dari platform terbaiknya:
+    YouTube+TikTok = 1,5 (YouTube), TikTok+Meta = 1,0 (TikTok), Meta saja = 0 (diskip).
+    Platform di luar tabel / daftar kosong = 1,0 netral, tidak dihukum tanpa data."""
+    terbaik, bobot = None, None
+    for p in platforms or []:
+        nama, _ = normal_platform(p) if isinstance(p, str) else (None, False)
+        if nama is None: continue
+        b = BOBOT_PLATFORM.get(nama, 1.0)
+        if bobot is None or b > bobot: terbaik, bobot = nama, b
+    return (1.0, None) if bobot is None else (bobot, terbaik)
+
+
 APPROVAL_PEMULA = 0.03      # tengah rentang teramati 2–4% (playbook §2) [T]; ganti dengan approval sendiri begitu ada data
 FEE_TAK_TAHU = 0.10         # asumsi [A] saat fee papan tidak diketahui; selalu ditulis di `asumsi`
 RELAY_PERSEN = 2.0          # margin relay ±2% [T]
@@ -44,6 +57,12 @@ BUDGET_TAK_TAHU = 0.5       # sisa/persentase budget tidak tampil di papan [A]
 BUDGET_AMAN, BUDGET_HENTI = 80.0, 98.0   # persen terpakai: ≤80 aman, ≥98 berhenti (playbook §2)
 HARI_SETTLE = 7             # hari sampai klip kita dinilai; budget yang habis lebih cepat = peluang turun [T]
 SAMPEL_KECIL = 20           # approved < 20: rata-rata views campaign tidak dipakai
+BOBOT_PLATFORM = {"youtube": 1.5, "tiktok": 1.0, "instagram": 0.0, "facebook": 0.0, "threads": 0.0}
+# Bobot platform perangkingan Hunter (keputusan pemilik 30 Des 2026) [T]: YouTube 1,5x,
+# TikTok 1,0x, Meta (IG/Facebook/Threads) 0/diskip. Dasar data akun kita n=2 pasangan klip
+# sama (Mumford YT 1.053 vs TikTok 25 views; Mad Honey YT 280 vs TikTok 0) — sampel kecil,
+# bobot dikunci konservatif 1,5x bukan rasio mentah; tinjau ulang sesudah >=10 pasangan.
+PLATFORM_META = ("instagram", "facebook", "threads")
 MEDIAN_VIEWS_EV = 1000      # asumsi median views kita untuk EV; TERPISAH dari ambang saring views-to-pay (gate 2.000) — pelonggaran gate tidak boleh menaikkan EV (review Sonnet 28 Des 2026)
 TIER1 = ("US", "GB", "CA", "AU", "NZ")
 

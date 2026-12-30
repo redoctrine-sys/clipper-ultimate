@@ -223,9 +223,20 @@ terlalu ketat kelihatan angkanya.
   Sonnet 28 Des 2026). Pelonggaran dua ambang saring hanya saringan
   kandidat Hunter; gerbang kelayakan sebelum produksi (playbook §2
   langkah 0) tidak ikut dilonggarkan.
-- `payment_score`: expected diutamakan, didiskon sampel kecil, dibonus
-  sisa budget sehat dan views-to-pay rendah. CPM tinggi sendirian
-  bukan alasan memilih.
+- `payment_score` = EV bersih × **bobot platform** (keputusan pemilik
+  30 Des 2026) [T]: **YouTube 1,5×, TikTok 1,0×, Meta
+  (Instagram/Facebook/Threads) 0/diskip**. Campaign diranking dari
+  platform terbaiknya (YouTube+TikTok = 1,5; TikTok+Meta = 1,0; Meta
+  saja gugur, tidak masuk rekomendasi); `ev_bersih_usd` tetap EV tanpa
+  bobot supaya angka uangnya tidak terdistorsi. Dasar data akun kita
+  n=2 pasangan klip sama 30 Des 2026 (Mumford YouTube 1.053 vs TikTok
+  25 views; Mad Honey YouTube 280 vs TikTok 0) — sampel kecil, bobot
+  dikunci konservatif 1,5× bukan rasio mentah 42×; tinjau ulang sesudah
+  ≥10 pasangan klip sama YouTube–TikTok, bobot turun bila median
+  rasionya menyusut. Mesin: `papan.BOBOT_PLATFORM`/`bobot_platform()`,
+  dipakai Hunter, `campaign_rank.py`, dan `rekomendasi_hunter.py`.
+  Expected diutamakan, didiskon sampel kecil, dibonus sisa budget sehat
+  dan views-to-pay rendah. CPM tinggi sendirian bukan alasan memilih.
 - Shortlist per campaign memuat: papan, bahasa terdeteksi, CPM, min
   payout, views-to-pay, expected $/clip, sisa budget, approved, label.
   Keputusan mengambil campaign = Skipper.

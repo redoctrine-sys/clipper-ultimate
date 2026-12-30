@@ -2,6 +2,10 @@
 
 Perubahan uji. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.9 — 30 Des 2026
+
+- `test_papan.py`: uji bobot platform (YouTube 1,5/TikTok 1,0/Meta 0, platform terbaik, Meta-saja 0, kosong netral, alias Shorts).
+
 ## v0.34.7 — 30 Des 2026
 
 - `test_posting_gate.py`: uji ramp dicabut — akun baru 2 hari post ke-3 dan ke-5 LOLOS, total 5 post hari ini lintas platform/akun TAHAN, total 4 post ke-5 LOLOS, jeda tepat 30 menit LOLOS; 3 uji terbukti gagal di kode v0.34.6 sebelum perbaikan. Jeda 10 menit, post ketiga sejam, dan stop condition peringatan tetap TAHAN.

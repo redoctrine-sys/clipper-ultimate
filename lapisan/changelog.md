@@ -2,6 +2,10 @@
 
 Perubahan campaign berbayar dan Campaign Hunter. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.9 — 30 Des 2026
+
+- `hunter/campaign-hunter.md` §2.3: bobot platform perangkingan (YouTube 1,5×, TikTok 1,0×, Meta 0/diskip), dasar n=2 pasangan klip sama 30 Des 2026, tinjau ulang ≥10 pasangan.
+
 ## v0.34.7 — 30 Des 2026
 
 - `hunter/campaign-hunter.md` §3.8 butir 10: target posting 10/hari (28 Des) diganti maks 5 post/hari TOTAL lintas platform/akun (keputusan pemilik 30 Des 2026), stok siap minimum 10, corong disesuaikan; `campaign/campaign-rewards.md` + `campaign/playbook-clipper-sukses.md` diselaraskan. Rekomendasi 60 kandidat (10 per kombinasi top 6 + pengisi) tidak berubah.
