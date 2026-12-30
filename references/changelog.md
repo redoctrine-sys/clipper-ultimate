@@ -2,6 +2,10 @@
 
 Perubahan acuan lintas kasus. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.8 — 30 Des 2026
+
+- `acuan-engagement.md`: stack ronde engagement 30 Des 13:56 (Postdom 1.272 video/160 akun dalam-akun, pengali membesar sampel 3 terbaik+3 terburuk — arah saja; Creafico 24.373 TikTok/2.769 akun; tempo×nada 41.761 lagu). Kontinuitas format persis pengganti penyaji tetap faceless (1,40× vs orang berganti 0,69×, hipotesis turunan uji ±20 klip seformat), frame-0 tempat nyata 2,28× vs close-up produk 0,56× mengoreksi konteks produk-dulu +17% data iklan, hook peran/kredensial 3,16× (n=30 arah saja), listicle save 1,39×/demo 1,58× vs cerita orang-pertama 0,75×, akhiran rekap 1,52× vs "let me know below" 0,61×, teks hook sedang 1,40× vs kartu judul besar 0,38×, tempo×nada ≥140 BPM mayor 9.851 vs minor 2.850 pemakaian (3,5×), kadens vokal 2,5–3,5 suku kata/detik (≥5 jatuh 43%), lantai median akun <1k follower 327 views vs median kita 107, share median 0,00/1.000 di bawah 700 views normal, flop <25% median 9,77% video berikutnya median 3,53×, durasi panjang tidak terbukti dalam-akun. Checklist §6 butir 15–18. Semua [T] belum tervalidasi produksi; lock/validasi tidak berubah.
+
 ## v0.34.6 — 30 Des 2026
 
 - `acuan-engagement.md`: stack ronde engagement 30 Des 01:56 (momen jenuh cek ≥3 klip sama, umur tren Publicis, loop terbuka 1,29× + re-hook tengah, variasi tipe shot 6,16× vs satu shot 2,22×, cut di beat 6,35×, uji 2–3 hook 271×/trial) dan 07:56 bias penyintas (teks dekoratif kalah populasi 38.872: polos 1,02× karaoke 0,61× kata-per-kata 0,48× + blok bebas teks; suara AI 554.252 video per jenis, satu TTS tetap per akun; wajah bukan tuas −6% dalam kanal, ekspresi/tatapan/brightness; Part 2 hanya pemenang ≥2× median, follower/1.000 views). Koreksi di tempat atas norma karaoke dan "ada wajah" ronde tonton; checklist §6 butir 10–14. Semua [T] belum tervalidasi produksi; lock/validasi tidak berubah.

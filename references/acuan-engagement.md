@@ -96,6 +96,25 @@ hashtag tidak menolong sebelum frame-0 beres.
 - Pertanyaan spesifik di caption **+26,19% komentar** (Metricool
   2,3 jt post); minta like **−60% likes — jangan pernah**. Efek
   pertanyaan terbukti di komentar, bukan views/share.
+- **Peran/kredensial, daftar, demo (30 Des 2026 13:56):** hook
+  membuka dengan pekerjaan/peran **3,16×** views dalam-akun (hanya
+  30 video/18 akun — arah saja) tapi save/share turun 0,75×/0,73×;
+  cerita orang-pertama 1,74× views, save 0,75×. Listicle 2,12× views
+  + save **1,39×**, demo/tutorial save **1,58×** tertinggi (Postdom
+  1.272 video/160 akun, dibandingkan median akun sendiri; sampel
+  3 terbaik+3 terburuk per akun membesarkan pengali — percaya arah).
+  Naskah aplikasi/edukasi digeser dari narasi orang-pertama semu ke
+  **daftar bernomor/demo langkah** bila brief mengizinkan (save metrik
+  aplikasi); podcast buka kredensial pembicara bila benar, jangan
+  mengarang; film/musik tidak ada padanannya. Akhiran rekap nilai
+  **1,52×** views + save 1,21× mengalahkan undangan lunak "let me
+  know below" **0,61×** (akhiran terburuk, 30% video) — pakai rekap
+  ("jadi yang berubah: ...") bila brief mengizinkan akhiran sendiri.
+  Teks hook ukuran sedang 1,40×, kartu judul besar 0,38×, semua-kapital
+  0,75× — sejalan koreksi teks dekoratif 07:56. Caption pertanyaan
+  0,17× views di dataset ini n=23 saja vs +26,19% komentar 2,3 jt
+  post: pertanyaan membeli komentar, bukan views; jangan dibalik
+  jadi "pertanyaan membunuh reach". [T]
 - **Acuan QC teks:** satu pertanyaan/janji spesifik ≤1,5 dtk dibayar
   terlihat di klip yang sama; overlay ≠ pengulangan subtitle; caption
   4–5 hashtag spesifik (termasuk wajib brief) + satu pertanyaan
@@ -200,6 +219,21 @@ hashtag tidak menolong sebelum frame-0 beres.
   musik **6,35×** views lazim (n=12.993, Blossom), teknik pacing
   terkuat dataset itu. Klip musik dicek dua-duanya: batas frasa lirik
   (K10) DAN potongan visual jatuh di beat. [T]
+- **Tempo×nada + kadens vokal (30 Des 2026 13:56):** tidak ada BPM
+  viral; yang ada interaksi tempo×nada. ≥140 BPM lagu mayor median
+  **9.851** vs minor **2.850** pemakaian cut terverifikasi (**3,5×**,
+  16,3% vs 10,3% tembus 100 rb pemakaian); <90 BPM minor memimpin
+  tipis; 90–139 mayor di depan (41.761 lagu, 2.305 cut tempo
+  terverifikasi). Kadens vokal puncak hook terkuat **2,5–3,5 suku
+  kata/detik**, median pemakaian jatuh **43%** di ≥5,0; groove rapat
+  2,46× groove longgar. Untuk campaign musik lagunya ditentukan
+  brand: ini memilih **segmen 15–30 dtk mana** yang dipotong —
+  hindari segmen minor ≥140 BPM ber-lirik ≥5 suku kata/detik bila ada
+  pilihan segmen lain lagu yang sama. Batas: pemakaian ulang bukan
+  views per klip dan lagu ramai juga paling jenuh (momen jenuh §5);
+  untuk memilih segmen di dalam lagu sama, bukan mengejar lagu ramai.
+  Voiceover audio utama 1,95× views dalam-akun (Postdom, save/share
+  netral), konsisten suara sendiri > stok. [T]
 - **Acuan QC audio:** suara pertama detik 0, satu sumber bunyi dominan,
   reaksi terdengar sesudah payoff, napas sambungan utuh (§7a.7(e));
   hitung **kata/menit jam-dinding** klip jadi, target ±148+ — di bawah
@@ -221,6 +255,11 @@ hashtag tidak menolong sebelum frame-0 beres.
   (1.678 iklan TikTok, 7,3 miliar impresi — ronde 19:56). Campaign
   aplikasi/produk: frame-0 = layar/hasil produk, bukan logo/nama;
   nama aplikasi boleh tidak disebut (soft CTA) bila brief mengizinkan.
+  **Koreksi konteks (30 Des 2026 13:56):** angka +17% itu data iklan
+  berbayar; organik dalam-akun frame-0 **tempat nyata 2,28×** vs
+  close-up produk/objek **0,56×** (Postdom). Layar/hasil tetap di
+  awal, tapi **di dalam konteks tempat-pemakaian nyata**, bukan objek
+  melayang di latar kosong. [T]
 - Audiogram/waveform podcast mati: klip visual-edit 4,2× engagement
   [T vendor]; muka studio + teks klaim atau kejadian fisik yang jalan.
 - Segmen kosong hanya ditoleransi di tepi oleh brand/fandom kuat;
@@ -242,6 +281,19 @@ hashtag tidak menolong sebelum frame-0 beres.
   (terang+sentimen positif share **+18%**, 127.843 video). Skor
   visual mengganti "ada wajah" jadi tiga cek itu; uji murah kecilkan
   frame-0 ke ±168 px, emosi masih terbaca atau tidak. [T]
+- **Penyaji tetap vs orang berganti; kontinuitas faceless
+  (30 Des 2026 13:56):** penyaji tetap akun di layar **1,40×** views
+  dalam-akun (571 video/113 akun; consumer brands 2,17×), orang
+  berbeda dari biasanya **0,69×** (187/88, Postdom). Clipping
+  faceless mengganti "orang" tiap klip — persis pola 0,69× tanpa
+  pengimbang. "Penyaji tetap" versi kita bukan wajah: **kontinuitas
+  format yang sama persis tiap klip satu akun** — posisi banner,
+  gaya subtitle polos, satu suara TTS tetap (§3), struktur janji
+  sama — dikenali dalam 1 detik. Jangan ganti gaya visual per klip.
+  Label jujur: hipotesis turunan belum teruji; uji dari median akun
+  sesudah ±20 klip seformat. Kompleksitas objek (banyak benda
+  bersaing) berhubungan negatif engagement (880 iklan); adegan
+  sederhana menaikkan sinkroni atensi (eye-tracking 42 PSA). [T]
 - **Acuan QC visual:** gerbang frame-0 (subjek utuh besar + bergerak/
   mid-aksi + janji terbaca tanpa suara) sebagai veto visual; still
   di-zoom semu dan panel poligon = kubu rendah (pelajaran Sad Baby/
@@ -305,6 +357,27 @@ hashtag tidak menolong sebelum frame-0 beres.
   friend" −8% views (4,47 jt post), video umpan debat 1,86× di bawah
   lazim. Pertanyaan caption membeli komentar (+26,19%), bukan views
   (+2%). [T]
+- **Lantai cold-start yang benar (30 Des 2026 13:56):** akun <1.000
+  follower median **327 views**, 61,0% video di bawah 500 (4.430
+  video, Creafico 24.373 TikTok/2.769 akun). Median kita 107 plays
+  (sampel 12, 30 Des pagi) ≈3× di bawah lantai normal akun kecil —
+  jarak itu yang dikejar, bukan jutaan klip viral. **Share tidak
+  dinilai di bawah ±700 views:** median 0,00 share/1.000 di bracket
+  <700 itu normal (700–4.999 naik 1,34/1.000); komentar/1.000 justru
+  tertinggi di bracket kecil. **Flop bukan vonis akun:** 9,77% semua
+  video <25% median kreatornya, video berikutnya median **3,53×**
+  flop-nya — satu klip rendah bukan bukti shadowban tanpa cek status
+  akun (gerbang-0). Durasi bertabrakan antar dataset: 60–119 dtk
+  5,4× bracket <15 dtk antar-akun (Creafico) tapi tidak terbukti
+  dalam-akun (Postdom; >90 dtk hanya save/share per view naik) —
+  **jangan panjangkan klip demi views** dari korelasi antar-akun;
+  zona 20–45 dtk tidak terbukti salah. Breakout bentuk normal hasil:
+  video terbaik akun tipikal 42× mediannya, 84% akun punya ≥1 video
+  ≥10× — menilai format dari 4–12 klip pertama belum bisa; yang
+  dinilai dini lantai (median) + gerbang, bukan ada-tidaknya breakout.
+  Jarak posting <1 jam tidak dihukum distribusi di dataset ini —
+  fakta distribusi saja, aturan maks 5/hari + jeda 30 menit kita
+  aturan anti-burst pemilik, tidak dilonggarkan temuan ini. [T]
 - Seleksi momen mengalahkan edit: 1 jam podcast hanya 3–6 momen
   berdiri sendiri; skor virality otomatis anti-prediktif (terbaik 64,
   terburuk 87) — skor hanya antrean review, bukan penentu posting.
@@ -354,6 +427,20 @@ Brief lengkap + checklist brief + QC per butir tetap wajib lebih dulu
 14. Sesudah posting dicatat: viewed%, retensi 3 dtk, share/1.000,
     engagement, %geo, follower baru/1.000 views — dibandingkan ke
     acuan ronde berikutnya.
+
+15. Kontinuitas format akun sama persis (posisi banner, gaya
+    subtitle polos, suara TTS, struktur janji) — tidak ganti gaya
+    per klip? Frame-0 produk/aplikasi dalam konteks tempat nyata,
+    bukan close-up objek latar kosong?
+16. Naskah aplikasi/edukasi berbentuk daftar/demo untuk save (bukan
+    narasi orang-pertama), akhiran rekap nilai bukan "let me know
+    below", teks hook ukuran sedang bukan kartu judul raksasa?
+17. Segmen lagu dicek nada×tempo + kadens vokal 2,5–3,5 suku
+    kata/detik (hindari minor ≥140 BPM ber-lirik rapat bila ada
+    segmen lain)?
+18. Penilaian hasil memakai lantai akun kecil (median 327), share
+    tidak dinilai <700 views, satu flop tidak didiagnosis shadowban,
+    durasi tidak dipanjangkan demi angka antar-akun?
 
 Butir yang gagal karena brief = catat "brief menang". Butir yang gagal
 tanpa alasan brief = perbaiki atau catat penyimpangan sadar di
@@ -408,6 +495,22 @@ production-log; jangan diam-diam lewat.
   pasangan (≥5× → 3,57×/21% Part 1, <0,5× → 0,36×), seri membeli
   follow, catat follower/1.000 views. Semua [T] belum tervalidasi
   produksi kita.
+- **30 Des 2026 ronde 13:56 (v0.34.8):** stack atas perintah
+  pemilik. Dua dataset dalam-akun baru: Postdom 1.272 video/160 akun
+  (pengali membesar karena sampel 3 terbaik+3 terburuk — arah saja)
+  dan Creafico 24.373 TikTok/2.769 akun, plus tempo×nada lagu.
+  Kontinuitas format persis pengganti penyaji tetap faceless
+  (1,40× vs orang berganti 0,69×, hipotesis turunan), frame-0 tempat
+  nyata 2,28× vs close-up produk 0,56× mengoreksi konteks produk-dulu
+  +17% data iklan, hook peran 3,16× (n=30 arah saja), listicle/demo
+  save 1,39×/1,58× vs cerita 0,75×, akhiran rekap 1,52× vs "let me
+  know below" 0,61×, tempo×nada ≥140 BPM mayor 9.851 vs minor 2.850
+  pemakaian (3,5×), kadens vokal 2,5–3,5 suku kata/detik (≥5 jatuh
+  43%), lantai median akun <1k follower 327 views vs median kita 107,
+  share median 0,00/1.000 di bawah 700 views itu normal, flop <25%
+  median di 9,77% video dan berikutnya median 3,53×, durasi panjang
+  tidak terbukti dalam-akun. Checklist §6 butir 15–18. Semua [T]
+  belum tervalidasi produksi kita.
 - **28 Des 2026 malam, caption-algoritma (v0.33.9):** pemilik
   meminta knowledge bagaimana caption membantu algoritma, diserap
   dan di-push, edit caption terposting bila bisa. Temuan: caption
