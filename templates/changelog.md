@@ -2,6 +2,10 @@
 
 Perubahan skema dan templat. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.11 — 30 Des 2026
+
+- posting-checklist butir geo target: 1–2 hashtag lokal geo target brief dalam jatah 4–5 hashtag caption + jam posting jam aktif audiens geo target (jendela brief dikonversi WIB, dicatat formulir gerbang); geo tidak bisa dipaksa caption/hashtag, risiko %geo dicatat apa adanya; larangan eksplisit brief menang.
+
 ## v0.34.10 — 30 Des 2026
 
 - `posting-checklist.md`, `gerbang-posting.example.json`, `ledger-posting.example.json`: rate limit diselaraskan perintah pemilik 30 Des 2026 malam — maks 5 post/hari PER PLATFORM, total maks 10/hari (YouTube 5 + TikTok 5), tanpa ramp umur akun; jeda min 30 menit + maks 2/jam + stop-on-warning tetap.

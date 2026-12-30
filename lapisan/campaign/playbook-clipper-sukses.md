@@ -217,6 +217,22 @@ Patokan hasil review sumber Inggris (klaim lama "hook median 1,5 dtk,
   login orang lain (ToS transfer akun).
 - Logika sama untuk bahasa/negara lain: bahasa + jam zona audiens +
   komunitas, bukan trick region.
+- **Aturan posting geo (perintah pemilik 30 Des 2026 malam):** tiap
+  posting campaign ber-geo target brief wajib (1) menyertakan 1–2
+  hashtag lokal geo target di dalam jatah 4–5 hashtag caption
+  (hashtag wajib brief dihitung masuk dan tidak digeser; contoh
+  AU/NZ: hashtag negara/kota/musim lokal yang relevan, bukan
+  #fyp/#viral), dan (2) dijadwalkan pada jam aktif audiens geo
+  target menurut brief/zona target (brief menyebut jendela jam =
+  jendela itu yang dipakai, dikonversi ke WIB dan dicatat di
+  formulir gerbang; brief diam = jam prime-time zona target).
+  **Geo tidak bisa dipaksa caption/hashtag:** hashtag lokal dan jam
+  posting hanya sinyal relevansi + waktu, bukan pengubah region
+  distribusi; yang menentukan approval adalah %geo penonton nyata
+  di analytics. Risiko geo dicatat apa adanya di checklist brief
+  butir geo_engagement, tidak diklaim teratasi oleh caption.
+  Larangan/batasan eksplisit brief soal caption/hashtag/jam menang
+  atas aturan ini, dicatat "brief menang".
 
 ## 6. Jam posting
 
