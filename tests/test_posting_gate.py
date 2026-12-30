@@ -235,13 +235,27 @@ def main():
     g = gerbang_ok(); g["waktu_rencana_posting"] = "2026-12-30T10:01:00+07:00"
     expect("v0.34.4 post ketiga dalam 1 jam -> TAHAN",
            vonis(g, ledger=[entri("2026-12-30T09:02:00+07:00"), entri("2026-12-30T09:32:00+07:00")]), "TAHAN")
+    # v0.34.7 (perintah pemilik 30 Des 2026): ramp akun baru dicabut, plafon
+    # 5 post/hari TOTAL lintas platform/akun; jeda 30 menit + maks 2/jam +
+    # stop-on-warning tetap.
     g = gerbang_ok(); g["akun"]["tanggal_dibuat"] = "2026-12-28"
     dua = [entri("2026-12-30T07:00:00+07:00"), entri("2026-12-30T08:00:00+07:00")]
-    expect("v0.34.4 akun baru 2 hari sudah 2 post hari ini (ramp maks 2) -> TAHAN", vonis(g, ledger=dua), "TAHAN")
-    expect("v0.34.4 akun baru 2 hari baru 1 post hari ini -> LOLOS", vonis(g, ledger=dua[:1]), "LOLOS")
+    expect("v0.34.7 akun baru 2 hari sudah 2 post hari ini, post ke-3 -> LOLOS", vonis(g, ledger=dua), "LOLOS")
+    empat = [entri(f"2026-12-30T0{5 + i}:00:00+07:00") for i in range(4)]
+    expect("v0.34.7 akun baru sudah 4 post hari ini, post ke-5 -> LOLOS", vonis(g, ledger=empat), "LOLOS")
     lima = [entri(f"2026-12-30T0{5 + i}:00:00+07:00") for i in range(5)]
-    expect("v0.34.4 akun lama sudah 5 post platform ini hari ini -> TAHAN", vonis(gerbang_ok(), ledger=lima), "TAHAN")
-    expect("v0.34.4 ledger platform/akun lain tidak menghitung -> LOLOS",
+    expect("v0.34.7 sudah 5 post hari ini, post ke-6 -> TAHAN", vonis(gerbang_ok(), ledger=lima), "TAHAN")
+    total_lima = [entri("2026-12-30T05:00:00+07:00"), entri("2026-12-30T06:00:00+07:00"),
+                  entri("2026-12-30T07:00:00+07:00", platform="tiktok", akun="@richeez11"),
+                  entri("2026-12-30T08:00:00+07:00", platform="youtube", akun="@richyclipster"),
+                  entri("2026-12-30T09:00:00+07:00", platform="facebook", akun="@lain")]
+    expect("v0.34.7 total 5 post hari ini lintas platform/akun -> TAHAN",
+           vonis(gerbang_ok(), ledger=total_lima), "TAHAN")
+    expect("v0.34.7 total 4 post hari ini lintas platform/akun, post ke-5 -> LOLOS",
+           vonis(gerbang_ok(), ledger=total_lima[:4]), "LOLOS")
+    expect("v0.34.7 jeda tepat 30 menit tetap LOLOS",
+           vonis(gerbang_ok(), ledger=[entri("2026-12-30T09:30:00+07:00")]), "LOLOS")
+    expect("v0.34.7 ledger platform/akun lain belum capai total 5 -> LOLOS",
            vonis(gerbang_ok(), ledger=[entri("2026-12-30T09:50:00+07:00", platform="tiktok"),
                                         entri("2026-12-30T09:55:00+07:00", akun="@lain")]), "LOLOS")
     buat = getattr(G, "buat_delegasi", None)

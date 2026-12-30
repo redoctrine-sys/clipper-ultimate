@@ -2,6 +2,10 @@
 
 Perubahan uji. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.7 — 30 Des 2026
+
+- `test_posting_gate.py`: uji ramp dicabut — akun baru 2 hari post ke-3 dan ke-5 LOLOS, total 5 post hari ini lintas platform/akun TAHAN, total 4 post ke-5 LOLOS, jeda tepat 30 menit LOLOS; 3 uji terbukti gagal di kode v0.34.6 sebelum perbaikan. Jeda 10 menit, post ketiga sejam, dan stop condition peringatan tetap TAHAN.
+
 ## v0.34.5 — 29 Des 2026
 
 - `test_posting_gate.py`: uji checklist brief (tanpa checklist, brief tak diberikan/sha beda, 9 kategori hilang satu-satu, platform demand tanpa butir termasuk YouTube/Facebook, butir tahan/bukti klaim/tuntutan kosong, brief_path kosong, tidak_berlaku beralasan, delegasi memuat + menyusut checklist, kelengkapan sha brief beda); terbukti gagal di kode v0.34.4. `test_campaign_rules_check.py`: fixture checklist + CLI `--brief`.

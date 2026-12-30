@@ -264,9 +264,12 @@ Patokan hasil review sumber Inggris (klaim lama "hook median 1,5 dtk,
   terukur: TikTok 2–5/minggu, Instagram 3–5/minggu, YouTube
   12+/bulan. Ritme campaign 1–3 klip/hari hanya defensible sebagai
   tiket lotere p90 selama budget race dan approval tidak jatuh —
-  bukan target efisien permanen. **Operasi sekarang: target 10 klip/hari
-  `lapisan/hunter/campaign-hunter.md` §3.8 butir 10 (keputusan Skipper 28 Des 2026)
-  mengalahkan pita efisien ini; pita tetap bacaan risiko, bukan target.**
+  bukan target efisien permanen. **Operasi sekarang: maks 5 post/hari
+  total lintas platform/akun `lapisan/hunter/campaign-hunter.md` §3.8
+  butir 10 (keputusan Skipper 30 Des 2026, menggantikan target 10/hari
+  28 Des; tanpa ramp umur akun, jeda min 30 menit + stop-on-warning
+  tetap) mengalahkan pita efisien ini; pita tetap bacaan risiko,
+  bukan target.**
   Volume pasar naik, views/post turun
   (Metricool 2026: posting +37%, views/post −48%).
 - Multi-akun boleh per bahasa/niche/audiens berbeda; yang dilarang:

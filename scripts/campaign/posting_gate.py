@@ -25,6 +25,10 @@ platform); delegasi posting digenerate dari formulir (--buat-delegasi) dan dicoc
 mesin (caption/official sound/platform beda = FAIL); peringatan platform di ledger
 (processing gagal/review/CAPTCHA/suspended/disabled) sesudah izin = batch berhenti,
 lanjut wajib izin pemilik baru. Tanpa izin/ledger/delegasi = FAIL.
+v0.34.7 ramp dicabut (perintah pemilik 30 Des 2026: "Gapapa 5 post perhari"):
+plafon maks 5 post/hari TOTAL lintas platform/akun dari ledger, tanpa ramp umur
+akun; jeda minimum 30 menit + maks 2/jam akun+platform sama dan stop-on-warning
+tetap. Antrean berjeda 90 menit hari itu adalah jadwal batch, bukan ambang mesin.
 v0.34.5 checklist brief mendetail (perintah pemilik): brief LENGKAP wajib tersimpan
 di workspace (brief_path + brief_sha256 dicocokkan berkas --brief), checklist per
 butir brief wajib sebelum produksi/delegasi — kategori platform_demand (satu butir
@@ -42,10 +46,9 @@ KANAL = ("naskah", "audio", "visual", "gabungan")
 HASHTAG = re.compile(r"#[\w]+", re.UNICODE)
 BITRATE_MIN_KBPS = {"instagram": 6000}  # [T] T6/N2; Langkah 4 uji unggah nyata tertunda, angka belum dikunci hasil Reel
 # v0.34.4 rate limit anti-burst [T]: ambang kehati-hatian kita, BUKAN angka resmi platform mana pun.
-JEDA_MIN_MENIT = 30          # [T] jeda minimum antarpost akun+platform sama
+JEDA_MIN_MENIT = 30          # [T] jeda minimum antarpost akun+platform sama (tidak dilonggarkan)
 MAKS_PER_JAM = 2             # [T] maks post akun+platform sama dalam jendela 60 menit
-def maks_per_hari(umur_hari):  # [T] ramp akun baru: <14 hari 2/hari, 14-29 hari 3/hari, >=30 hari 5/hari per platform
-    return 2 if umur_hari < 14 else (3 if umur_hari < 30 else 5)
+MAKS_PER_HARI_TOTAL = 5      # perintah pemilik 30 Des 2026: maks 5 post/hari TOTAL lintas platform/akun, tanpa ramp umur akun
 STATUS_POSTING = {"terposting", "terjadwal", "processing", "published", "scheduled"}
 STATUS_PERINGATAN = {"processing_gagal", "review", "captcha", "suspended", "disabled",
                      "peringatan", "under_review", "content_review"}
@@ -288,7 +291,7 @@ def _cek_rate_stop(g, plat_form, add, ledger_posting, waktu_izin, rencana):
     handle = akun.get("handle").strip().casefold() if isinstance(akun.get("handle"), str) else None
     lahir = _parse_tanggal(akun.get("tanggal_dibuat"))
     if not handle or lahir is None:
-        add("FAIL", "rate_limit", "formulir wajib akun {handle, tanggal_dibuat} untuk ramp akun baru")
+        add("FAIL", "rate_limit", "formulir wajib akun {handle, tanggal_dibuat} untuk rate limit + stop condition")
         return
     if rencana is None:
         add("FAIL", "rate_limit", "waktu_rencana_posting tidak sah: rate limit tidak bisa dihitung")
@@ -297,7 +300,7 @@ def _cek_rate_stop(g, plat_form, add, ledger_posting, waktu_izin, rencana):
     if umur < 0:
         add("FAIL", "rate_limit", "tanggal_dibuat akun sesudah waktu rencana posting")
         return
-    sama, rusak, peringatan = [], 0, []
+    sama, semua_posting, rusak, peringatan = [], [], 0, []
     for e in entri:
         if not isinstance(e, dict):
             rusak += 1; continue
@@ -307,6 +310,8 @@ def _cek_rate_stop(g, plat_form, add, ledger_posting, waktu_izin, rencana):
         status = str(e.get("status") or "").strip().casefold().replace(" ", "_").replace("-", "_")
         if plat_e is None or not akun_e or waktu_e is None or not status:
             rusak += 1; continue
+        if status in STATUS_POSTING:
+            semua_posting.append(waktu_e)  # plafon harian total lintas platform/akun
         if plat_e != plat_form or akun_e != handle:
             continue
         if status in STATUS_PERINGATAN:
@@ -324,15 +329,14 @@ def _cek_rate_stop(g, plat_form, add, ledger_posting, waktu_izin, rencana):
     sejam = sum(1 for t in sama if abs((rencana - t).total_seconds()) < 3600)
     if sejam >= MAKS_PER_JAM:
         masalah.append(f"{sejam} post dalam jendela 60 menit, maks {MAKS_PER_JAM} [T] (burst ditolak)")
-    hari_ini = sum(1 for t in sama if t.astimezone(rencana.tzinfo).date() == rencana.date())
-    maks_hari = maks_per_hari(umur)
-    if hari_ini >= maks_hari:
-        masalah.append(f"sudah {hari_ini} post {plat_form} hari ini, maks {maks_hari}/hari [T] untuk akun umur {umur} hari")
+    hari_ini = sum(1 for t in semua_posting if t.astimezone(rencana.tzinfo).date() == rencana.date())
+    if hari_ini >= MAKS_PER_HARI_TOTAL:
+        masalah.append(f"sudah {hari_ini} post TOTAL hari ini lintas platform/akun, maks {MAKS_PER_HARI_TOTAL}/hari total (perintah pemilik 30 Des 2026)")
     if masalah:
         add("FAIL", "rate_limit", "; ".join(masalah))
     else:
         add("PASS", "rate_limit",
-            f"akun umur {umur} hari: {hari_ini}/{maks_hari} hari ini, {sejam}/{MAKS_PER_JAM} per jam, jeda min {JEDA_MIN_MENIT} menit [T]")
+            f"total {hari_ini}/{MAKS_PER_HARI_TOTAL} post hari ini lintas platform/akun (akun umur {umur} hari, tanpa ramp), {sejam}/{MAKS_PER_JAM} per jam akun+platform sama, jeda min {JEDA_MIN_MENIT} menit [T]")
     sesudah = [(t, st) for t, st in peringatan if waktu_izin is None or t > waktu_izin]
     if sesudah:
         t, st = max(sesudah)

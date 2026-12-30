@@ -240,9 +240,10 @@ Pola kuota/stok sumber lama (BUKAN rekomendasi; playbook v0.12.4: pita efisien
 TikTok 2–5/minggu, Instagram 3–5/minggu; ritme campaign 1–3 klip/hari hanya
 tiket lotere p90 selama budget race dan approval tidak jatuh): operator sumber
 menjaga stok 12–18 video dan upload 6/hari — contoh operator lama, jangan
-dijadikan target permanen. **Operasi sekarang: target 10 klip/hari
-`lapisan/hunter/campaign-hunter.md` §3.8 butir 10 (keputusan Skipper 28 Des 2026)
-mengalahkan pita efisien 2–5/minggu di atas.** Waktu posting diacak wajar. Original dicampur supaya channel tidak murni klip orang dan views
+dijadikan target permanen. **Operasi sekarang: maks 5 post/hari total lintas platform/akun
+`lapisan/hunter/campaign-hunter.md` §3.8 butir 10 (keputusan Skipper 30 Des 2026,
+menggantikan target 10/hari 28 Des; tanpa ramp umur akun, jeda min 30 menit +
+stop-on-warning tetap) mengalahkan pita efisien 2–5/minggu di atas.** Waktu posting diacak wajar. Original dicampur supaya channel tidak murni klip orang dan views
 original ikut mengangkat akun. Angka final = keputusan Skipper per operasi.
 
 ## 8. Retention-first untuk klip campaign

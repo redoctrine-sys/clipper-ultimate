@@ -2,6 +2,10 @@
 
 Perubahan script produksi. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.7 — 30 Des 2026
+
+- `campaign/posting_gate.py`: ramp akun baru v0.34.4 (2/3/5 per hari per platform menurut umur) dicabut atas perintah pemilik 30 Des 2026 ("Gapapa 5 post perhari"). Plafon baru `MAKS_PER_HARI_TOTAL = 5`: maks 5 post/hari TOTAL lintas platform/akun dihitung dari semua entri posting ledger hari itu. Jeda minimum 30 menit + maks 2/jam akun+platform sama [T] dan stop-on-warning tidak dilonggarkan; jeda 90 menit antrean hari itu jadwal batch, bukan ambang mesin.
+
 ## v0.34.5 — 29 Des 2026
 
 - `campaign/posting_gate.py`: checklist brief mendetail fail-closed — formulir wajib `checklist_brief` {brief_path tersimpan workspace, brief_sha256 dicocokkan berkas `--brief`, butir[]}: kategori wajib platform_demand + lane, durasi, sumber, teks, official_sound, caption_hashtag_tag, geo_engagement, larangan, submit; satu butir platform_demand per platform demand brief (termasuk YouTube/Facebook); tiap butir tuntutan brief apa adanya + vonis lolos ber-bukti audit (angka/detik/kutipan) atau tidak_berlaku beralasan; kosong/tahan/kategori hilang = TAHAN. Delegasi memuat checklist yang sama persis, delegasi tanpa/menyusut checklist = FAIL. `--kelengkapan` menolak sha brief beda antar formulir.

@@ -2,6 +2,10 @@
 
 Perubahan campaign berbayar dan Campaign Hunter. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.7 — 30 Des 2026
+
+- `hunter/campaign-hunter.md` §3.8 butir 10: target posting 10/hari (28 Des) diganti maks 5 post/hari TOTAL lintas platform/akun (keputusan pemilik 30 Des 2026), stok siap minimum 10, corong disesuaikan; `campaign/campaign-rewards.md` + `campaign/playbook-clipper-sukses.md` diselaraskan. Rekomendasi 60 kandidat (10 per kombinasi top 6 + pengisi) tidak berubah.
+
 ## v0.34.5 — 29 Des 2026
 
 - `campaign/manifest.json`: perintah gerbang + pra-upload memuat `--brief brief-lengkap.md`, syarat S12 menyebut checklist brief mendetail, templat checklist brief terdaftar.

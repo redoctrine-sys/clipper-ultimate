@@ -664,8 +664,9 @@ dilonggarkan terbatas — sisa budget bawaan $300→**$150** dan
 views-to-pay bawaan 1.000→**2.000** (§2.2–§2.3) — dan (b) sisa slot
 menuju 60 diisi niche/bahasa lain. Pengisi berlabel jelas "pengisi di
 luar top 6" dan **tidak** mengubah kekurangan kombinasi top 6 yang
-tetap dilaporkan apa adanya. Jumlah 10 per kombinasi sejalan target
-posting 10 klip per hari (§3.8 butir 10). Ini rekomendasi pencarian dan urutan
+tetap dilaporkan apa adanya. Jumlah 10 per kombinasi adalah stok pilihan;
+target eksekusi posting maks 5 post per hari total (§3.8 butir 10,
+keputusan Skipper 30 Des 2026). Ini rekomendasi pencarian dan urutan
 produksi, bukan izin posting: Hunter tetap tidak join, tidak posting,
 tidak submit tanpa keputusan Skipper (§2.1).
 
@@ -797,23 +798,28 @@ tidak submit tanpa keputusan Skipper (§2.1).
    lain berikutnya. Campaign pengisi yang gugur diganti pengisi
    berikutnya. Penggantian dicatat di riwayat hari itu dan hitungan
    pengulangan pengganti mengikuti butir 6.
-10. **Target posting 10 klip per hari (Skipper, 28 Des 2026).**
-    Rekomendasi 10 per kombinasi top 6 adalah stok pilihan; target
-    eksekusinya **10 klip berbeda terposting + tersubmit per hari**
+10. **Maks posting 5 post per hari total (Skipper, 30 Des 2026;
+    menggantikan target 10/hari 28 Des).** Rekomendasi 10 per
+    kombinasi top 6 adalah stok pilihan; eksekusinya **maks 5 post
+    terposting + tersubmit per hari TOTAL lintas platform/akun**
     dari kombinasi akun yang aktif (kini klaster Inggris hiburan;
-    kombinasi tanpa akun belum bisa dieksekusi). Sepuluh itu klip
+    kombinasi tanpa akun belum bisa dieksekusi), ditegakkan mesin
+    gerbang posting dari ledger tanpa ramp umur akun. Lima itu klip
     berbeda, boleh dari campaign yang sama maksimal 2–3 klip per
     campaign per hari dan tersebar ke media yang brief izinkan
-    (TikTok/Instagram/YouTube/Facebook sesuai campaign), bukan satu
-    klip dibanjiri ke semua media dan bukan repost edit yang sama.
-    Syarat ritme: stok siap minimum **20 klip** lolos QC + penilaian
-    Skipper (2 hari cadangan); di bawah 10 stok, hari itu fokus
-    produksi. Corong harian mengikuti hasil saring terukur (28 Des:
-    ±11% kandidat lolos gerbang): saring 50–60 kandidat → 5–7
-    campaign lolos gerbang → produksi 12–14 klip → 10 lolos QC +
-    penilaian → 10 terposting tersebar sepanjang hari, submit
-    sesudah posting. Kekurangan ditutup stok; bila stok habis dan
-    yang lolos gerbang kurang, hari itu <10 dan dilaporkan apa
-    adanya — gerbang kelayakan dan QC tidak diturunkan demi angka
-    sepuluh. Posting tetap keputusan Skipper per batch; Hunter
-    tidak join/posting/submit otonom.
+    (TikTok/YouTube sesuai campaign; Meta di-skip keputusan
+    29 Des), bukan satu klip dibanjiri ke semua media dan bukan
+    repost edit yang sama. Jeda minimum mesin 30 menit + maks
+    2/jam akun+platform sama dan stop-on-warning tetap; jadwal
+    batch boleh lebih longgar (antrean 30 Des berjeda 90 menit).
+    Syarat ritme: stok siap minimum **10 klip** lolos QC +
+    penilaian Skipper (2 hari cadangan); di bawah 5 stok, hari itu
+    fokus produksi. Corong harian mengikuti hasil saring terukur
+    (28 Des: ±11% kandidat lolos gerbang): saring 50–60 kandidat
+    → 5–7 campaign lolos gerbang → produksi 7–8 klip → 5 lolos
+    QC + penilaian → maks 5 terposting tersebar sepanjang hari,
+    submit sesudah posting. Kekurangan ditutup stok; bila stok
+    habis dan yang lolos gerbang kurang, hari itu <5 dan
+    dilaporkan apa adanya — gerbang kelayakan dan QC tidak
+    diturunkan demi angka lima. Posting tetap keputusan Skipper
+    per batch; Hunter tidak join/posting/submit otonom.
