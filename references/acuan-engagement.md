@@ -641,6 +641,28 @@ hashtag tidak menolong sebelum frame-0 beres.
   terbentuk sebelum informasi kunci lewat. Pajak-pajak ronde ini
   kecil dan tetap — bukan penjelasan median kita 107 plays, tapi
   semuanya bisa dihapus tanpa melanggar brief. [T]
+- **Review akun sendiri 31 Des 2026 19:43 WIB (data kita, n kecil):**
+  YouTube 1 subscriber, 8 Shorts, total ±3.441 views (angka tampilan
+  dibulatkan); dua teratas (dokumenter bahaya/penasaran 1,3K +
+  musik live 1,1K) menyumbang ±70% total, empat terbaru total hanya
+  15 views saat dicek beberapa jam sesudah posting — **jangan vonis
+  klip <24 jam** dari angka awal, distribusi Shorts belum selesai.
+  TikTok 2 followers, 95 likes, 32 video (±3 likes/video); views per
+  video tidak tampil publik, wajib cek Studio/Analytics sebelum
+  membandingkan platform — 0 likes bukan 0 views. Pola pemenang
+  sementara: bahaya/penasaran + pertanyaan taruhan (759–1,3K)
+  mengalahkan musik live/card rip (2–6 views awal) di YouTube, dan
+  di TikTok klip bahaya dapat likes saat musik terbaru 0 — arah
+  saja, n=8 YouTube, bukan hukum niche. **Views ≠ engagement:**
+  1,3K views hanya 1 like 0 komentar, subscriber tetap 1; hook
+  pertanyaan membeli berhenti-scroll, bukan aksi — akhiran wajib
+  satu CTA eksplisit yang nyambung janji (follow untuk part 2 /
+  kirim ke orangnya), bukan CTA generik, dan retensi dicek sebelum
+  menyimpulkan penonton selesai menonton. **Niche campur +
+  pengulangan topik/lagu yang sama mengencerkan identitas akun**
+  (musik/film/dokumenter/produk/kartu/robot bergantian): fokus 1–2
+  pilar terbukti per akun, format kontinuitas persis (§5 ronde
+  30 Des), topik berulang hanya sudut/momen baru. [T data kita]
 - Seleksi momen mengalahkan edit: 1 jam podcast hanya 3–6 momen
   berdiri sendiri; skor virality otomatis anti-prediktif (terbaik 64,
   terburuk 87) — skor hanya antrean review, bukan penentu posting.
@@ -772,11 +794,32 @@ Brief lengkap + checklist brief + QC per butir tetap wajib lebih dulu
     shot medium berlatar ramai dikurangi teks/diganti close-up;
     informasi kunci ±0,66 detik sesudah cut, bukan di frame cut?
 
+31. Review hasil tidak memvonis klip <24 jam; views TikTok dicek di
+    Studio/Analytics (publik tidak menampilkan views), bukan
+    disimpulkan dari likes?
+32. Akhiran punya satu CTA eksplisit nyambung janji (follow part 2 /
+    kirim ke orangnya) karena views terbukti tidak otomatis jadi
+    like/komentar/subscriber (1,3K views = 1 like data kita)?
+33. Akun fokus 1–2 pilar terbukti (bahaya/penasaran + momen live
+    pilihan), bukan niche campur bergantian; topik/lagu berulang
+    hanya momen/sudut baru, format kontinuitas persis?
+
 Butir yang gagal karena brief = catat "brief menang". Butir yang gagal
 tanpa alasan brief = perbaiki atau catat penyimpangan sadar di
 production-log; jangan diam-diam lewat.
 
 ## 7. Riwayat stack
+
+- **31 Des 2026 review akun TikTok+YouTube 19:43 (v0.34.20):**
+  stack atas perintah pemilik. YouTube 1 subscriber/8 Shorts/
+  ±3.441 views, dua teratas ±70% total, empat terbaru 15 views
+  beberapa jam sesudah posting (jangan vonis <24 jam); TikTok
+  2 followers/95 likes/32 video, views publik tidak tampil wajib
+  Studio. Bahaya/penasaran 759–1,3K mengalahkan musik live/card
+  rip 2–6 awal (n=8, arah saja); views ≠ engagement (1,3K = 1 like
+  0 komentar) → CTA eksplisit nyambung janji; niche campur +
+  pengulangan mengencerkan identitas → fokus 1–2 pilar terbukti.
+  Checklist §6 butir 31–33. [T data kita n kecil]
 
 - **31 Des 2026 ronde 13:56 (v0.34.19):** stack beban bahasa ganda,
   warna bukan tuas, hashtag menyusut atas perintah pemilik
