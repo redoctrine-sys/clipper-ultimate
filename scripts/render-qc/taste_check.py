@@ -51,7 +51,7 @@ REAKSI_WARN = 1.0     # §7a.7(b) [T, satu contoh]: 0,3-<1,0 WARN wajib alasan+b
 SELISIH_CATAT = 1.0   # §7a.7(d): selisih sumber di atas ini wajib catatan selisih_sumber
 NAPAS_SAMBUNGAN = 0.30  # §7a.7(e) [T, satu contoh pemilik klip-4 revisi verdict]: jeda antar kalimat dari sumber tak menerus
 JL_OFFSET = (0.1, 1.0)  # besar offset J/L-cut [T]; tanda: J negatif, L positif
-TEKNIK = ("match_cut", "cutaway_reaksi", "insert_shot", "parallel_cut", "speed_ramp", "freeze_frame", "crossfade_audio", "cold_open_flashback", "smash_cut", "jump_cut", "whip_pan", "motivated_cut", "eyeline_match", "action_match", "sound_bridge", "j_cut", "l_cut")  # v0.23.0: J/L setara di blok teknik (blok jl_cut lama tetap dibaca)
+TEKNIK = ("match_cut", "cutaway_reaksi", "insert_shot", "parallel_cut", "speed_ramp", "freeze_frame", "crossfade_audio", "cold_open_flashback", "smash_cut", "jump_cut", "whip_pan", "motivated_cut", "eyeline_match", "action_match", "sound_bridge", "j_cut", "l_cut", "marker_penunjuk")  # v0.34.22: marker bulatan merah penunjuk subjek, perintah pemilik  # v0.23.0: J/L setara di blok teknik (blok jl_cut lama tetap dibaca)
 # [T] v0.23.0 sambungan audio dan peta sambungan. Belum dikalibrasi ke penonton; semuanya WARN.
 LUBANG_DB = 20.0        # dip sedalam ini di sambungan = lubang
 LUBANG_MIN = 0.01       # dtk minimal di bawah ambang (model data); fade anti-klik 10-20 md tidak dihitung
@@ -59,7 +59,7 @@ CELAH_TOL = 0.005       # selisih pembulatan at+dur antar item yang masih diangg
 TUMPUK_MIN = 0.05       # dua kata bertimpa lebih dari ini = bertumpuk
 OVERLAP_PANJANG = 0.5   # tanpa ASR, overlap dua suara berbeda lebih dari ini = dengar ulang
 LOMPATAN_BESAR = 20.0   # lompatan maju di sumber yang sama; kalibrasi n=1 (cacat 25,4 dtk)
-TEKNIK_EFEK = ("speed_ramp", "freeze_frame")  # efek visual: kalah oleh prohibitions.efek_tambahan
+TEKNIK_EFEK = ("speed_ramp", "freeze_frame", "marker_penunjuk")  # efek visual: kalah oleh prohibitions.efek_tambahan
 FREEZE_MAKS = 1.0  # freeze frame singkat [T]
 # [T] v0.24.0 skor empat kanal sesudah render (references/editing-hook-cut-transisi.md §7a; usul Sonnet disetujui pemilik
 # 28 Des 2026): naskah/audio/visual/gabungan, tiap kanal 0-100 dari empat butir @25, lolos >=60 tanpa veto,

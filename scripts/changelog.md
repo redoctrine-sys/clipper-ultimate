@@ -2,6 +2,10 @@
 
 Perubahan script produksi. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.22 — 31 Des 2026
+
+- `render-qc/taste_check.py`: `marker_penunjuk` dikenal daftar `TEKNIK` (catatan decision log tidak lagi WARN tidak dikenal) dan masuk `TEKNIK_EFEK` — brief melarang efek tambahan = FAIL bila dipakai, sama seperti speed_ramp/freeze_frame.
+
 ## v0.34.21 — 31 Des 2026
 
 - `campaign/posting_gate.py`: seleksi knowledge jadi gerbang mesin fail-closed field `knowledge_terpilih` — jangkar keakraban ≤1 dtk, twist paruh akhir, CTA akhir eksplisit (minta like/comment bait ditolak), re-hook 12–20 dtk klip >25 dtk, loop hanya ≤15 dtk, cek kejenuhan ≥3 wajib sudut baru, Part 2 hanya Part 1 ≥2× median, teks layar polos (karaoke hanya tuntutan brief) + offset subtitle |ms|≤150 + center terukur + baseline zona aman + dwell ≥1,2 dtk + kontras ≥4,5:1, satu saluran bahasa (VO di atas lirik / latar berlirik di bawah VO-dialog ditolak), submit rencana ≤ jendela papan (Content Rewards 30 menit), kesesuaian kata kasar tertulis ditolak; caption wajib pertanyaan/prompt kirim, tanpa minta like/comment bait/kata kasar kuat, hashtag maks 5. Delegasi memuat knowledge + instruksi submit dalam jendela; `--kelengkapan` menolak tanpa knowledge sah. Pengecualian hanya larangan eksplisit brief beralasan.

@@ -2,6 +2,10 @@
 
 Perubahan acuan lintas kasus. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.22 — 31 Des 2026
+
+- `editing-hook-cut-transisi.md` §3e: teknik `marker_penunjuk` atas perintah pemilik 31 Des 2026 ("masukan ke salah satu teknik") — border bulatan merah (lingkaran/oval) atau panah penunjuk mengikuti subjek/benda kecil, jauh, atau ramai yang mata penonton tak ketemu sendiri; opsi setara dipilih per masalah, bukan baku dan bukan wajib tiap klip. Satu subjek satu marker, masuk ±0,3–0,5 dtk sebelum momen penting, tracking mulus, lepas sebelum payoff selesai, garis tebal terbaca layar kecil tanpa menutup subjek/wajah/teks/logo/zona aman UI; subjek sudah jelas = jangan. Overlay di atas footage resmi; efek visual tunduk `prohibitions.efek_tambahan`/`prohibitions.teknik`; catat `subjek`+`rentang` decision log. Baris masalah baru di tabel §3e. [T] belum pernah dipakai di klip kita; lock/validasi tidak berubah.
+
 ## v0.34.21 — 31 Des 2026
 
 - `acuan-engagement.md`: seleksi knowledge atas perintah pemilik ("diseleksi, diperbaiki mana yang bertentangan dan mana yang bisa jadi gate") — §0b tiga kelas: A terukur jadi gerbang mesin `knowledge_terpilih`, B selera/konteks checklist manusia, C dibuang/dikoreksi (hashtag Buffer +11–18%, curiosity 60× bias penyintas, karaoke norma, wajah tuas, produk close-up iklan, saturasi vendor, aturan 7 detik YouTube, minta like/comment bait). Delapan kontradiksi diputus tertulis (banner vs kompleksitas, curiosity vs nama dikenal, wajah vs ekspresi, potongan cepat vs bentuk U, CTA vs rekap, durasi vs loop, hashtag wajib vs menyusut, kontras cover vs regrade). Hierarki diselaraskan satu: perintah pemilik > gerbang mesin > brief > dokumen. Stack ronde 19:56 keakraban dulu kebaruan kemudian per jalur (frasa formula/nama dikenal, lagu dikenal 0,1–0,3 dtk mulai segmen khas, wajah/IP ±100 ms, twist paruh akhir 112,4 vs 91,5 likes/1.000 pada 86.244 video). Checklist §6 butir 34–36. [T]

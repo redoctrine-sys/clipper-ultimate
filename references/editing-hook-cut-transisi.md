@@ -326,6 +326,7 @@ menuntut cut ini (kepala menoleh, gerak, bunyi)? (dulu `motivated_cut`).
 | Dialog menabrak batas shot | L-cut bila kalimat belum selesai; J-cut bila jawaban menarik perhatian | geser titik gambar | fade di tengah kata |
 | Suara putus antar-ruang | overlap pendek | L-cut ambience | fade ke nol di dua sisi |
 | Sebab tak terbaca | kembalikan shot sebab; insert | eyeline | J/L, smash cut |
+| Subjek kecil/jauh tak ketemu mata | marker bulatan merah mengikuti subjek | panah penunjuk; punch-in | marker diam salah subjek, menutup subjek |
 | Payoff jauh dari hook | cold open + kembali | parallel cut bila memang dua jalur | flashback panjang |
 | Durasi meledak | buang beat berulang; jump cut | L-cut: ucapan jalan di atas reaksi | membuang bridge/premis |
 | Payoff tak mendarat | tahan shot; cutaway reaksi | freeze bila brief mengizinkan | langsung ke end card |
@@ -356,7 +357,7 @@ tidak berubah; tiap pemakaian dicatat di decision log blok `teknik.dipakai`
 `makna_utuh: true`, plus field khusus di bawah). `j_cut`/`l_cut` setara di blok
 ini (§3d). Cek `teknik` WARN untuk catatan tidak lengkap/tidak dikenal;
 FAIL bila brief melarang efek tambahan dan tekniknya efek visual
-(`speed_ramp`, `freeze_frame`) atau brief menyebut teknik itu di
+(`speed_ramp`, `freeze_frame`, `marker_penunjuk`) atau brief menyebut teknik itu di
 `prohibitions.teknik`. `whip_pan` hanya dari footage resmi
 (`dari_footage: true`), bukan blur buatan.
 
@@ -396,6 +397,27 @@ menurut sumber [T], di klip pendek tepat di momen detail penting. Kesalahan:
 insert sesudah payoff sehingga sebab datang terlambat. Resmi saja: detail
 dari footage resmi adegan itu; urutan sebab tetap (§3c.4). Contoh: insert
 jari polisi mencengkeram, baru marmut menggigit.
+
+**`marker_penunjuk`** — border bulatan merah (lingkaran/oval) atau panah
+penunjuk digambar di atas footage mengikuti subjek/benda yang harus dilihat
+penonton; perintah pemilik 31 Des 2026 ("masukan ke salah satu teknik"),
+belum pernah dipakai di klip kita [T].
+Use: subjek kecil, jauh, atau ramai sehingga mata tak ketemu sendiri —
+lebah/sarang di tebing, benda kecil di kerumunan, detail yang jadi taruhan
+hook; satu subjek satu marker, muncul sebelum payoff dan lepas sesudahnya.
+Not: subjek sudah besar/jelas (marker jadi hiasan), lebih dari satu marker
+bersaing, brief melarang overlay/efek tambahan, marker menutup wajah/teks/
+logo wajib atau zona aman UI. Timing: masuk ±0,3–0,5 dtk sebelum momen
+penting [T], tahan selama subjek relevan, keluar sebelum payoff selesai
+agar reaksi bersih; gerakan mengikuti subjek mulus (tracking/keyframe),
+tidak melompat-lompat. Bentuk: garis merah tebal terbaca di layar kecil,
+tanpa isian menutup subjek; panah hanya bila bulatan tak muat. Kesalahan:
+marker tertinggal saat subjek bergerak, melingkari subjek salah, terlalu
+kecil/tipis tak terbaca, dipakai di semua shot. Resmi saja: overlay di atas
+footage resmi, bukan mengubah isi; efek visual tunduk larangan brief
+(`prohibitions.efek_tambahan`/`prohibitions.teknik` = tidak dipakai);
+catat `subjek` + `rentang` di decision log. Contoh: bulatan merah mengikuti
+sarang lebah di tebing saat pemanjat mendekat, lepas saat lebah beterbangan.
 
 **`parallel_cut`** (cross-cutting) — dua aksi bergantian, biasanya bersamaan
 di tempat berbeda, saling menaikkan taruhan; parallel editing kadang untuk
