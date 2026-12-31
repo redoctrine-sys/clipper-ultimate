@@ -2,6 +2,10 @@
 
 Perubahan uji. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.21 — 31 Des 2026
+
+- `test_posting_gate.py`: 20 uji seleksi knowledge v0.34.21 (tanpa field, jangkar lewat 1 dtk, twist pembuka, tanpa CTA, CTA minta like, tanpa re-hook, loop panjang, momen jenuh, Part 2 lemah, karaoke tanpa brief, offset −400 ms, subtitle tidak center/zona UI, VO di atas lirik, submit lewat jendela, caption tanpa pertanyaan/minta like/kata kasar, delegasi + kelengkapan) — terbukti TAHAN di gerbang baru. Fixture `test_campaign_rules_check.py` memuat knowledge sah.
+
 ## v0.34.18 — 31 Des 2026
 
 - `test_posting_gate.py`: 16 uji cover wajib v0.34.18 (tanpa cover TikTok/YouTube/Instagram, frame=payoff, teks 1/5 kata, kata kasar kuat, gap bukan pertanyaan, kontras tanpa rasio/<4,5:1, teks luar band 3:4, subjek kosong, checklist tanpa kategori cover, delegasi memuat/beda cover, kelengkapan tanpa cover) — terbukti gagal di kode lama. Fixture `test_campaign_rules_check.py` memuat cover + kategori checklist; sekalian perbaiki indentasi `base =` yang membuat file itu syntax error di HEAD, tanggal pengecualian masa depan, Meta tanpa pembukaan, dan rencana CLI kedaluwarsa (bom waktu lama).

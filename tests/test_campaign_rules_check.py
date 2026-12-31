@@ -63,6 +63,20 @@ def clip_ok():
                                             "bukti_kontras": "teks putih outline hitam 7,2:1",
                                             "kotak_subjek_y_px": [420, 1180], "kotak_teks_y_px": [1240, 1420],
                                             "bukti": "frame 0:07 dipilih, grid preview dicek"},
+                        "knowledge_terpilih": {"durasi_detik": 45.0,
+                            "jangkar_keakraban": {"jenis": "format_akrab_niche", "detik": 0.0, "bukti": "format demo frame 0:00"},
+                            "twist_paruh_akhir": {"teks": "hasil akhir membalik dugaan awal", "detik": 35.0},
+                            "cta_akhir": {"jenis": "save_demo", "teks": "Save this demo for later", "detik": 41.0},
+                            "rehook_detik": 15.0, "varian_loop": False,
+                            "cek_kejenuhan": {"jumlah_klip_sama": 0, "bukti": "search hashtag: 0 dari 20 klip sama"},
+                            "part2": {"is_part2": False},
+                            "teks_layar": {"mode_subtitle": "polos", "offset_subtitle_ms": 30,
+                                "subtitle_center_x_px": 540, "subtitle_baseline_y_px": 1330,
+                                "dwell_detik_per_baris": 1.6, "bukti_kontras_teks": "putih outline hitam 7,2:1"},
+                            "audio_bahasa": {"musik_latar": "instrumental", "vo_di_atas_lirik": False,
+                                "ada_vo_atau_dialog": True},
+                            "submit": {"jendela_menit": 30, "rencana_menit_sesudah_posting": 5},
+                            "kesesuaian": {"kata_kasar_kuat_tertulis": False, "grafis_sugestif_teregulasi": False}},
                         "caption": "Cerita seru? Lihat #promo #iklan #film #musik bersama @merek",
                         "hashtag_wajib": ["#promo"],
                         "ffprobe": {"lebar": 1080, "tinggi": 1920, "fps": 30.0, "bitrate_kbps": 8500},
@@ -139,7 +153,7 @@ def main():
     for nama, upd, kunci in cases:
         c = clip_ok(); c.update(upd)
         expect("NEGATIF " + nama, kunci in fails(run(rules_ok(), c)), True)
-    c = clip_ok(); c.update(judul="Cerita BRAND #IKLAN", caption="#PROMO #IKLAN #FILM #MUSIK dari @MEREK"); c["gerbang"]["caption"] = c["caption"]
+    c = clip_ok(); c.update(judul="Cerita BRAND #IKLAN", caption="SERU? #PROMO #IKLAN #FILM #MUSIK dari @MEREK"); c["gerbang"]["caption"] = c["caption"]
     import posting_gate as _pgx; c["delegasi"] = _pgx.buat_delegasi(c["gerbang"])
     expect("teks wajib tak peduli huruf besar (kecuali yang case-sensitive)", fails(run(rules_ok(), c)), set())
 
@@ -421,7 +435,7 @@ def main():
             aup = os.path.join(w, "au.json"); json.dump({"item": [{"id": "C1", "hasil": "PASS"}]}, open(aup, "w"))
             ledp = os.path.join(w, "ledger.json"); json.dump({"grup": {"g1": {"pending_cap": 5}}, "klip": []}, open(ledp, "w"))
             import posting_gate as _pg
-            gdoc = copy.deepcopy(clip_ok()["gerbang"]); gdoc["video_sha256"] = crc.sha256_berkas(vp); gdoc["ffprobe"] = _pg.probe_video(vp)
+            gdoc = copy.deepcopy(clip_ok()["gerbang"]); gdoc["video_sha256"] = crc.sha256_berkas(vp); gdoc["ffprobe"] = _pg.probe_video(vp); gdoc["knowledge_terpilih"]["teks_layar"]["subtitle_center_x_px"] = gdoc["ffprobe"]["lebar"]/2; gdoc["knowledge_terpilih"]["teks_layar"]["subtitle_baseline_y_px"] = 1330*gdoc["ffprobe"]["tinggi"]/1920
             gp = os.path.join(w, "gerbang.json"); json.dump(gdoc, open(gp, "w"))
             lpp = os.path.join(w, "ledger-posting.json"); json.dump([], open(lpp, "w"))
             brp = os.path.join(w, "brief-lengkap.md"); open(brp, "w").write("brief lengkap uji\n")

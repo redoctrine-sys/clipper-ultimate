@@ -2,6 +2,10 @@
 
 Perubahan skema dan templat. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.21 — 31 Des 2026
+
+- `gerbang-posting.example.json` + `posting-checklist.md`: blok `knowledge_terpilih` wajib (jangkar/twist/CTA/re-hook/loop/kejenuhan/Part 2/teks layar/audio bahasa/submit/kesesuaian) ditegakkan mesin; tanpa field sah TAHAN.
+
 ## v0.34.18 — 31 Des 2026
 
 - `posting-checklist.md` + `gerbang-posting.example.json` + `checklist-brief.example.json`: cover/thumbnail WAJIB posting — blok `cover_thumbnail` per formulir platform + kategori checklist `cover_thumbnail`, empat pemicu kontras/wajah-subjek/curiosity gap/teks 2–4 kata, frame sebelum payoff, band tengah 3:4; tanpa cover sah TAHAN mesin.

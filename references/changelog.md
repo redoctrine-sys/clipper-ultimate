@@ -2,6 +2,10 @@
 
 Perubahan acuan lintas kasus. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.21 — 31 Des 2026
+
+- `acuan-engagement.md`: seleksi knowledge atas perintah pemilik ("diseleksi, diperbaiki mana yang bertentangan dan mana yang bisa jadi gate") — §0b tiga kelas: A terukur jadi gerbang mesin `knowledge_terpilih`, B selera/konteks checklist manusia, C dibuang/dikoreksi (hashtag Buffer +11–18%, curiosity 60× bias penyintas, karaoke norma, wajah tuas, produk close-up iklan, saturasi vendor, aturan 7 detik YouTube, minta like/comment bait). Delapan kontradiksi diputus tertulis (banner vs kompleksitas, curiosity vs nama dikenal, wajah vs ekspresi, potongan cepat vs bentuk U, CTA vs rekap, durasi vs loop, hashtag wajib vs menyusut, kontras cover vs regrade). Hierarki diselaraskan satu: perintah pemilik > gerbang mesin > brief > dokumen. Stack ronde 19:56 keakraban dulu kebaruan kemudian per jalur (frasa formula/nama dikenal, lagu dikenal 0,1–0,3 dtk mulai segmen khas, wajah/IP ±100 ms, twist paruh akhir 112,4 vs 91,5 likes/1.000 pada 86.244 video). Checklist §6 butir 34–36. [T]
+
 ## v0.34.20 — 31 Des 2026
 
 - `acuan-engagement.md`: stack review akun TikTok+YouTube 31 Des 19:43 WIB atas perintah pemilik, data kita sendiri n kecil. YouTube 1 subscriber, 8 Shorts, total ±3.441 views tampilan dibulatkan; dua teratas (dokumenter bahaya/penasaran 1,3K + musik live 1,1K) ±70% total, empat terbaru total 15 views beberapa jam sesudah posting — jangan vonis klip <24 jam. TikTok 2 followers, 95 likes, 32 video; views per video tidak tampil publik, perbandingan platform wajib Studio/Analytics, 0 likes bukan 0 views. Pemenang sementara bahaya/penasaran + pertanyaan taruhan 759–1,3K vs musik live/card rip 2–6 views awal, arah saja n=8. Views ≠ engagement: 1,3K views = 1 like 0 komentar subscriber tetap 1, akhiran wajib satu CTA eksplisit nyambung janji. Niche campur + pengulangan topik/lagu mengencerkan identitas akun, fokus 1–2 pilar terbukti + kontinuitas format. Checklist §6 butir 31–33. [T data kita]; lock/validasi tidak berubah.

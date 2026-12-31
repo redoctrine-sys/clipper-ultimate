@@ -10,8 +10,9 @@ Hierarki: perintah pemilik > gerbang mesin > brief tertulis > dokumen; brief tid
 > (`riset/engagement-empat-jalur-*.md`, lokal, tidak ikut repo) adalah
 > bukti mentahnya; yang dipakai produksi adalah dokumen ini.
 >
-> **Kedudukan:** acuan, bukan lock. Urutan menang tetap: brief lengkap
-> campaign + perintah pemilik > lock > editing/QC > acuan ini. Bila brief
+> **Kedudukan:** acuan, bukan lock. Urutan menang satu-satunya:
+> **perintah pemilik > gerbang mesin > brief tertulis > dokumen**
+> (termasuk lock/editing/acuan ini). Bila brief
 > melarang sesuatu yang acuan ini sarankan (mis. banner persisten, hashtag
 > tambahan, teks overlay), **brief menang** dan penyimpangan dari acuan
 > dicatat, bukan dilanggar diam-diam. Semua angka [T] belum divalidasi
@@ -35,6 +36,75 @@ Hierarki: perintah pemilik > gerbang mesin > brief tertulis > dokumen; brief tid
 5. Sesudah posting, hasil nyata kita (viewed%, retensi 3 dtk, share/1.000,
    engagement, %geo) dibandingkan ke acuan; data kita sendiri yang
    cukup besar mengalahkan angka luar.
+
+## 0b. Seleksi knowledge (31 Des 2026, perintah pemilik)
+
+Pemilik: "dari knowledge-nya diseleksi, diperbaiki mana yang
+bertentangan dan mana yang bisa jadi gate" — sesudah menangkap
+knowledge bertumpuk tapi tidak diterapkan. Hasil seleksi tiga kelas;
+yang kelas A tidak lagi bergantung ingatan agent.
+
+**Kelas A — gerbang mesin fail-closed** (`posting_gate.py` field
+`knowledge_terpilih` + cek caption, v0.34.21; tanpa bukti sah =
+TAHAN, pengecualian hanya larangan eksplisit brief dicatat beralasan,
+brief diam tidak membatalkan):
+
+| Knowledge | Bentuk mesin |
+|---|---|
+| Jangkar keakraban ≤1 dtk (19:56) | jenis + detik + bukti |
+| Twist paruh akhir (19:56) | teks + detik > separuh durasi |
+| CTA akhir eksplisit (review akun) | jenis sah + detik akhir; minta like/comment bait ditolak |
+| Caption pertanyaan/prompt kirim | `?` atau prompt kirim di caption; minta like/comment bait/kata kasar kuat ditolak; hashtag maks 5 |
+| Re-hook klip >25 dtk | `rehook_detik` 12–20 |
+| Loop hanya ≤15 dtk | `varian_loop` + durasi |
+| Momen jenuh ≥3 | jumlah terukur + sudut baru |
+| Part 2 hanya pemenang | kelipatan median Part 1 ≥2 |
+| Teks polos, bukan karaoke | mode subtitle; karaoke hanya tuntutan brief |
+| Offset/center/zona aman/dwell/kontras teks | ms ≤150, center x terukur, baseline y 1220–1440, dwell ≥1,2 dtk, rasio ≥4,5:1 |
+| Satu saluran bahasa | VO di atas lirik ditolak; latar berlirik di bawah VO/dialog ditolak |
+| Submit di dalam jendela papan | rencana menit ≤ jendela (Content Rewards 30 menit) |
+| Kesesuaian tertulis | kata kasar kuat di caption/cover ditolak; grafis wajib catatan plafon berangka |
+| Cover wajib (v0.34.18) | field `cover_thumbnail` (sudah mesin) |
+
+**Kelas B — checklist manusia** (selera/konteks, tidak bisa
+dibuktikan bentuknya; tetap diperiksa §6, penyimpangan dicatat):
+hook janji dibayar, frame-0 mid-konflik, reaksi orang kedua ditahan,
+variasi shot/bentuk U, beat-sync payoff di drop, kontinuitas format,
+niche 1–2 pilar, kontinuitas sebab-akibat, napas sambungan, J/L-cut
+opsi setara per masalah, cover subjek konkret terbaca (bukan abstrak),
+diagnosis tiga gerbang, jangan vonis klip <24 jam, views TikTok dari
+Studio.
+
+**Kelas C — dibuang/dikoreksi** (jangan dipakai lagi): hashtag
++11–18% Buffer (koreksi 1,03–1,04×), curiosity gap 60× bias
+penyintas (loop terbuka 1,29×), karaoke norma penyintas (populasi
+0,61×), wajah = tuas (−6% dalam kanal; yang bekerja ekspresi/
+tatapan), produk close-up dulu +17% data iklan (organik tempat nyata
+2,28× vs close-up 0,56×), saturasi/kontras thumbnail vendor
++39–154% (dalam-kanal +1,2%/+1,9%), aturan kata kasar 7 detik
+pertama YouTube (dicabut Jul 2025), "let me know below"/minta
+like/comment bait, panjangkan klip demi korelasi durasi antar-akun,
+skor virality otomatis sebagai penentu.
+
+**Kontradiksi yang diputus di seleksi ini:**
+1. Banner persisten + subtitle keduanya vs teks dekoratif kalah +
+   anggaran kompleksitas → subtitle polos default; banner hanya bila
+   tidak mengulang subtitle dan satu saluran informasi per momen;
+   karaoke hanya tuntutan brief/K10 lirik (gaya tampil polos).
+2. Curiosity gap vs nama dikenal jangan disembunyikan → nama/jangkar
+   akrab tampil dini; yang ditahan hasilnya, bukan identitasnya.
+3. Reaksi wajah 24/24 vs wajah bukan tuas → ekspresi terbaca +
+   tatapan ke payoff yang dinilai, bukan sekadar ada wajah.
+4. Potongan cepat vs 0–1 cut 3 dtk pertama vs bentuk U → frame-0
+   satu gambar terbaca, tengah variasi/cepat, penutup ditahan.
+5. CTA vs share bukan CTA vs rekap → satu CTA akhir nyambung janji
+   (follow part 2/kirim/save/rekap); bukan minta like/komentar.
+6. Durasi panjang vs loop vs jangan panjangkan → brief mengikat;
+   loop hanya ≤15 dtk; cerita sepanjang janji belum terjawab.
+7. Hashtag 4–5 wajib vs nilai menyusut → tetap label topik/search
+   maks 5, bukan tuas reach; waktu ke frasa topik + pertanyaan.
+8. Kontras cover vs saturasi bukan tuas → kontras teks ≥4,5:1
+   keterbacaan wajib; regrade footage demi feed dilarang.
 
 ## 1. Urutan sebab (fondasi, ronde studi 28 Des 2026)
 
@@ -164,6 +234,13 @@ hashtag tidak menolong sebelum frame-0 beres.
   0,17× views di dataset ini n=23 saja vs +26,19% komentar 2,3 jt
   post: pertanyaan membeli komentar, bukan views; jangan dibalik
   jadi "pertanyaan membunuh reach". [T]
+- **Keakraban teks (31 Des 2026 19:56):** frasa formula/idiom akrab
+  dibaca sebagai satu unit lebih cepat; idiom tak akrab lebih lambat
+  dari kalimat literal dan modifikasi idiom menambah beban — pakai
+  bentuk kanonis bahasa/niche target atau kalimat literal. Nama
+  dikenal adalah label pengenal tercepat: nama artis/film/lagu/
+  karakter masuk overlay/judul/caption dini, jangan disembunyikan
+  demi curiosity gap (yang ditahan hasil, bukan identitas). [T]
 - **Acuan QC teks:** satu pertanyaan/janji spesifik ≤1,5 dtk dibayar
   terlihat di klip yang sama; overlay ≠ pengulangan subtitle; caption
   4–5 hashtag spesifik (termasuk wajib brief) + satu pertanyaan
@@ -357,6 +434,14 @@ hashtag tidak menolong sebelum frame-0 beres.
   bersih yang setara hook-nya. Subtitle karaoke lirik di klip musik
   murni tetap sah (satu saluran bahasa dibantu teks) — yang merusak
   VO di atasnya. [T]
+- **Keakraban audio (31 Des 2026 19:56):** lagu dikenal dikenali
+  otak 0,1–0,3 dtk (EEG n=10), pengenalan eksplisit tercepat
+  rata-rata 2,3 dtk (>12.000 pemain), potongan 0,4 dtk saja 25%
+  benar judul+artis. Potongan musik/official sound dimulai dari
+  segmen paling khas (chorus/riff tanda tangan/lirik judul),
+  bukan intro pembangunan; kohort umur target menentukan lagu
+  akrab (reminiscence bump puncak ±14 tahun). Film: bunyi tanda
+  tangan IP di detik pertama bila brief mengizinkan. [T]
 - **Acuan QC audio:** suara pertama detik 0, satu sumber bunyi dominan,
   reaksi terdengar sesudah payoff, napas sambungan utuh (§7a.7(e));
   hitung **kata/menit jam-dinding** klip jadi, target ±148+ — di bawah
@@ -507,6 +592,14 @@ hashtag tidak menolong sebelum frame-0 beres.
   tegas, bukan setengah-serasi (terburuk 3,41). Kontras **teks**
   ≥4,5:1 tetap wajib — itu keterbacaan (§2), bukan estetika
   thumbnail, tidak dibantah data ini. [T]
+- **Keakraban visual (31 Des 2026 19:56):** wajah akrab diproses
+  ±100 ms lebih cepat; 54 trailer TGA 2026 IP original hanya 10%
+  total views, remake hampir 2× median reach franchise lain, tapi
+  IP original menang pertumbuhan follower/wishlist sesudah perhatian
+  didapat — keakraban memenangkan perhatian, kebaruan memenangkan
+  niat. Urutan pinjam sah: wajah/karakter IP campaign > tempat/logo
+  dikenal pasar > skema bayi/hewan bila footage punya > format
+  akrab niche untuk campaign tanpa IP. [T]
 - **Acuan QC visual:** gerbang frame-0 (subjek utuh besar + bergerak/
   mid-aksi + janji terbaca tanpa suara) sebagai veto visual; still
   di-zoom semu dan panel poligon = kubu rendah (pelajaran Sad Baby/
@@ -663,6 +756,18 @@ hashtag tidak menolong sebelum frame-0 beres.
   (musik/film/dokumenter/produk/kartu/robot bergantian): fokus 1–2
   pilar terbukti per akun, format kontinuitas persis (§5 ronde
   30 Des), topik berulang hanya sudut/momen baru. [T data kita]
+- **Keakraban dulu, kebaruan kemudian (31 Des 2026 19:56):**
+  86.244 video TikTok tren — versi paling menyimpang 112,4
+  likes/1.000 views vs salinan paling persis 91,5 (+23%); twist
+  dipilih 34% vs 18% hanya bila penonton mengenal trennya, tanpa
+  paparan seri ±17%; twist bekerja di paruh akhir, bukan detik
+  pertama. Resep: minimal satu jangkar akrab di 1 detik pertama
+  (nama/wajah IP/bunyi tanda tangan/format akrab), lalu satu
+  penyimpangan terbaca di paruh akhir. Salinan persis momen jenuh
+  dan kebaruan di pembuka dua-duanya kategori kalah terukur.
+  Campaign tanpa IP meminjam keakraban dari format dan mengulang
+  format pemenang akun. Ditegakkan mesin v0.34.21 (jangkar + twist).
+  [T]
 - Seleksi momen mengalahkan edit: 1 jam podcast hanya 3–6 momen
   berdiri sendiri; skor virality otomatis anti-prediktif (terbaik 64,
   terburuk 87) — skor hanya antrean review, bukan penentu posting.
@@ -804,11 +909,33 @@ Brief lengkap + checklist brief + QC per butir tetap wajib lebih dulu
     pilihan), bukan niche campur bergantian; topik/lagu berulang
     hanya momen/sudut baru, format kontinuitas persis?
 
+34. Jangkar keakraban ada di ≤1 detik pertama (nama/wajah IP/bunyi
+    tanda tangan/format akrab) dan nama dikenal tidak disembunyikan
+    demi curiosity gap? Satu twist terbaca di paruh akhir, bukan
+    kebaruan di pembuka dan bukan salinan persis momen jenuh?
+35. Field `knowledge_terpilih` formulir gerbang lengkap dan lolos
+    mesin (jangkar/twist/CTA/re-hook/loop/kejenuhan/Part 2/teks
+    layar/audio bahasa/submit/kesesuaian)? Tanpa itu TAHAN —
+    knowledge kelas A tidak bergantung ingatan agent.
+36. Submit direncanakan dan dikerjakan di dalam jendela papan
+    (Content Rewards 30 menit sesudah posting) dan delegasi
+    memuatnya? Posting berhasil tanpa submit dalam jendela =
+    views tidak terhitung.
+
 Butir yang gagal karena brief = catat "brief menang". Butir yang gagal
 tanpa alasan brief = perbaiki atau catat penyimpangan sadar di
 production-log; jangan diam-diam lewat.
 
 ## 7. Riwayat stack
+
+- **31 Des 2026 seleksi knowledge + ronde 19:56 (v0.34.21):** atas
+  perintah pemilik knowledge diseleksi tiga kelas (§0b): kelas A
+  terukur jadi gerbang mesin `knowledge_terpilih` fail-closed,
+  kelas B selera/konteks tetap checklist manusia, kelas C
+  dibuang/dikoreksi (hashtag Buffer, curiosity 60×, karaoke norma,
+  wajah tuas, saturasi vendor, aturan 7 detik). Delapan kontradiksi
+  diputus tertulis. Ronde 19:56 keakraban dulu kebaruan kemudian
+  di-stack per jalur + checklist butir 34–36. [T]
 
 - **31 Des 2026 review akun TikTok+YouTube 19:43 (v0.34.20):**
   stack atas perintah pemilik. YouTube 1 subscriber/8 Shorts/

@@ -67,6 +67,21 @@ instruksi memilihnya di editor cover platform sebelum publish; kelengkapan
 batch menolak formulir tanpa cover sah. Kategori checklist_brief
 cover_thumbnail wajib lolos ber-bukti. Brief yang melarang cover/teks cover =
 campaign tidak memenuhi aturan wajib pemilik, jangan posting (bukan waiver).
+v0.34.21 seleksi knowledge (perintah pemilik 31 Des 2026 "dari knowledge-nya
+diseleksi, diperbaiki mana yang bertentangan dan mana yang bisa jadi gate"):
+knowledge yang bentuknya terukur jadi gerbang mesin fail-closed field
+knowledge_terpilih — jangkar keakraban <=1 dtk (ronde 19:56), twist paruh
+akhir, CTA akhir eksplisit nyambung janji (bukan minta like/comment bait),
+re-hook klip >25 dtk, loop hanya <=15 dtk, cek kejenuhan momen >=3 wajib
+sudut baru, Part 2 hanya Part 1 >=2x median, teks layar polos default
+(karaoke hanya brief menuntut) + offset subtitle |ms|<=150 + center +
+zona aman + dwell, satu saluran bahasa (VO tidak di atas lirik, latar
+berlirik di bawah VO/dialog ditolak), submit direncanakan di dalam jendela
+papan (Content Rewards 30 menit terbukti menolak sesudahnya 31 Des),
+kesesuaian kata kasar kuat tertulis ditolak juga di caption. Pengecualian
+hanya larangan eksplisit brief yang dicatat beralasan; brief diam tidak
+membatalkan. Knowledge selera/konteks tetap checklist manusia di
+references/acuan-engagement.md §0b seleksi.
 v0.34.15 deep review: status ledger tak dikenal = FAIL, handle dinormalkan
 tanpa @, peringatan platform/akun mana pun menghentikan batch, waktu rencana
 diikat ke sekarang (lewat >2 jam / >7 hari ke depan = FAIL) dan tanggal
@@ -102,6 +117,11 @@ KATEGORI_CHECKLIST_BRIEF = ("platform_demand", "lane", "durasi", "sumber", "teks
                             "caption_hashtag_tag", "geo_engagement", "larangan", "submit", "cover_thumbnail")
 MODE_COVER = {"frame_dipilih", "upload_cover"}
 KATA_KASAR_KUAT_COVER = {"fuck", "fucking", "shit", "bitch", "bastard", "asshole", "dick", "pussy", "nigger", "faggot"}
+# v0.34.21 seleksi knowledge -> gerbang mesin (bentuk terukur saja; selera tetap manusia)
+JENIS_JANGKAR = {"nama_dikenal", "wajah_ip", "bunyi_tanda_tangan", "format_akrab_niche", "tempat_dikenal"}
+JENIS_CTA_AKHIR = {"follow_part2", "kirim_ke_orang", "rekap_nilai", "save_demo", "tonton_lanjutan_brief"}
+POLA_MINTA_LIKE = re.compile(r"\b(like (this|if)|smash (that )?like|double tap|tap like|jangan lupa like|like dulu)\b", re.I)
+POLA_COMMENT_BAIT = re.compile(r"\b(comment|komen|tag) (below|a friend|teman|di bawah)\b|\blet me know below\b", re.I)
 
 def _num(x): return isinstance(x, (int, float)) and not isinstance(x, bool)
 
@@ -310,6 +330,7 @@ def buat_delegasi(g):
         "izin_pemilik": {"nama": izin.get("nama"), "waktu": izin.get("waktu"), "batch": izin.get("batch")},
         "checklist_brief": copy.deepcopy(g.get("checklist_brief")) if isinstance(g.get("checklist_brief"), dict) else None,
         "cover_thumbnail": copy.deepcopy(g.get("cover_thumbnail")) if isinstance(g.get("cover_thumbnail"), dict) else None,
+        "knowledge_terpilih": copy.deepcopy(g.get("knowledge_terpilih")) if isinstance(g.get("knowledge_terpilih"), dict) else None,
         "instruksi": (
             f"Post HANYA ke {plat} akun {akun.get('handle')} pada {g.get('waktu_rencana_posting')}. "
             f"Caption persis: {g.get('caption')!r}. Official sound persis: {sound.get('nama')!r} "
@@ -323,6 +344,9 @@ def buat_delegasi(g):
             f"teks {(g.get('cover_thumbnail') or {}).get('teks_cover')!r}); cover bawaan platform tanpa memilih = DILARANG publish. "
             "Checklist brief mendetail terlampir di delegasi ini (checklist_brief): kerjakan/audit tiap butirnya, "
             "butir kosong/belum terbukti = berhenti. DILARANG mengganti caption/sound/platform, DILARANG posting platform lain dari delegasi ini, "
+            "Sesudah publish SUBMIT link ke campaign di dalam jendela knowledge_terpilih.submit "
+            f"({(g.get('knowledge_terpilih') or {}).get('submit')!r} menit sesudah posting); lewat jendela = views tidak terhitung, "
+            "jangan tunda submit sesudah posting. "
             "DILARANG burst: satu post lalu berhenti. Peringatan platform apa pun "
             "(processing gagal/review/CAPTCHA/suspended) = STOP batch, catat di ledger, lapor; "
             "lanjut hanya dengan izin pemilik baru."),
@@ -644,6 +668,119 @@ def _cek_cover(g, plat, add):
             f"teks {c['teks_cover']!r}, subjek {c['subjek'].strip()[:40]!r}")
 
 
+def _alasan_brief(x):
+    return isinstance(x, str) and len(x.strip()) >= 20
+
+def _masalah_knowledge(g, probe=None):
+    """Seleksi knowledge v0.34.21: hanya yang bentuknya terukur ditegakkan mesin.
+    Tanpa field sah = TAHAN; pengecualian hanya larangan eksplisit brief beralasan."""
+    k = g.get("knowledge_terpilih") if isinstance(g, dict) else None
+    if not isinstance(k, dict):
+        return ["knowledge_terpilih wajib (seleksi knowledge v0.34.21): tanpa bukti "
+                "jangkar/CTA/teks/audio/submit terukur = TAHAN"]
+    m = []
+    dur = k.get("durasi_detik")
+    if not (_num(dur) and dur > 0):
+        m.append("durasi_detik wajib angka >0 (acuan re-hook/loop/twist/CTA)")
+        dur = None
+    j = k.get("jangkar_keakraban") if isinstance(k.get("jangkar_keakraban"), dict) else {}
+    if j.get("jenis") not in JENIS_JANGKAR or not (_num(j.get("detik")) and 0 <= j["detik"] <= 1.0) \
+            or not bukti_sah(j.get("bukti")):
+        m.append("jangkar_keakraban wajib {jenis nama_dikenal|wajah_ip|bunyi_tanda_tangan|"
+                 "format_akrab_niche|tempat_dikenal, detik <=1, bukti berangka/kutipan} "
+                 "(keakraban dulu, ronde 19:56; tanpa jangkar = risiko cold-start)")
+    tw = k.get("twist_paruh_akhir") if isinstance(k.get("twist_paruh_akhir"), dict) else {}
+    if not _alasan_brief(tw.get("tidak_berlaku_alasan_brief")):
+        if not (isinstance(tw.get("teks"), str) and len(tw["teks"].strip()) >= 12
+                and _num(tw.get("detik")) and dur and dur / 2 < tw["detik"] < dur):
+            m.append("twist_paruh_akhir wajib {teks >=12 karakter, detik di paruh akhir klip} "
+                     "atau tidak_berlaku_alasan_brief eksplisit (kebaruan kemudian, bukan di pembuka)")
+    cta = k.get("cta_akhir") if isinstance(k.get("cta_akhir"), dict) else {}
+    if not _alasan_brief(cta.get("tidak_berlaku_alasan_brief")):
+        teks_cta = cta.get("teks") if isinstance(cta.get("teks"), str) else ""
+        if cta.get("jenis") not in JENIS_CTA_AKHIR or len(teks_cta.strip()) < 8 \
+                or not (_num(cta.get("detik")) and dur and dur - max(6.0, 0.3 * dur) <= cta["detik"] < dur):
+            m.append("cta_akhir wajib {jenis follow_part2|kirim_ke_orang|rekap_nilai|save_demo|"
+                     "tonton_lanjutan_brief, teks, detik di akhir klip} atau larangan eksplisit brief "
+                     "(views tidak otomatis jadi engagement, data kita 1,3K views = 1 like)")
+        if POLA_MINTA_LIKE.search(teks_cta) or POLA_COMMENT_BAIT.search(teks_cta):
+            m.append("cta_akhir dilarang minta like/comment bait (terukur -60% likes / -8% views)")
+    if dur and dur > 25 and not _alasan_brief(k.get("rehook_tidak_berlaku_alasan_brief")):
+        rh = k.get("rehook_detik")
+        if not (_num(rh) and 12 <= rh <= 20):
+            m.append("klip >25 dtk wajib rehook_detik 12-20 (loop terbuka ditutup/dipertajam di tengah)")
+    if k.get("varian_loop") is True and dur and dur > 15:
+        m.append("varian_loop hanya klip aksi tunggal <=15 dtk (loop rate runtuh seiring durasi)")
+    kj = k.get("cek_kejenuhan") if isinstance(k.get("cek_kejenuhan"), dict) else {}
+    if not (_num(kj.get("jumlah_klip_sama")) and kj["jumlah_klip_sama"] >= 0 and bukti_sah(kj.get("bukti"))):
+        m.append("cek_kejenuhan wajib {jumlah_klip_sama angka, bukti search hashtag/judul berangka}")
+    elif kj["jumlah_klip_sama"] >= 3 and not (isinstance(kj.get("sudut_baru"), str)
+                                              and len(kj["sudut_baru"].strip()) >= 12):
+        m.append("momen jenuh >=3 klip sama wajib sudut_baru berarti (bukan ganti caption/border)")
+    p2 = k.get("part2") if isinstance(k.get("part2"), dict) else {}
+    if p2.get("is_part2") is True and not (_num(p2.get("kelipatan_median_part1"))
+                                           and p2["kelipatan_median_part1"] >= 2):
+        m.append("Part 2 hanya bila Part 1 >=2x median akun (di bawah itu terukur 0,36x)")
+    tl = k.get("teks_layar") if isinstance(k.get("teks_layar"), dict) else {}
+    mode_teks = tl.get("mode_subtitle")
+    if mode_teks not in ("polos", "karaoke_brief", "tanpa_subtitle"):
+        m.append("teks_layar.mode_subtitle wajib polos|karaoke_brief|tanpa_subtitle "
+                 "(polos default; karaoke kalah di populasi 0,61x)")
+    elif mode_teks == "karaoke_brief" and not _alasan_brief(tl.get("alasan_brief")):
+        m.append("karaoke hanya bila brief menuntut (alasan_brief eksplisit); lirik K10 tetap wajib, gaya tampilnya polos")
+    elif mode_teks == "tanpa_subtitle" and not _alasan_brief(tl.get("alasan_brief")):
+        m.append("tanpa_subtitle wajib alasan_brief eksplisit (subtitle +5-12% watch time)")
+    if mode_teks in ("polos", "karaoke_brief"):
+        off = tl.get("offset_subtitle_ms")
+        if not (_num(off) and abs(off) <= 150):
+            m.append("offset_subtitle_ms wajib terukur |offset| <=150 ms (teks dini membocorkan punchline)")
+        lebar = (probe or {}).get("lebar") or 1080
+        cx = tl.get("subtitle_center_x_px")
+        if not (_num(cx) and abs(cx - lebar / 2) <= max(10, 0.01 * lebar)):
+            m.append(f"subtitle_center_x_px wajib center terukur ({lebar/2:g} +-10 px pada lebar {lebar})")
+        tinggi = (probe or {}).get("tinggi") or 1920
+        base = tl.get("subtitle_baseline_y_px")
+        if not (_num(base) and 1220 * tinggi / 1920 <= base <= 1440 * tinggi / 1920):
+            m.append("subtitle_baseline_y_px wajib zona aman UI 1220-1440 pada 1080x1920 (diskala tinggi)")
+        dwell = tl.get("dwell_detik_per_baris")
+        if not (_num(dwell) and dwell >= 1.2):
+            m.append("dwell_detik_per_baris wajib >=1,2 dtk opasitas penuh")
+        kon = tl.get("bukti_kontras_teks")
+        mk = re.search(r"(\d+(?:[.,]\d+)?)\s*:\s*1\b", kon) if isinstance(kon, str) else None
+        if not mk or float(mk.group(1).replace(",", ".")) < 4.5:
+            m.append("bukti_kontras_teks wajib rasio lokal terburuk >=4,5:1")
+    ab = k.get("audio_bahasa") if isinstance(k.get("audio_bahasa"), dict) else {}
+    if ab.get("musik_latar") not in ("instrumental", "berlirik", "tanpa_musik_latar", "official_sound_utama"):
+        m.append("audio_bahasa.musik_latar wajib instrumental|berlirik|tanpa_musik_latar|official_sound_utama")
+    if ab.get("vo_di_atas_lirik") is not False:
+        m.append("audio_bahasa.vo_di_atas_lirik wajib false (satu saluran bahasa per momen)")
+    if ab.get("musik_latar") == "berlirik" and ab.get("ada_vo_atau_dialog") is True:
+        m.append("musik latar berlirik di bawah VO/dialog ditolak (lirik = ucapan pesaing); pakai instrumental")
+    sb = k.get("submit") if isinstance(k.get("submit"), dict) else {}
+    if not (_num(sb.get("jendela_menit")) and sb["jendela_menit"] > 0
+            and _num(sb.get("rencana_menit_sesudah_posting"))
+            and 0 <= sb["rencana_menit_sesudah_posting"] <= sb["jendela_menit"]):
+        m.append("submit wajib {jendela_menit papan/brief, rencana_menit_sesudah_posting <= jendela} "
+                 "(Content Rewards 30 menit: lewat = tidak bisa submit, terbukti 31 Des)")
+    ks = k.get("kesesuaian") if isinstance(k.get("kesesuaian"), dict) else {}
+    if ks.get("kata_kasar_kuat_tertulis") is not False:
+        m.append("kesesuaian.kata_kasar_kuat_tertulis wajib false (overlay/banner/judul/caption/cover)")
+    if ks.get("grafis_sugestif_teregulasi") is True and not bukti_sah(ks.get("catatan_plafon")):
+        m.append("grafis/sugestif/teregulasi wajib catatan_plafon berangka sadar (breakout turun, bukan diam)")
+    return m
+
+def _cek_knowledge(g, probe, add):
+    masalah = _masalah_knowledge(g, probe)
+    if masalah:
+        add("FAIL", "knowledge_terpilih", "; ".join(masalah))
+    else:
+        k = g["knowledge_terpilih"]
+        add("PASS", "knowledge_terpilih",
+            f"jangkar {k['jangkar_keakraban']['jenis']} {k['jangkar_keakraban']['detik']:g} dtk, "
+            f"submit rencana {k['submit']['rencana_menit_sesudah_posting']:g}/"
+            f"{k['submit']['jendela_menit']:g} menit, durasi {k['durasi_detik']:g} dtk")
+
+
 def cek_kelengkapan_platform(formulir):
     """Penutup batch per klip: satu formulir per platform demand brief, tidak kurang/lebih.
     Semua formulir wajib sha video sama dan demand sama. -> [(status, nama, detail)]"""
@@ -693,6 +830,10 @@ def cek_kelengkapan_platform(formulir):
                 and isinstance(izin_g.get("kutipan"), str) and len(izin_g["kutipan"].strip()) >= 8
                 and plat_g in plat_izin_g):
             add("FAIL", "kelengkapan_platform", f"formulir {plat_g} izin pemilik tidak lengkap/sah"); return out
+        masalah_knowledge = _masalah_knowledge(g)
+        if masalah_knowledge:
+            add("FAIL", "kelengkapan_platform",
+                f"formulir {plat_g} knowledge_terpilih tidak sah: " + "; ".join(masalah_knowledge)); return out
         masalah_cover = _masalah_cover(g, plat_g)
         if masalah_cover:
             add("FAIL", "kelengkapan_platform",
@@ -835,8 +976,21 @@ def cek_gerbang(g, sha256=None, caption=None, probe=None, qc=None, platform=None
             add("FAIL", "caption", "token caption_must brief hilang: " + ", ".join(token_hilang))
         elif miss:
             add("FAIL", "caption", "hashtag wajib brief hilang: " + ", ".join(miss))
+        elif len(tags) > 5 and rentang[1] <= 5:
+            add("FAIL", "caption", f"{len(tags)} hashtag >5 (IG maks 5 sejak Des 2025; nilai hashtag satuan persen)")
+        elif any(w.casefold() in KATA_KASAR_KUAT_COVER
+                 for w in re.findall(r"[\w'’-]+", cap, re.UNICODE)):
+            add("FAIL", "caption", "kata kasar kuat tertulis di caption dilarang (plafon kesesuaian)")
+        elif POLA_MINTA_LIKE.search(cap):
+            add("FAIL", "caption", "caption dilarang minta like (terukur -60% likes)")
+        elif POLA_COMMENT_BAIT.search(cap):
+            add("FAIL", "caption", "caption dilarang comment/tag bait (terukur -8% views)")
+        elif "?" not in cap and not re.search(r"\b(send|share|kirim|tag) (this|it|to|ke)\b", cap, re.I) \
+                and not _alasan_brief(g.get("caption_tanpa_pertanyaan_alasan_brief")):
+            add("FAIL", "caption", "caption wajib satu pertanyaan spesifik atau prompt kirim "
+                                   "(+26,19% komentar) kecuali larangan eksplisit brief dicatat")
         else:
-            add("PASS", "caption", f"persis, {len(tags)} hashtag, wajib brief ada")
+            add("PASS", "caption", f"persis, {len(tags)} hashtag, wajib brief ada, pertanyaan/prompt ada")
     fp = g.get("ffprobe") if isinstance(g.get("ffprobe"), dict) else {}
     if not all(_num(fp.get(k)) for k in ("lebar", "tinggi", "fps", "bitrate_kbps")):
         add("FAIL", "ffprobe", "butir 4 wajib angka lebar/tinggi/fps/bitrate_kbps")
@@ -880,6 +1034,7 @@ def cek_gerbang(g, sha256=None, caption=None, probe=None, qc=None, platform=None
             add("FAIL", "checklist_brief", "brief_path checklist tidak cocok berkas --brief yang dicocokkan sha")
     _cek_geo_posting(g, caption, rules, add)
     _cek_cover(g, plat_form, add)
+    _cek_knowledge(g, probe, add)
     waktu_izin, rencana = _cek_izin_sound_delegasi(g, plat_form, add, delegasi, sekarang)
     _cek_rate_stop(g, plat_form, add, ledger_posting, waktu_izin, rencana)
     return out

@@ -59,6 +59,21 @@ def gerbang_ok():
                               "bukti_kontras": "teks putih outline hitam 7,2:1 di frame cover",
                               "kotak_subjek_y_px": [420, 1180], "kotak_teks_y_px": [1240, 1420],
                               "bukti": "frame 0:07 dipilih, grid preview 3:4 dicek"},
+            "knowledge_terpilih": {"durasi_detik": 34.5,
+                "jangkar_keakraban": {"jenis": "nama_dikenal", "detik": 0.0,
+                    "bukti": "overlay \"Hong Kong — The Weeknd\" frame 0:00"},
+                "twist_paruh_akhir": {"teks": "suara kedua masuk membalik harmoni", "detik": 26.0},
+                "cta_akhir": {"jenis": "kirim_ke_orang", "teks": "Send this to a Weeknd fan", "detik": 31.0},
+                "rehook_detik": 15.0, "varian_loop": False,
+                "cek_kejenuhan": {"jumlah_klip_sama": 1, "bukti": "search hashtag: 1 dari 20 klip momen sama"},
+                "part2": {"is_part2": False},
+                "teks_layar": {"mode_subtitle": "polos", "offset_subtitle_ms": 40,
+                    "subtitle_center_x_px": 540, "subtitle_baseline_y_px": 1330,
+                    "dwell_detik_per_baris": 1.6, "bukti_kontras_teks": "putih outline hitam 7,2:1"},
+                "audio_bahasa": {"musik_latar": "official_sound_utama", "vo_di_atas_lirik": False,
+                    "ada_vo_atau_dialog": False},
+                "submit": {"jendela_menit": 30, "rencana_menit_sesudah_posting": 5},
+                "kesesuaian": {"kata_kasar_kuat_tertulis": False, "grafis_sugestif_teregulasi": False}},
             "official_sound": {"nama": "Hong Kong", "artis": "The Weeknd ft. Faye Wong",
                                "mode": "official_dimute_audio_klip",
                                "url": "https://www.instagram.com/reels/audio/1402379988262389/"},
@@ -482,6 +497,52 @@ def main():
            vonis(gerbang_ok(), delegasi=dd), "TAHAN")
     tt = gerbang_ok(); tt["platform"] = "tiktok"; tt.pop("cover_thumbnail")
     expect("v0.34.18 kelengkapan formulir TikTok tanpa cover -> TAHAN",
+           G.verdict(G.cek_kelengkapan_platform([tt, gerbang_ok()])), "TAHAN")
+
+    # v0.34.21 seleksi knowledge -> gerbang mesin
+    g = gerbang_ok(); g.pop("knowledge_terpilih")
+    expect("v0.34.21 tanpa knowledge_terpilih -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["jangkar_keakraban"]["detik"] = 2.5
+    expect("v0.34.21 jangkar lewat 1 dtk -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["twist_paruh_akhir"]["detik"] = 3.0
+    expect("v0.34.21 twist di pembuka -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["cta_akhir"] = {}
+    expect("v0.34.21 tanpa CTA akhir -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["cta_akhir"]["teks"] = "Like this if you agree"
+    expect("v0.34.21 CTA minta like -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["rehook_detik"] = None
+    expect("v0.34.21 klip >25 dtk tanpa re-hook -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["varian_loop"] = True
+    expect("v0.34.21 loop klip 34,5 dtk -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["cek_kejenuhan"]["jumlah_klip_sama"] = 5
+    expect("v0.34.21 momen jenuh >=3 tanpa sudut baru -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["part2"] = {"is_part2": True, "kelipatan_median_part1": 0.4}
+    expect("v0.34.21 Part 2 dari Part 1 lemah -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["teks_layar"]["mode_subtitle"] = "karaoke_brief"
+    expect("v0.34.21 karaoke tanpa tuntutan brief -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["teks_layar"]["offset_subtitle_ms"] = -400
+    expect("v0.34.21 offset subtitle -400 ms -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["teks_layar"]["subtitle_center_x_px"] = 430
+    expect("v0.34.21 subtitle tidak center -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["teks_layar"]["subtitle_baseline_y_px"] = 1700
+    expect("v0.34.21 subtitle di zona UI bawah -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["audio_bahasa"] = {"musik_latar": "berlirik",
+        "vo_di_atas_lirik": True, "ada_vo_atau_dialog": True}
+    expect("v0.34.21 VO di atas lirik -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["submit"]["rencana_menit_sesudah_posting"] = 240
+    expect("v0.34.21 rencana submit lewat jendela 30 menit -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["caption"] = "Hong Kong live moment #TheWeeknd #fayewong #HongKong #LivePerformance"
+    expect("v0.34.21 caption tanpa pertanyaan/prompt -> TAHAN", vonis(g, cap=g["caption"]), "TAHAN")
+    g = gerbang_ok(); g["caption"] = CAP + " like this"
+    expect("v0.34.21 caption minta like -> TAHAN", vonis(g, cap=g["caption"]), "TAHAN")
+    g = gerbang_ok(); g["caption"] = "What the fuck is this? #TheWeeknd #fayewong #HongKong #LivePerformance"
+    expect("v0.34.21 kata kasar kuat di caption -> TAHAN", vonis(g, cap=g["caption"]), "TAHAN")
+    d = G.buat_delegasi(gerbang_ok())
+    expect("v0.34.21 delegasi memuat knowledge + instruksi submit jendela",
+           ((d.get("knowledge_terpilih") or {}).get("submit", {}).get("jendela_menit"),
+            "SUBMIT link ke campaign di dalam jendela" in d.get("instruksi", "")), (30, True))
+    tt = gerbang_ok(); tt["platform"] = "tiktok"; tt.pop("knowledge_terpilih")
+    expect("v0.34.21 kelengkapan tanpa knowledge -> TAHAN",
            G.verdict(G.cek_kelengkapan_platform([tt, gerbang_ok()])), "TAHAN")
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0
