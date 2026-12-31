@@ -2,6 +2,10 @@
 
 Perubahan skema dan templat. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.14 — 31 Des 2026
+
+- `posting-checklist.md`, `gerbang-posting.example.json`, `checklist-brief.example.json`: owner-skip Meta — demand utuh, `owner_skip_platform` eksplisit tanpa formulir/delegasi/link Meta, butir platform owner-skip `tidak_berlaku` beralasan owner-skip, posting Instagram/Meta hanya bila pemilik membuka Meta (`meta_dibuka_pemilik`).
+
 ## v0.34.11 — 30 Des 2026
 
 - posting-checklist butir geo target: 1–2 hashtag lokal geo target brief dalam jatah 4–5 hashtag caption + jam posting jam aktif audiens geo target (jendela brief dikonversi WIB, dicatat formulir gerbang); geo tidak bisa dipaksa caption/hashtag, risiko %geo dicatat apa adanya; larangan eksplisit brief menang.

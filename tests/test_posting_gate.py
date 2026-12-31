@@ -20,6 +20,9 @@ def gerbang_ok():
             "izin_pemilik": {"nama": "Skipper", "waktu": "2026-12-30T08:00:00+07:00",
                              "batch": "batch-2026-12-30-a", "platform": ["tiktok", "instagram"],
                              "kutipan": "post batch ini"},
+            "meta_dibuka_pemilik": {"nama": "Skipper", "waktu": "2026-12-30T07:00:00+07:00",
+                             "platform": ["instagram"], "kutipan": "Meta dibuka lagi untuk batch ini"},
+            "owner_skip_platform": [],
             "akun": {"handle": "@richyclipster", "tanggal_dibuat": "2026-11-01"},
             "waktu_rencana_posting": "2026-12-30T10:00:00+07:00",
             "checklist_brief": {"brief_path": "produksi/uji/brief-lengkap.md", "brief_sha256": "c" * 64,
@@ -334,6 +337,43 @@ def main():
     ig["checklist_brief"] = copy.deepcopy(ig["checklist_brief"]); ig["checklist_brief"]["brief_sha256"] = "d" * 64
     expect("v0.34.5 kelengkapan sha brief beda antar formulir -> TAHAN",
            G.verdict(G.cek_kelengkapan_platform([tt, ig])), "TAHAN")
+    # v0.34.14 owner-skip Meta: demand brief tetap utuh, platform Meta yang
+    # diskip pemilik dicatat eksplisit dan tidak menuntut formulir/link;
+    # posting Meta hanya bila pemilik membuka Meta secara eksplisit.
+    g = gerbang_ok(); g.pop("meta_dibuka_pemilik")
+    expect("v0.34.14 posting Instagram tanpa Meta dibuka pemilik -> TAHAN", vonis(g), "TAHAN")
+    def tt_owner_skip():
+        g = gerbang_ok(); g["platform"] = "tiktok"; g.pop("meta_dibuka_pemilik")
+        g["owner_skip_platform"] = [{"platform": "instagram", "nama": "Skipper",
+            "waktu": "2026-12-29T20:00:00+07:00", "alasan": "skip campaign Meta",
+            "kutipan": "Yaudah skip campaign dari meta"}]
+        for b in g["checklist_brief"]["butir"]:
+            if b.get("platform") == "instagram":
+                b.update(vonis="tidak_berlaku", bukti="",
+                         tidak_berlaku_alasan="owner-skip Meta oleh Skipper 2026-12-29")
+        return g
+    expect("v0.34.14 TikTok lolos, Instagram owner-skip tercatat -> LOLOS",
+           vonis(tt_owner_skip(), platform="tiktok"), "LOLOS")
+    expect("v0.34.14 kelengkapan demand TikTok+IG, IG owner-skip -> LOLOS tanpa formulir IG",
+           G.verdict(G.cek_kelengkapan_platform([tt_owner_skip()])), "LOLOS")
+    g = tt_owner_skip(); g["owner_skip_platform"][0].pop("nama")
+    expect("v0.34.14 owner-skip tanpa nama pemilik -> TAHAN", vonis(g, platform="tiktok"), "TAHAN")
+    g = tt_owner_skip(); g["owner_skip_platform"] = [dict(g["owner_skip_platform"][0], platform="youtube")]
+    expect("v0.34.14 owner-skip platform non-Meta -> TAHAN", vonis(g, platform="tiktok"), "TAHAN")
+    g = tt_owner_skip()
+    for b in g["checklist_brief"]["butir"]:
+        if b.get("platform") == "instagram":
+            b.update(vonis="lolos", bukti="formulir instagram ada 2 dari 2")
+    expect("v0.34.14 checklist IG lolos padahal owner-skip -> TAHAN", vonis(g, platform="tiktok"), "TAHAN")
+    ig = gerbang_ok()
+    expect("v0.34.14 kelengkapan formulir IG hadir padahal owner-skip -> TAHAN",
+           G.verdict(G.cek_kelengkapan_platform([tt_owner_skip(), ig])), "TAHAN")
+    d = G.buat_delegasi(tt_owner_skip())
+    expect("v0.34.14 delegasi memuat owner-skip Instagram",
+           [x.get("platform") for x in d.get("owner_skip_platform") or []], ["instagram"])
+    dd = copy.deepcopy(d); dd["owner_skip_platform"] = []
+    expect("v0.34.14 delegasi owner-skip menyusut dari formulir -> TAHAN",
+           vonis(tt_owner_skip(), platform="tiktok", delegasi=dd), "TAHAN")
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0
 

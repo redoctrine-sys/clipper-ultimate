@@ -41,6 +41,18 @@ per platform demand, termasuk YouTube/Facebook bila dituntut), lane, durasi, sum
 teks, official_sound, caption_hashtag_tag, geo_engagement, larangan, submit — tiap
 butir tuntutan brief + vonis + bukti audit file final; kosong/belum terbukti = TAHAN.
 Delegasi memuat checklist itu; delegasi tanpa checklist brief tidak sah.
+v0.34.14 owner-skip Meta (perbaikan konflik checklist vs keputusan pemilik
+29 Des 2026 "skip campaign dari meta"): platform_demand_brief tetap memuat
+SEMUA demand brief apa adanya, tetapi platform Meta (Instagram/Facebook/
+Threads) boleh ditutup dengan owner_skip_platform eksplisit {platform, nama,
+waktu, alasan/kutipan} — tanpa formulir/delegasi/link platform itu, dan
+kelengkapan batch menghitung demand dikurangi owner-skip. Owner-skip hanya
+untuk Meta, wajib sama di semua formulir klip, butir checklist platform itu
+wajib tidak_berlaku beralasan owner-skip (bukan diam-diam hilang, bukan
+lolos). Sebaliknya formulir posting platform Meta hanya sah bila
+meta_dibuka_pemilik {nama, waktu, platform, kutipan} membuktikan pemilik
+membalikkan keputusan skip Meta untuk platform itu; izin posting biasa
+tidak cukup.
   python3 posting_gate.py --gerbang gerbang-posting-instagram.json --video final.mp4 \\
       --caption caption.txt --platform instagram --qc qc_report.json --rules campaign-rules.json
 """
@@ -58,6 +70,7 @@ MAKS_PER_HARI_TOTAL = 10        # total maks 10/hari (YouTube 5 + TikTok 5), tan
 STATUS_POSTING = {"terposting", "terjadwal", "processing", "published", "scheduled"}
 STATUS_PERINGATAN = {"processing_gagal", "review", "captcha", "suspended", "disabled",
                      "peringatan", "under_review", "content_review"}
+PLATFORM_META = {"instagram", "facebook", "threads"}  # owner-skip bawaan pemilik 29 Des 2026
 MODE_SOUND = {"official_terdengar", "official_dimute_audio_klip", "tanpa_official_brief"}
 KATEGORI_CHECKLIST_BRIEF = ("platform_demand", "lane", "durasi", "sumber", "teks", "official_sound",
                             "caption_hashtag_tag", "geo_engagement", "larangan", "submit")
@@ -168,6 +181,53 @@ def _demand_platform(g):
         out.add(n)
     return out
 
+def _owner_skip_platform(g):
+    """(set platform owner-skip, daftar masalah, entri ternormalkan).
+    Field boleh absen/kosong; bila ada wajib daftar entri Meta eksplisit
+    {platform, nama, waktu ISO berzona, alasan atau kutipan}."""
+    v = g.get("owner_skip_platform") if isinstance(g, dict) else None
+    if v is None:
+        return set(), [], []
+    if not isinstance(v, list):
+        return set(), ["owner_skip_platform wajib daftar entri {platform, nama, waktu, alasan}"], []
+    out, masalah, entri = set(), [], []
+    for i, e in enumerate(v):
+        if not isinstance(e, dict):
+            masalah.append(f"owner_skip_platform[{i}] rusak"); continue
+        plat, _ = normal_platform(e.get("platform"))
+        if plat is None:
+            masalah.append(f"owner_skip_platform[{i}] platform tidak dikenal"); continue
+        if plat not in PLATFORM_META:
+            masalah.append(f"owner-skip {plat} ditolak: jalur owner-skip hanya platform Meta "
+                           f"{sorted(PLATFORM_META)} (demand non-Meta tidak boleh menyusut)")
+            continue
+        if plat in out:
+            masalah.append(f"owner-skip {plat} ganda"); continue
+        if not (isinstance(e.get("nama"), str) and e["nama"].strip()):
+            masalah.append(f"owner-skip {plat} tanpa nama pemilik")
+        if _parse_waktu(e.get("waktu")) is None:
+            masalah.append(f"owner-skip {plat} waktu bukan ISO berzona waktu")
+        if not any(isinstance(e.get(k), str) and e[k].strip() for k in ("alasan", "kutipan")):
+            masalah.append(f"owner-skip {plat} tanpa alasan/kutipan pemilik")
+        out.add(plat)
+        entri.append({"platform": plat, "nama": e.get("nama"), "waktu": e.get("waktu"),
+                      "alasan": e.get("alasan"), "kutipan": e.get("kutipan")})
+    return out, masalah, entri
+
+def _meta_dibuka_platform(g):
+    """Set platform Meta yang dibuka eksplisit pemilik, atau None bila catatan tidak sah."""
+    v = g.get("meta_dibuka_pemilik") if isinstance(g, dict) else None
+    if not isinstance(v, dict):
+        return None
+    if not (isinstance(v.get("nama"), str) and v["nama"].strip()):
+        return None
+    if _parse_waktu(v.get("waktu")) is None:
+        return None
+    if not (isinstance(v.get("kutipan"), str) and v["kutipan"].strip()):
+        return None
+    plats = {normal_platform(x)[0] for x in (v.get("platform") or [])} - {None}
+    return plats & PLATFORM_META
+
 def _parse_waktu(v):
     """ISO datetime berzona waktu -> datetime aware, selain itu None."""
     if not isinstance(v, str) or not v.strip():
@@ -200,6 +260,7 @@ def buat_delegasi(g):
         "batch_id": g.get("batch_id"),
         "platform": plat,
         "platform_demand_brief": [x for x in demand if x],
+        "owner_skip_platform": _owner_skip_platform(g)[2],
         "akun": akun.get("handle"),
         "video_sha256": g.get("video_sha256"),
         "caption": g.get("caption"),
@@ -213,6 +274,8 @@ def buat_delegasi(g):
             f"oleh {sound.get('artis')!r}, mode {sound.get('mode')!r}"
             + (f", url {sound.get('url')}" if sound.get("url") else "") +
             ". Platform demand brief batch ini: " + ", ".join(x for x in demand if x) +
+            (". Owner-skip Meta (DILARANG posting, sudah dicatat pemilik): " +
+             ", ".join(e["platform"] for e in _owner_skip_platform(g)[2]) if _owner_skip_platform(g)[2] else "") +
             ". Checklist brief mendetail terlampir di delegasi ini (checklist_brief): kerjakan/audit tiap butirnya, "
             "butir kosong/belum terbukti = berhenti. DILARANG mengganti caption/sound/platform, DILARANG posting platform lain dari delegasi ini, "
             "DILARANG burst: satu post lalu berhenti. Peringatan platform apa pun "
@@ -268,6 +331,8 @@ def _cek_izin_sound_delegasi(g, plat_form, add, delegasi):
                 beda.append(f"{kunci} delegasi {delegasi.get(kunci)!r} != formulir {mau[kunci]!r}")
         if {normal_platform(x)[0] for x in (delegasi.get("platform_demand_brief") or [])} != set(mau["platform_demand_brief"]):
             beda.append("platform_demand_brief delegasi beda dari formulir")
+        if delegasi.get("owner_skip_platform") != mau["owner_skip_platform"]:
+            beda.append("owner_skip_platform delegasi beda/menyusut dari formulir")
         ds = delegasi.get("official_sound") if isinstance(delegasi.get("official_sound"), dict) else {}
         for kunci in ("nama", "artis", "mode", "url"):
             if ds.get(kunci) != mau["official_sound"].get(kunci):
@@ -356,7 +421,7 @@ def _cek_rate_stop(g, plat_form, add, ledger_posting, waktu_izin, rencana):
     else:
         add("PASS", "stop_condition", "tidak ada peringatan platform sesudah izin pemilik")
 
-def _cek_checklist_brief(g, demand, add, brief_sha256):
+def _cek_checklist_brief(g, demand, add, brief_sha256, owner_skip=frozenset()):
     """Checklist brief mendetail fail-closed (v0.34.5): brief lengkap tersimpan +
     butir per kategori + satu butir per platform demand + audit bukti per butir."""
     cb = g.get("checklist_brief") if isinstance(g.get("checklist_brief"), dict) else None
@@ -400,8 +465,17 @@ def _cek_checklist_brief(g, demand, add, brief_sha256):
                 masalah.append(f"{label}: butir platform_demand wajib field platform")
             else:
                 platform_ada.add(plat_b)
-        if b.get("vonis") == "tidak_berlaku":
-            if not (isinstance(b.get("tidak_berlaku_alasan"), str) and b["tidak_berlaku_alasan"].strip()):
+        plat_butir = normal_platform(b.get("platform"))[0] if kat == "platform_demand" else None
+        if plat_butir in owner_skip:
+            alasan = b.get("tidak_berlaku_alasan") if isinstance(b.get("tidak_berlaku_alasan"), str) else ""
+            if b.get("vonis") != "tidak_berlaku" or not any(
+                    k in alasan.casefold() for k in ("owner-skip", "diskip pemilik", "skip pemilik")):
+                masalah.append(f"{label}: platform owner-skip wajib vonis tidak_berlaku "
+                               "beralasan owner-skip pemilik (bukan lolos, bukan diam)")
+        elif b.get("vonis") == "tidak_berlaku":
+            if kat == "platform_demand":
+                masalah.append(f"{label}: platform demand non-owner-skip tidak boleh tidak_berlaku")
+            elif not (isinstance(b.get("tidak_berlaku_alasan"), str) and b["tidak_berlaku_alasan"].strip()):
                 masalah.append(f"{label}: tidak_berlaku tanpa alasan brief")
         elif b.get("vonis") != "lolos":
             masalah.append(f"{label}: vonis {b.get('vonis')!r} bukan lolos (belum terbukti = TAHAN)")
@@ -435,6 +509,18 @@ def cek_kelengkapan_platform(formulir):
         add("FAIL", "kelengkapan_platform", "platform_demand_brief beda antar formulir: " +
             "; ".join(",".join(sorted(d)) for d in demands)); return out
     demand = demands[0]
+    skips = [_owner_skip_platform(g) for g in formulir]
+    skip_masalah = [m for _, ms, _ in skips for m in ms]
+    if skip_masalah:
+        add("FAIL", "kelengkapan_platform", "; ".join(skip_masalah)); return out
+    if len({frozenset(sk) for sk, _, _ in skips}) != 1:
+        add("FAIL", "kelengkapan_platform", "owner_skip_platform beda antar formulir: " +
+            "; ".join(",".join(sorted(sk)) or "-" for sk, _, _ in skips)); return out
+    owner_skip = skips[0][0]
+    if not owner_skip <= demand:
+        add("FAIL", "kelengkapan_platform",
+            f"owner-skip {sorted(owner_skip - demand)} di luar demand brief {sorted(demand)}"); return out
+    wajib_formulir = demand - owner_skip
     shas = {g.get("video_sha256") for g in formulir}
     if len(shas) != 1 or None in shas or "" in shas:
         add("FAIL", "kelengkapan_platform", "video_sha256 beda/hilang antar formulir (bukan satu klip)"); return out
@@ -454,17 +540,19 @@ def cek_kelengkapan_platform(formulir):
     if None in plats:
         add("FAIL", "kelengkapan_platform", "ada formulir tanpa platform"); return out
     ganda = sorted({x for x in plats if plats.count(x) > 1})
-    hilang = sorted(demand - set(plats)); lebih = sorted(set(plats) - demand)
+    hilang = sorted(wajib_formulir - set(plats)); lebih = sorted(set(plats) - wajib_formulir)
     if ganda:
         add("FAIL", "kelengkapan_platform", "formulir ganda platform: " + ", ".join(ganda))
     if hilang:
-        add("FAIL", "kelengkapan_platform", "platform demand brief belum ada formulirnya: " + ", ".join(hilang) +
+        add("FAIL", "kelengkapan_platform", "platform demand brief (di luar owner-skip) belum ada formulirnya: " + ", ".join(hilang) +
             " — batch BELUM selesai, jangan lapor terposting penuh")
     if lebih:
-        add("FAIL", "kelengkapan_platform", "formulir platform di luar demand brief: " + ", ".join(lebih))
+        add("FAIL", "kelengkapan_platform", "formulir platform di luar demand/owner-skip: " + ", ".join(lebih))
     if not (ganda or hilang or lebih):
         add("PASS", "kelengkapan_platform",
-            f"{len(plats)}/{len(demand)} platform demand lengkap: " + ", ".join(sorted(demand)))
+            f"{len(plats)}/{len(wajib_formulir)} platform wajib formulir lengkap: " +
+            ", ".join(sorted(wajib_formulir)) +
+            (f"; owner-skip Meta tercatat: {', '.join(sorted(owner_skip))}" if owner_skip else ""))
     return out
 
 def cek_gerbang(g, sha256=None, caption=None, probe=None, qc=None, platform=None, rules=None,
@@ -504,6 +592,28 @@ def cek_gerbang(g, sha256=None, caption=None, probe=None, qc=None, platform=None
                 add("PASS", "platform_demand_brief", ", ".join(sorted(demand)) + " cocok platforms aturan")
         else:
             add("PASS", "platform_demand_brief", ", ".join(sorted(demand)))
+    owner_skip, skip_masalah, _ = _owner_skip_platform(g)
+    if skip_masalah:
+        add("FAIL", "owner_skip_platform", "; ".join(skip_masalah))
+    elif demand and not owner_skip <= demand:
+        add("FAIL", "owner_skip_platform",
+            f"owner-skip {sorted(owner_skip - demand)} di luar demand brief {sorted(demand)}")
+    elif plat_form and plat_form in owner_skip:
+        add("FAIL", "owner_skip_platform",
+            f"formulir posting {plat_form} padahal platform itu owner-skip")
+    elif owner_skip:
+        add("PASS", "owner_skip_platform",
+            "owner-skip Meta tercatat eksplisit: " + ", ".join(sorted(owner_skip)) +
+            " (tanpa formulir/delegasi/link platform itu)")
+    if plat_form in PLATFORM_META:
+        dibuka = _meta_dibuka_platform(g)
+        if not dibuka or plat_form not in dibuka:
+            add("FAIL", "meta_skip",
+                f"campaign Meta diskip atas keputusan pemilik: posting {plat_form} hanya sah bila "
+                "meta_dibuka_pemilik {nama, waktu, platform, kutipan} membuktikan pemilik membalikkan "
+                "keputusan skip Meta untuk platform itu (izin posting biasa tidak cukup)")
+        else:
+            add("PASS", "meta_skip", f"Meta dibuka eksplisit pemilik untuk {plat_form}")
     butir = g.get("butir") if isinstance(g.get("butir"), dict) else {}
     for i in range(1, 9):
         b = butir.get(str(i)) if isinstance(butir.get(str(i)), dict) else {}
@@ -579,7 +689,7 @@ def cek_gerbang(g, sha256=None, caption=None, probe=None, qc=None, platform=None
         else:
             add("PASS", f"kanal_{nama}", f"lolos {skor:g}")
     _cek_kanal_qc(g, qc, qc_dikecualikan, add)
-    _cek_checklist_brief(g, demand, add, brief_sha256)
+    _cek_checklist_brief(g, demand, add, brief_sha256, owner_skip)
     waktu_izin, rencana = _cek_izin_sound_delegasi(g, plat_form, add, delegasi)
     _cek_rate_stop(g, plat_form, add, ledger_posting, waktu_izin, rencana)
     return out
@@ -591,7 +701,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Gerbang posting tunggal fail-closed (T4/N2).")
     ap.add_argument("--gerbang"); ap.add_argument("--video")
     ap.add_argument("--kelengkapan", nargs="+", metavar="FORMULIR",
-                    help="mode penutup batch: semua gerbang-posting-<platform>.json satu klip; exit 0 hanya bila tiap platform demand brief ada tepat satu formulir")
+                    help="mode penutup batch: semua gerbang-posting-<platform>.json satu klip; exit 0 hanya bila tiap platform demand brief di luar owner-skip Meta ada tepat satu formulir")
     ap.add_argument("--caption", help="berkas teks caption ATAU teks langsung")
     ap.add_argument("--platform", help="platform tujuan; wajib sama dengan platform formulir")
     ap.add_argument("--qc", help="qc_report.json dari qc_all; vektor+skor kanal dicocokkan ke formulir")

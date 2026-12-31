@@ -2,6 +2,10 @@
 
 Perubahan acuan lintas kasus. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.14 — 31 Des 2026
+
+- `panduan-agent-baru.md`: hierarki konflik diperbaiki perintah pemilik > gerbang mesin > brief tertulis > dokumen (gerbang penegak aturan pemilik, brief tidak mengalahkan izin/rate limit/stop-on-warning/skip Meta); owner-skip Meta dirinci (demand utuh, `owner_skip_platform` eksplisit, tanpa formulir/delegasi/link Meta, posting Meta hanya dengan `meta_dibuka_pemilik`, laporan menyebut owner-skip apa adanya).
+
 ## v0.34.13 — 31 Des 2026
 
 - `acuan-engagement.md`: stack ronde engagement 31 Des 01:56 gerbang kesesuaian konten atas perintah pemilik. Kesesuaian konten plafon bukan lantai (3.765 transkrip [T vendor]: median kata kasar 17.386 vs bersih 15.827, tembus 1 jt bersih 4,96% vs kasar 2,20% = 2,25×, kata kuat fuck median 12,4 rb n=235 vs kata ringan hell 56,2 rb; breakout kasar kata di tengah bukan hook 3 detik pertama; TikTok/IG tanpa aturan kata kasar terpisah resmi). YouTube: aturan kata kasar 7 detik pertama dicabut Jul 2025, yang dihukum judul/thumbnail + kepadatan kebanyakan kalimat + slur; kata kuat jangan pernah tertulis overlay/banner/judul/caption termasuk kutipan dialog/lirik. #ad: akun 1–10 rb follower 0,91× (Virev 20,2 jt post IG), sampai 60,1% selisih sifat iklan bukan label (Waltenrath 2024 65.354 post), jangan tumpuk label platform + #ad (0,61× vs 0,73×), disclosure brief tetap menang. Visual: IG/TikTok tidak merekomendasikan kekerasan grafis/darah berlebihan/seksual sugestif/produk teregulasi ke non-follower (18+/tidak layak FYF), segmen film/musik digeser ketegangan sebelum + reaksi sesudah momen dampak, produk teregulasi pengali risiko EV Hunter. Gabungan: age-restricted memotong <18+signed-out+embed, diagnosis tiga gerbang 0 originalitas → 0b kesesuaian → 1 hook + cek status kesesuaian sebelum menyalahkan hook. Checklist §6 butir 19–21. Semua [T] belum tervalidasi produksi; lock/validasi tidak berubah.

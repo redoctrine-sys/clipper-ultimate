@@ -2,6 +2,10 @@
 
 Perubahan uji. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.14 — 31 Des 2026
+
+- `test_posting_gate.py`: 9 uji owner-skip Meta v0.34.14 (Meta tanpa pembukaan TAHAN, TikTok+IG owner-skip LOLOS + kelengkapan LOLOS, owner-skip tanpa nama/non-Meta/checklist lolos/formulir Meta hadir/delegasi menyusut TAHAN); terbukti 8 gagal di versi lama sebelum perbaikan.
+
 ## v0.34.10 — 30 Des 2026
 
 - `test_posting_gate.py`: uji plafon per platform — total 5 lintas platform dengan platform formulir baru 2 LOLOS, total 10 (5 YouTube + 5 TikTok) TAHAN, YouTube penuh 5 tapi TikTok baru 4 post TikTok ke-5 LOLOS, TikTok sudah 5 post ke-6 TAHAN.

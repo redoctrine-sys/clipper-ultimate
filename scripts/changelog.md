@@ -2,6 +2,10 @@
 
 Perubahan script produksi. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.14 — 31 Des 2026
+
+- `campaign/posting_gate.py`: jalur owner-skip Meta ditegakkan mesin — `owner_skip_platform` {platform, nama, waktu, alasan/kutipan} hanya Meta, wajib subset demand + sama antar formulir, kelengkapan menghitung demand dikurangi owner-skip, butir checklist platform owner-skip wajib `tidak_berlaku` beralasan owner-skip, delegasi memuat + dicocokkan owner-skip; formulir platform Meta FAIL tanpa `meta_dibuka_pemilik` {nama, waktu, platform, kutipan}.
+
 ## v0.34.10 — 30 Des 2026
 
 - `campaign/posting_gate.py`: plafon harian jadi per platform atas perintah pemilik 30 Des 2026 malam ("Gapapa 10. Anggap 2 platform ini adalah perankingan berbeda aja. Jadi sort by platform"): `MAKS_PER_HARI_PER_PLATFORM = 5` dihitung dari entri ledger platform formulir hari itu (lintas akun), `MAKS_PER_HARI_TOTAL = 10` (YouTube 5 + TikTok 5). Jeda minimum 30 menit + maks 2/jam akun+platform sama, stop-on-warning, tanpa ramp tidak dilonggarkan.

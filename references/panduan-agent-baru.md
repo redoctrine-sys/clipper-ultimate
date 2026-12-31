@@ -3,7 +3,12 @@
 Dokumen ini mengkodifikasi rasa edit dan alur kerja pemilik agar agent lain yang
 hanya diberi repo ini bisa bekerja semirip mungkin. Ia tidak menggantikan
 SKILL.md, brief campaign, atau gerbang mesin; bila bertabrakan, urutannya:
-perintah pemilik > brief tertulis > gerbang mesin > dokumen ini.
+**perintah pemilik > gerbang mesin > brief tertulis > dokumen ini.**
+Gerbang mesin adalah penegak aturan pemilik (izin, rate limit,
+stop-on-warning, skip Meta), jadi brief campaign tidak pernah boleh
+mengalahkannya; brief menang atas dokumen acuan di hal yang brief atur
+eksplisit. Hanya perintah pemilik baru yang eksplisit yang boleh mengubah
+aturan gerbang, dan perubahan itu dicatat di repo pada sesi yang sama.
 
 ## 1. Prinsip kerja (non-negotiable)
 
@@ -25,7 +30,14 @@ perintah pemilik > brief tertulis > gerbang mesin > dokumen ini.
    TikTok 5), jeda min 30 menit, maks 2/jam akun+platform sama,
    stop-on-warning hari itu, izin pemilik per batch/platform, delegasi
    digenerate dari formulir gerbang. Campaign Meta (IG/Facebook/Threads)
-   diskip kecuali pemilik membalikkan keputusan.
+   diskip kecuali pemilik membalikkan keputusan: demand brief tetap ditulis
+   utuh di `platform_demand_brief`, platform Meta ditutup dengan
+   `owner_skip_platform` eksplisit {platform, nama, waktu, alasan/kutipan}
+   di tiap formulir + butir checklist platform itu `tidak_berlaku`
+   beralasan owner-skip — tanpa formulir/delegasi/link Meta, dan
+   kelengkapan batch menghitung demand dikurangi owner-skip. Posting Meta
+   hanya sah bila `meta_dibuka_pemilik` membuktikan pemilik membalikkan
+   keputusan skip Meta untuk platform itu; izin posting biasa tidak cukup.
 7. **Tidak ada uji dingin/asing/buta.** Penilaian rasa datang dari pemilik
    dan QC empat kanal, bukan tes penonton asing.
 
@@ -121,6 +133,8 @@ generik), menerima **cerita** (konflik, taruhan, bukti, payoff).
    approval bergantung geo audiens nyata di analitik.
 8. **Posting lewat gerbang mesin saja** (§1.6), YouTube sebelum TikTok bila
    keduanya direncanakan, submit ke papan sesudah live, catat link.
+   Laporan batch menyebut platform owner-skip Meta apa adanya, bukan
+   diam-diam menghilangkannya dan bukan mengklaimnya terposting.
 9. **Pantau** approval/rejection/views/engagement/geo/earnings; email
    penolakan dibaca alasannya dan jadi pelajaran saringan berikutnya.
    Post gagal dibiarkan kecuali pemilik memerintahkan arsip.
