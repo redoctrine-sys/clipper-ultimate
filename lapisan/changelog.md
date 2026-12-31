@@ -2,6 +2,10 @@
 
 Perubahan campaign berbayar dan Campaign Hunter. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.15 — 31 Des 2026
+
+- Hunter 60 YouTube + 60 TikTok terpisah diseragamkan (§3.8/judul/riwayat), skor per daftar platform, warming TikTok+YouTube; campaign-rewards angka berlaku + maks 2/jam; banner Meta/X diskip di aturan-akun/setup/pola-algoritme; manifest campaign kunci syarat duplikat digabung.
+
 ## v0.34.11 — 30 Des 2026
 
 - playbook §5 aturan posting geo: 1–2 hashtag lokal geo target brief dalam jatah 4–5 hashtag caption + jam posting jam aktif audiens geo target (jendela brief dikonversi WIB, dicatat formulir gerbang); geo tidak bisa dipaksa caption/hashtag, risiko %geo dicatat apa adanya; larangan eksplisit brief menang.

@@ -1,5 +1,7 @@
 # Naskah Produk — saduran script-forge + beegnyc untuk klip campaign produk [T]
 
+Hierarki: perintah pemilik > gerbang mesin > brief tertulis > dokumen; brief tidak pernah mengalahkan izin/rate limit/stop-on-warning/owner-skip Meta.
+
 > **Status [T] v0.30.0 (28 Des 2026; v0.29.0 saduran awal, diperketat review Sonnet `riset/review-naskah-produk-sonnet-2026-12-28.md` lokal), belum divalidasi produksi.** Perintah
 > pemilik: sadur (copy lalu modifikasi) script-forge dari repo pemilik
 > `redoctrine-sys/atlas-chronicle-v2` (`skill/01-script/script-forge/`) untuk

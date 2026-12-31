@@ -146,9 +146,9 @@ generik), menerima **cerita** (konflik, taruhan, bukti, payoff).
 ## 5. Struktur akun
 
 Satu akun satu bahasa, multi-niche seklaster audiens. Urutan klaster:
-Inggris hiburan (aktif pertama), Inggris keuangan/edukasi, Spanyol
-musik/hiburan, Jerman aplikasi/produk-edukasi, Belanda produk/teknologi,
-Arab hiburan; Prancis watch. Jangan spawn akun bahasa berikutnya sebelum
+Inggris hiburan (aktif pertama), Inggris keuangan/edukasi, Jerman
+aplikasi/produk-edukasi, Belanda produk/teknologi, Arab hiburan, Spanyol
+musik/hiburan (tabel aktif setup-akun-clipper.md); Prancis watch. Jangan spawn akun bahasa berikutnya sebelum
 approval + geo terbukti dari akun yang jalan. Warming: satu platform per
 sesi rotasi, niche/bahasa saja, tonton mayoritas, like/save/follow hemat,
 komentar natural, verifikasi follow benar-benar persisten sesudah refresh,

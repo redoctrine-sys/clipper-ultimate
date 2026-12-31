@@ -2,6 +2,10 @@
 
 Perubahan acuan lintas kasus. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.15 — 31 Des 2026
+
+- Hierarki perintah pemilik > gerbang mesin > brief > dokumen diseragamkan di acuan/editing/naskah-produk; panduan urutan klaster disamakan tabel aktif (Jerman, Belanda, Arab, Spanyol).
+
 ## v0.34.14 — 31 Des 2026
 
 - `panduan-agent-baru.md`: hierarki konflik diperbaiki perintah pemilik > gerbang mesin > brief tertulis > dokumen (gerbang penegak aturan pemilik, brief tidak mengalahkan izin/rate limit/stop-on-warning/skip Meta); owner-skip Meta dirinci (demand utuh, `owner_skip_platform` eksplisit, tanpa formulir/delegasi/link Meta, posting Meta hanya dengan `meta_dibuka_pemilik`, laporan menyebut owner-skip apa adanya).

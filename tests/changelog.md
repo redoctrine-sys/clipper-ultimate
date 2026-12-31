@@ -2,6 +2,10 @@
 
 Perubahan uji. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.15 — 31 Des 2026
+
+- Uji regresi deep review v0.34.15 di test_posting_gate/test_campaign_rules_check/test_rekomendasi_hunter/test_papan; `test_dokumen.py` penjaga JSON kunci duplikat + whitelist `campaign-hunter/akun.json`; N3 flag gerbang lengkap.
+
 ## v0.34.14 — 31 Des 2026
 
 - `test_posting_gate.py`: 9 uji owner-skip Meta v0.34.14 (Meta tanpa pembukaan TAHAN, TikTok+IG owner-skip LOLOS + kelengkapan LOLOS, owner-skip tanpa nama/non-Meta/checklist lolos/formulir Meta hadir/delegasi menyusut TAHAN); terbukti 8 gagal di versi lama sebelum perbaikan.

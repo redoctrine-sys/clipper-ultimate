@@ -1,5 +1,7 @@
 # Pola algoritme tiap media — [T] belum divalidasi produksi kita
 
+> Keputusan pemilik: Meta (Instagram/Facebook/Threads) + X diskip; operasi kini TikTok + YouTube. Bagian Meta/X di bawah referensi historis, bukan urutan bangun/warming kini.
+
 > Ditulis 23 Des 2026 dari sumber publik. Tanda: **[R]** fakta resmi
 > platform (blog/help/transparency/kode publik), **[S]** catatan sumber
 > sekunder [T] (wajib verifikasi ulang di halaman resmi pada hari

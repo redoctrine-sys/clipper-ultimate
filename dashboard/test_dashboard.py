@@ -176,7 +176,7 @@ with tempfile.TemporaryDirectory() as td3:
     check("akun followers per media", a["followers_per_media"]["tiktok"] == 120
           and a["followers_per_media"]["facebook"] == 30)
     check("akun aturan+rekomendasi", "maks 10" in a["aturan"]["x"].casefold()
-          and "Page per klaster" in a["rekomendasi"])
+          and "diskip pemilik" in a["rekomendasi"])
     srv = ThreadingHTTPServer(("127.0.0.1", 0), dash.make_handler(td3, akun_path=ap))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     aa = json.load(urllib.request.urlopen(

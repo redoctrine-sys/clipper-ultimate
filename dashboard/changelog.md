@@ -2,6 +2,10 @@
 
 Perubahan dashboard Hunter. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.15 — 31 Des 2026
+
+- GET cek Host loopback, payload API tanpa path absolut, rekomendasi akun TikTok+YouTube (Meta/X diskip), catatan akun.json whitelist vs akun-lokal.json.
+
 ## v0.34.0 — 29 Des 2026
 
 - Tombol **Jalankan Hunter** dan contoh perintah memakai `scripts/campaign/`.

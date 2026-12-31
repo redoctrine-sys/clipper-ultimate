@@ -192,7 +192,7 @@
     },
     "rekomendasi_hunter.py": {
       "jalur": "scripts/campaign/rekomendasi_hunter.py",
-      "peran": "penyusun rekomendasi 60 kandidat Hunter §3.8 (kuota top 6, pengisi, batas 4 hari)",
+      "peran": "penyusun rekomendasi 60 YouTube + 60 TikTok terpisah Hunter §3.8 (kuota top 6, pengisi, batas 4 hari per platform)",
       "status": "inti",
       "venv": "sistem (pustaka standar)"
     },

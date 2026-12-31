@@ -1199,7 +1199,7 @@ def snapshot_sebelumnya(base_dir, tanggal):
 
 def main(argv=None):
     ap=argparse.ArgumentParser(description="Campaign Hunter: discovery publik + shortlist + tracking harian [T].")
-    ap.add_argument("--platform",default="tiktok"); ap.add_argument("--views-gate",type=float,default=DEFAULT_VIEWS_GATE,help="ambang saring views-to-pay (bawaan 2000)"); ap.add_argument("--views-median-ev",type=float,default=DEFAULT_VIEWS_MEDIAN_EV,help="asumsi median views untuk EV (bawaan 1000, terpisah dari gate)"); ap.add_argument("--views-realistis",type=float,default=None,help="alias lama --views-gate")
+    ap.add_argument("--platform",default="tiktok",choices=["tiktok","youtube"]); ap.add_argument("--views-gate",type=float,default=DEFAULT_VIEWS_GATE,help="ambang saring views-to-pay (bawaan 2000)"); ap.add_argument("--views-median-ev",type=float,default=DEFAULT_VIEWS_MEDIAN_EV,help="asumsi median views untuk EV (bawaan 1000, terpisah dari gate)"); ap.add_argument("--views-realistis",type=float,default=None,help="alias lama --views-gate")
     ap.add_argument("--min-budget-usd",type=float,default=DEFAULT_MIN_BUDGET_USD)
     ap.add_argument("--kurs-idr",type=float,default=KURS_IDR_DEFAULT,help="kurs kasar IDR/USD [T] untuk papan rupiah (CliperClip)")
     ap.add_argument("--out-dir",help="folder keluaran sekali jalan (tanpa tracking)")
@@ -1210,6 +1210,9 @@ def main(argv=None):
     ap.add_argument("--approval",type=float,help="approval kita sendiri 0-1 dari tracker (bawaan 0,03 = pemula [T])")
     ap.add_argument("--geo-akun",action="append",metavar="US=45",help="persen views akun kita per negara, dari tracker; boleh diulang")
     a=ap.parse_args(argv)
+    _gate=a.views_realistis if a.views_realistis is not None else a.views_gate
+    if _gate>DEFAULT_VIEWS_GATE or a.min_budget_usd<DEFAULT_MIN_BUDGET_USD:
+        ap.error(f"ambang tidak boleh dilonggarkan dari aturan pemilik (views-to-pay maks {DEFAULT_VIEWS_GATE:.0f}, sisa budget min ${DEFAULT_MIN_BUDGET_USD:.0f})")
     try: geo_akun=papan_data.baca_geo_akun(a.geo_akun)
     except ValueError as e: ap.error(str(e))
     if a.approval is not None and not 0<=a.approval<=1: ap.error("--approval harus 0-1")

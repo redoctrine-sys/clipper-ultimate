@@ -61,15 +61,55 @@ def rentetan(riwayat, tanggal):
     return out
 
 
+def _payout_platform(c, platform):
+    """(cpm, min_payout) platform daftar dari payout_per_platform; (None,None) bila tak ada data."""
+    if not platform:
+        return c.get("cpm_usd"), c.get("min_payout_usd")
+    for k, v in (c.get("payout_per_platform") or {}).items():
+        if papan_data.normal_platform(k)[0] == platform and isinstance(v, dict):
+            return v.get("cpm_usd"), v.get("min_payout_usd")
+    return None, None
+
+def _ev_platform(c, platform):
+    ev = c.get("ev_bersih_usd")
+    if ev is None:
+        return None
+    cpm_pl, _ = _payout_platform(c, platform)
+    cpm_run = c.get("cpm_usd")
+    if platform and cpm_pl and cpm_run:
+        return ev * cpm_pl / cpm_run
+    return ev
+
+def _lolos_platform(c, platform):
+    """Revalidasi gerbang di rekomendasi: budget dikenal <150 gugur; payout
+    platform daftar jelek (cpm kosong / views-to-pay >2.000) gugur walau
+    payout platform run Hunter bagus."""
+    sisa = c.get("sisa_budget_usd")
+    if sisa is not None and sisa < 150:
+        return False
+    if platform and c.get("payout_per_platform"):
+        cpm, min_pay = _payout_platform(c, platform)
+        if not cpm or cpm <= 0:
+            return False
+        if min_pay is not None and min_pay / cpm * 1000 > 2000:
+            return False
+    return True
+
 def _baris(c, jenis, peringkat, klaster, urutan, ulang, platform=None):
+    cpm_pl, min_pl = _payout_platform(c, platform)
+    ev = _ev_platform(c, platform)
+    bobot = papan_data.BOBOT_PLATFORM.get(platform) if platform else c.get("bobot_platform")
     return {"platform": platform, "jenis": jenis, "peringkat_top6": peringkat, "klaster": klaster,
             "niche": c.get("niche_utama"), "bahasa": c.get("bahasa_terdeteksi"),
             "urutan": urutan, "papan": c.get("papan"), "id": c.get("id"),
-            "campaign": c.get("nama"), "cpm_usd": c.get("cpm_usd"),
-            "views_to_pay": c.get("views_to_pay"),
-            "ev_bersih_usd": c.get("ev_bersih_usd", c.get("payment_score")),
-            "payment_score": c.get("payment_score", c.get("ev_bersih_usd")),
-            "bobot_platform": c.get("bobot_platform"),
+            "campaign": c.get("nama"), "cpm_usd": cpm_pl if platform else c.get("cpm_usd"),
+            "views_to_pay": (min_pl / cpm_pl * 1000 if cpm_pl and min_pl is not None
+                             else c.get("views_to_pay")),
+            "ev_bersih_usd": ev,
+            "payment_score": (ev * bobot if ev is not None and bobot is not None
+                              else c.get("payment_score")),
+            "bobot_platform": bobot,
+            "budget_terverifikasi": c.get("sisa_budget_usd") is not None,
             "sisa_budget_usd": c.get("sisa_budget_usd"),
             "burn_usd_per_hari": c.get("burn_usd_per_hari"),
             "pengulangan_berturut": ulang, "status_gerbang": "belum terbukti"}
@@ -88,12 +128,20 @@ def susun(shortlist, riwayat=None, tanggal=None, platform=None):
         return platform in plats
     def skor(c):
         if platform:
-            ev = c.get("ev_bersih_usd", c.get("payment_score"))
-            return None if ev is None else ev * papan_data.BOBOT_PLATFORM.get(platform, 1.0)
+            ev = _ev_platform(c, platform)
+            return None if ev is None else ev * papan_data.BOBOT_PLATFORM.get(platform, 0.0)
         return c.get("payment_score", c.get("ev_bersih_usd"))
-    pool = [c for c in (shortlist or []) if menerima(c)] if platform else list(shortlist or [])
+    if platform:
+        pool = [c for c in (shortlist or []) if menerima(c) and _lolos_platform(c, platform)]
+    else:
+        def _bukan_meta_saja(c):
+            plats = {papan_data.normal_platform(x)[0] for x in (c.get("platforms") or [])} - {None}
+            return not plats or bool(plats & set(PLATFORM_RANKING))
+        pool = [c for c in (shortlist or []) if _bukan_meta_saja(c) and _lolos_platform(c, None)]
+    # budget tak diketahui = belum terbukti >=$150: di belakang budget terverifikasi
     kandidat = sorted(enumerate(pool),
-                      key=lambda t: (skor(t[1]) is None, -(skor(t[1]) or 0), t[0]))
+                      key=lambda t: (t[1].get("sisa_budget_usd") is None,
+                                     skor(t[1]) is None, -(skor(t[1]) or 0), t[0]))
     kandidat = [c for _, c in kandidat if c.get("bobot_platform") != 0]
     dipakai, baris, ringkas = set(), [], []
     def cocok_top6(c):
@@ -142,11 +190,13 @@ def susun_per_platform(shortlist, riwayat=None, tanggal=None):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Susun rekomendasi 60 kandidat Hunter §3.8 dari shortlist lolos.")
     ap.add_argument("--input", required=True, help="hasil-normalisasi.json Hunter")
-    ap.add_argument("--riwayat", help="rekomendasi-harian.json (batas 4 hari berturut-turut)")
+    ap.add_argument("--riwayat", required=True, help="rekomendasi-harian.json (batas 4 hari berturut-turut; wajib)")
     ap.add_argument("--tanggal", help="YYYY-MM-DD, bawaan hari ini")
     ap.add_argument("--out", help="tulis JSON rekomendasi ke sini")
-    ap.add_argument("--tulis-riwayat", action="store_true",
-                    help="ganti baris riwayat tanggal ini dengan rekomendasi baru")
+    ap.add_argument("--tulis-riwayat", action="store_true", default=True,
+                    help="ganti baris riwayat tanggal ini (bawaan; batas 4 hari tidak boleh senyap)")
+    ap.add_argument("--tanpa-tulis-riwayat", dest="tulis_riwayat", action="store_false",
+                    help="jangan tulis riwayat (hanya pratinjau)")
     a = ap.parse_args(argv)
     try:
         data = json.load(open(a.input, encoding="utf-8"))

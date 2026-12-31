@@ -75,7 +75,7 @@ def main():
     # N3 langkah 3: perintah pra-upload terdokumentasi harus lengkap, posting_gate di pintu campaign.
     camp_m = json.load(open(os.path.join(ROOT, "lapisan", "campaign", "manifest.json"), encoding="utf-8"))
     pra = [s["perintah"] for s in camp_m["script"] if "campaign_rules_check.py" in s["perintah"] and "--tahap produksi" not in s["perintah"]]
-    wajib_flag = ("--video", "--caption", "--platform", "--qc", "--brief-audit", "--gerbang", "--ledger", "--grup")
+    wajib_flag = ("--video", "--caption", "--platform", "--qc", "--brief-audit", "--gerbang", "--ledger", "--grup", "--ledger-posting", "--delegasi", "--brief")
     expect("N3 perintah pra-upload manifest campaign memuat flag lengkap",
            bool(pra) and all(f in pra[0] for f in wajib_flag), str(pra))
     expect("N3 posting_gate.py ada di pintu campaign",

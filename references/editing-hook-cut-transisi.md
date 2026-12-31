@@ -1,5 +1,7 @@
 # Editing: hook, cut, transisi, subtitle, bunyi, QC retensi [T] (v0.13.0; §2a rubrik hook tiga kanal v0.15.0; §3c kelengkapan cerita + §3d/§3e katalog teknik opsi setara v0.19.0, diperdalam v0.20.0, J/L-cut diturunkan jadi opsi setara v0.22.0; §3e ditulis ulang dari masalah + §6.6 sambungan suara v0.23.0; §7a skor empat kanal v0.24.0; §7a.7 pengetatan reframe/reaksi/sebab/selisih sumber v0.25.0, napas sambungan v0.26.0; sebab dua arah + ritme potong v0.27.0; payoff utuh/proses beat kontak v0.28.0; veto produk v0.30.0)
 
+Hierarki: perintah pemilik > gerbang mesin > brief tertulis > dokumen; brief tidak pernah mengalahkan izin/rate limit/stop-on-warning/owner-skip Meta.
+
 > **Status: [T], belum teruji produksi.** Ditulis 27 Des 2026 dari sintesis skill editing (§10), dengan kata sendiri.
 > Tidak ada lock §3 SKILL.md yang berubah. Dokumen ini memperdalam `taste-sambungan-qc.md` (beat map, ending, loop
 > pasca-posting tetap di sana) dan memberinya cek mesin `scripts/render-qc/taste_check.py`, yang dipanggil `qc_all.py`.

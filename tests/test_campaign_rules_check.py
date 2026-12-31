@@ -48,13 +48,13 @@ def clip_ok():
             "brief_audit": {"item": [{"id": "C1", "hasil": "PASS"}]},
             "ledger": {"grup": {"g1": {"pending_cap": 5}}, "klip": []}, "grup": "g1",
             "probe": {"lebar": 1080, "tinggi": 1920, "fps": 30.0, "bitrate_kbps": 8500},
-            "ledger_posting": [], "brief_sha256": "c" * 64,
+            "ledger_posting": [], "brief_sha256": "c" * 64, "sekarang": datetime.datetime(2026, 12, 30, 9, 0, tzinfo=datetime.timezone(datetime.timedelta(hours=7))),
             "gerbang": {"platform": "youtube", "platform_demand_brief": ["youtube"], "video_sha256": "a" * 64,
                         "batch_id": "batch-uji", "izin_pemilik": {"nama": "Skipper", "waktu": "2026-12-30T08:00:00+07:00",
                         "batch": "batch-uji", "platform": ["youtube"], "kutipan": "post batch ini"},
                         "akun": {"handle": "@richyclipster", "tanggal_dibuat": "2026-11-01"},
                         "waktu_rencana_posting": "2026-12-30T10:00:00+07:00",
-                        "official_sound": {"nama": "Lagu Uji", "artis": "Artis Uji", "mode": "official_terdengar"},
+                        "official_sound": {"nama": "Lagu Uji", "artis": "Artis Uji", "mode": "official_terdengar", "url": "https://example.invalid/audio/1"},
                         "checklist_brief": {"brief_path": "produksi/uji/brief-lengkap.md", "brief_sha256": "c" * 64,
                                             "butir": [{'id': 'platform_youtube', 'kategori': 'platform_demand', 'platform': 'youtube', 'tuntutan': 'post YouTube', 'vonis': 'lolos', 'bukti': 'formulir youtube 1 dari 1'}, {'id': 'lane', 'kategori': 'lane', 'tuntutan': 'lane uji', 'vonis': 'lolos', 'bukti': 'frame 0:02 lane'}, {'id': 'durasi', 'kategori': 'durasi', 'tuntutan': '30-60 dtk', 'vonis': 'lolos', 'bukti': 'ffprobe 45 dtk'}, {'id': 'sumber', 'kategori': 'sumber', 'tuntutan': 'sumber resmi', 'vonis': 'lolos', 'bukti': 'sumber 1920x1080'}, {'id': 'teks', 'kategori': 'teks', 'tuntutan': 'teks wajib', 'vonis': 'lolos', 'bukti': 'teks frame 0:01'}, {'id': 'official_sound', 'kategori': 'official_sound', 'tuntutan': 'official sound', 'vonis': 'lolos', 'bukti': 'mode official_terdengar 0 dtk'}, {'id': 'caption_hashtag_tag', 'kategori': 'caption_hashtag_tag', 'tuntutan': '#promo @merek', 'vonis': 'lolos', 'bukti': 'caption 4/4 hashtag'}, {'id': 'geo_engagement', 'kategori': 'geo_engagement', 'tuntutan': 'geo uji', 'vonis': 'lolos', 'bukti': 'geo 40% syarat'}, {'id': 'larangan', 'kategori': 'larangan', 'tuntutan': 'tanpa spam', 'vonis': 'lolos', 'bukti': '0/2 spam boost'}, {'id': 'submit', 'kategori': 'submit', 'tuntutan': 'submit sesudah post', 'vonis': 'lolos', 'bukti': 'submit 1 jam'}]},
                         "caption": "Cerita seru? Lihat #promo #iklan #film #musik bersama @merek",
@@ -339,8 +339,8 @@ def main():
     expect("v0.34.2 aturan 'Instagram', --platform instagram, formulir 'IG', 8500 kbps -> LOLOS", crc.verdict(run(rr, c)), "LOLOS")
     rr, c = ig("LinkedIn", "linkedin", "linkedin", 8500)
     r_ld = run(rr, c)
-    expect("v0.34.2 platform tak dikenal -> WARN klip.platform_dikenal terlihat",
-           any(s == "WARN" and n == "klip.platform_dikenal" for s, n, _ in r_ld), True)
+    expect("v0.34.15 platform tak dikenal -> FAIL klip.platform",
+           any(s == "FAIL" and n == "klip.platform" for s, n, _ in r_ld), True)
 
     # T8 review 29 Des: pending cap, budget terpakai, draft-first
     led = lambda cap, n=0: {"grup": {"g1": {"pending_cap": cap}}, "klip": [{"grup": "g1", "status": "pending"}] * n}
@@ -353,6 +353,19 @@ def main():
     expect("T8 draft-first tanpa draft-id -> DITAHAN; dengan draft-id lolos",
            (crc.verdict(run(rr, clip_ok())), crc.verdict(run(rr, dict(clip_ok(), draft_id="d-1")))), ("DITAHAN", "LOLOS"))
 
+    # v0.34.15: status varian huruf, pengecualian masa depan, brief-audit sha
+    c = clip_ok(); c["qc"]["cek"][0]["status"] = "fail"
+    expect("v0.34.15 QC status 'fail' huruf kecil -> DITAHAN", crc.verdict(run(rules_ok(), c)), "DITAHAN")
+    c = clip_ok(); c["brief_audit"] = {"item": [{"id": "C1", "hasil": "pending "}]}
+    expect("v0.34.15 brief_audit hasil 'pending ' -> DITAHAN", crc.verdict(run(rules_ok(), c)), "DITAHAN")
+    c = clip_ok(); c["brief_audit"] = {"item": [{"id": "C1", "hasil": "PASS"}],
+                                       "masukan": {"brief_sha256": "d" * 64}}
+    expect("v0.34.15 brief_audit masukan brief sha beda -> DITAHAN", crc.verdict(run(rules_ok(), c)), "DITAHAN")
+    expect("v0.34.15 pengecualian tanggal masa depan tidak sah",
+           crc.pengecualian_sah({"boleh_pengecualian": True},
+               "Skipper 2999-01-01: alasan pengecualian panjang", TODAY)[0], False)
+    rr = rules_ok(); rr["text_must"] = [123]
+    expect("v0.34.15 text_must non-string -> DITAHAN", "aturan.text_must" in fails(run(rr, clip_ok())), True)
     # --- CLI end-to-end (berkas nyata di tmp; tanpa jaringan) ---
     w = tempfile.mkdtemp(prefix="crc_test_")
     try:
@@ -360,7 +373,8 @@ def main():
         ap = os.path.join(w, "ack.json"); json.dump({"rules_ack": ACK}, open(ap, "w"))
         cp = os.path.join(w, "caption.txt"); open(cp, "w").write("Cerita seru? Lihat #promo #iklan #film #musik bersama @merek")
         tp = os.path.join(w, "tr.json"); json.dump({"transcription": [{"text": "Halo, ini"}, {"text": "nama produk kami"}]}, open(tp, "w"))
-        base = [sys.executable, _jalur.S("campaign_rules_check.py"), "--today", "2026-12-21"]
+        os.environ["CLIPPER_UJI"] = "1"
+    base = [sys.executable, _jalur.S("campaign_rules_check.py"), "--today", "2026-12-21"]
         full = base + ["--rules", rp, "--duration", "45", "--title", "Cerita BRAND seru #iklan", "--caption", cp,
                        "--platform", "youtube", "--transcript", tp, "--hook-s", "5", "--submit-hari-ini", "0", "--ack", ap]
         p = subprocess.run(full, capture_output=True, text=True)

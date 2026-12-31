@@ -283,7 +283,7 @@ Patokan hasil review sumber Inggris (klaim lama "hook median 1,5 dtk,
   bukan target efisien permanen. **Operasi sekarang: maks 5 post/hari
   per platform, total maks 10/hari (YouTube 5 + TikTok 5)
   `lapisan/hunter/campaign-hunter.md` §3.8 butir 10 (keputusan Skipper
-  30 Des 2026 malam; tanpa ramp umur akun, jeda min 30 menit +
+  30 Des 2026 malam; tanpa ramp umur akun, jeda min 30 menit + maks 2/jam akun+platform sama +
   stop-on-warning + skip Meta tetap) mengalahkan pita efisien ini; pita tetap bacaan risiko,
   bukan target.**
   Volume pasar naik, views/post turun

@@ -1,5 +1,7 @@
 # Acuan engagement empat jalur — stack pembelajaran [T]
 
+Hierarki: perintah pemilik > gerbang mesin > brief tertulis > dokumen; brief tidak pernah mengalahkan izin/rate limit/stop-on-warning/owner-skip Meta.
+
 > Perintah pemilik 28 Des 2026 malam: poin belajar engagement yang sudah
 > masuk di-stack dan dijadikan acuan pembelajaran ke depannya. Dokumen ini
 > adalah **tumpukan (stack) tetap** hasil loop belajar engagement 4×/hari:

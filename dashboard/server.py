@@ -207,8 +207,7 @@ def _grup_earnings(klip, kunci):
 def earnings_payload(ledger_path, data_dir=None):
     """Ringkasan earnings dari ledger lokal; kosong = nol jujur + cara mencatat."""
     kosong = {
-        "ada_ledger": False, "ledger_path": os.path.abspath(ledger_path),
-        "total_klip": 0, "total_views": 0, "total_earnings_usd": 0.0,
+        "ada_ledger": False, "total_klip": 0, "total_views": 0, "total_earnings_usd": 0.0,
         "cair_usd": 0.0, "menunggu_cair_usd": 0.0, "earn_status_lain_usd": 0.0,
         "per_papan": [], "per_campaign": [], "per_media": [],
         "per_status": {st: 0 for st in STATUS_KLIP},
@@ -260,8 +259,7 @@ def earnings_payload(ledger_path, data_dir=None):
     menunggu = round(sum(k.get("earn_usd") or 0 for k in klip
                          if k.get("status") == "approved"), 4)
     return {
-        "ada_ledger": True, "ledger_path": os.path.abspath(ledger_path),
-        "total_klip": len(klip),
+        "ada_ledger": True, "total_klip": len(klip),
         "total_views": sum(k.get("views") or 0 for k in klip),
         "total_earnings_usd": total, "cair_usd": cair,
         "menunggu_cair_usd": menunggu,
@@ -293,21 +291,20 @@ ATURAN_AKUN = {
     "facebook": "1 akun personal per orang [S]; klaster lewat Page per klaster [K], bukan akun kedua.",
     "x": "Maks 10 akun tujuan berbeda non-duplikatif [S]; rekomendasi maks 2-3 niche beda [K].",
 }
-REKOMENDASI_AKUN = ("Mulai 1 akun per media untuk klaster pertama di tabel aktif lapisan/campaign/setup-akun-clipper.md; "
-    "Facebook 1 personal + Page per klaster; X maks 2-3; akun kedua hanya untuk bahasa/klaster "
-    "kedua yang terbukti, bukan menggandakan klip sama. Urutan: TikTok, Facebook Page, "
-    "Instagram, YouTube, X terakhir. (lapisan/campaign/aturan-akun-clipper.md [T])")
+REKOMENDASI_AKUN = ("Mulai TikTok + YouTube untuk klaster pertama di tabel aktif lapisan/campaign/setup-akun-clipper.md; "
+    "Meta (Instagram/Facebook/Threads) + X diskip pemilik; akun kedua hanya untuk bahasa/klaster "
+    "kedua yang terbukti, bukan menggandakan klip sama. (lapisan/campaign/aturan-akun-clipper.md [T])")
 
 
 def akun_payload(akun_path, data_dir=None):
     """Daftar akun clipper lokal per media; kosong = jujur + cara mencatat."""
-    kosong = {"ada_file": False, "akun_path": os.path.abspath(akun_path),
+    kosong = {"ada_file": False,
               "total_akun": 0, "per_media": {m: 0 for m in MEDIA_AKUN},
               "followers_per_media": {m: 0 for m in MEDIA_AKUN}, "akun": [],
               "aturan": ATURAN_AKUN, "rekomendasi": REKOMENDASI_AKUN,
               "tren_snapshot": tren_akun_snapshot(data_dir) if data_dir else [],
               "catatan": ("Belum ada akun tercatat di mesin ini. Buat file akun lokal "
-                          "(bawaan campaign-hunter/akun.json, tidak ikut repo) berisi "
+                          "(bawaan campaign-hunter/akun.json; hanya akun+niche+region ikut repo, followers/status/catatan di akun-lokal.json tidak ikut repo) berisi "
                           '{"akun":[{"nama":"@...","media":"tiktok","niche":"...",'
                           '"bahasa":"spanyol","followers":0,"status":"aktif",'
                           '"dibuat":"YYYY-MM-DD","catatan":""}]}; media: '
@@ -335,8 +332,7 @@ def akun_payload(akun_path, data_dir=None):
         per_media[a["media"]] = per_media.get(a["media"], 0) + 1
         if isinstance(a["followers"], (int, float)):
             fol[a["media"]] = fol.get(a["media"], 0) + a["followers"]
-    return {"ada_file": True, "akun_path": os.path.abspath(akun_path),
-            "total_akun": len(akun), "per_media": per_media,
+    return {"ada_file": True, "total_akun": len(akun), "per_media": per_media,
             "followers_per_media": fol, "akun": akun,
             "aturan": ATURAN_AKUN, "rekomendasi": REKOMENDASI_AKUN,
             "tren_snapshot": tren_akun_snapshot(data_dir) if data_dir else [],
@@ -699,6 +695,9 @@ def make_handler(data_dir, ledger_path=None, akun_path=None):
             self._send(code, json.dumps(obj, ensure_ascii=False))
 
         def do_GET(self):
+            host = (self.headers.get("Host") or "").split(":")[0]
+            if host not in ("127.0.0.1", "localhost"):
+                self._json({"error": "Host asing ditolak"}, 403); return
             u = urlparse(self.path)
             try:
                 if u.path in ("/", "/index.html"):
@@ -707,9 +706,6 @@ def make_handler(data_dir, ledger_path=None, akun_path=None):
                     snaps = list_snapshots(data_dir)
                     self._json({"snapshots": snaps,
                                 "latest": snaps[-1] if snaps else None,
-                                "data_dir": os.path.abspath(data_dir),
-                                "ledger_path": os.path.abspath(ledger_path),
-                                "akun_path": os.path.abspath(akun_path),
                                 "hunter": HUNTER})
                 elif u.path == "/api/data":
                     snaps = list_snapshots(data_dir)
@@ -758,7 +754,7 @@ def main(argv=None):
                     help="folder snapshot tracking mesin ini (default: <repo>/campaign-hunter)")
     ap.add_argument("--akun", default=None,
                     help="file akun clipper lokal "
-                         "(default: <data-dir>/akun.json; tidak ikut repo)")
+                         "(default: <data-dir>/akun.json; detail lokal di akun-lokal.json)")
     ap.add_argument("--ledger", default=None,
                     help="ledger earnings campaign_tracker lokal "
                          "(default: <data-dir>/ledger.json; tidak ikut repo)")

@@ -1,5 +1,7 @@
 # Setup akun clipper agar audiens pas ([T], dikunci Skipper 23 Des 2026)
 
+> Keputusan pemilik: Meta (Instagram/Facebook/Threads) + X diskip; operasi kini TikTok + YouTube. Bagian Meta/X di bawah referensi historis, bukan urutan bangun/warming kini.
+
 Bagian dari skill clipper-ultimate. Aturan batas akun per media ada di
 `aturan-akun-clipper.md`; dokumen ini cara menyiapkan akunnya supaya
 audiens tes algoritme tepat sasaran sejak klip pertama.

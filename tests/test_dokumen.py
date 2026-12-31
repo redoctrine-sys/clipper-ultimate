@@ -6,7 +6,7 @@ Diperiksa: tiap folder punya README yang memuat semua berkasnya; tautan relatif 
 jangkar hidup; path repo yang disebut dokumen dan kode nyata; changelog root dan
 changelog folder saling menunjuk; riwayat lama utuh (sha256).
 """
-import hashlib, os, re, sys
+import hashlib, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAILS = []
@@ -117,6 +117,29 @@ def main():
     v = next(iter(baris))
     expect(f"versi terbaru ({v}) sama di SKILL.md dan README",
            {f for f, s in (("SKILL.md", f"# Clipper Ultimate — {v}\n"), ("README.md", f"**{v}**")) if s not in baca(f)})
+
+    # 5. JSON tanpa kunci duplikat (nilai pertama hilang diam-diam) + akun.json whitelist
+    buruk = set()
+    for f in semua:
+        if not f.endswith(".json"): continue
+        def _dup(pairs, f=f):
+            kunci = [k for k, _ in pairs]
+            if len(kunci) != len(set(kunci)): buruk.add(f"{f}: kunci duplikat")
+            return dict(pairs)
+        try: json.loads(baca(f), object_pairs_hook=_dup)
+        except ValueError: buruk.add(f"{f}: JSON rusak")
+    expect("semua JSON repo tanpa kunci duplikat", buruk)
+    akun_path = os.path.join(ROOT, "campaign-hunter", "akun.json")
+    buruk = set()
+    if os.path.isfile(akun_path):
+        data = json.load(open(akun_path, encoding="utf-8"))
+        rows = data.get("akun", []) if isinstance(data, dict) else data
+        sah = {"nama", "media", "niche", "region_akun", "bahasa", "bahasa_pengaturan",
+               "klaster", "kombinasi_rekomendasi"}
+        for r in rows or []:
+            if isinstance(r, dict) and set(r) - sah:
+                buruk.add("akun.json kunci di luar whitelist: " + ",".join(sorted(set(r) - sah)))
+    expect("campaign-hunter/akun.json hanya akun+niche+region/bahasa/klaster", buruk)
 
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0

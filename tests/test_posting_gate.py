@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """test_posting_gate.py — gerbang posting tunggal jadi mesin (T4 review 29 Des). Tanpa jaringan."""
-import copy, os, sys
+import copy, datetime, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import _jalur
 import posting_gate as G
 
@@ -24,6 +24,7 @@ def gerbang_ok():
                              "platform": ["instagram"], "kutipan": "Meta dibuka lagi untuk batch ini"},
             "owner_skip_platform": [],
             "akun": {"handle": "@richyclipster", "tanggal_dibuat": "2026-11-01"},
+            "link_posting": "https://example.invalid/post/1", "status_posting": "terposting",
             "waktu_rencana_posting": "2026-12-30T10:00:00+07:00",
             "checklist_brief": {"brief_path": "produksi/uji/brief-lengkap.md", "brief_sha256": "c" * 64,
                 "butir": [
@@ -77,6 +78,8 @@ def vonis(g, sha=SHA, cap=CAP, probe=None, qc="__bawaan__", platform="instagram"
     if brief_sha != "__tanpa__":
         kw["brief_sha256"] = "c" * 64 if brief_sha == "__bawaan__" else brief_sha
     try:
+        kw.setdefault("sekarang", datetime.datetime(2026, 12, 30, 9, 0,
+                      tzinfo=datetime.timezone(datetime.timedelta(hours=7))))
         return G.verdict(G.cek_gerbang(g, sha, cap, pr, qc=qc_ok() if qc == "__bawaan__" else qc,
                                        platform=platform, rules=rules, **kw))
     except TypeError:
@@ -131,9 +134,9 @@ def main():
     expect("NEGATIF N2 hashtag wajib dari caption_must aturan hilang di caption -> TAHAN",
            vonis(g, rules={"caption_must": ["#Brand"]}), "TAHAN")
     expect("NEGATIF N2 hashtag wajib dari text_must aturan hilang di caption -> TAHAN",
-           vonis(g, rules={"text_must": ["#Brand", "@merek"]}), "TAHAN")
+           vonis(g, rules={"platforms": ["tiktok", "instagram"], "text_must": ["#Brand", "@merek"]}), "TAHAN")
     expect("N2 hashtag wajib aturan ada di caption -> LOLOS",
-           vonis(g, rules={"caption_must": ["#TheWeeknd"]}), "LOLOS")
+           vonis(g, rules={"platforms": ["tiktok", "instagram"], "caption_must": ["#TheWeeknd"]}), "LOLOS")
     g = gerbang_ok(); g.pop("bitrate_min_kbps", None); g["ffprobe"]["bitrate_kbps"] = 3200
     expect("NEGATIF N2 formulir tanpa bitrate_min, IG 3200 kbps -> TAHAN (ambang kode 6000)",
            vonis(g, probe=dict(PROBE, bitrate_kbps=3200)), "TAHAN")
@@ -146,7 +149,7 @@ def main():
     expect("NEGATIF N2 formulir tanpa platform -> TAHAN", vonis(g), "TAHAN")
     g = gerbang_ok(); g["caption"] = "Momen live? #TheWeeknd #fayewong"
     expect("N2 hashtag_jumlah_brief=2 mengalahkan hitungan 4-5 -> LOLOS",
-           vonis(g, cap=g["caption"], rules={"hashtag_jumlah_brief": 2}), "LOLOS")
+           vonis(g, cap=g["caption"], rules={"platforms": ["tiktok", "instagram"], "hashtag_jumlah_brief": 2}), "LOLOS")
     # N4 langkah 6: baris baru di akhir berkas caption bukan beda caption.
     expect("N4 caption berkas berakhir \\n -> LOLOS", vonis(gerbang_ok(), cap=CAP + "\n"), "LOLOS")
     g = gerbang_ok(); g["caption"] = CAP + "\n"
@@ -179,9 +182,11 @@ def main():
     g = gerbang_ok(); g["platform"] = "linkedin"; g["platform_demand_brief"] = ["linkedin"]; g["izin_pemilik"]["platform"] = ["linkedin"]
     g["checklist_brief"]["butir"].append({"id": "platform_linkedin", "kategori": "platform_demand", "platform": "linkedin",
         "tuntutan": "post LinkedIn", "vonis": "lolos", "bukti": "formulir linkedin ada 1 dari 1"})
-    res = G.cek_gerbang(g, SHA, CAP, PROBE, qc=qc_ok(), platform="LinkedIn")
-    expect("v0.34.2 platform tak dikenal -> baris WARN platform_dikenal terlihat",
-           any(s == "WARN" and n == "platform_dikenal" for s, n, _ in res), True)
+    res = G.cek_gerbang(g, SHA, CAP, PROBE, qc=qc_ok(), platform="LinkedIn",
+                        sekarang=datetime.datetime(2026, 12, 30, 9, 0,
+                        tzinfo=datetime.timezone(datetime.timedelta(hours=7))))
+    expect("v0.34.15 platform tak dikenal -> FAIL platform_dikenal (bukan WARN)",
+           any(s == "FAIL" and n == "platform_dikenal" for s, n, _ in res), True)
     expect("v0.34.2 normal_platform: kapital/spasi/alias", [G.normal_platform(x) for x in ("Instagram", " ig reels", "YT Shorts", "TikTok", "linkedin")],
            [("instagram", True), ("instagram", True), ("youtube", True), ("tiktok", True), ("linkedin", False)])
     # v0.34.2: persen di akhir teks atau sebelum spasi diterima sebagai angka bersatuan.
@@ -374,6 +379,56 @@ def main():
     dd = copy.deepcopy(d); dd["owner_skip_platform"] = []
     expect("v0.34.14 delegasi owner-skip menyusut dari formulir -> TAHAN",
            vonis(tt_owner_skip(), platform="tiktok", delegasi=dd), "TAHAN")
+    # v0.34.15 deep review: celah gerbang ditutup mesin
+    def entri(waktu, platform="instagram", akun="@richyclipster", status="terposting"):
+        return {"platform": platform, "akun": akun, "waktu": waktu, "status": status}
+    expect("v0.34.15 status ledger tak dikenal -> TAHAN",
+           vonis(gerbang_ok(), ledger=[entri("2026-12-30T09:55:00+07:00", status="posted")]), "TAHAN")
+    expect("v0.34.15 handle ledger tanpa @ tetap terhitung jeda -> TAHAN",
+           vonis(gerbang_ok(), ledger=[entri("2026-12-30T09:55:00+07:00", akun="richyclipster")]), "TAHAN")
+    expect("v0.34.15 peringatan platform lain sesudah izin menghentikan batch -> TAHAN",
+           vonis(gerbang_ok(), ledger=[entri("2026-12-30T09:00:00+07:00", platform="tiktok", status="suspended")]), "TAHAN")
+    g = gerbang_ok(); g["waktu_rencana_posting"] = "2026-12-28T10:00:00+07:00"
+    expect("v0.34.15 rencana lampau -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["izin_pemilik"].pop("kutipan")
+    expect("v0.34.15 izin tanpa kutipan -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["izin_pemilik"]["nama"] = "BukanPemilik"
+    expect("v0.34.15 izin nama bukan pemilik sah -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["platform"] = "x"; g["platform_demand_brief"] = ["x"]; g["izin_pemilik"]["platform"] = ["x"]
+    g["checklist_brief"]["butir"].append({"id": "platform_x", "kategori": "platform_demand", "platform": "x",
+        "tuntutan": "post X", "vonis": "lolos", "bukti": "formulir x ada 1 dari 1"})
+    expect("v0.34.15 posting X owner-skip -> TAHAN", vonis(g, platform="x"), "TAHAN")
+    q = qc_ok(); q["video_sha256"] = "b" * 64
+    expect("v0.34.15 QC sha file lain -> TAHAN", vonis(gerbang_ok(), qc=q), "TAHAN")
+    q = qc_ok(); q["cek"].append({"id": "format", "status": "FAIL"})
+    expect("v0.34.15 QC cek ganda/FAIL lain -> TAHAN", vonis(gerbang_ok(), qc=q), "TAHAN")
+    g = gerbang_ok(); g["kanal"]["visual"] = {"vonis": "tidak_berlaku", "tidak_berlaku_alasan": "alasan panjang sekali"}
+    expect("v0.34.15 kanal visual tidak_berlaku -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["kanal"]["audio"]["skor"] = 999
+    expect("v0.34.15 skor kanal >100 -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok()
+    for b in g["checklist_brief"]["butir"]:
+        if b["kategori"] == "lane":
+            b.update(vonis="tidak_berlaku", bukti="", tidak_berlaku_alasan="alasan panjang sekali")
+    expect("v0.34.15 checklist lane tidak_berlaku -> TAHAN", vonis(g), "TAHAN")
+    d = G.buat_delegasi(gerbang_ok()); d["instruksi"] = "POST BURST KE MANA SAJA"
+    expect("v0.34.15 delegasi instruksi diubah -> TAHAN", vonis(gerbang_ok(), delegasi=d), "TAHAN")
+    g = gerbang_ok(); g["caption"] = CAP + " #HongKong"
+    expect("v0.34.15 hashtag ganda -> TAHAN", vonis(g, cap=g["caption"]), "TAHAN")
+    g = gerbang_ok(); g["caption"] = "Momen live — suara mana? #TheWeeknd #fayewong #fyp2026 #LivePerformance"
+    expect("v0.34.15 varian #fyp2026 -> TAHAN", vonis(g, cap=g["caption"]), "TAHAN")
+    rules_geo = {"platforms": ["tiktok", "instagram"], "geo": {"negara": ["US"], "min_persen": 40}}
+    expect("v0.34.15 rules geo tanpa geo_target -> TAHAN", vonis(gerbang_ok(), rules=rules_geo), "TAHAN")
+    g = gerbang_ok(); g["caption"] = "Hong Kong live — which voice? #TheWeeknd #fayewong #usa #LivePerformance"
+    g["geo_target"] = {"negara": "US", "hashtag_lokal": ["#usa"], "jendela_wib": ["09:00", "11:00"]}
+    expect("v0.34.15 geo hashtag lokal + jendela WIB cocok -> LOLOS",
+           vonis(g, cap=g["caption"], rules=rules_geo), "LOLOS")
+    g["geo_target"]["jendela_wib"] = ["20:00", "22:00"]
+    expect("v0.34.15 rencana di luar jendela geo -> TAHAN",
+           vonis(g, cap=g["caption"], rules=rules_geo), "TAHAN")
+    tt = gerbang_ok(); tt["platform"] = "tiktok"; tt.pop("link_posting")
+    expect("v0.34.15 kelengkapan tanpa link terposting -> TAHAN",
+           G.verdict(G.cek_kelengkapan_platform([tt, gerbang_ok()])), "TAHAN")
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0
 

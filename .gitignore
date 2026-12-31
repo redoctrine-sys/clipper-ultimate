@@ -35,3 +35,18 @@ riset/
 
 # Spesifikasi mesin lokal
 env_report*.json
+
+# Rahasia + keluaran lokal di mana pun (deep review v0.34.15)
+.env
+.env.*
+!scripts/env_check.py
+*.key
+*.pem
+*secret*
+*token*
+*credential*
+*.tmp
+hasil-normalisasi.json
+rekomendasi*.json
+rekomendasi-harian.json
+akun-lokal.json

@@ -196,5 +196,17 @@
   "instagram"
  ],
  "video_sha256": "<sha256 file final yang diunggah>",
- "waktu_rencana_posting": "2026-12-30T10:00:00+07:00"
+ "waktu_rencana_posting": "2026-12-30T10:00:00+07:00",
+ "geo_target": {
+  "negara": "<kode negara geo brief, mis. US; hapus blok ini bila brief tanpa geo>",
+  "hashtag_lokal": [
+   "#<hashtag lokal geo>"
+  ],
+  "jendela_wib": [
+   "19:00",
+   "23:00"
+  ]
+ },
+ "link_posting": "<https://... diisi sesudah terposting; wajib untuk --kelengkapan>",
+ "status_posting": "terposting"
 }

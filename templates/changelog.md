@@ -2,6 +2,10 @@
 
 Perubahan skema dan templat. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.15 — 31 Des 2026
+
+- `gerbang-posting.example.json`: blok `geo_target` {negara, hashtag_lokal, jendela_wib} + `link_posting`/`status_posting` untuk kelengkapan.
+
 ## v0.34.14 — 31 Des 2026
 
 - `posting-checklist.md`, `gerbang-posting.example.json`, `checklist-brief.example.json`: owner-skip Meta — demand utuh, `owner_skip_platform` eksplisit tanpa formulir/delegasi/link Meta, butir platform owner-skip `tidak_berlaku` beralasan owner-skip, posting Instagram/Meta hanya bila pemilik membuka Meta (`meta_dibuka_pemilik`).

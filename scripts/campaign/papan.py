@@ -39,12 +39,12 @@ def normal_platform(nama):
 def bobot_platform(platforms):
     """-> (bobot, platform_terbaik|None). Campaign diranking dari platform terbaiknya:
     YouTube+TikTok = 1,5 (YouTube), TikTok+Meta = 1,0 (TikTok), Meta saja = 0 (diskip).
-    Platform di luar tabel / daftar kosong = 1,0 netral, tidak dihukum tanpa data."""
+    Meta = 0; platform tak dikenal (termasuk "meta"/X) = 0/diskip; daftar kosong = 1,0 netral."""
     terbaik, bobot = None, None
     for p in platforms or []:
         nama, _ = normal_platform(p) if isinstance(p, str) else (None, False)
         if nama is None: continue
-        b = BOBOT_PLATFORM.get(nama, 1.0)
+        b = BOBOT_PLATFORM.get(nama, 0.0)
         if bobot is None or b > bobot: terbaik, bobot = nama, b
     return (1.0, None) if bobot is None else (bobot, terbaik)
 

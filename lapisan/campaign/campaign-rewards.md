@@ -1,5 +1,7 @@
 # Lapisan campaign berbayar (campaign rewards) — [T] belum divalidasi produksi kita
 
+Hierarki: perintah pemilik > gerbang mesin > brief tertulis > dokumen; brief tidak pernah mengalahkan izin/rate limit/stop-on-warning/owner-skip Meta.
+
 > Ditambah v0.12.0 (20 Des 2026) atas perintah Skipper: lapisan bisnis/operasi
 > disadur dari skill `clipping-rewards` v1.1.0 (zip yang Skipper kirim 13 Des 2026,
 > audit di hari yang sama) dan **ditulis ulang** dalam tata kelola clipper-ultimate.
@@ -21,6 +23,13 @@ sesudah klip tayang (submit + catat earnings). Produksi klipnya sendiri tetap
 pipeline S0–S13 dan resep K1–K8 yang sudah ada — dokumen ini tidak menggantinya.
 
 ## 0. Batas tata kelola kita (menang atas semua aturan sumber)
+
+Angka berlaku (kanonik: campaign-hunter.md §2.2-§2.3, §3.8; playbook §2 langkah-0):
+sisa budget min $150, views-to-pay maks 2.000, EV median views 1.000 terpisah,
+bobot YouTube 1,5x/TikTok 1x/Meta 0 diskip, rekomendasi 60 YouTube + 60 TikTok
+terpisah, posting maks 5/hari per platform + jeda min 30 menit + maks 2/jam +
+stop-on-warning, izin pemilik per batch+platform (default TAHAN), brief lengkap
++ checklist per platform sebelum produksi, QC 4 kanal belum_dinilai = TAHAN.
 
 Aturan sumber yang bertabrakan dengan daftar ini **tidak berlaku**, walau tertulis
 di skill asal:
@@ -242,7 +251,7 @@ tiket lotere p90 selama budget race dan approval tidak jatuh): operator sumber
 menjaga stok 12–18 video dan upload 6/hari — contoh operator lama, jangan
 dijadikan target permanen. **Operasi sekarang: maks 5 post/hari per platform, total maks 10/hari
 (YouTube 5 + TikTok 5) `lapisan/hunter/campaign-hunter.md` §3.8 butir 10
-(keputusan Skipper 30 Des 2026 malam; tanpa ramp umur akun, jeda min 30 menit +
+(keputusan Skipper 30 Des 2026 malam; tanpa ramp umur akun, jeda min 30 menit + maks 2/jam akun+platform sama +
 stop-on-warning + skip Meta tetap) mengalahkan pita efisien 2–5/minggu di atas.** Waktu posting diacak wajar. Original dicampur supaya channel tidak murni klip orang dan views
 original ikut mengangkat akun. Angka final = keputusan Skipper per operasi.
 

@@ -2,6 +2,10 @@
 
 Perubahan script produksi. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.15 — 31 Des 2026
+
+- Deep review v0.34.15: `posting_gate.py` status ledger tak dikenal FAIL, handle tanpa @, peringatan platform/akun mana pun menghentikan batch, rencana lewat >2 jam/>7 hari FAIL + tanggal harian WIB, izin kutipan+nama pemilik sah, platform tak dikenal/X/snapchat FAIL, delegasi utuh, QC sha/duplikat/status/skor 60-100 + visual/gabungan wajib dinilai, checklist non-geo wajib lolos, geo_target hashtag lokal+jendela WIB, kelengkapan link/status terposting + owner-skip identik + Meta dibuka; `campaign_rules_check.py` status varian FAIL, brief-audit sha brief, pengecualian nama sah/tanggal tidak masa depan, `--today` hanya uji; `brief_audit.py` evidence berangka, override waiver pemilik, kanal tidak ditutup manual; `rekomendasi_hunter.py` payout/views-to-pay per platform, budget tak diketahui di belakang terverifikasi, `--riwayat` wajib + tulis bawaan; `papan.py` bobot tak dikenal 0; `campaign_hunter.py` --platform youtube/tiktok + ambang tidak dilonggarkan.
+
 ## v0.34.14 — 31 Des 2026
 
 - `campaign/posting_gate.py`: jalur owner-skip Meta ditegakkan mesin — `owner_skip_platform` {platform, nama, waktu, alasan/kutipan} hanya Meta, wajib subset demand + sama antar formulir, kelengkapan menghitung demand dikurangi owner-skip, butir checklist platform owner-skip wajib `tidak_berlaku` beralasan owner-skip, delegasi memuat + dicocokkan owner-skip; formulir platform Meta FAIL tanpa `meta_dibuka_pemilik` {nama, waktu, platform, kutipan}.

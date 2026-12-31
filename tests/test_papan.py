@@ -70,10 +70,10 @@ def main():
     expect("bobot: YouTube 1,5 TikTok 1,0 Meta 0",
            (P.BOBOT_PLATFORM["youtube"], P.BOBOT_PLATFORM["tiktok"], P.BOBOT_PLATFORM["instagram"],
             P.BOBOT_PLATFORM["facebook"], P.BOBOT_PLATFORM["threads"]), (1.5, 1.0, 0.0, 0.0, 0.0))
-    expect("bobot campaign dari platform terbaik; Meta saja 0; kosong netral",
+    expect("bobot campaign dari platform terbaik; Meta/snapchat 0; kosong netral",
            [P.bobot_platform(x) for x in (["tiktok", "youtube"], ["tiktok", "instagram"],
             ["instagram", "facebook"], ["YouTube Shorts"], [], ["snapchat"])],
-           [(1.5, "youtube"), (1.0, "tiktok"), (0.0, "instagram"), (1.5, "youtube"), (1.0, None), (1.0, "snapchat")])
+           [(1.5, "youtube"), (1.0, "tiktok"), (0.0, "instagram"), (1.5, "youtube"), (1.0, None), (0.0, "snapchat")])
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0
 

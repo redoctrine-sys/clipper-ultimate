@@ -116,7 +116,7 @@ def jendela_submit_menit(rules):
 IZIN_PENGECUALIAN = re.compile(r"^\s*([A-Za-z][A-Za-z .'-]{1,}?)\s+(\d{4}-\d{2}-\d{2})\s*:\s*(\S.*)$")
 
 
-def pengecualian_sah(rules, alasan):
+def pengecualian_sah(rules, alasan, today=None):
     """N1 lanjutan 29 Des: flag pengecualian hanya berlaku bila berkas aturan
     `boleh_pengecualian: true` DAN alasan berbentuk '<Nama> YYYY-MM-DD: <alasan>'
     >= 20 karakter. -> (sah, sebab_tidak_sah)."""
@@ -127,6 +127,10 @@ def pengecualian_sah(rules, alasan):
     m = IZIN_PENGECUALIAN.match(alasan.strip())
     if not m or _parse_date(m.group(2)) is None:
         return False, "alasan pengecualian wajib '<Nama pemberi izin> YYYY-MM-DD: <alasan>'"
+    if m.group(1).strip().casefold() not in ("skipper", "pemilik", "ridho"):
+        return False, "pemberi izin pengecualian wajib pemilik sah (Skipper/pemilik)"
+    if today is not None and _parse_date(m.group(2)) > today:
+        return False, "tanggal izin pengecualian di masa depan"
     return True, ""
 
 
@@ -136,7 +140,7 @@ def _cek_pengecualian(rules, clip, kunci, flag, nama_cek, pesan_hilang, add):
     if not (isinstance(alasan, str) and alasan.strip()):
         add("FAIL", nama_cek, pesan_hilang)
         return False
-    sah, sebab = pengecualian_sah(rules, alasan)
+    sah, sebab = pengecualian_sah(rules, alasan, clip.get("_today"))
     if sah:
         add("WARN", nama_cek, f"TIDAK DIPERIKSA — pengecualian {flag}: {alasan.strip()}")
     else:
@@ -157,7 +161,9 @@ def cek_qc(rules, clip, add):
     if not isinstance(cek, list) or not cek:
         add("FAIL", "qc_final", "laporan QC kosong atau rusak"); return
     sq, sv = q.get("video_sha256"), clip.get("video_sha256")
-    buruk = [f"{c.get('id')}={c.get('status')}" for c in cek if isinstance(c, dict) and c.get("status") in ("FAIL", "PENDING")]
+    buruk = [f"{c.get('id')}={c.get('status')}" for c in cek
+             if not isinstance(c, dict)
+             or str(c.get("status") or "").strip().upper() not in ("PASS", "WARN", "N/A")]
     if not sq:
         add("FAIL", "qc_final", "laporan QC tanpa video_sha256 (versi lama): ulangi qc_all pada file final")
     elif not sv:
@@ -187,7 +193,15 @@ def cek_brief_audit(rules, clip, add):
     item = au.get("item") if isinstance(au, dict) else None
     if not isinstance(item, list) or not item:
         add("FAIL", "brief_audit", "laporan brief_audit kosong atau rusak: ditahan"); return
-    buruk = [f"{x.get('id')}={x.get('hasil')}" for x in item if isinstance(x, dict) and x.get("hasil") in ("FAIL", "PENDING")]
+    buruk = [f"{x.get('id')}={x.get('hasil')}" for x in item
+             if not isinstance(x, dict)
+             or str(x.get("hasil") or "").strip().upper() not in ("PASS", "N/A")]
+    masukan = au.get("masukan") if isinstance(au, dict) else None
+    if isinstance(masukan, dict):
+        import hashlib as _hl
+        for kunci, kini in (("brief_sha256", clip.get("brief_sha256")),):
+            if masukan.get(kunci) and kini and masukan[kunci] != kini:
+                buruk.append(f"masukan.{kunci} beda dari berkas kini")
     if buruk:
         add("FAIL", "brief_audit", "brief_audit belum bersih (" + ", ".join(buruk) + "): pra-upload DITAHAN, jangan klaim lolos penuh (lock #11)")
     else:
@@ -336,6 +350,8 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
     for fld in ("text_must", "must_text", "text_banned", "text_must_case_sensitive", "must_spoken", "platforms", "manual", "caption_must"):
         if fld in rules and not isinstance(rules[fld], list):
             add("FAIL", f"aturan.{fld}", "harus berupa daftar")
+        elif fld != "manual" and fld in rules and any(not isinstance(x, str) for x in rules[fld]):
+            add("FAIL", f"aturan.{fld}", "butir daftar wajib string (tipe salah tidak diabaikan diam-diam)")
     if not isinstance(rules.get("wajib_qc", False), bool):
         add("FAIL", "aturan.wajib_qc", "harus true/false")
     if not isinstance(rules.get("boleh_pengecualian", False), bool):
@@ -398,9 +414,10 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
     elif pl not in plats_n:
         add("FAIL", "klip.platform", f"{clip.get('platform')!r} ({pl}) tidak ada di platforms campaign {plats}")
     else:
-        add("PASS", "klip.platform", pl)
-        if not pl_dikenal:
-            add("WARN", "klip.platform_dikenal", f"platform {pl!r} tidak dikenal ({', '.join(papan_data.PLATFORM_POSTING)}): ambang bitrate platform di gerbang tidak berlaku, cek manual")
+        if pl not in ("tiktok", "youtube", "instagram", "facebook", "threads"):
+            add("FAIL", "klip.platform", f"platform {pl!r} tidak sah untuk posting (X/snapchat/typo = TAHAN)")
+        else:
+            add("PASS", "klip.platform", pl)
 
     title, cap = clip.get("judul"), clip.get("caption")
     must = [t for t in _lst(rules, "text_must") + _lst(rules, "must_text") if isinstance(t, str) and t]
@@ -435,15 +452,18 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
             # hanya pengecualian sah (boleh_pengecualian + izin bernama bertanggal) = WARN.
             alasan = clip.get("geo_risiko_diterima")
             if isinstance(alasan, str) and alasan.strip():
-                sah, sebab = pengecualian_sah(rules, alasan)
+                sah, sebab = pengecualian_sah(rules, alasan, today)
                 if sah:
                     add("WARN", nama, f"akun belum terukur ({opsi}); syarat ≥{syarat:g}% — risiko diterima: {alasan.strip()}")
                 else:
                     add("FAIL", "pengecualian_tidak_sah", f"--geo-risiko-diterima {alasan.strip()!r} tidak berlaku: {sebab}")
             else:
                 add("FAIL", nama, f"akun belum terukur ({opsi}); syarat ≥{syarat:g}% = ditahan. Ukur di analytics; pengecualian --geo-risiko-diterima hanya bila boleh_pengecualian=true + izin '<Nama> YYYY-MM-DD: <alasan>'")
+        elif not 0 <= nilai <= 100:
+            add("FAIL", nama, f"nilai {nilai:g}% di luar rentang 0-100")
         else:
             add("PASS" if nilai >= syarat else "FAIL", nama, f"akun {nilai:g}%, syarat ≥{syarat:g}%")
+    clip["_today"] = today
     cek_qc(rules, clip, add)
     cek_brief_audit(rules, clip, add)
     # T4 review 29 Des: gerbang posting tunggal wajib dicek mesin di pra-upload
@@ -456,9 +476,10 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
         # Tanpa QC hanya lewat pengecualian sah N1 (cek qc_final sudah mencatatnya).
         hasil_g = _pg.cek_gerbang(gerbang, clip.get("video_sha256"), clip.get("caption"), clip.get("probe"),
                                   qc=clip.get("qc"), platform=clip.get("platform"), rules=rules,
-                                  qc_dikecualikan=clip.get("qc") is None and pengecualian_sah(rules, clip.get("tanpa_qc"))[0],
+                                  qc_dikecualikan=clip.get("qc") is None and pengecualian_sah(rules, clip.get("tanpa_qc"), today)[0],
                                   ledger_posting=clip.get("ledger_posting"), delegasi=clip.get("delegasi"),
-                                  brief_sha256=clip.get("brief_sha256"))
+                                  brief_sha256=clip.get("brief_sha256"),
+                                  sekarang=clip.get("sekarang"), brief_path=clip.get("brief_path"))
         buruk_g = [f"{n}: {d}" for st, n, d in hasil_g if st == "FAIL"]
         if buruk_g: add("FAIL", "klip.gerbang_posting", "; ".join(buruk_g[:6]))
         else: add("PASS", "klip.gerbang_posting", "8/8 butir + sha/caption/ffprobe/kanal + izin pemilik/rate limit/delegasi/stop condition lolos mesin")
@@ -492,7 +513,7 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
     hm = rules.get("hook_maks_persen")
     if _num(hm) and hm > 0:
         hs = clip.get("hook_s")
-        if not _num(hs) or not _num(d) or d <= 0:
+        if not _num(hs) or hs < 0 or not _num(d) or d <= 0:
             add("FAIL", "hook", "hook_maks_persen diisi tetapi --hook-s/durasi tidak diketahui: ditahan")
         elif hs / d * 100 > hm:
             add("FAIL", "hook", f"hook {hs / d * 100:.1f}% > {hm}%")
@@ -502,8 +523,8 @@ def check_rules(rules, clip=None, today=None, tahap="pra-upload", max_umur_cek_h
     mpd = rules.get("max_per_day")
     if _num(mpd) and mpd > 0:
         n = clip.get("submit_hari_ini")
-        if not _num(n):
-            add("FAIL", "kuota_harian", "max_per_day diisi tetapi --submit-hari-ini tidak diberikan: ditahan")
+        if not _num(n) or n < 0:
+            add("FAIL", "kuota_harian", "max_per_day diisi tetapi --submit-hari-ini tidak diberikan/negatif: ditahan")
         elif n >= mpd:
             add("FAIL", "kuota_harian", f"sudah {int(n)} submit hari ini, batas {int(mpd)}")
         else:
@@ -589,6 +610,9 @@ def main(argv=None):
             rules = json.load(open(a.rules, encoding="utf-8"))
         except (ValueError, OSError) as e:
             err = f"berkas rusak: {e}"
+    if a.today and os.environ.get("CLIPPER_UJI") != "1":
+        print("--today hanya untuk uji (CLIPPER_UJI=1); tanggal produksi tidak boleh digeser", file=sys.stderr)
+        return 2
     today = _parse_date(a.today) if a.today else datetime.date.today()
     if today is None:
         print("--today harus YYYY-MM-DD", file=sys.stderr)
@@ -622,7 +646,7 @@ def main(argv=None):
             try: clip["delegasi"] = json.load(open(a.delegasi, encoding="utf-8"))
             except (ValueError, OSError): clip["delegasi"] = {}
         if a.brief and os.path.isfile(a.brief):
-            clip["brief_sha256"] = sha256_berkas(a.brief)
+            clip["brief_sha256"] = sha256_berkas(a.brief); clip["brief_path"] = a.brief
         if a.brief_audit:
             try:
                 clip["brief_audit"] = json.load(open(a.brief_audit, encoding="utf-8"))

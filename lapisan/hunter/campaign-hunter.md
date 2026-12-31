@@ -1,5 +1,7 @@
 # Campaign Hunter — mencari, menilai, dan men-tracking campaign harian ([T])
 
+Hierarki: perintah pemilik > gerbang mesin > brief tertulis > dokumen; brief tidak pernah mengalahkan izin/rate limit/stop-on-warning/owner-skip Meta.
+
 > Status **[T] belum terbukti cair**: campaign pertama sudah di-join
 > 26 Des 2026 atas perintah Skipper; yang belum terbukti adalah payoutnya.
 > Script Hunter membaca papan publik otomatis; papan ter-onboarding dibaca
@@ -226,7 +228,7 @@ terlalu ketat kelihatan angkanya.
 - `payment_score` = EV bersih × **bobot platform** (keputusan pemilik
   30 Des 2026) [T]: **YouTube 1,5×, TikTok 1,0×, Meta
   (Instagram/Facebook/Threads) 0/diskip**. Campaign diranking dari
-  platform terbaiknya (YouTube+TikTok = 1,5; TikTok+Meta = 1,0; Meta
+  platform daftar itu (YouTube+TikTok = 1,5; TikTok+Meta = 1,0; Meta
   saja gugur, tidak masuk rekomendasi); `ev_bersih_usd` tetap EV tanpa
   bobot supaya angka uangnya tidak terdistorsi. Dasar data akun kita
   n=2 pasangan klip sama 30 Des 2026 (Mumford YouTube 1.053 vs TikTok
@@ -428,7 +430,7 @@ Kunci campaign = (`papan`, `id`). Laporan hari itu memuat:
 
 Satu `ringkasan.md` per hari berisi: total/lolos/gugur + gugur per
 sebab, distribusi bahasa, shortlist teratas, ranking per niche
-beserta teratas tiap niche, **rekomendasi 60 kandidat: 10 per kombinasi top 6 niche × bahasa + pengisi niche/bahasa lain bila top 6 kurang (§3.8)**,
+beserta teratas tiap niche, **rekomendasi 60 YouTube + 60 TikTok: 10 per kombinasi top 6 per daftar niche × bahasa + pengisi niche/bahasa lain bila top 6 kurang (§3.8)**,
 lalu bagian
 `## Tracking: diff vs <tanggal sebelumnya>` dengan tabel baru/hilang/
 budget menipis/celah terisi, daftar berubah, tabel celah bahasa, tabel
@@ -627,7 +629,7 @@ hanya papan otomatis publik. Urutan harian tetap:
    utama media sosial, lengkapi profil papan, eksekusi campaign
    terpilih, akun bahasa berikutnya, dan pantauan. Split hari itu
    dilaporkan ringkas, bukan hanya daftar campaign.
-7. **Rekomendasi 60 kandidat — 10 per kombinasi top 6 niche × bahasa,
+7. **Rekomendasi 60 YouTube + 60 TikTok — 10 per kombinasi top 6 per daftar niche × bahasa,
    kekurangan top 6 ditutup pengisi niche/bahasa lain** (§3.8), **summary saran struktur
    akun** (§3.4, tanpa kuota), dan **summary kumulatif** (§3.5)
    menutup laporan.
@@ -653,7 +655,7 @@ target sebelum dan selama posting klip campaign.
 Aturan mainnya:
 
 1. Satu platform satu sesi, bergiliran semua akun klaster aktif
-   (awal: TikTok, Instagram, Facebook, YouTube klaster Inggris
+   (awal: TikTok + YouTube (Meta diskip) klaster Inggris
    hiburan; akun bahasa berikutnya menyusul saat dibuat).
 2. Hanya konten niche dan bahasa target akun itu. Tonton sampai
    selesai atau mayoritas, like seperlunya, simpan dan follow akun
@@ -671,10 +673,10 @@ Aturan mainnya:
    target, distribusi non-follower jalan, akun posting rutin), bukan
    kalender; nurturing lanjut ringan untuk menjaga sinyal niche.
 
-### 3.8 Rekomendasi 60 kandidat: 10 per kombinasi top 6 + pengisi niche/bahasa lain (Skipper, 28 Des 2026; dikoreksi hari yang sama, dinaikkan 5→10, lalu kombinasi pelonggaran + pengisi)
+### 3.8 Rekomendasi 60 YouTube + 60 TikTok terpisah: 10 per kombinasi top 6 per daftar + pengisi niche/bahasa lain (Skipper, 28 Des 2026; dikoreksi hari yang sama, dinaikkan 5→10, lalu kombinasi pelonggaran + pengisi)
 
 Setiap laporan harian Hunter (§3.6, §4.3) wajib memuat
-**60 kandidat rekomendasi**: dulu **10 campaign untuk tiap kombinasi
+**60 kandidat per daftar platform (YouTube 60 + TikTok 60)**: dulu **10 campaign untuk tiap kombinasi
 niche × bahasa di top 6 perangkingan** (target 6 × 10), lalu slot yang
 masih kosong karena kombinasi top 6 kekurangan campaign ditutup
 **pengisi dari niche dan/atau bahasa lain** di luar top 6. Keputusan
@@ -738,7 +740,7 @@ tidak submit tanpa keputusan Skipper (§2.1).
    kombinasi top 6, rekomendasikan **10 campaign yang berbeda** dari
    shortlist lolos §2.2–§2.3 (ambang longgar terbatas $150/2.000)
    yang `niche_utama`-nya masuk klaster itu dan bahasa targetnya
-   bahasa klaster itu. Satu campaign hanya mengisi satu slot;
+   bahasa klaster itu. Satu campaign satu slot per daftar; penerima YouTube+TikTok boleh masuk kedua daftar;
    campaign partner yang sama di papan lain (dedupe antar-papan §1.7)
    dihitung campaign yang sama. Kombinasi di luar top 6 hanya masuk
    sebagai pengisi butir 3, bukan rekomendasi utama kombinasi.
@@ -746,7 +748,7 @@ tidak submit tanpa keputusan Skipper (§2.1).
    kombinasi top 6 hanya punya 1–9 campaign lolos, cantumkan
    semuanya dan tulis kekurangannya (mis. "2 dari 10, kurang 8").
    Sesudah keenam kombinasi diisi semampunya, slot kosong menuju
-   total **60 kandidat** diisi campaign berbeda dari niche dan/atau
+   total **60 kandidat per daftar** diisi campaign berbeda dari niche dan/atau
    bahasa lain di luar top 6, lolos saringan longgar terbatas yang
    sama (§2.2–§2.3), diurutkan EV bersih/payment score, sisa budget
    vs burn, dan floor views. Pengisi dicantumkan di bagian terpisah
@@ -793,7 +795,7 @@ tidak submit tanpa keputusan Skipper (§2.1).
    hari pernah direkomendasikan. Di antara kandidat bernilai
    berdekatan, campaign baru menang atas pengulangan.
 7. **Riwayat rekomendasi dicatat per kombinasi top 6 + pengisi.**
-   Tiap hari 60 kandidat disimpan ke file lokal
+   Tiap hari 60+60 kandidat (dengan field platform) disimpan ke file lokal
    `campaign-hunter/rekomendasi-harian.json` (tanggal, jenis
    `top6`/`pengisi`, peringkat top 6 atau null untuk pengisi,
    klaster, niche, bahasa, urutan, `papan`, `id`,

@@ -40,6 +40,11 @@ AUTO_IDS = ("durasi", "format", "loudness", "digital_silence", "frame_hitam", "k
             "sfx", "vo_suara", "t_dengar", "hook_frame0", "celah_kartu", "cakupan_ucapan", "kartu_sumber",
             "audio_tambahan", "efek_tambahan", "profil_ketat", "materi_resmi", "rasio", "kanal_lengkap", "kanal_gagal")
 
+import re as _re
+_BUKTI_RE = _re.compile(r"https://\S+|[\"“][^\"”]{2,}[\"”]|\b\d{1,2}:\d{2}(:\d{2})?\b|\d+(?:[.,]\d+)?\s*(?:(?:dtk|detik|frame|fps|kbps|mbps|px|views?|kata|butir|skor|menit|jam)\b|%)|\b(?:frame|detik|dtk|skor\w*|butir)\s*\d+|\d+\s*[x×]\s*\d+|\d+\s*(?:/|dari)\s*\d+", _re.IGNORECASE)
+def _bukti_sah(x):
+    return isinstance(x, str) and len(x.strip()) >= 8 and bool(_BUKTI_RE.search(x))
+
 def galat_brief(B):
     """Pelanggaran skema yang membuat audit salah atau crash (v0.12.6). [] = sah. Tidak butuh paket jsonschema."""
     if not isinstance(B, dict): return ["brief.json harus objek JSON"]
@@ -47,6 +52,8 @@ def galat_brief(B):
          for k in ("duration", "tiktok", "cta", "prohibitions", "ai_waiver", "hook", "subtitle", "ending") if k in B and not isinstance(B[k], dict)]
     items = B.get("manual_items", [])
     if not isinstance(items, list): return g + ["`manual_items` harus daftar"]
+    if not items and not any(k in B for k in ("duration", "tiktok", "profil")):
+        g.append("brief kosong/tanpa manual_items+duration/tiktok/profil: tidak bisa lolos audit")
     for i, it in enumerate(items):
         if not isinstance(it, dict): g.append(f"manual_items[{i}] harus objek"); continue
         lab = f"manual_items[{i}] ({it.get('id', 'tanpa id')})"
@@ -348,20 +355,27 @@ def main():
         m = M.get(it["id"]); man = None
         if m:
             if m.get("result") == "N/A" and not (m.get("reason") and m.get("waiver_by")): man = ("FAIL", "N/A tanpa reason+waiver_by")
-            elif m.get("result") in ("PASS", "FAIL", "N/A") and m.get("evidence"): man = (m["result"], m["evidence"])
-            else: man = ("FAIL", "bukti (evidence) kosong atau hasil tak valid")
+            elif m.get("result") in ("PASS", "FAIL", "N/A") and _bukti_sah(m.get("evidence")): man = (m["result"], m["evidence"])
+            else: man = ("FAIL", "bukti (evidence) wajib angka/detik/kutipan atau hasil tak valid")
         eff, ev, same = None, [], None
         if man and au and au[0] not in ("PENDING",):
             same = man[0] == au[0]
             if same: eff = man[0]
-            elif it.get("auto") in ("profil_ketat", "materi_resmi"):
-                eff = "FAIL"; ev.append(f"KONFLIK otomatis={au[0]} vs manual={man[0]}; cek profil ketat/materi resmi tidak bisa ditimpa manual")
-            elif m.get("overrides_auto"): eff = man[0]; ev.append(f"manual menimpa otomatis: {m['overrides_auto']}")
+            elif it.get("auto") in ("profil_ketat", "materi_resmi", "kanal_lengkap", "kanal_gagal"):
+                eff = "FAIL"; ev.append(f"KONFLIK otomatis={au[0]} vs manual={man[0]}; cek ini tidak bisa ditimpa manual")
+            elif isinstance(m.get("overrides_auto"), str) and len(m["overrides_auto"].strip()) >= 20 and m.get("waiver_by") in ("user", "Skipper", "pemilik"):
+                eff = man[0]; ev.append(f"manual menimpa otomatis: {m['overrides_auto']}")
+            elif m.get("overrides_auto"):
+                eff = "FAIL"; ev.append("overrides_auto wajib alasan >=20 karakter + waiver_by pemilik")
             else: eff = "FAIL"; ev.append(f"KONFLIK otomatis={au[0]} vs manual={man[0]}")
-        elif man and au and au[0] == "PENDING" and it.get("auto") in ("hashtag", "tag", "cta", "durasi", "format", "loudness"):
-            # T7 review 29 Des: bukti manual tidak menutup cek mesin yang belum jalan.
-            if m.get("overrides_auto"): eff = man[0]; ev.append(f"manual menimpa PENDING mesin: {m['overrides_auto']}")
-            else: eff = "PENDING"; ev.append("cek mesin PENDING belum jalan; manual PASS tanpa overrides_auto tidak menutupnya (T7)")
+        elif man and au and au[0] == "PENDING" and it.get("auto"):
+            # T7 + v0.34.15: bukti manual tidak menutup cek mesin yang belum jalan,
+            # termasuk kanal empat jalur; override hanya waiver pemilik beralasan.
+            if it.get("auto") in ("profil_ketat", "materi_resmi", "kanal_lengkap", "kanal_gagal"):
+                eff = "PENDING"; ev.append("cek mesin PENDING ini tidak bisa ditutup manual")
+            elif isinstance(m.get("overrides_auto"), str) and len(m["overrides_auto"].strip()) >= 20 and m.get("waiver_by") in ("user", "Skipper", "pemilik"):
+                eff = man[0]; ev.append(f"manual menimpa PENDING mesin: {m['overrides_auto']}")
+            else: eff = "PENDING"; ev.append("cek mesin PENDING belum jalan; manual PASS tanpa waiver pemilik tidak menutupnya (T7)")
         elif man: eff = man[0]
         elif au and au[0] != "PENDING": eff = au[0]
         else: eff = "PENDING"

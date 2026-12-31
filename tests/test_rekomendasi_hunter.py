@@ -54,6 +54,24 @@ def main():
     expect("v0.34.10 campaign penerima keduanya boleh di kedua daftar, field platform tercatat",
            ("303" in yt and "303" in tt,
             {x["platform"] for x in rp["rekomendasi"]}), (True, {"youtube", "tiktok"}))
+    # v0.34.15 payout platform daftar jelek gugur walau TikTok bagus; skor baris per daftar
+    x = c(900, "musik", "inggris", 10.0); x.update(platforms=["youtube", "tiktok"], cpm_usd=2.0,
+        sisa_budget_usd=5000, payout_per_platform={"tiktok": {"cpm_usd": 2.0, "min_payout_usd": 2.0},
+        "youtube": {"cpm_usd": 0.1, "min_payout_usd": 5.0}})
+    rp2 = R.susun_per_platform([x], [], tgl)
+    expect("v0.34.15 payout YouTube views-to-pay 50.000 gugur dari daftar YouTube, TikTok tetap",
+           (rp2["per_platform"]["youtube"]["total"], rp2["per_platform"]["tiktok"]["total"]), (0, 1))
+    y = c(901, "musik", "inggris", 10.0); y.update(platforms=["youtube", "tiktok"], cpm_usd=1.0,
+        sisa_budget_usd=5000, payment_score=15.0, bobot_platform=1.5,
+        payout_per_platform={"tiktok": {"cpm_usd": 1.0, "min_payout_usd": 1.0},
+        "youtube": {"cpm_usd": 1.0, "min_payout_usd": 1.0}})
+    rp3 = R.susun_per_platform([y], [], tgl)
+    expect("v0.34.15 baris TikTok skor x1,0 bukan x1,5 platform terbaik",
+           (rp3["per_platform"]["tiktok"]["rekomendasi"][0]["payment_score"],
+            rp3["per_platform"]["youtube"]["rekomendasi"][0]["payment_score"]), (10.0, 15.0))
+    z = c(902, "musik", "inggris", 99.0); z.update(platforms=["instagram"])
+    expect("v0.34.15 susun gabungan Meta saja tanpa bobot tidak masuk",
+           R.susun([z], [], tgl)["total"], 0)
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0
 

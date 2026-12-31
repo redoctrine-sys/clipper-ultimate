@@ -249,7 +249,7 @@ def main():
 
         b["hook"]["overlay_wajib"] = False
         p = prod_ok(); p["sumber_dipakai"][1].update(nama="musik-luar.mp3", sha256=SHA_D)
-        manual = {k: {"result": "PASS", "evidence": "dianggap beres", "overrides_auto": "alasan manual"}
+        manual = {k: {"result": "PASS", "evidence": "frame 0:02 dilihat 3 dtk", "overrides_auto": "alasan manual cukup panjang sekali", "waiver_by": "user"}
                   for k in ("P1", "M1")}
         rc, rows = cli(b, p, CAPTION_OK, manual)
         expect("CLI override manual tidak bisa menimpa profil_ketat/materi_resmi FAIL -> rc 1",
@@ -261,7 +261,7 @@ def main():
         b = brief_ketat(); b["manual_items"] = [{"id": "H1", "requirement": "hashtag wajib", "auto": "hashtag"}]
         rc, rows = cli(b, prod_ok(), None, {"H1": {"result": "PASS", "evidence": "ada"}})
         expect("T7 manual PASS atas hashtag PENDING -> tetap PENDING rc 2", (rc, rows["H1"]["hasil"]), (2, "PENDING"))
-        rc, rows = cli(b, prod_ok(), None, {"H1": {"result": "PASS", "evidence": "caption dicek di layar 12,4 dtk", "overrides_auto": "caption tidak diekspor, dicek visual"}})
+        rc, rows = cli(b, prod_ok(), None, {"H1": {"result": "PASS", "evidence": "caption dicek di layar 12,4 dtk", "overrides_auto": "caption tidak diekspor, dicek visual pemilik", "waiver_by": "user"}})
         expect("T7 manual + overrides_auto beralasan -> H1 PASS (rc 2: tag/cta tetap PENDING tanpa caption)", (rc, rows["H1"]["hasil"]), (2, "PASS"))
 
         b = brief_ketat()
