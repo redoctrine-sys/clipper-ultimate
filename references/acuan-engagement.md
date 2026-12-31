@@ -75,6 +75,29 @@ hashtag tidak menolong sebelum frame-0 beres.
   mencatat persen frame tertutup teks + teks di luar blok bebas;
   tumpukan banner+subtitle+karaoke belum pernah diukur — ukur mulai
   sekarang. [T]
+- **Zona aman UI universal + lantai keterbacaan (31 Des 2026
+  07:56):** UI penonton menimpa **20–35% frame** (IG Reels ±35%
+  bawah+kanan, TikTok 20–25%, Shorts tumpukan judul/kanal/subscribe
+  350–484 px bawah; area teks-aman TikTok ±1080×1420) — klip bisa
+  lolos QC file dan tetap kehilangan isi di layar. Satu master
+  lintas platform dirancang terhadap irisan ketiganya, bukan kanvas
+  editor: pada 1080×1920 kosongkan **≥260 px atas, ≥450 px bawah,
+  ≥165 px kanan, ≥65 px kiri**; subtitle terbakar baseline
+  **y≈1220–1440 px**, lebar baris maks ±820 px (angka panduan
+  bergeser ±50 px per versi aplikasi; urutan stabil: bawah paling
+  berbahaya, kanan kedua). Ini mempertegas blok bebas teks di atas
+  jadi koordinat piksel yang bisa dicek mesin. Dua lantai
+  keterbacaan: kontras **≥4,5:1 terhadap latar lokal terburuk** di
+  bawah huruf (bukan rata-rata frame, WCAG 2.1 AA) dan dwell tiap
+  baris **≥1,2 dtk** opasitas penuh atau **0,35 dtk/kata**, mana
+  yang lebih lama (fade tidak dihitung). Klaim harga melanggar
+  −22% completion / +22% engagement [T vendor, metode tipis] dipakai
+  arah saja, jangan dikutip sebagai fakta; ±40% kreator menaruh
+  teks/CTA penting di belakang UI tanpa sadar. QC teks mencatat
+  koordinat banner/subtitle/CTA vs kotak aman + kontras lokal
+  terburuk + dwell per kartu — pajak di 100% klip yang bisa dihapus
+  total dengan cek koordinat, nol risiko brief. Bukan penjelasan
+  utama median kita 107 plays, tapi pajak tetap tiap klip. [T]
 - **Uji hook terukur (30 Des 2026 01:56):** satu footage, tiga kalimat
   pembuka = 2.758 vs 85.878 vs 747.760 views (±271×, trial reels satu
   kreator). Momen terkuat diuji 2–3 kalimat pembuka berurutan, bukan
@@ -240,10 +263,29 @@ hashtag tidak menolong sebelum frame-0 beres.
   (iklan TikTok, Int. J. Inf. Mgmt 2025). Label suara sendiri +17%
   views vs lagu library dalam profil sama (4,47 jt post, korelasi)
   tidak mengalahkan official sound brief musik.
-- **Potongan jatuh di beat (30 Des 2026 01:56):** cut visual di beat
-  musik **6,35×** views lazim (n=12.993, Blossom), teknik pacing
-  terkuat dataset itu. Klip musik dicek dua-duanya: batas frasa lirik
-  (K10) DAN potongan visual jatuh di beat. [T]
+- **Potongan jatuh di beat; melawan beat di bawah normal
+  (30 Des 2026 01:56, diperdalam 31 Des 2026 07:56):** cut visual
+  mendarat di beat **6,35×** views lazim akun (n=12.993, Blossom
+  TikTok+IG 180 hari) vs video tipikal 2,35× (51.548); potongan
+  melawan musik **0,93×** (3.908) — di bawah postingan normal akun
+  sendiri, selisih on/off-beat ±6,8×. Kombinasi: beat-sync +
+  trending sound 12,55× (3.762), beat-sync + text hook pembuka
+  9,11× (2.905); sebaliknya **off-beat + musik stok generik 0,61×**
+  (808, terburuk terukur — jangan pernah dua-duanya) dan
+  potong-cepat off-beat 1,06× vs potong-cepat keseluruhan 3,15×:
+  kecepatan tanpa beat kehilangan dua pertiga hasilnya. Korelasi
+  pustaka vendor, bukan uji acak (kreator rapi beat mungkin rapi
+  hal lain) — angka arah/prioritas, bukan janji. Klip musik dicek
+  dua-duanya: batas frasa lirik (K10) DAN potongan visual jatuh di
+  beat. **Peta beat official sound dibuat sebelum memilih segmen;**
+  official sound terkunci tidak bisa digeser musiknya, tuas sahnya
+  **offset mulai segmen ±1 beat + titik potong visual** supaya
+  payoff/reveal/punchline jatuh di drop, bukan setup di chorus dan
+  payoff di verse pelan. Grid dari estimasi BPM saja bisa meleset
+  di akhir klip (120 BPM = 500 ms/beat) — pakai peta beat terukur.
+  Beat lemah/tidak jelas tidak punya grid: jangan paksa mekanis;
+  film dialog tanpa musik dominan padanannya titik potong di hening
+  alami sebelum payoff, bukan grid BPM. [T vendor]
 - **Tempo×nada + kadens vokal (30 Des 2026 13:56):** tidak ada BPM
   viral; yang ada interaksi tempo×nada. ≥140 BPM lagu mayor median
   **9.851** vs minor **2.850** pemakaian cut terverifikasi (**3,5×**,
@@ -355,6 +397,27 @@ hashtag tidak menolong sebelum frame-0 beres.
   gerbang rekomendasi bawaan berapa pun bagus editnya — masuk
   penilaian EV Hunter sebagai pengali risiko, bukan kejutan
   sesudah posting. [T]
+- **Panjang shot berbentuk U (31 Des 2026 07:56):** pembuka dan
+  penutup terpanjang, tengah dipercepat — bukan seragam, bukan
+  makin cepat makin baik. Pengukuran shot-per-shot 59 TikTok
+  (1.334 shot): median shot **1,03 dtk**, 48% <1 dtk, 86% <3 dtk,
+  hanya ±7% ≥5 dtk; per jenis talking-to-camera median **2,8 dtk**,
+  produk **1,8 dtk**, montase 1,1 dtk, before-after 0,7 dtk
+  (sampel contoh bagus, deskriptif bukan hukum). Bentuk U konsisten
+  dua dataset: 195 short berlabel tangan (2.711 shot) seperenam
+  pertama **1,38×** rata-rata klipnya, tengah 0,83–0,91×,
+  seperenam terakhir **1,05×**; 47 TikTok ≥6 shot pola sama lebih
+  datar (1,08 → 0,89 → 1,12); produk shot pertama ±2,2 dtk dan
+  terakhir ±3,3 dtk vs tipikal 1,8. Angka katalog scene 6,5 dtk
+  bertabrakan karena beda sampel + definisi scene vs shot — yang
+  dipakai bentuk U dan beda per jenis, bukan angka mutlak. Koreksi
+  dua kebiasaan: satu-shot panjang 20–30 dtk sah untuk adegan
+  konflik film yang menahan payoff (0–1 cut menang, §4 di atas)
+  tapi **bukan default produk/aplikasi**; sebaliknya produk/
+  aplikasi dipotong seragam <1 dtk membuang U — shot pembuka
+  (masalah/produk terbaca) dan penutup (hasil/reaksi) justru paling
+  panjang. Talking/podcast ±2,8 dtk/shot, montase/produk
+  ±1–1,8 dtk. [T]
 - **Acuan QC visual:** gerbang frame-0 (subjek utuh besar + bergerak/
   mid-aksi + janji terbaca tanpa suara) sebagai veto visual; still
   di-zoom semu dan panel poligon = kubu rendah (pelajaran Sad Baby/
@@ -456,6 +519,21 @@ hashtag tidak menolong sebelum frame-0 beres.
   memangkas ekor yang membayar tanpa menaikkan median. Seleksi
   momen menilai hook+payoff+emosi **dan** plafon kesesuaiannya,
   terutama campaign horor/thriller dan musik eksplisit. [T]
+- **Gesekan teknis terukur (31 Des 2026 07:56):** tiga pajak yang
+  lolos QC menonton sekilas di editor karena editor tidak
+  menampilkan UI platform, tidak menandai beat, tidak menghitung
+  distribusi shot — (1) teks tertutup UI/kontras/dwell (cek
+  koordinat+piksel, §2), (2) potongan melawan beat (cek peta beat
+  vs daftar potongan, §3), (3) bentuk panjang shot (cek daftar
+  shot deteksi scene, §4). Urutan perbaikan: **zona aman dulu**
+  (pajak 100% klip, nol risiko brief), lalu beat campaign musik
+  (selisih terukur terbesar 6,35× vs 0,93×, korelasi vendor, hanya
+  beat jelas), lalu bentuk U produk/aplikasi (deskriptif sampel
+  kecil). Median kita 107 tidak dijelaskan satu pun sendirian —
+  lantai tetap distribusi tahap 0/1; yang dijanjikan pajaknya
+  terhapus, bukan views naik sebesar angka vendor. Klip terlihat
+  "sudah benar" di file tapi kehilangan isi di layar membuat kita
+  salah menyimpulkan hook-nya yang salah. [T]
 - Seleksi momen mengalahkan edit: 1 jam podcast hanya 3–6 momen
   berdiri sendiri; skor virality otomatis anti-prediktif (terbaik 64,
   terburuk 87) — skor hanya antrean review, bukan penentu posting.
@@ -540,11 +618,49 @@ Brief lengkap + checklist brief + QC per butir tetap wajib lebih dulu
     Age-Restriction) sebelum menyimpulkan hook salah; urutan
     gerbang 0 originalitas → 0b kesesuaian → 1 hook.
 
+22. Zona aman UI dicek koordinat, bukan dikira: banner/subtitle/
+    CTA di dalam kotak aman universal 1080×1920 (≥260 px atas,
+    ≥450 px bawah, ≥165 px kanan, ≥65 px kiri; subtitle baseline
+    y 1220–1440, baris maks ±820 px), kontras lokal terburuk
+    ≥4,5:1, dwell ≥1,2 dtk atau 0,35 dtk/kata per baris? Satu
+    master dirancang terhadap irisan UI platform, bukan kanvas
+    editor.
+23. Campaign musik: peta beat official sound dibuat sebelum
+    memilih segmen; offset mulai + titik potong membuat payoff
+    jatuh di drop dan potongan mendarat di beat, tidak off-beat
+    (apalagi off-beat + stok 0,61×)? Beat lemah tidak dipaksa
+    grid; film dialog pakai hening alami sebelum payoff.
+24. Panjang shot berbentuk U per jenis: pembuka + penutup
+    terpanjang (produk ±2,2/3,3 dtk), tengah lebih cepat;
+    talking ±2,8 dtk/shot, montase/produk ±1–1,8 dtk; tidak
+    seragam <1 dtk dan tidak satu-shot panjang untuk
+    produk/aplikasi (film konflik penahan payoff pengecualian
+    sadar)?
+
 Butir yang gagal karena brief = catat "brief menang". Butir yang gagal
 tanpa alasan brief = perbaiki atau catat penyimpangan sadar di
 production-log; jangan diam-diam lewat.
 
 ## 7. Riwayat stack
+
+- **31 Des 2026 ronde 07:56 (v0.34.17):** stack gesekan teknis
+  terukur atas perintah pemilik. Zona aman UI: UI penonton menimpa
+  20–35% frame (IG ±35%, TikTok 20–25%, Shorts 350–484 px bawah);
+  kotak aman universal 1080×1920 ≥260 px atas/≥450 bawah/≥165
+  kanan/≥65 kiri, subtitle baseline y 1220–1440, baris maks ±820
+  px; kontras lokal terburuk ≥4,5:1, dwell ≥1,2 dtk atau 0,35
+  dtk/kata; klaim −22%/+22% [T vendor] arah saja. Beat-sync
+  diperdalam: on-beat 6,35× (12.993) vs off-beat 0,93× (3.908)
+  vs tipikal 2,35× (Blossom), beat+text hook 9,11×, off-beat+stok
+  0,61× terburuk; peta beat sebelum pilih segmen, offset ±1 beat
+  agar payoff jatuh di drop, beat lemah/dialog tidak dipaksa grid.
+  Shot bentuk U: median 1,03 dtk (59 TikTok/1.334 shot), talking
+  2,8/produk 1,8/montase 1,1 dtk; seperenam pertama 1,38×, tengah
+  0,83–0,91×, terakhir 1,05× (195 short/2.711 shot); produk
+  pertama ±2,2/terakhir ±3,3 dtk. Urutan pajak: zona aman → beat
+  musik → bentuk U; median kita 107 tidak dijelaskan ketiganya
+  sendirian. Checklist §6 butir 22–24. Semua [T] belum tervalidasi
+  produksi kita.
 
 - **31 Des 2026 ronde 01:56 (v0.34.13):** stack gerbang
   kesesuaian konten atas perintah pemilik. Kesesuaian = plafon
