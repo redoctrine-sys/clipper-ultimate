@@ -98,6 +98,28 @@ hashtag tidak menolong sebelum frame-0 beres.
   terburuk + dwell per kartu — pajak di 100% klip yang bisa dihapus
   total dengan cek koordinat, nol risiko brief. Bukan penjelasan
   utama median kita 107 plays, tapi pajak tetap tiap klip. [T]
+- **Offset subtitle terukur (31 Des 2026 13:56):** caption terlambat
+  mulai disadari penonton sekitar **+400 ms** sesudah ucapan (studi
+  toleransi caption ber-jeda) — itu batas "mulai terasa rusak", bukan
+  target. QC subtitle ukur **selisih onset suara pertama vs kartu
+  pertama, target di bawah ±150 ms**; teks yang muncul **terlalu dini
+  lebih berbahaya** daripada terlambat (terasa salah ±80 ms vs
+  ±120–150 ms [T]) karena membocorkan punchline sebelum terdengar.
+  Kegagalan khas alur kita: caption dibuat lalu awal klip
+  dipotong/ditambah hook sehingga semua kartu bergeser seragam —
+  geser global, jangan perbaiki per kartu. Klaim vendor "±100 ms =
+  pemahaman +32%" tanpa tautan studi tidak dikutip sebagai fakta. [T]
+- **Hashtag menyusut (31 Des 2026 13:56, koreksi angka Buffer
+  +14–18% di bawah):** data dalam-akun terbaru (Virev 6,6 jt
+  post/315.675 akun) post ber-hashtag hanya **1,04×** likes+komen
+  di IG dan **1,03×** di TikTok, 4–5 tag terbaik IG 1,06×; peluang
+  breakout tidak naik (FypSpy 83.000 Reels: tanpa hashtag 10,1%
+  tembus ≥5× views lazim vs 9,1% dengan 3–5 tag); IG membatasi
+  **maks 5 hashtag sejak Des 2025**; #fyp **1,01×** dibuang.
+  Aturan 4–5 hashtag spesifik tetap sebagai label topik/search,
+  nilainya satuan persen bukan belasan — waktu caption dihabiskan
+  ke frasa topik yang sama dengan ucapan/teks layar + pertanyaan
+  spesifik, bukan menyusun daftar tag. [T]
 - **Uji hook terukur (30 Des 2026 01:56):** satu footage, tiga kalimat
   pembuka = 2.758 vs 85.878 vs 747.760 views (±271×, trial reels satu
   kreator). Momen terkuat diuji 2–3 kalimat pembuka berurutan, bukan
@@ -114,7 +136,9 @@ hashtag tidak menolong sebelum frame-0 beres.
   paham tanpa suara. Overlay yang hilang sesudah ±2,8 dtk (kebiasaan
   lama kita) adalah celah — kecuali brief mengatur teks hanya di awal
   (brief menang, mis. XG teks satu baris 0–2 dtk).
-- Caption posting terukur (ronde 19:56): hashtag reach **+11%**, naik
+- Caption posting terukur (ronde 19:56; angka hashtag ini dikoreksi
+  turun ronde 31 Des 13:56 di atas — data dalam-akun terbaru hanya
+  1,03–1,04×): hashtag reach **+11%**, naik
   sampai 5 tag (+18,1%; Buffer 9,5 jt post); median views terbaik
   4 hashtag 77 rb vs tanpa 51 rb (Revid 176 rb TikTok); caption
   41–80 karakter median 67 rb vs tanpa caption 36 rb.
@@ -318,6 +342,21 @@ hashtag tidak menolong sebelum frame-0 beres.
   sama dengan kata kasar di tengah/hanya kata ringan
   mempertahankan plafon. VO/TTS sendiri: tidak ada alasan
   memasukkan kata kasar. [T]
+- **Satu saluran bahasa per momen (31 Des 2026 13:56):** musik
+  berlirik di bawah VO/dialog bukan latar — meta-analisis 65 studi:
+  lirik mengganggu pemahaman sekitar **sepertiga simpangan baku,
+  setara ucapan orang lain yang bisa dipahami**; instrumental
+  mendekati nol (lambat+pelan; cepat+keras tetap merugikan). Lagu
+  familiar mengganggu lebih besar; menyukai lagunya tidak
+  menyelamatkan. Aturan: **musik latar di bawah VO/dialog wajib
+  instrumental** — keputusan pemilihan trek, ducking tidak
+  menghapus lirik yang masih bisa dipahami; **VO tidak ditimpa di
+  atas lirik official sound** (VO hanya jeda instrumental/intro
+  atau tidak sama sekali bila brief melarang); segmen film
+  berdialog berlatar lirik dinilai lebih berat dari segmen dialog
+  bersih yang setara hook-nya. Subtitle karaoke lirik di klip musik
+  murni tetap sah (satu saluran bahasa dibantu teks) — yang merusak
+  VO di atasnya. [T]
 - **Acuan QC audio:** suara pertama detik 0, satu sumber bunyi dominan,
   reaksi terdengar sesudah payoff, napas sambungan utuh (§7a.7(e));
   hitung **kata/menit jam-dinding** klip jadi, target ±148+ — di bawah
@@ -455,6 +494,19 @@ hashtag tidak menolong sebelum frame-0 beres.
   di dalam field yang sama; brief yang melarang cover/teks cover
   bertabrakan dengan aturan wajib pemilik — campaign itu jangan
   diposting, bukan waiver diam-diam. [T]
+- **Saturasi warna bukan tuas; cover detail sedang (31 Des 2026
+  13:56):** 1,5 juta video YouTube dibandingkan **dalam kanal yang
+  sama**: thumbnail lebih berwarna **+1,2% views** (interval mencakup
+  nol, tidak signifikan), lebih kontras hanya **+1,9%** — klaim
+  vendor +39–154% itu efek antar-kanal, jangan dikutip. **Jangan
+  regrade saturasi/kontras footage campaign demi feed** (hasil
+  ±1–2%, risiko menggeser warna resmi yang brief kunci). Cover
+  dipilih **berdetail sedang** (subjek + satu elemen konteks;
+  dipilih 5,48/7 vs sepi 4,11, ramai 4,49 — Bilibili, bentuk kurva
+  yang dipinjam) dan warna serasi penuh atau kontras subjek-latar
+  tegas, bukan setengah-serasi (terburuk 3,41). Kontras **teks**
+  ≥4,5:1 tetap wajib — itu keterbacaan (§2), bukan estetika
+  thumbnail, tidak dibantah data ini. [T]
 - **Acuan QC visual:** gerbang frame-0 (subjek utuh besar + bergerak/
   mid-aksi + janji terbaca tanpa suara) sebagai veto visual; still
   di-zoom semu dan panel poligon = kubu rendah (pelajaran Sad Baby/
@@ -571,6 +623,24 @@ hashtag tidak menolong sebelum frame-0 beres.
   terhapus, bukan views naik sebesar angka vendor. Klip terlihat
   "sudah benar" di file tapi kehilangan isi di layar membuat kita
   salah menyimpulkan hook-nya yang salah. [T]
+- **Anggaran kompleksitas + jendela 0,66 detik (31 Des 2026
+  13:56):** kompleksitas visual menurunkan sinkroni atensi
+  antar-penonton **26,4% per satuan baku** (Wals dkk. 2026,
+  eye-tracking 2.520 pengalaman); **shot medium berlatar ramai
+  paling sensitif**, close-up wajah/produk tahan kompleksitas.
+  Dalam satu momen **satu saluran membawa informasi baru** (teks
+  janji **atau** dialog **atau** bukti produk), saluran lain
+  diam/mendukung — banner + karaoke + reaksi + latar ramai + lirik
+  + VO ditumpuk bukan "kaya", itu memecah sinkroni; di segmen
+  medium ramai kurangi teks atau ganti close-up reaksi. Atensi
+  memuncak **0,66 detik sesudah potongan adegan**, bukan di frame
+  potongannya: informasi kunci (nama produk, angka hasil, kata
+  payoff) ditaruh **±0,5–0,7 detik sesudah cut**, shot ditahan —
+  bukan menempel di frame pertama segmen. Ini juga menjelaskan
+  shot pembuka/penutup panjang menang (bentuk U §4): sinkroni
+  terbentuk sebelum informasi kunci lewat. Pajak-pajak ronde ini
+  kecil dan tetap — bukan penjelasan median kita 107 plays, tapi
+  semuanya bisa dihapus tanpa melanggar brief. [T]
 - Seleksi momen mengalahkan edit: 1 jam podcast hanya 3–6 momen
   berdiri sendiri; skor virality otomatis anti-prediktif (terbaik 64,
   terburuk 87) — skor hanya antrean review, bukan penentu posting.
@@ -684,11 +754,48 @@ Brief lengkap + checklist brief + QC per butir tetap wajib lebih dulu
     hook feed, cover untuk grid/search/channel? Tanpa cover sah =
     TAHAN mesin.
 
+26. Offset subtitle terukur: selisih onset suara pertama vs kartu
+    pertama dicatat, di bawah ±150 ms; teks tidak muncul sebelum
+    ucapan (membocorkan punchline), tidak terlambat mendekati
+    +400 ms? Geser global bila semua kartu bergeser seragam.
+27. Satu saluran bahasa per momen: musik latar di bawah VO/dialog
+    instrumental, VO tidak di atas lirik official sound, segmen
+    dialog berlatar lirik dinilai lebih berat dari dialog bersih
+    setara?
+28. Footage tidak di-regrade saturasi/kontras demi feed; cover
+    berdetail sedang (subjek + satu konteks), warna serasi penuh/
+    kontras tegas; kontras teks ≥4,5:1 tetap?
+29. Hashtag dinilai satuan persen (1,03–1,04×, nol untuk breakout),
+    maks 5 di IG, tanpa #fyp; waktu caption ke frasa topik +
+    pertanyaan, bukan daftar tag?
+30. Anggaran kompleksitas: satu saluran informasi baru per momen,
+    shot medium berlatar ramai dikurangi teks/diganti close-up;
+    informasi kunci ±0,66 detik sesudah cut, bukan di frame cut?
+
 Butir yang gagal karena brief = catat "brief menang". Butir yang gagal
 tanpa alasan brief = perbaiki atau catat penyimpangan sadar di
 production-log; jangan diam-diam lewat.
 
 ## 7. Riwayat stack
+
+- **31 Des 2026 ronde 13:56 (v0.34.19):** stack beban bahasa ganda,
+  warna bukan tuas, hashtag menyusut atas perintah pemilik
+  ("Stack"). Satu saluran bahasa per momen: lirik di bawah
+  VO/dialog mengganggu ~sepertiga simpangan baku (meta-analisis 65
+  studi, setara ucapan pesaing), instrumental mendekati nol —
+  musik latar wajib instrumental, VO jangan di atas lirik official
+  sound. Saturasi thumbnail +1,2% tidak signifikan / kontras +1,9%
+  (1,5 jt video dalam-kanal) membantah klaim vendor antar-kanal;
+  jangan regrade footage demi feed, cover detail sedang
+  (5,48/7 vs sepi 4,11 ramai 4,49). Hashtag koreksi Buffer:
+  dalam-akun 1,04× IG / 1,03× TikTok, nol peluang breakout
+  (10,1% tanpa vs 9,1% 3–5 tag), IG maks 5 sejak Des 2025, #fyp
+  1,01× dibuang. Offset subtitle disadari +400 ms, target QC
+  <±150 ms, teks dini lebih berbahaya (bocorkan punchline).
+  Kompleksitas visual −26,4% sinkroni atensi per satuan baku,
+  shot medium ramai paling sensitif, atensi puncak 0,66 dtk
+  sesudah cut — informasi kunci di titik itu. Checklist §6 butir
+  26–30. Semua [T] belum tervalidasi produksi.
 
 - **31 Des 2026 aturan cover/thumbnail WAJIB (v0.34.18):** stack +
   penegakan mesin atas perintah pemilik ("jadikan aturan wajib
