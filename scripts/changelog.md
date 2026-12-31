@@ -2,6 +2,10 @@
 
 Perubahan script produksi. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.18 — 31 Des 2026
+
+- `campaign/posting_gate.py`: cover/thumbnail WAJIB posting (perintah pemilik 31 Des 2026) — `_masalah_cover()` fail-closed per formulir TikTok/YouTube/Meta-terbuka: mode frame_dipilih/upload_cover (upload YouTube wajib bukti custom tersedia), detik_frame < detik_payoff, subjek fokus, teks_cover 2–4 kata tanpa kata kasar kuat, curiosity_gap pertanyaan terbuka, bukti_kontras rasio ≥4,5:1, kotak subjek/teks band tengah 3:4 y 240–1680, bukti berangka; kategori checklist_brief `cover_thumbnail` wajib; delegasi memuat cover persis + instruksi memilih di editor cover sebelum publish; `--kelengkapan` menolak formulir tanpa cover sah.
+
 ## v0.34.16 — 31 Des 2026
 
 - `campaign/rekomendasi_hunter.py`: budget tak diketahui tidak lagi masuk rekomendasi berlabel/di belakang terverifikasi (perintah pemilik 31 Des 2026) — `_budget_terbukti()` wajib angka ≥$150, kosong/non-angka/bool/<$150 dikeluarkan dan dihitung `dikeluarkan_budget_tidak_diketahui` (antrean cek halaman campaign asli); `budget_sumber {url_halaman, dicek_pada, bukti}` hasil cek halaman asli divalidasi utuh dan terbawa di baris rekomendasi. `campaign_hunter.py`/`campaign_rank.py`: label/flag budget tak diketahui jadi instruksi antrean cek halaman asli, bukan izin masuk rekomendasi.

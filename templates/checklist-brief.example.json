@@ -1,5 +1,5 @@
 {
- "_contoh": "Checklist based brief mendetail (v0.34.5): dibuat dari brief LENGKAP yang tersimpan di workspace SEBELUM produksi/delegasi, bukan ringkasan publik. Satu butir platform_demand per platform yang dituntut brief (TikTok/Instagram/YouTube/Facebook satu-satu, hapus yang tidak dituntut) + minimal satu butir tiap kategori lane, durasi, sumber, teks, official_sound, caption_hashtag_tag, geo_engagement, larangan, submit. Tiap butir: tuntutan brief apa adanya, vonis lolos + bukti audit file final berangka/detik/kutipan, atau tidak_berlaku + tidak_berlaku_alasan dari brief. Kosong/tahan/bukti klaim = TAHAN mesin. Blok ini disalin persis ke checklist_brief formulir gerbang-posting-<platform>.json; brief_sha256 = sha256 berkas brief lengkap, dicocokkan mesin lewat --brief. Delegasi tanpa checklist ini tidak sah. v0.34.14: butir platform Meta yang owner-skip wajib vonis tidak_berlaku + tidak_berlaku_alasan menyebut owner-skip pemilik (butir tidak dihapus, demand tidak menyusut); platform demand non-owner-skip tidak boleh tidak_berlaku.",
+ "_contoh": "Checklist based brief mendetail (v0.34.5): dibuat dari brief LENGKAP yang tersimpan di workspace SEBELUM produksi/delegasi, bukan ringkasan publik. Satu butir platform_demand per platform yang dituntut brief (TikTok/Instagram/YouTube/Facebook satu-satu, hapus yang tidak dituntut) + minimal satu butir tiap kategori lane, durasi, sumber, teks, official_sound, caption_hashtag_tag, geo_engagement, larangan, submit. Tiap butir: tuntutan brief apa adanya, vonis lolos + bukti audit file final berangka/detik/kutipan, atau tidak_berlaku + tidak_berlaku_alasan dari brief. Kosong/tahan/bukti klaim = TAHAN mesin. Blok ini disalin persis ke checklist_brief formulir gerbang-posting-<platform>.json; brief_sha256 = sha256 berkas brief lengkap, dicocokkan mesin lewat --brief. Delegasi tanpa checklist ini tidak sah. v0.34.14: butir platform Meta yang owner-skip wajib vonis tidak_berlaku + tidak_berlaku_alasan menyebut owner-skip pemilik (butir tidak dihapus, demand tidak menyusut); platform demand non-owner-skip tidak boleh tidak_berlaku. v0.34.18: kategori cover_thumbnail wajib satu butir lolos ber-bukti (cover dipilih sebelum posting per platform di formulir gerbang: frame sebelum payoff, subjek, teks 2-4 kata, curiosity gap, kontras).",
  "brief_path": "produksi/<campaign>/brief-lengkap.md",
  "brief_sha256": "<sha256 berkas brief lengkap>",
  "butir": [
@@ -97,6 +97,13 @@
    "tuntutan": "<tuntutan brief apa adanya>",
    "vonis": "tahan",
    "bukti": ""
+  },
+  {
+   "bukti": "",
+   "id": "cover_thumbnail",
+   "kategori": "cover_thumbnail",
+   "tuntutan": "cover/thumbnail wajib dipilih sebelum posting (aturan pemilik): frame sebelum payoff, subjek fokus, teks 2-4 kata, curiosity gap, kontras >=4,5:1, band tengah 3:4",
+   "vonis": "tahan"
   }
  ]
 }

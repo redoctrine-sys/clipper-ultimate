@@ -49,7 +49,16 @@ def gerbang_ok():
                     {"id": "larangan", "kategori": "larangan", "tuntutan": "tanpa boost/collab/spam",
                      "vonis": "lolos", "bukti": "0/2 boost collab"},
                     {"id": "submit", "kategori": "submit", "tuntutan": "submit sesudah post, simpan 30 hari",
-                     "vonis": "lolos", "bukti": "submit dalam 1 jam"}]},
+                     "vonis": "lolos", "bukti": "submit dalam 1 jam"},
+                    {"id": "cover", "kategori": "cover_thumbnail",
+                     "tuntutan": "cover wajib dipilih sebelum posting: kontras, subjek, curiosity gap, teks 2-4 kata",
+                     "vonis": "lolos", "bukti": "frame 0:07 cover, teks 3 kata, kontras 7,2:1"}]},
+            "cover_thumbnail": {"mode": "frame_dipilih", "detik_frame": 7.0, "detik_payoff": 18.0,
+                              "subjek": "wajah penyanyi berekspresi kaget", "teks_cover": "Suara siapa menang?",
+                              "curiosity_gap": "Dua suara live, siapa yang menang?",
+                              "bukti_kontras": "teks putih outline hitam 7,2:1 di frame cover",
+                              "kotak_subjek_y_px": [420, 1180], "kotak_teks_y_px": [1240, 1420],
+                              "bukti": "frame 0:07 dipilih, grid preview 3:4 dicek"},
             "official_sound": {"nama": "Hong Kong", "artis": "The Weeknd ft. Faye Wong",
                                "mode": "official_dimute_audio_klip",
                                "url": "https://www.instagram.com/reels/audio/1402379988262389/"},
@@ -335,7 +344,7 @@ def main():
     d = G.buat_delegasi(gerbang_ok()) if getattr(G, "buat_delegasi", None) else {}
     expect("v0.34.5 delegasi memuat checklist brief + path/sha brief",
            ((d.get("checklist_brief") or {}).get("brief_path"),
-            len((d.get("checklist_brief") or {}).get("butir") or [])), ("produksi/uji/brief-lengkap.md", 11))
+            len((d.get("checklist_brief") or {}).get("butir") or [])), ("produksi/uji/brief-lengkap.md", 12))
     dd = copy.deepcopy(d); dd["checklist_brief"]["butir"] = dd["checklist_brief"]["butir"][:3]
     expect("v0.34.5 delegasi checklist menyusut dari formulir -> TAHAN", vonis(gerbang_ok(), delegasi=dd), "TAHAN")
     tt = gerbang_ok(); tt["platform"] = "tiktok"; ig = gerbang_ok()
@@ -428,6 +437,51 @@ def main():
            vonis(g, cap=g["caption"], rules=rules_geo), "TAHAN")
     tt = gerbang_ok(); tt["platform"] = "tiktok"; tt.pop("link_posting")
     expect("v0.34.15 kelengkapan tanpa link terposting -> TAHAN",
+           G.verdict(G.cek_kelengkapan_platform([tt, gerbang_ok()])), "TAHAN")
+
+    # v0.34.18 cover/thumbnail WAJIB posting (perintah pemilik 31 Des 2026)
+    g = gerbang_ok(); g.pop("cover_thumbnail")
+    expect("v0.34.18 tanpa cover_thumbnail -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["platform"] = "tiktok"; g.pop("cover_thumbnail")
+    expect("v0.34.18 TikTok tanpa cover -> TAHAN", vonis(g, platform="tiktok"), "TAHAN")
+    g = gerbang_ok(); g["platform"] = "youtube"; g["platform_demand_brief"] = ["youtube"]
+    g["izin_pemilik"]["platform"] = ["youtube"]; g.pop("cover_thumbnail")
+    g["checklist_brief"]["butir"].append({"id": "platform_youtube", "kategori": "platform_demand",
+        "platform": "youtube", "tuntutan": "post YouTube", "vonis": "lolos",
+        "bukti": "formulir youtube ada 1 dari 1"})
+    expect("v0.34.18 YouTube tanpa cover -> TAHAN", vonis(g, platform="youtube"), "TAHAN")
+    g = gerbang_ok(); g["cover_thumbnail"]["detik_frame"] = 18.0
+    expect("v0.34.18 frame cover = payoff (bocor) -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["cover_thumbnail"]["teks_cover"] = "Satu"
+    expect("v0.34.18 teks cover 1 kata -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["cover_thumbnail"]["teks_cover"] = "Lima kata di cover ini"
+    expect("v0.34.18 teks cover 5 kata -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["cover_thumbnail"]["teks_cover"] = "What the fuck?"
+    expect("v0.34.18 kata kasar kuat di cover -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["cover_thumbnail"]["curiosity_gap"] = "hasilnya sudah jelas"
+    expect("v0.34.18 curiosity gap bukan pertanyaan terbuka -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["cover_thumbnail"]["bukti_kontras"] = "kontrasnya bagus sekali"
+    expect("v0.34.18 bukti kontras tanpa rasio -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["cover_thumbnail"]["bukti_kontras"] = "teks abu di latar ramai 2,1:1"
+    expect("v0.34.18 kontras cover <4,5:1 -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["cover_thumbnail"]["kotak_teks_y_px"] = [1500, 1800]
+    expect("v0.34.18 teks cover di luar band tengah 3:4 -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["cover_thumbnail"]["subjek"] = ""
+    expect("v0.34.18 subjek cover kosong -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok()
+    g["checklist_brief"]["butir"] = [b for b in g["checklist_brief"]["butir"]
+                                     if b["kategori"] != "cover_thumbnail"]
+    expect("v0.34.18 checklist tanpa kategori cover_thumbnail -> TAHAN", vonis(g), "TAHAN")
+    d = G.buat_delegasi(gerbang_ok())
+    expect("v0.34.18 delegasi memuat cover_thumbnail + instruksi memilih",
+           ((d.get("cover_thumbnail") or {}).get("teks_cover"),
+            "Cover/thumbnail WAJIB dipilih" in d.get("instruksi", "")),
+           ("Suara siapa menang?", True))
+    dd = copy.deepcopy(d); dd["cover_thumbnail"]["detik_frame"] = 99.0
+    expect("v0.34.18 delegasi cover beda dari formulir -> TAHAN",
+           vonis(gerbang_ok(), delegasi=dd), "TAHAN")
+    tt = gerbang_ok(); tt["platform"] = "tiktok"; tt.pop("cover_thumbnail")
+    expect("v0.34.18 kelengkapan formulir TikTok tanpa cover -> TAHAN",
            G.verdict(G.cek_kelengkapan_platform([tt, gerbang_ok()])), "TAHAN")
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0

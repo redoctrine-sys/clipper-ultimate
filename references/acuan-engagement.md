@@ -418,6 +418,43 @@ hashtag tidak menolong sebelum frame-0 beres.
   (masalah/produk terbaca) dan penutup (hasil/reaksi) justru paling
   panjang. Talking/podcast ±2,8 dtk/shot, montase/produk
   ±1–1,8 dtk. [T]
+- **Cover/thumbnail TikTok + YouTube Shorts WAJIB posting (31 Des
+  2026, perintah pemilik "jadikan aturan wajib ketika melakukan
+  posting"):** tiap posting TikTok/YouTube (Meta bila dibuka pemilik)
+  wajib cover dipilih sadar sebelum publish, ditegakkan mesin
+  `posting_gate.py` field `cover_thumbnail` + kategori checklist
+  `cover_thumbnail` — tanpa cover sah = **TAHAN**, cover bawaan
+  platform tanpa memilih dilarang, delegasi memuat cover persis.
+  Empat pemicu: **kontras tinggi** subjek lepas dari latar (bukti
+  rasio terukur ≥4,5:1), **wajah berekspresi jelas** bila wajah isi
+  video atau satu subjek/objek fokus besar untuk faceless,
+  **curiosity gap** (taruhan terlihat, hasil ditahan, pertanyaan
+  terbuka), **teks pendek** 2–4 kata terbaca sekilas di grid.
+  Cover **bisa dipilih** — TikTok: pilih frame atau upload
+  gambar cover + teks cover sebelum posting; Shorts: pilih frame di
+  aplikasi/Studio (upload custom tergantung akun/Partner Program).
+  Cover **bukan permukaan feed**: feed autoplay, detik pertama yang
+  memutuskan swipe; cover bekerja di grid profil, hasil search,
+  channel/shelf, dan link yang dibagikan (12–34% views Shorts lewat
+  thumbnail [T Metricool]). Karena itu frame-0 tetap hook utama dan
+  cover urusan kedua — jangan korbankan frame-0 demi cover. Pilih
+  frame **sesaat sebelum momen besar/payoff** (ketegangan/pertanyaan
+  terbuka), bukan payoff-nya: cover yang membocorkan akhir membunuh
+  alasan menonton, apalagi bila caption berbentuk pertanyaan. Satu
+  subjek besar jelas di **tengah band 3:4** (crop grid profil
+  memangkas atas/bawah; wajah dan kata di ±1080×1440 tengah), bentuk
+  besar terbaca di ukuran prangko/kuku, **2–4 kata besar kontras
+  tinggi** (outline/shadow bila latar ramai), kata tidak menimpa
+  subjek dan tidak masuk zona UI platform (§2 zona aman), satu
+  template font/warna/layout per seri agar grid dikenali. Cover
+  menjanjikan momen yang sama dengan yang dibuka klip: **janji palsu
+  yang tidak dibayar di klip dilarang** (metadata jujur); kata kasar
+  kuat jangan tertulis di cover dan kekerasan grafis/darah/sugestif
+  di cover memicu plafon rekomendasi/age-restriction sama seperti
+  judul (gerbang kesesuaian §5). Brief yang menentukan cover diikuti
+  di dalam field yang sama; brief yang melarang cover/teks cover
+  bertabrakan dengan aturan wajib pemilik — campaign itu jangan
+  diposting, bukan waiver diam-diam. [T]
 - **Acuan QC visual:** gerbang frame-0 (subjek utuh besar + bergerak/
   mid-aksi + janji terbaca tanpa suara) sebagai veto visual; still
   di-zoom semu dan panel poligon = kubu rendah (pelajaran Sad Baby/
@@ -637,11 +674,37 @@ Brief lengkap + checklist brief + QC per butir tetap wajib lebih dulu
     produk/aplikasi (film konflik penahan payoff pengecualian
     sadar)?
 
+25. Cover/thumbnail WAJIB dipilih per platform sebelum posting dan
+    terbukti di gerbang (`cover_thumbnail` + checklist kategori
+    cover_thumbnail lolos): empat pemicu kontras ≥4,5:1, wajah/
+    subjek fokus, curiosity gap pertanyaan terbuka, teks 2–4 kata;
+    frame sesaat sebelum momen besar (detik_frame < detik_payoff),
+    bukan payoff; band tengah 3:4 di luar zona UI; janji cover sama
+    dengan isi klip, tanpa kata kasar kuat/grafis; frame-0 tetap
+    hook feed, cover untuk grid/search/channel? Tanpa cover sah =
+    TAHAN mesin.
+
 Butir yang gagal karena brief = catat "brief menang". Butir yang gagal
 tanpa alasan brief = perbaiki atau catat penyimpangan sadar di
 production-log; jangan diam-diam lewat.
 
 ## 7. Riwayat stack
+
+- **31 Des 2026 aturan cover/thumbnail WAJIB (v0.34.18):** stack +
+  penegakan mesin atas perintah pemilik ("jadikan aturan wajib
+  ketika melakukan posting"): `cover_thumbnail` formulir gerbang +
+  kategori checklist wajib, empat pemicu kontras/wajah-subjek/
+  curiosity gap/teks pendek, delegasi + kelengkapan menolak tanpa
+  cover sah. Cover TikTok/Shorts bisa dipilih (frame/upload
+  TikTok, frame Shorts; custom Shorts tergantung akun) tapi bukan
+  permukaan feed — feed autoplay, cover untuk grid profil/search/
+  channel/shelf/link (12–34% views Shorts lewat thumbnail [T
+  Metricool]); frame-0 tetap hook utama. Frame dipilih sesaat
+  sebelum momen besar, bukan payoff (jangan bocorkan akhir, apalagi
+  caption pertanyaan); satu subjek di band tengah 3:4, 2–4 kata
+  besar kontras di luar zona UI, satu template per seri; janji
+  palsu dilarang, kata kasar kuat/grafis di cover kena plafon
+  kesesuaian. Checklist §6 butir 25. [T] belum tervalidasi produksi.
 
 - **31 Des 2026 ronde 07:56 (v0.34.17):** stack gesekan teknis
   terukur atas perintah pemilik. Zona aman UI: UI penonton menimpa

@@ -2,6 +2,10 @@
 
 Perubahan uji. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.18 — 31 Des 2026
+
+- `test_posting_gate.py`: 16 uji cover wajib v0.34.18 (tanpa cover TikTok/YouTube/Instagram, frame=payoff, teks 1/5 kata, kata kasar kuat, gap bukan pertanyaan, kontras tanpa rasio/<4,5:1, teks luar band 3:4, subjek kosong, checklist tanpa kategori cover, delegasi memuat/beda cover, kelengkapan tanpa cover) — terbukti gagal di kode lama. Fixture `test_campaign_rules_check.py` memuat cover + kategori checklist; sekalian perbaiki indentasi `base =` yang membuat file itu syntax error di HEAD, tanggal pengecualian masa depan, Meta tanpa pembukaan, dan rencana CLI kedaluwarsa (bom waktu lama).
+
 ## v0.34.16 — 31 Des 2026
 
 - `test_rekomendasi_hunter.py`: regresi v0.34.16 budget None/teks/bool/$149,99 EV tertinggi tidak masuk YouTube/TikTok/gabungan (terbukti masuk/crash di kode lama), hitungan antrean cek, budget hasil cek halaman asli ≥$150 + bukti masuk, bukti sumber rusak tetap di luar; fixture bawaan kini budget terbukti. `test_campaign_rank.py`: flag antrean cek halaman asli.

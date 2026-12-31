@@ -56,7 +56,13 @@ def clip_ok():
                         "waktu_rencana_posting": "2026-12-30T10:00:00+07:00",
                         "official_sound": {"nama": "Lagu Uji", "artis": "Artis Uji", "mode": "official_terdengar", "url": "https://example.invalid/audio/1"},
                         "checklist_brief": {"brief_path": "produksi/uji/brief-lengkap.md", "brief_sha256": "c" * 64,
-                                            "butir": [{'id': 'platform_youtube', 'kategori': 'platform_demand', 'platform': 'youtube', 'tuntutan': 'post YouTube', 'vonis': 'lolos', 'bukti': 'formulir youtube 1 dari 1'}, {'id': 'lane', 'kategori': 'lane', 'tuntutan': 'lane uji', 'vonis': 'lolos', 'bukti': 'frame 0:02 lane'}, {'id': 'durasi', 'kategori': 'durasi', 'tuntutan': '30-60 dtk', 'vonis': 'lolos', 'bukti': 'ffprobe 45 dtk'}, {'id': 'sumber', 'kategori': 'sumber', 'tuntutan': 'sumber resmi', 'vonis': 'lolos', 'bukti': 'sumber 1920x1080'}, {'id': 'teks', 'kategori': 'teks', 'tuntutan': 'teks wajib', 'vonis': 'lolos', 'bukti': 'teks frame 0:01'}, {'id': 'official_sound', 'kategori': 'official_sound', 'tuntutan': 'official sound', 'vonis': 'lolos', 'bukti': 'mode official_terdengar 0 dtk'}, {'id': 'caption_hashtag_tag', 'kategori': 'caption_hashtag_tag', 'tuntutan': '#promo @merek', 'vonis': 'lolos', 'bukti': 'caption 4/4 hashtag'}, {'id': 'geo_engagement', 'kategori': 'geo_engagement', 'tuntutan': 'geo uji', 'vonis': 'lolos', 'bukti': 'geo 40% syarat'}, {'id': 'larangan', 'kategori': 'larangan', 'tuntutan': 'tanpa spam', 'vonis': 'lolos', 'bukti': '0/2 spam boost'}, {'id': 'submit', 'kategori': 'submit', 'tuntutan': 'submit sesudah post', 'vonis': 'lolos', 'bukti': 'submit 1 jam'}]},
+                                            "butir": [{'id': 'platform_youtube', 'kategori': 'platform_demand', 'platform': 'youtube', 'tuntutan': 'post YouTube', 'vonis': 'lolos', 'bukti': 'formulir youtube 1 dari 1'}, {'id': 'lane', 'kategori': 'lane', 'tuntutan': 'lane uji', 'vonis': 'lolos', 'bukti': 'frame 0:02 lane'}, {'id': 'durasi', 'kategori': 'durasi', 'tuntutan': '30-60 dtk', 'vonis': 'lolos', 'bukti': 'ffprobe 45 dtk'}, {'id': 'sumber', 'kategori': 'sumber', 'tuntutan': 'sumber resmi', 'vonis': 'lolos', 'bukti': 'sumber 1920x1080'}, {'id': 'teks', 'kategori': 'teks', 'tuntutan': 'teks wajib', 'vonis': 'lolos', 'bukti': 'teks frame 0:01'}, {'id': 'official_sound', 'kategori': 'official_sound', 'tuntutan': 'official sound', 'vonis': 'lolos', 'bukti': 'mode official_terdengar 0 dtk'}, {'id': 'caption_hashtag_tag', 'kategori': 'caption_hashtag_tag', 'tuntutan': '#promo @merek', 'vonis': 'lolos', 'bukti': 'caption 4/4 hashtag'}, {'id': 'geo_engagement', 'kategori': 'geo_engagement', 'tuntutan': 'geo uji', 'vonis': 'lolos', 'bukti': 'geo 40% syarat'}, {'id': 'larangan', 'kategori': 'larangan', 'tuntutan': 'tanpa spam', 'vonis': 'lolos', 'bukti': '0/2 spam boost'}, {'id': 'submit', 'kategori': 'submit', 'tuntutan': 'submit sesudah post', 'vonis': 'lolos', 'bukti': 'submit 1 jam'}, {'id': 'cover', 'kategori': 'cover_thumbnail', 'tuntutan': 'cover wajib dipilih sebelum posting', 'vonis': 'lolos', 'bukti': 'frame 0:07 cover teks 3 kata'}]},
+                        "cover_thumbnail": {"mode": "frame_dipilih", "detik_frame": 7.0, "detik_payoff": 30.0,
+                                            "subjek": "produk besar di tengah frame", "teks_cover": "Berhasil atau gagal?",
+                                            "curiosity_gap": "Produk ini berhasil atau gagal?",
+                                            "bukti_kontras": "teks putih outline hitam 7,2:1",
+                                            "kotak_subjek_y_px": [420, 1180], "kotak_teks_y_px": [1240, 1420],
+                                            "bukti": "frame 0:07 dipilih, grid preview dicek"},
                         "caption": "Cerita seru? Lihat #promo #iklan #film #musik bersama @merek",
                         "hashtag_wajib": ["#promo"],
                         "ffprobe": {"lebar": 1080, "tinggi": 1920, "fps": 30.0, "bitrate_kbps": 8500},
@@ -246,9 +252,15 @@ def main():
     rr = dict(rules_ok(), geo=ex.get("geo"), engagement_min_persen=ex.get("engagement_min_persen"))
     expect("Langkah8 aturan dari templat: geo/engagement tanpa syarat, tanpa WARN aturan.geo",
            (st(rr, "aturan.geo"), st(rr, "aturan.engagement")), ("PASS", "PASS"))
+    def c_geo():
+        c = clip_ok(); c["geo_risiko_diterima"] = "Ridho 2026-12-20: akun baru, pemilik terima risiko geo"
+        c["caption"] += " #usa"; c["gerbang"]["caption"] = c["caption"]
+        c["gerbang"]["geo_target"] = {"negara": "US", "hashtag_lokal": ["#usa"], "jendela_wib": ["09:00", "11:00"]}
+        import posting_gate as _pgg; c["delegasi"] = _pgg.buat_delegasi(c["gerbang"])
+        return c
     expect("T2/N1 geo belum terukur + --geo-risiko-diterima izin bernama bertanggal -> WARN lolos",
-           (st(dict(rules_ok(), geo=US, boleh_pengecualian=True), "klip.geo", dict(clip_ok(), geo_risiko_diterima="Ridho 2026-12-29: akun baru, pemilik terima risiko geo")),
-            crc.verdict(run(dict(rules_ok(), geo=US, boleh_pengecualian=True), dict(clip_ok(), geo_risiko_diterima="Ridho 2026-12-29: akun baru, pemilik terima risiko geo")))), ("WARN", "LOLOS"))
+           (st(dict(rules_ok(), geo=US, boleh_pengecualian=True), "klip.geo", c_geo()),
+            crc.verdict(run(dict(rules_ok(), geo=US, boleh_pengecualian=True), c_geo()))), ("WARN", "LOLOS"))
     def jendela(p, v):
         rr = rules_ok(); rr["campaign"]["platform"] = p; rr["submit_deadline_jam_setelah_tayang"] = v
         return st(rr, "aturan.jendela_submit"), crc.jendela_submit_menit(rr)[0]
@@ -269,7 +281,7 @@ def main():
         expect("qc_final " + nama, st(rr, "qc_final", c), want)
     expect("T1 tanpa --qc -> FAIL walau wajib_qc tidak disetel", st(rules_ok(), "qc_final", dict(clip_ok(), qc=None)), "FAIL")
     expect("T1/N1 --tanpa-qc izin bernama bertanggal -> WARN tercatat, vonis lolos",
-           (st(dict(rules_ok(), boleh_pengecualian=True), "qc_final", dict(clip_ok(), qc=None, tanpa_qc="Ridho 2026-12-29: QC manual di PC, file sama")), crc.verdict(run(dict(rules_ok(), boleh_pengecualian=True), dict(clip_ok(), qc=None, tanpa_qc="Ridho 2026-12-29: QC manual di PC, file sama")))), ("WARN", "LOLOS"))
+           (st(dict(rules_ok(), boleh_pengecualian=True), "qc_final", dict(clip_ok(), qc=None, tanpa_qc="Ridho 2026-12-20: QC manual di PC, file sama")), crc.verdict(run(dict(rules_ok(), boleh_pengecualian=True), dict(clip_ok(), qc=None, tanpa_qc="Ridho 2026-12-20: QC manual di PC, file sama")))), ("WARN", "LOLOS"))
     expect("T5 tanpa video -> DITAHAN", crc.verdict(run(rules_ok(), dict(clip_ok(), video_sha256=None))), "DITAHAN")
     expect("T5 durasi diketik beda dari probe -> DITAHAN",
            crc.verdict(run(rules_ok(), dict(clip_ok(), durasi_ketik=45.0, durasi_probe=30.0))), "DITAHAN")
@@ -278,12 +290,12 @@ def main():
     expect("T1/N1 brief_audit PENDING/FAIL -> DITAHAN; bersih PASS; tanpa laporan FAIL; --tanpa-brief-audit izin sah WARN",
            [st(rules_ok(), "brief_audit", dict(clip_ok(), brief_audit=au(h))) for h in ("PENDING", "FAIL", "PASS")]
            + [st(rules_ok(), "brief_audit", dict(clip_ok(), brief_audit=None)),
-              st(dict(rules_ok(), boleh_pengecualian=True), "brief_audit", dict(clip_ok(), brief_audit=None, tanpa_brief_audit="Ridho 2026-12-29: audit manual pemilik, file sama"))],
+              st(dict(rules_ok(), boleh_pengecualian=True), "brief_audit", dict(clip_ok(), brief_audit=None, tanpa_brief_audit="Ridho 2026-12-20: audit manual pemilik, file sama"))],
            ["FAIL", "FAIL", "PASS", "FAIL", "WARN"])
 
     # N1 langkah 1 (lanjutan 29 Des): flag pengecualian tidak berlaku tanpa boleh_pengecualian=true
     # di berkas aturan, dan alasan wajib "<Nama> YYYY-MM-DD: <alasan>" >= 20 karakter.
-    IZIN = "Ridho 2026-12-29: QC manual di PC, file sama"
+    IZIN = "Ridho 2026-12-20: QC manual di PC, file sama"
     for nama, rr, c in [
         ("tanpa-qc 'x' aturan bawaan", rules_ok(), dict(clip_ok(), qc=None, tanpa_qc="x")),
         ("tanpa-qc 'x' boleh_pengecualian=true", dict(rules_ok(), boleh_pengecualian=True), dict(clip_ok(), qc=None, tanpa_qc="x")),
@@ -302,7 +314,7 @@ def main():
                (crc.verdict(res), "pengecualian_tidak_sah" in fails(res)), ("DITAHAN", True))
     expect("N1 tanpa-brief-audit izin sah -> LOLOS WARN",
            crc.verdict(run(dict(rules_ok(), boleh_pengecualian=True),
-                           dict(clip_ok(), brief_audit=None, tanpa_brief_audit="Ridho 2026-12-29: audit manual pemilik, file sama"))), "LOLOS")
+                           dict(clip_ok(), brief_audit=None, tanpa_brief_audit="Ridho 2026-12-20: audit manual pemilik, file sama"))), "LOLOS")
     expect("brief_audit PENDING menahan vonis pra-upload", crc.verdict(run(rules_ok(), dict(clip_ok(), brief_audit=au("PENDING")))), "DITAHAN")
     rr = dict(rules_ok(), bitrate_min_kbps=3000)
     expect("bitrate brief: 3.400 PASS, 2.500 FAIL, tak terukur FAIL", [st(rr, "bitrate_min", C(qc=qc(mbps=m))) for m in (3.4, 2.5, None)], ["PASS", "FAIL", "FAIL"])
@@ -331,6 +343,8 @@ def main():
         c["gerbang"]["checklist_brief"]["butir"].append(
             {"id": "platform_aturan", "kategori": "platform_demand", "platform": nama_aturan,
              "tuntutan": "post " + nama_aturan, "vonis": "lolos", "bukti": "formulir platform 1 dari 1"})
+        c["gerbang"]["meta_dibuka_pemilik"] = {"nama": "Skipper", "waktu": "2026-12-30T07:00:00+07:00",
+            "platform": [nama_aturan], "kutipan": "Meta dibuka lagi untuk batch ini"}
         import posting_gate as _pgy; c["delegasi"] = _pgy.buat_delegasi(c["gerbang"])
         return rr, c
     rr, c = ig("Instagram", "Instagram", "Instagram", 3046)
@@ -374,7 +388,7 @@ def main():
         cp = os.path.join(w, "caption.txt"); open(cp, "w").write("Cerita seru? Lihat #promo #iklan #film #musik bersama @merek")
         tp = os.path.join(w, "tr.json"); json.dump({"transcription": [{"text": "Halo, ini"}, {"text": "nama produk kami"}]}, open(tp, "w"))
         os.environ["CLIPPER_UJI"] = "1"
-    base = [sys.executable, _jalur.S("campaign_rules_check.py"), "--today", "2026-12-21"]
+        base = [sys.executable, _jalur.S("campaign_rules_check.py"), "--today", "2026-12-21"]
         full = base + ["--rules", rp, "--duration", "45", "--title", "Cerita BRAND seru #iklan", "--caption", cp,
                        "--platform", "youtube", "--transcript", tp, "--hook-s", "5", "--submit-hari-ini", "0", "--ack", ap]
         p = subprocess.run(full, capture_output=True, text=True)
@@ -412,6 +426,9 @@ def main():
             lpp = os.path.join(w, "ledger-posting.json"); json.dump([], open(lpp, "w"))
             brp = os.path.join(w, "brief-lengkap.md"); open(brp, "w").write("brief lengkap uji\n")
             gdoc["checklist_brief"]["brief_sha256"] = crc.sha256_berkas(brp)
+            _now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))
+            gdoc["waktu_rencana_posting"] = (_now + datetime.timedelta(hours=1)).isoformat()
+            gdoc["izin_pemilik"]["waktu"] = _now.isoformat()
             json.dump(gdoc, open(gp, "w"))
             dp = os.path.join(w, "delegasi.json"); json.dump(_pg.buat_delegasi(gdoc), open(dp, "w"))
             rr3 = rules_ok(); rr3["dur_min_s"] = 1

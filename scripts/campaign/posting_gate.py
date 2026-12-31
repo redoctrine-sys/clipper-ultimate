@@ -53,6 +53,20 @@ lolos). Sebaliknya formulir posting platform Meta hanya sah bila
 meta_dibuka_pemilik {nama, waktu, platform, kutipan} membuktikan pemilik
 membalikkan keputusan skip Meta untuk platform itu; izin posting biasa
 tidak cukup.
+v0.34.18 cover/thumbnail WAJIB posting (perintah pemilik 31 Des 2026
+"jadikan aturan wajib ketika melakukan posting"): tiap formulir TikTok/YouTube
+(dan Meta bila dibuka pemilik) wajib cover_thumbnail terstruktur yang dipilih
+SEBELUM posting — mode frame_dipilih/upload_cover, detik_frame < detik_payoff
+(frame sesaat sebelum momen besar, payoff tidak dibocorkan), subjek wajah/objek
+satu fokus, teks_cover 2-4 kata pendek tanpa kata kasar kuat, curiosity_gap
+pertanyaan terbuka, bukti kontras berangka (rasio >=4,5:1), kotak subjek+teks
+di band tengah 3:4 (y 240-1680 pada 1080x1920) di luar zona UI. Empat pemicu:
+kontras tinggi, wajah/subjek berekspresi/jelas, curiosity gap, teks pendek
+terbaca sekilas. Tanpa cover sah = TAHAN; delegasi memuat cover persis dan
+instruksi memilihnya di editor cover platform sebelum publish; kelengkapan
+batch menolak formulir tanpa cover sah. Kategori checklist_brief
+cover_thumbnail wajib lolos ber-bukti. Brief yang melarang cover/teks cover =
+campaign tidak memenuhi aturan wajib pemilik, jangan posting (bukan waiver).
 v0.34.15 deep review: status ledger tak dikenal = FAIL, handle dinormalkan
 tanpa @, peringatan platform/akun mana pun menghentikan batch, waktu rencana
 diikat ke sekarang (lewat >2 jam / >7 hari ke depan = FAIL) dan tanggal
@@ -85,7 +99,9 @@ PEMILIK_SAH = {"skipper", "pemilik", "ridho"}  # nama izin/owner-skip/meta-dibuk
 ZONA_HARIAN = datetime.timezone(datetime.timedelta(hours=7))  # WIB: tanggal plafon harian tidak bisa digeser zona pilihan pengisi
 MODE_SOUND = {"official_terdengar", "official_dimute_audio_klip", "tanpa_official_brief"}
 KATEGORI_CHECKLIST_BRIEF = ("platform_demand", "lane", "durasi", "sumber", "teks", "official_sound",
-                            "caption_hashtag_tag", "geo_engagement", "larangan", "submit")
+                            "caption_hashtag_tag", "geo_engagement", "larangan", "submit", "cover_thumbnail")
+MODE_COVER = {"frame_dipilih", "upload_cover"}
+KATA_KASAR_KUAT_COVER = {"fuck", "fucking", "shit", "bitch", "bastard", "asshole", "dick", "pussy", "nigger", "faggot"}
 
 def _num(x): return isinstance(x, (int, float)) and not isinstance(x, bool)
 
@@ -293,6 +309,7 @@ def buat_delegasi(g):
         "waktu_rencana_posting": g.get("waktu_rencana_posting"),
         "izin_pemilik": {"nama": izin.get("nama"), "waktu": izin.get("waktu"), "batch": izin.get("batch")},
         "checklist_brief": copy.deepcopy(g.get("checklist_brief")) if isinstance(g.get("checklist_brief"), dict) else None,
+        "cover_thumbnail": copy.deepcopy(g.get("cover_thumbnail")) if isinstance(g.get("cover_thumbnail"), dict) else None,
         "instruksi": (
             f"Post HANYA ke {plat} akun {akun.get('handle')} pada {g.get('waktu_rencana_posting')}. "
             f"Caption persis: {g.get('caption')!r}. Official sound persis: {sound.get('nama')!r} "
@@ -301,7 +318,10 @@ def buat_delegasi(g):
             ". Platform demand brief batch ini: " + ", ".join(x for x in demand if x) +
             (". Owner-skip Meta (DILARANG posting, sudah dicatat pemilik): " +
              ", ".join(e["platform"] for e in _owner_skip_platform(g)[2]) if _owner_skip_platform(g)[2] else "") +
-            ". Checklist brief mendetail terlampir di delegasi ini (checklist_brief): kerjakan/audit tiap butirnya, "
+            ". Cover/thumbnail WAJIB dipilih di editor cover platform SEBELUM publish persis cover_thumbnail delegasi ini "
+            f"(mode {(g.get('cover_thumbnail') or {}).get('mode')!r}, frame detik {(g.get('cover_thumbnail') or {}).get('detik_frame')!r}, "
+            f"teks {(g.get('cover_thumbnail') or {}).get('teks_cover')!r}); cover bawaan platform tanpa memilih = DILARANG publish. "
+            "Checklist brief mendetail terlampir di delegasi ini (checklist_brief): kerjakan/audit tiap butirnya, "
             "butir kosong/belum terbukti = berhenti. DILARANG mengganti caption/sound/platform, DILARANG posting platform lain dari delegasi ini, "
             "DILARANG burst: satu post lalu berhenti. Peringatan platform apa pun "
             "(processing gagal/review/CAPTCHA/suspended) = STOP batch, catat di ledger, lapor; "
@@ -564,6 +584,66 @@ def _cek_geo_posting(g, caption, rules, add):
     else:
         add("PASS", "geo_posting", f"geo {gt.get('negara')} hashtag lokal {gt.get('hashtag_lokal')} jendela {gt.get('jendela_wib')} WIB")
 
+def _masalah_cover(g, plat):
+    """Cover/thumbnail wajib posting (v0.34.18): daftar masalah cover_thumbnail
+    formulir untuk platform plat. Empat pemicu ditegakkan bentuknya: kontras
+    berangka, wajah/subjek satu fokus, curiosity gap pertanyaan terbuka,
+    teks 2-4 kata; frame sebelum payoff; band tengah 3:4."""
+    if plat not in PLATFORM_POSTING_SAH:
+        return []
+    c = g.get("cover_thumbnail") if isinstance(g, dict) else None
+    if not isinstance(c, dict):
+        return ["cover_thumbnail wajib dipilih sebelum posting (perintah pemilik 31 Des 2026): "
+                "tanpa cover sah = TAHAN"]
+    masalah = []
+    mode = c.get("mode")
+    if mode not in MODE_COVER:
+        masalah.append(f"cover mode {mode!r} tidak dikenal {sorted(MODE_COVER)}")
+    if plat == "youtube" and mode == "upload_cover" and not (
+            isinstance(c.get("bukti_custom_tersedia"), str) and bukti_sah(c["bukti_custom_tersedia"])):
+        masalah.append("upload_cover YouTube Shorts wajib bukti_custom_tersedia berangka/kutipan "
+                       "(custom thumbnail tergantung akun; tanpa bukti pakai frame_dipilih)")
+    df, dp = c.get("detik_frame"), c.get("detik_payoff")
+    if not (_num(df) and _num(dp) and 0 <= df < dp):
+        masalah.append("detik_frame wajib angka >=0 dan < detik_payoff "
+                       "(frame sesaat sebelum momen besar, payoff tidak dibocorkan)")
+    if not (isinstance(c.get("subjek"), str) and len(c["subjek"].strip()) >= 8):
+        masalah.append("subjek cover wajib satu wajah/objek fokus yang disebut eksplisit (>=8 karakter)")
+    teks = c.get("teks_cover")
+    kata = re.findall(r"[\w'’-]+", teks, re.UNICODE) if isinstance(teks, str) else []
+    if not 2 <= len(kata) <= 4:
+        masalah.append("teks_cover wajib 2-4 kata pendek terbaca sekilas di grid")
+    if any(k.casefold() in KATA_KASAR_KUAT_COVER for k in kata):
+        masalah.append("kata kasar kuat dilarang tertulis di cover (plafon kesesuaian)")
+    gap = c.get("curiosity_gap")
+    if not (isinstance(gap, str) and len(gap.strip()) >= 12 and "?" in gap):
+        masalah.append("curiosity_gap wajib pertanyaan terbuka >=12 karakter ber-'?' "
+                       "(taruhan terlihat, hasil ditahan)")
+    kontras = c.get("bukti_kontras")
+    m = re.search(r"(\d+(?:[.,]\d+)?)\s*:\s*1\b", kontras) if isinstance(kontras, str) else None
+    if not m or float(m.group(1).replace(",", ".")) < 4.5:
+        masalah.append("bukti_kontras wajib rasio terukur >=4,5:1 (mis. 'teks putih outline hitam 7,2:1')")
+    for kunci in ("kotak_subjek_y_px", "kotak_teks_y_px"):
+        kotak = c.get(kunci)
+        if not (isinstance(kotak, list) and len(kotak) == 2 and all(_num(x) for x in kotak)
+                and 240 <= kotak[0] < kotak[1] <= 1680):
+            masalah.append(f"{kunci} wajib [atas, bawah] px di band tengah 3:4 (240-1680 pada 1080x1920, "
+                           "crop grid + zona UI aman)")
+    if not bukti_sah(c.get("bukti")):
+        masalah.append("bukti cover wajib angka/detik/kutipan (mis. frame 0:07 dipilih, grid preview dicek)")
+    return masalah
+
+def _cek_cover(g, plat, add):
+    masalah = _masalah_cover(g, plat)
+    if masalah:
+        add("FAIL", "cover_thumbnail", "; ".join(masalah))
+    elif plat in PLATFORM_POSTING_SAH:
+        c = g["cover_thumbnail"]
+        add("PASS", "cover_thumbnail",
+            f"{c['mode']} frame {c['detik_frame']:g} dtk < payoff {c['detik_payoff']:g} dtk, "
+            f"teks {c['teks_cover']!r}, subjek {c['subjek'].strip()[:40]!r}")
+
+
 def cek_kelengkapan_platform(formulir):
     """Penutup batch per klip: satu formulir per platform demand brief, tidak kurang/lebih.
     Semua formulir wajib sha video sama dan demand sama. -> [(status, nama, detail)]"""
@@ -613,6 +693,10 @@ def cek_kelengkapan_platform(formulir):
                 and isinstance(izin_g.get("kutipan"), str) and len(izin_g["kutipan"].strip()) >= 8
                 and plat_g in plat_izin_g):
             add("FAIL", "kelengkapan_platform", f"formulir {plat_g} izin pemilik tidak lengkap/sah"); return out
+        masalah_cover = _masalah_cover(g, plat_g)
+        if masalah_cover:
+            add("FAIL", "kelengkapan_platform",
+                f"formulir {plat_g} cover_thumbnail tidak sah: " + "; ".join(masalah_cover)); return out
         if plat_g in PLATFORM_META and plat_g not in (_meta_dibuka_platform(g) or set()):
             add("FAIL", "kelengkapan_platform", f"formulir Meta {plat_g} tanpa meta_dibuka_pemilik"); return out
         if not (isinstance(g.get("link_posting"), str) and g["link_posting"].strip().startswith("https://")
@@ -795,6 +879,7 @@ def cek_gerbang(g, sha256=None, caption=None, probe=None, qc=None, platform=None
         if not (isinstance(cb_path, str) and os.path.basename(cb_path) == os.path.basename(str(brief_path))):
             add("FAIL", "checklist_brief", "brief_path checklist tidak cocok berkas --brief yang dicocokkan sha")
     _cek_geo_posting(g, caption, rules, add)
+    _cek_cover(g, plat_form, add)
     waktu_izin, rencana = _cek_izin_sound_delegasi(g, plat_form, add, delegasi, sekarang)
     _cek_rate_stop(g, plat_form, add, ledger_posting, waktu_izin, rencana)
     return out

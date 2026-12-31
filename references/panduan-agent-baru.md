@@ -128,7 +128,16 @@ generik), menerima **cerita** (konflik, taruhan, bukti, payoff).
    spesifik, 4–5 hashtag spesifik termasuk yang wajib, tanpa #fyp/#viral,
    ±100–220 karakter. Judul YouTube dioptimasi pencarian, bukan salinan
    caption TikTok. Edit caption sesudah posting bila bisa; jangan
-   hapus-repost.
+   hapus-repost. **Cover/thumbnail WAJIB dipilih sebelum posting**
+   (perintah pemilik; tanpa cover sah gerbang TAHAN): TikTok
+   frame/upload, Shorts frame; empat pemicu kontras ≥4,5:1, wajah/
+   subjek fokus, curiosity gap pertanyaan terbuka, teks 2–4 kata;
+   frame sesaat sebelum momen besar bukan payoff, band tengah 3:4
+   di luar zona UI, janji cover sama dengan isi klip, tanpa kata
+   kasar kuat/grafis. Buktikan di `cover_thumbnail` formulir +
+   checklist kategori cover_thumbnail; delegasi memuatnya persis.
+   Cover untuk grid/search/channel, bukan feed — frame-0 tetap
+   hook utama.
 7. **Geo**: campaign ber-target geo wajib 1–2 hashtag lokal geo dalam jatah
    4–5 hashtag tanpa menggeser yang wajib + posting di jam aktif audiens
    geo target (jendela brief dikonversi ke zona pemilik di formulir
