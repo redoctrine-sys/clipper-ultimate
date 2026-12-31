@@ -191,7 +191,22 @@ menang) — campaign partner yang sama hanya dihitung sekali.
 1. Status aktif, platform tujuan diterima, tidak private.
 2. Sisa budget cukup berarti (ambang hunter bawaan **$150**, longgar
    terbatas keputusan Skipper 28 Des 2026 dari $300; budget hampir
-   habis `budgetProgressBps ≥ 9800` gugur).
+   habis `budgetProgressBps ≥ 9800` gugur). **Budget tidak diketahui
+   wajib dicari tahu dari halaman campaign asli sebelum masuk
+   rekomendasi (keputusan Skipper 31 Des 2026)** — tidak cukup berlabel
+   "budget tidak diketahui" dan tidak ditaruh di belakang yang
+   terverifikasi. Label di shortlist Hunter/`campaign_rank.py` adalah
+   antrean kerja: buka halaman campaign asli campaign itu (login
+   Continue with Google dulu bila perlu), baca sisa budgetnya, isi
+   `sisa_budget_usd` + `budget_sumber {url_halaman, dicek_pada, bukti}`
+   (bukti = angka/kutipan yang terlihat di halaman), lalu jalankan
+   ulang penyusun rekomendasi. Mesin `rekomendasi_hunter.py`
+   mengeluarkan budget kosong/non-angka/<$150/bukti sumber rusak dan
+   menghitungnya di `dikeluarkan_budget_tidak_diketahui`. Halaman asli
+   pun tidak menampilkan budget, tidak bisa diakses, atau sisanya
+   <$150 = campaign tetap di luar rekomendasi; slot diisi kandidat
+   berikutnya yang budgetnya terbukti, kekurangan dilaporkan apa
+   adanya — ambang tidak dilonggarkan demi angka 60.
 3. Jenis clipping atau faceless UGC; UGC wajah/suara → label butuh
    keputusan Skipper.
 4. Negara asal peserta **tidak disaring** (keputusan Skipper 23 Des
@@ -738,7 +753,10 @@ tidak submit tanpa keputusan Skipper (§2.1).
    kecil (1 campaign) tidak boleh mengalahkan perangkingan.
 2. **Sepuluh per kombinasi top 6, campaign berbeda.** Untuk tiap
    kombinasi top 6, rekomendasikan **10 campaign yang berbeda** dari
-   shortlist lolos §2.2–§2.3 (ambang longgar terbatas $150/2.000)
+   shortlist lolos §2.2–§2.3 (ambang longgar terbatas $150/2.000;
+   budget tidak diketahui sudah dicari tahu di halaman campaign asli
+   per §2.2 butir 2 — yang belum terbukti ≥$150 tidak masuk daftar ini
+   maupun pengisi butir 3)
    yang `niche_utama`-nya masuk klaster itu dan bahasa targetnya
    bahasa klaster itu. Satu campaign satu slot per daftar; penerima YouTube+TikTok boleh masuk kedua daftar;
    campaign partner yang sama di papan lain (dedupe antar-papan §1.7)

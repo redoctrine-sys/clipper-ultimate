@@ -2,6 +2,10 @@
 
 Perubahan uji. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.16 — 31 Des 2026
+
+- `test_rekomendasi_hunter.py`: regresi v0.34.16 budget None/teks/bool/$149,99 EV tertinggi tidak masuk YouTube/TikTok/gabungan (terbukti masuk/crash di kode lama), hitungan antrean cek, budget hasil cek halaman asli ≥$150 + bukti masuk, bukti sumber rusak tetap di luar; fixture bawaan kini budget terbukti. `test_campaign_rank.py`: flag antrean cek halaman asli.
+
 ## v0.34.15 — 31 Des 2026
 
 - Uji regresi deep review v0.34.15 di test_posting_gate/test_campaign_rules_check/test_rekomendasi_hunter/test_papan; `test_dokumen.py` penjaga JSON kunci duplikat + whitelist `campaign-hunter/akun.json`; N3 flag gerbang lengkap.

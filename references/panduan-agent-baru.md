@@ -96,8 +96,11 @@ generik), menerima **cerita** (konflik, taruhan, bukti, payoff).
 
 1. **Hunter pagi** (±08.08): cari + ranking saja, tidak join/post/submit.
    Dua daftar terpisah YouTube 60 dan TikTok 60; 10 per kombinasi
-   niche×bahasa top-6 + pengisi berlabel; budget sisa ≥$150;
-   views-to-pay ≤2.000; EV median 1.000 views terpisah;
+   niche×bahasa top-6 + pengisi berlabel; budget sisa terbukti ≥$150
+   (budget tidak diketahui wajib dicari tahu dari halaman campaign asli
+   dulu — isi `sisa_budget_usd` + `budget_sumber {url_halaman,
+   dicek_pada, bukti}`; berlabel saja tidak boleh masuk rekomendasi,
+   mesin mengeluarkannya); views-to-pay ≤2.000; EV median 1.000 views terpisah;
    `payment_score = EV bersih × bobot platform` (YouTube 1,5×, TikTok 1,0×,
    Meta 0/diskip) [T, tinjau sesudah ≥10 pasangan klip sama];
    campaign sama maks 4 hari berturut-turut per platform; kekurangan

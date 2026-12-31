@@ -25,7 +25,8 @@ pipeline S0–S13 dan resep K1–K8 yang sudah ada — dokumen ini tidak menggan
 ## 0. Batas tata kelola kita (menang atas semua aturan sumber)
 
 Angka berlaku (kanonik: campaign-hunter.md §2.2-§2.3, §3.8; playbook §2 langkah-0):
-sisa budget min $150, views-to-pay maks 2.000, EV median views 1.000 terpisah,
+sisa budget terbukti min $150 (tak diketahui wajib dicek di halaman campaign
+asli sebelum rekomendasi, berlabel saja tidak masuk), views-to-pay maks 2.000, EV median views 1.000 terpisah,
 bobot YouTube 1,5x/TikTok 1x/Meta 0 diskip, rekomendasi 60 YouTube + 60 TikTok
 terpisah, posting maks 5/hari per platform + jeda min 30 menit + maks 2/jam +
 stop-on-warning, izin pemilik per batch+platform (default TAHAN), brief lengkap

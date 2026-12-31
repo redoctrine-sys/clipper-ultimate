@@ -103,7 +103,9 @@ def rank(data, fmt, platform, views_realistis, min_budget_usd=DEF_MIN_BUDGET_USD
         if sisa is not None and sisa < min_budget_usd:
             alasan.append(f"sisa budget ${sisa:.0f} < ambang ${min_budget_usd}")
         if sisa is None:
-            flag.append("budget_tidak_diketahui")
+            # v0.34.16: antrean cek halaman campaign asli; flag ini bukan
+            # izin masuk rekomendasi (rekomendasi_hunter mengeluarkannya).
+            flag.append("budget_tidak_diketahui_wajib_cek_halaman_asli")
         bps = c["budget_progress_bps"]
         if isinstance(bps, (int, float)) and bps >= BPS_TUTUP:
             alasan.append(f"budgetProgressBps {bps} ≥ {BPS_TUTUP} (hampir tutup)")

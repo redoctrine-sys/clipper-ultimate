@@ -11,7 +11,8 @@ def expect(nama, got, want):
     if not ok: FAILS.append(nama)
 def c(i, niche, bahasa, ev=1.0):
     return {"papan": "content-rewards", "id": str(i), "nama": f"c{i}",
-            "niche_utama": niche, "bahasa_terdeteksi": bahasa, "ev_bersih_usd": ev}
+            "niche_utama": niche, "bahasa_terdeteksi": bahasa, "ev_bersih_usd": ev,
+            "sisa_budget_usd": 5000}
 
 def main():
     tgl = date(2026, 12, 29)
@@ -72,6 +73,36 @@ def main():
     z = c(902, "musik", "inggris", 99.0); z.update(platforms=["instagram"])
     expect("v0.34.15 susun gabungan Meta saja tanpa bobot tidak masuk",
            R.susun([z], [], tgl)["total"], 0)
+    # v0.34.16 perintah pemilik 31 Des 2026: budget tak diketahui wajib dicari
+    # tahu dari halaman campaign asli dulu; berlabel saja tidak boleh masuk
+    # rekomendasi, walau EV tertinggi dan slot kosong.
+    for sisa in (None, "tidak diketahui", True, 149.99):
+        u = c(910, "musik", "inggris", 999.0)
+        u.update(platforms=["youtube", "tiktok"], sisa_budget_usd=sisa)
+        rp_u = R.susun_per_platform([u], [], tgl)
+        expect(f"v0.34.16 budget {sisa!r} tidak masuk rekomendasi YouTube/TikTok/gabungan",
+               (rp_u["per_platform"]["youtube"]["total"],
+                rp_u["per_platform"]["tiktok"]["total"],
+                R.susun([u], [], tgl)["total"]), (0, 0, 0))
+    u = c(911, "musik", "inggris", 999.0); u.update(platforms=["youtube"], sisa_budget_usd=None)
+    expect("v0.34.16 budget tak diketahui dihitung sebagai antrean cek halaman asli",
+           R.susun_per_platform([u], [], tgl)["per_platform"]["youtube"]
+           ["dikeluarkan_budget_tidak_diketahui"], 1)
+    # sesudah dicari tahu di halaman asli: angka >=$150 + bukti sumber masuk
+    v = c(912, "musik", "inggris", 999.0)
+    v.update(platforms=["youtube"], sisa_budget_usd=150,
+             budget_sumber={"url_halaman": "https://contoh.invalid/campaign/912",
+                            "dicek_pada": "2026-12-31T07:40:00+07:00",
+                            "bukti": "sisa budget $150 di halaman campaign"})
+    baris_v = R.susun_per_platform([v], [], tgl)["per_platform"]["youtube"]["rekomendasi"]
+    expect("v0.34.16 budget hasil cek halaman asli >=$150 masuk + bukti terbawa",
+           (len(baris_v), baris_v[0]["budget_terverifikasi"],
+            baris_v[0]["budget_sumber"]["url_halaman"]),
+           (1, True, "https://contoh.invalid/campaign/912"))
+    # bukti sumber rusak = angka tidak dipercaya, tetap di luar
+    w = dict(v, id="913", budget_sumber={"url_halaman": "bukan-url", "bukti": ""})
+    expect("v0.34.16 budget_sumber rusak tidak masuk rekomendasi",
+           R.susun_per_platform([w], [], tgl)["per_platform"]["youtube"]["total"], 0)
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0
 

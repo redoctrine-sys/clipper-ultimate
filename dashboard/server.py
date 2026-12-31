@@ -59,7 +59,7 @@ def trim_campaign(c):
 # angka yang tidak tampil di papan tidak terbaca sebagai nol/aman.
 KETERBATASAN_PAPAN = {
     "content-rewards": "budget/approved/creator tampil; brief lengkap di balik join",
-    "clipster": "sisa budget tidak tampil di API publik (label budget tidak diketahui)",
+    "clipster": "sisa budget tidak tampil di API publik — wajib cek halaman campaign asli, tidak masuk rekomendasi sebelum terbukti ≥$150",
     "cliperclip": "creator tidak tampil; budget rupiah tampil, kurs [T] hanya ranking",
     "clippo": "budget rupiah + approved + views tidak tampil (hanya budgetPercentage); lolos = gerbang CPM/views-to-pay saja",
     "ssemble": "approved tidak tampil (expected tidak diketahui); campaign partner didedupe antar-papan",

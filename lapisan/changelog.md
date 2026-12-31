@@ -2,6 +2,10 @@
 
 Perubahan campaign berbayar dan Campaign Hunter. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.16 — 31 Des 2026
+
+- `hunter/campaign-hunter.md` §2.2 butir 2 + §3.8 butir 2: budget tidak diketahui wajib dicari tahu dari halaman campaign asli (isi `sisa_budget_usd` + `budget_sumber {url_halaman, dicek_pada, bukti}`, jalankan ulang rekomendasi); halaman asli tidak menampilkan/tidak akses/<$150 = tetap di luar, slot kandidat berikutnya, kekurangan apa adanya. `campaign/campaign-rewards.md` angka berlaku diselaraskan.
+
 ## v0.34.15 — 31 Des 2026
 
 - Hunter 60 YouTube + 60 TikTok terpisah diseragamkan (§3.8/judul/riwayat), skor per daftar platform, warming TikTok+YouTube; campaign-rewards angka berlaku + maks 2/jam; banner Meta/X diskip di aturan-akun/setup/pola-algoritme; manifest campaign kunci syarat duplikat digabung.

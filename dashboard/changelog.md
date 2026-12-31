@@ -2,6 +2,10 @@
 
 Perubahan dashboard Hunter. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.16 — 31 Des 2026
+
+- Catatan keterbatasan Clipster: sisa budget tidak tampil di API publik = wajib cek halaman campaign asli, tidak masuk rekomendasi sebelum terbukti ≥$150.
+
 ## v0.34.15 — 31 Des 2026
 
 - GET cek Host loopback, payload API tanpa path absolut, rekomendasi akun TikTok+YouTube (Meta/X diskip), catatan akun.json whitelist vs akun-lokal.json.

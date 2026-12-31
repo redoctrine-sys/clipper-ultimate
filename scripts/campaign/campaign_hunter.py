@@ -462,7 +462,9 @@ def evaluate(c, platform, views_realistis=DEFAULT_VIEWS_GATE, min_budget_usd=DEF
     if any(w in txt for w in UGC_WORDS): label.append("butuh keputusan Skipper (UGC wajah/suara)")
     if c["musik_sound_resmi"]: label.append("musik wajib sound resmi")
     if c["draft_first"]: label.append("draft-first")
-    if c["sisa_budget_usd"] is None: label.append("budget tidak diketahui")
+    # v0.34.16: label ini antrean kerja, bukan izin masuk rekomendasi —
+    # rekomendasi_hunter mengeluarkan budget belum terbukti >=$150.
+    if c["sisa_budget_usd"] is None: label.append("budget tidak diketahui — wajib cek halaman campaign asli sebelum rekomendasi")
     # Langkah 8 geo: penalti EV hanya dari geo_rules resmi papan; syarat hasil tebakan
     # teks brief hanya label [T] belum dikonfirmasi, tidak mengurangi EV.
     geo=papan_data.geo_dari_aturan(c["geo"])

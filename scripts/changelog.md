@@ -2,6 +2,10 @@
 
 Perubahan script produksi. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.16 — 31 Des 2026
+
+- `campaign/rekomendasi_hunter.py`: budget tak diketahui tidak lagi masuk rekomendasi berlabel/di belakang terverifikasi (perintah pemilik 31 Des 2026) — `_budget_terbukti()` wajib angka ≥$150, kosong/non-angka/bool/<$150 dikeluarkan dan dihitung `dikeluarkan_budget_tidak_diketahui` (antrean cek halaman campaign asli); `budget_sumber {url_halaman, dicek_pada, bukti}` hasil cek halaman asli divalidasi utuh dan terbawa di baris rekomendasi. `campaign_hunter.py`/`campaign_rank.py`: label/flag budget tak diketahui jadi instruksi antrean cek halaman asli, bukan izin masuk rekomendasi.
+
 ## v0.34.15 — 31 Des 2026
 
 - Deep review v0.34.15: `posting_gate.py` status ledger tak dikenal FAIL, handle tanpa @, peringatan platform/akun mana pun menghentikan batch, rencana lewat >2 jam/>7 hari FAIL + tanggal harian WIB, izin kutipan+nama pemilik sah, platform tak dikenal/X/snapchat FAIL, delegasi utuh, QC sha/duplikat/status/skor 60-100 + visual/gabungan wajib dinilai, checklist non-geo wajib lolos, geo_target hashtag lokal+jendela WIB, kelengkapan link/status terposting + owner-skip identik + Meta dibuka; `campaign_rules_check.py` status varian FAIL, brief-audit sha brief, pengecualian nama sah/tanggal tidak masa depan, `--today` hanya uji; `brief_audit.py` evidence berangka, override waiver pemilik, kanal tidak ditutup manual; `rekomendasi_hunter.py` payout/views-to-pay per platform, budget tak diketahui di belakang terverifikasi, `--riwayat` wajib + tulis bawaan; `papan.py` bobot tak dikenal 0; `campaign_hunter.py` --platform youtube/tiktok + ambang tidak dilonggarkan.

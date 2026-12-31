@@ -13,6 +13,14 @@ campaign yang menerima platform itu, diurut payment_score platform itu
 (EV bersih x bobot platform: YouTube 1,5x, TikTok 1,0x); campaign yang
 menerima keduanya boleh masuk kedua daftar; Meta diskip, tidak ada daftar
 Meta. Eksekusi maks 5 post/hari per platform, total 10 (gerbang posting).
+v0.34.16 (perintah pemilik 31 Des 2026: budget tak diketahui "harus dicari
+tahu"): sisa budget wajib angka terbukti >= $150 sebelum masuk rekomendasi.
+Budget kosong/non-angka/<$150 dikeluarkan (dihitung sebagai antrean cek),
+tidak cukup berlabel "budget tidak diketahui" dan tidak ditaruh di belakang.
+Agent wajib membuka halaman campaign asli, mengisi sisa_budget_usd +
+budget_sumber {url_halaman, dicek_pada, bukti}, lalu menjalankan ulang;
+halaman asli pun tidak menampilkan budget = tetap di luar, kekurangan
+dilaporkan apa adanya (lapisan/hunter/campaign-hunter.md §2.2/§3.8).
 Tanpa jaringan, tanpa join/posting/submit. Gerbang kelayakan tidak dinilai
 di sini — status tetap "belum terbukti" sampai dibuktikan sesi login.
 """
@@ -80,12 +88,33 @@ def _ev_platform(c, platform):
         return ev * cpm_pl / cpm_run
     return ev
 
-def _lolos_platform(c, platform):
-    """Revalidasi gerbang di rekomendasi: budget dikenal <150 gugur; payout
-    platform daftar jelek (cpm kosong / views-to-pay >2.000) gugur walau
-    payout platform run Hunter bagus."""
+def _budget_terbukti(c):
+    """Sisa budget terbukti >= $150 (v0.34.16): angka saja; kosong/non-angka/
+    bool/<150 = belum terbukti, wajib dicari tahu di halaman campaign asli
+    dulu. budget_sumber bila ada (hasil cek halaman asli) wajib utuh
+    {url_halaman http(s), dicek_pada, bukti} — bukti rusak = tidak dipercaya."""
     sisa = c.get("sisa_budget_usd")
-    if sisa is not None and sisa < 150:
+    if isinstance(sisa, bool) or not isinstance(sisa, (int, float)) or sisa < 150:
+        return False
+    sumber = c.get("budget_sumber")
+    if sumber is not None:
+        if not isinstance(sumber, dict):
+            return False
+        url = str(sumber.get("url_halaman") or "")
+        if not url.startswith(("https://", "http://")):
+            return False
+        if not str(sumber.get("dicek_pada") or "").strip():
+            return False
+        if len(str(sumber.get("bukti") or "").strip()) < 10:
+            return False
+    return True
+
+def _lolos_platform(c, platform):
+    """Revalidasi gerbang di rekomendasi: budget belum terbukti >=$150 gugur
+    (v0.34.16, termasuk tak diketahui — cari tahu di halaman asli dulu);
+    payout platform daftar jelek (cpm kosong / views-to-pay >2.000) gugur
+    walau payout platform run Hunter bagus."""
+    if not _budget_terbukti(c):
         return False
     if platform and c.get("payout_per_platform"):
         cpm, min_pay = _payout_platform(c, platform)
@@ -109,8 +138,9 @@ def _baris(c, jenis, peringkat, klaster, urutan, ulang, platform=None):
             "payment_score": (ev * bobot if ev is not None and bobot is not None
                               else c.get("payment_score")),
             "bobot_platform": bobot,
-            "budget_terverifikasi": c.get("sisa_budget_usd") is not None,
+            "budget_terverifikasi": _budget_terbukti(c),
             "sisa_budget_usd": c.get("sisa_budget_usd"),
+            "budget_sumber": c.get("budget_sumber"),
             "burn_usd_per_hari": c.get("burn_usd_per_hari"),
             "pengulangan_berturut": ulang, "status_gerbang": "belum terbukti"}
 
@@ -132,16 +162,19 @@ def susun(shortlist, riwayat=None, tanggal=None, platform=None):
             return None if ev is None else ev * papan_data.BOBOT_PLATFORM.get(platform, 0.0)
         return c.get("payment_score", c.get("ev_bersih_usd"))
     if platform:
-        pool = [c for c in (shortlist or []) if menerima(c) and _lolos_platform(c, platform)]
+        calon = [c for c in (shortlist or []) if menerima(c)]
     else:
         def _bukan_meta_saja(c):
             plats = {papan_data.normal_platform(x)[0] for x in (c.get("platforms") or [])} - {None}
             return not plats or bool(plats & set(PLATFORM_RANKING))
-        pool = [c for c in (shortlist or []) if _bukan_meta_saja(c) and _lolos_platform(c, None)]
-    # budget tak diketahui = belum terbukti >=$150: di belakang budget terverifikasi
+        calon = [c for c in (shortlist or []) if _bukan_meta_saja(c)]
+    # v0.34.16: budget tak diketahui/belum terbukti >=$150 TIDAK masuk
+    # rekomendasi (bukan berlabel, bukan di belakang) — antrean cek halaman
+    # campaign asli, dihitung supaya laporan menyebut jumlahnya.
+    dikeluarkan_budget = sum(1 for c in calon if not _budget_terbukti(c))
+    pool = [c for c in calon if _lolos_platform(c, platform)]
     kandidat = sorted(enumerate(pool),
-                      key=lambda t: (t[1].get("sisa_budget_usd") is None,
-                                     skor(t[1]) is None, -(skor(t[1]) or 0), t[0]))
+                      key=lambda t: (skor(t[1]) is None, -(skor(t[1]) or 0), t[0]))
     kandidat = [c for _, c in kandidat if c.get("bobot_platform") != 0]
     dipakai, baris, ringkas = set(), [], []
     def cocok_top6(c):
@@ -173,6 +206,7 @@ def susun(shortlist, riwayat=None, tanggal=None, platform=None):
                      ulang.get(kunci(c, platform), 0) + 1, platform) for i, c in enumerate(pengisi)]
     return {"platform": platform, "tanggal": tanggal.isoformat(), "target": TARGET, "total": len(baris),
             "kurang_total": TARGET - len(baris), "per_kombinasi": ringkas,
+            "dikeluarkan_budget_tidak_diketahui": dikeluarkan_budget,
             "pengisi": len(pengisi), "rekomendasi": baris}
 
 
@@ -212,7 +246,9 @@ def main(argv=None):
             print(f"top{r['peringkat_top6']} {r['klaster']}: {r['terisi']}/{r['kuota']}"
                   + (f" kurang {r['kurang']}" if r["kurang"] else ""))
         print(f"pengisi di luar top 6: {sub['pengisi']} · total {sub['total']}/{sub['target']}"
-              + (f" kurang {sub['kurang_total']} (apa adanya)" if sub["kurang_total"] else ""))
+              + (f" kurang {sub['kurang_total']} (apa adanya)" if sub["kurang_total"] else "")
+              + (f" · {sub['dikeluarkan_budget_tidak_diketahui']} dikeluarkan budget belum terbukti "
+                 f"(cek halaman campaign asli dulu)" if sub["dikeluarkan_budget_tidak_diketahui"] else ""))
     if a.out:
         json.dump(res, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if a.tulis_riwayat:

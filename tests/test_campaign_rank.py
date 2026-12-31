@@ -85,7 +85,7 @@ def main():
                    {"id": "k2", "name": "K2", "allowed_platforms": ["youtube"], "rate_per_one_thousand_views": 2, "minimum_views_for_earnings": 50000, "guidelines": ""}]}
     r = cr.rank(ck, "clipster", "youtube", 2000)
     expect("Clipster: gate pakai minimum_views_for_earnings; k2 ditolak", (ids(r), ids(r, "ditolak")), (["k1"], ["k2"]))
-    expect("Clipster: min followers dan geo menjadi flag; budget tak diketahui", (any("min_followers_1000" in x for x in r["shortlist"][0]["flag"]), "cek_geo_rules" in r["shortlist"][0]["flag"], "budget_tidak_diketahui" in r["shortlist"][0]["flag"]), (True, True, True))
+    expect("Clipster: min followers dan geo menjadi flag; budget tak diketahui = antrean cek halaman asli", (any("min_followers_1000" in x for x in r["shortlist"][0]["flag"]), "cek_geo_rules" in r["shortlist"][0]["flag"], "budget_tidak_diketahui_wajib_cek_halaman_asli" in r["shortlist"][0]["flag"]), (True, True, True))
     expect("Clipster: followers diberikan & kurang -> ditolak", ids(cr.rank(ck, "clipster", "youtube", 2000, followers=200), "ditolak"), ["k1", "k2"])
 
     # format normal + masukan rusak

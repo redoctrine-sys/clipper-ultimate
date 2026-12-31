@@ -2,6 +2,10 @@
 
 Perubahan acuan lintas kasus. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.16 — 31 Des 2026
+
+- `panduan-agent-baru.md` alur Hunter: budget sisa wajib terbukti ≥$150, tak diketahui dicari tahu di halaman campaign asli dulu dengan bukti `budget_sumber`; berlabel saja tidak masuk rekomendasi.
+
 ## v0.34.15 — 31 Des 2026
 
 - Hierarki perintah pemilik > gerbang mesin > brief > dokumen diseragamkan di acuan/editing/naskah-produk; panduan urutan klaster disamakan tabel aktif (Jerman, Belanda, Arab, Spanyol).
