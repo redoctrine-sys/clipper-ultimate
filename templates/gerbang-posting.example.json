@@ -277,6 +277,24 @@
    "jendela_menit": 30,
    "rencana_menit_sesudah_posting": 5
   },
+  "penanda_orang": [
+   {"jenis": "kata_ganti_peserta", "bukti": "<you di overlay 0:01>"},
+   {"jenis": "reaksi_terdengar", "bukti": "<gasp asli 0:18>"}],
+  "kata_ganti": {"tujuan": "you_keterlibatan", "teks": "<would you ...?>"},
+  "tatapan": {"jenis_campaign": "musik_live", "arah": "tidak_langsung",
+   "wajah_sangat_dekat_mengancam": false, "bukti": "<tatapan ke penonton 0:02>"},
+  "reaksi_terdengar": {"ada": true, "detik": 18.0, "laugh_track_stok": false,
+   "bukti": "<teriakan crowd asli 0:18>"},
+  "arousal": {"emosi": "kagum", "detik_dibayar": 20.0, "bukti": "<drop 0:20>"},
+  "frame0_objek": {"jumlah_objek_bersaing": 1, "elemen_grafis_objek_kedua": false,
+   "campaign_produk": false, "wajah_besar_saat_bukti_produk": false,
+   "bukti": "<frame-0 satu subjek, latar tekstur>"},
+  "transkrip_buta": {"dibaca_utuh": true, "entitas_spesifik": "<nama entitas>",
+   "frasa_kasual_template_per_1000": 0, "bukti": "<skor transkrip tanpa gambar>"},
+  "prosodi": {"register": "hidup_tinggi", "lapisan_kasar_konstan": false,
+   "bukti": "<register + variasi intensitas>"},
+  "ekspor": {"generasi_ekspor": 1, "bitrate_mbps": 10,
+   "rencana_cek_versi_sajian": true},
   "kesesuaian": {
    "kata_kasar_kuat_tertulis": false,
    "grafis_sugestif_teregulasi": false

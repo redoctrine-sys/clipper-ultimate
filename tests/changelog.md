@@ -2,6 +2,10 @@
 
 Perubahan uji. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.23 — 1 Jan 2027
+
+- `test_posting_gate.py`: 9 uji negatif v0.34.23 (penanda orang <2, kata ganti beda tujuan, tatapan edukasi salah arah, laugh track stok, sedih tanpa ekspektasi, frame-0 objek bersaing, transkrip buta, prosodi tengah, ekspor generasi 2) — terbukti TAHAN. Fixture `test_campaign_rules_check.py` memuat field baru sah.
+
 ## v0.34.21 — 31 Des 2026
 
 - `test_posting_gate.py`: 20 uji seleksi knowledge v0.34.21 (tanpa field, jangkar lewat 1 dtk, twist pembuka, tanpa CTA, CTA minta like, tanpa re-hook, loop panjang, momen jenuh, Part 2 lemah, karaoke tanpa brief, offset −400 ms, subtitle tidak center/zona UI, VO di atas lirik, submit lewat jendela, caption tanpa pertanyaan/minta like/kata kasar, delegasi + kelengkapan) — terbukti TAHAN di gerbang baru. Fixture `test_campaign_rules_check.py` memuat knowledge sah.

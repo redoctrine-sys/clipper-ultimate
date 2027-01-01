@@ -120,6 +120,11 @@ KATA_KASAR_KUAT_COVER = {"fuck", "fucking", "shit", "bitch", "bastard", "asshole
 # v0.34.21 seleksi knowledge -> gerbang mesin (bentuk terukur saja; selera tetap manusia)
 JENIS_JANGKAR = {"nama_dikenal", "wajah_ip", "bunyi_tanda_tangan", "format_akrab_niche", "tempat_dikenal"}
 JENIS_CTA_AKHIR = {"follow_part2", "kirim_ke_orang", "rekap_nilai", "save_demo", "tonton_lanjutan_brief"}
+JENIS_PENANDA_ORANG = {"kata_ganti_peserta", "tatapan_atau_pov", "reaksi_terdengar",
+                       "konteks_nyata", "tangan_pov"}
+JENIS_CAMPAIGN_TATAPAN = {"edukasi_aplikasi_fintech", "gaya_hidup_produk", "film_horor_thriller",
+                          "musik_live", "dokumenter_bahaya", "lainnya"}
+EMOSI_AROUSAL = {"kagum", "kemarahan", "kecemasan", "nilai_praktis", "sedih_relaks", "netral"}
 POLA_MINTA_LIKE = re.compile(r"\b(like (this|if)|smash (that )?like|double tap|tap like|jangan lupa like|like dulu)\b", re.I)
 POLA_COMMENT_BAIT = re.compile(r"\b(comment|komen|tag) (below|a friend|teman|di bawah)\b|\blet me know below\b", re.I)
 
@@ -762,6 +767,105 @@ def _masalah_knowledge(g, probe=None):
             and 0 <= sb["rencana_menit_sesudah_posting"] <= sb["jendela_menit"]):
         m.append("submit wajib {jendela_menit papan/brief, rencana_menit_sesudah_posting <= jendela} "
                  "(Content Rewards 30 menit: lewat = tidak bisa submit, terbukti 31 Des)")
+    # v0.34.23 ronde 1 Jan 01:56 dikenali sebagai orang, bukan iklan
+    po = k.get("penanda_orang") if isinstance(k.get("penanda_orang"), list) else []
+    jenis_po = {x.get("jenis") for x in po if isinstance(x, dict)
+                and x.get("jenis") in JENIS_PENANDA_ORANG and bukti_sah(x.get("bukti"))}
+    if len(jenis_po) < 2 and not _alasan_brief(k.get("penanda_orang_tidak_berlaku_alasan_brief")):
+        m.append("penanda_orang wajib >=2 jenis berbeda ber-bukti {kata_ganti_peserta|"
+                 "tatapan_atau_pov|reaksi_terdengar|konteks_nyata|tangan_pov} "
+                 "(faceless tetap; <2 = terbaca iklan/agregator, ronde 1 Jan 01:56)")
+    kg = k.get("kata_ganti") if isinstance(k.get("kata_ganti"), dict) else {}
+    teks_kg = kg.get("teks") if isinstance(kg.get("teks"), str) else ""
+    if kg.get("tujuan") == "you_keterlibatan":
+        if not re.search(r"\b(you|your|yours)\b", teks_kg, re.I):
+            m.append("kata_ganti you_keterlibatan wajib teks memuat you/your (you=komentar/keterlibatan)")
+    elif kg.get("tujuan") == "i_share":
+        if not re.search(r"\b(i|my|mine)\b", teks_kg, re.I):
+            m.append("kata_ganti i_share wajib teks memuat I/my (I=kepemilikan/share, n=887)")
+    elif not _alasan_brief(kg.get("tidak_berlaku_alasan_brief")):
+        m.append("kata_ganti wajib {tujuan you_keterlibatan|i_share, teks persis} "
+                 "atau larangan eksplisit brief; jangan campur dua tujuan dalam satu caption")
+    tt2 = k.get("tatapan") if isinstance(k.get("tatapan"), dict) else {}
+    jenis_c = tt2.get("jenis_campaign"); arah = tt2.get("arah")
+    if jenis_c not in JENIS_CAMPAIGN_TATAPAN or arah not in (
+            "langsung_kamera", "pov_bukti", "tidak_langsung", "tanpa_wajah") \
+            or not bukti_sah(tt2.get("bukti")):
+        m.append("tatapan wajib {jenis_campaign, arah langsung_kamera|pov_bukti|tidak_langsung|"
+                 "tanpa_wajah, bukti detik} (arah dipilih per jenis, ronde 1 Jan 01:56)")
+    elif jenis_c == "edukasi_aplikasi_fintech" and arah not in ("langsung_kamera", "pov_bukti") \
+            and not _alasan_brief(tt2.get("tidak_berlaku_alasan_brief")):
+        m.append("edukasi/aplikasi/fintech wajib tatapan langsung/POV bukti di pembuka "
+                 "(+59% view-rate 3 dtk contoh edukasi) atau larangan eksplisit brief")
+    elif jenis_c == "gaya_hidup_produk" and arah != "tidak_langsung" \
+            and not _alasan_brief(tt2.get("tidak_berlaku_alasan_brief")):
+        m.append("gaya hidup/produk wajib tatapan tidak langsung menikmati produk "
+                 "(+44% CTR contoh produk) atau larangan eksplisit brief")
+    if tt2.get("wajah_sangat_dekat_mengancam") is True and jenis_c != "film_horor_thriller":
+        m.append("wajah sangat dekat + tatapan langsung mengancam hanya horor/thriller "
+                 "(menukar likeability dengan ancaman)")
+    rt = k.get("reaksi_terdengar") if isinstance(k.get("reaksi_terdengar"), dict) else {}
+    if rt.get("laugh_track_stok") is not False:
+        m.append("reaksi_terdengar.laugh_track_stok wajib false (tawa posed separuh efek; "
+                 "yang bekerja spontan in-group +15-20%)")
+    if rt.get("ada") is True:
+        if not (_num(rt.get("detik")) and dur and 0 <= rt["detik"] < dur and bukti_sah(rt.get("bukti"))):
+            m.append("reaksi_terdengar ada=true wajib detik + bukti gasp/tawa/teriakan asli")
+    elif not _alasan_brief(rt.get("tidak_berlaku_alasan_brief")):
+        m.append("reaksi_terdengar wajib ada=true berdetik, atau tidak_berlaku_alasan_brief "
+                 "(jenis tanpa reaksi komedi/film); reaksi senyap membuang jalur paling menular")
+    ar = k.get("arousal") if isinstance(k.get("arousal"), dict) else {}
+    if ar.get("emosi") not in EMOSI_AROUSAL or not bukti_sah(ar.get("bukti")):
+        m.append("arousal wajib {emosi kagum|kemarahan|kecemasan|nilai_praktis|sedih_relaks|"
+                 "netral, bukti} (share digerakkan arousal, bukan valensi)")
+    elif ar["emosi"] in ("kagum", "kemarahan", "kecemasan"):
+        if not (_num(ar.get("detik_dibayar")) and dur and 0 < ar["detik_dibayar"] < dur):
+            m.append("hook arousal tinggi wajib detik_dibayar payoff (tidak dibayar = "
+                     "ditagih sinyal kepuasan/not interested)")
+    elif ar["emosi"] == "sedih_relaks" and ar.get("ekspektasi_metrik") != "likes_save_bukan_share":
+        m.append("emosi sedih_relaks wajib ekspektasi_metrik likes_save_bukan_share "
+                 "(kesedihan -16% peluang share)")
+    # v0.34.23 ronde 1 Jan 07:56 kompleksitas/prosodi/file sajian
+    f0 = k.get("frame0_objek") if isinstance(k.get("frame0_objek"), dict) else {}
+    if f0.get("jumlah_objek_bersaing") != 1 or f0.get("elemen_grafis_objek_kedua") is not False \
+            or not bukti_sah(f0.get("bukti")):
+        m.append("frame0_objek wajib {jumlah_objek_bersaing 1, elemen_grafis_objek_kedua false, "
+                 "bukti frame-0} (objek bersaing negatif 880 iklan; latar tekstur boleh kaya)")
+    if f0.get("campaign_produk") is True and f0.get("wajah_besar_saat_bukti_produk") is not False:
+        m.append("campaign produk wajib wajah_besar_saat_bukti_produk false "
+                 "(wajah +0,121 likes tapi -0,360 perhatian produk)")
+    tb = k.get("transkrip_buta") if isinstance(k.get("transkrip_buta"), dict) else {}
+    if tb.get("dibaca_utuh") is not True or not bukti_sah(tb.get("bukti")):
+        m.append("transkrip_buta wajib {dibaca_utuh true, bukti skor/catatan tanpa gambar} "
+                 "(transkrip utuh memilih hit 70% vs judul 56%)")
+    if not (isinstance(tb.get("entitas_spesifik"), str) and len(tb["entitas_spesifik"].strip()) >= 3) \
+            and not _alasan_brief(tb.get("tidak_berlaku_alasan_brief")):
+        m.append("transkrip_buta.entitas_spesifik wajib nama alat/entitas/masalah spesifik "
+                 "di overlay/judul (43% vs 24%) atau larangan eksplisit brief")
+    if not (_num(tb.get("frasa_kasual_template_per_1000")) and tb["frasa_kasual_template_per_1000"] >= 0):
+        m.append("transkrip_buta.frasa_kasual_template_per_1000 wajib angka terhitung "
+                 "(satu-satunya dari 94 ukuran yang bertahan: hit +-8 vs 9,5)")
+    pr2 = k.get("prosodi") if isinstance(k.get("prosodi"), dict) else {}
+    if pr2.get("register") not in ("tenang_rendah", "hidup_tinggi", "tengah_brief", "tanpa_vo") \
+            or not bukti_sah(pr2.get("bukti")):
+        m.append("prosodi wajib {register tenang_rendah|hidup_tinggi|tengah_brief|tanpa_vo, bukti} "
+                 "(prosodi bentuk U: tengah datar yang kalah, 40.742 observasi)")
+    elif pr2["register"] == "tengah_brief" and not _alasan_brief(pr2.get("alasan_brief")):
+        m.append("prosodi tengah hanya bila suara dikunci brief (alasan_brief eksplisit); "
+                 "TTS tengah netral bukan pilihan bebas")
+    if pr2.get("lapisan_kasar_konstan") is not False:
+        m.append("prosodi.lapisan_kasar_konstan wajib false (brightness/ZCR rata-rata negatif, "
+                 "varians mengikuti isi yang positif)")
+    eks = k.get("ekspor") if isinstance(k.get("ekspor"), dict) else {}
+    if eks.get("generasi_ekspor") != 1:
+        m.append("ekspor.generasi_ekspor wajib 1 dari master (re-encode 5 generasi "
+                 "PSNR 41,57->37,50 dB; jangan ekspor ulang hasil ekspor)")
+    if not (_num(eks.get("bitrate_mbps")) and 0 < eks["bitrate_mbps"] <= 20):
+        m.append("ekspor.bitrate_mbps wajib angka <=20 tercatat (median sajian TikTok "
+                 "1,1 Mbit/s; bitrate raksasa tidak sampai penonton)")
+    if eks.get("rencana_cek_versi_sajian") is not True:
+        m.append("ekspor.rencana_cek_versi_sajian wajib true (cek resolusi/bitrate yang "
+                 "disajikan platform sesudah posting, bukan hanya file ekspor)")
     ks = k.get("kesesuaian") if isinstance(k.get("kesesuaian"), dict) else {}
     if ks.get("kata_kasar_kuat_tertulis") is not False:
         m.append("kesesuaian.kata_kasar_kuat_tertulis wajib false (overlay/banner/judul/caption/cover)")

@@ -73,6 +73,24 @@ def gerbang_ok():
                 "audio_bahasa": {"musik_latar": "official_sound_utama", "vo_di_atas_lirik": False,
                     "ada_vo_atau_dialog": False},
                 "submit": {"jendela_menit": 30, "rencana_menit_sesudah_posting": 5},
+                "penanda_orang": [{"jenis": "kata_ganti_peserta", "bukti": "you di overlay 0:01"},
+                                  {"jenis": "reaksi_terdengar", "bukti": "gasp crowd 0:18"}],
+                "kata_ganti": {"tujuan": "you_keterlibatan", "teks": "would you climb?"},
+                "tatapan": {"jenis_campaign": "musik_live", "arah": "tidak_langsung",
+                            "wajah_sangat_dekat_mengancam": False, "bukti": "tatapan penonton 0:02"},
+                "reaksi_terdengar": {"ada": True, "detik": 18.0, "laugh_track_stok": False,
+                                     "bukti": "teriakan crowd asli 0:18"},
+                "arousal": {"emosi": "kagum", "detik_dibayar": 20.0, "bukti": "drop 0:20"},
+                "frame0_objek": {"jumlah_objek_bersaing": 1, "elemen_grafis_objek_kedua": False,
+                                 "campaign_produk": False, "wajah_besar_saat_bukti_produk": False,
+                                 "bukti": "frame-0 satu subjek 0:00"},
+                "transkrip_buta": {"dibaca_utuh": True, "entitas_spesifik": "The Weeknd",
+                                   "frasa_kasual_template_per_1000": 0,
+                                   "bukti": "skor transkrip buta 7/10"},
+                "prosodi": {"register": "hidup_tinggi", "lapisan_kasar_konstan": False,
+                            "bukti": "register hidup, intensitas naik 0:18"},
+                "ekspor": {"generasi_ekspor": 1, "bitrate_mbps": 10,
+                           "rencana_cek_versi_sajian": True},
                 "kesesuaian": {"kata_kasar_kuat_tertulis": False, "grafis_sugestif_teregulasi": False}},
             "official_sound": {"nama": "Hong Kong", "artis": "The Weeknd ft. Faye Wong",
                                "mode": "official_dimute_audio_klip",
@@ -544,6 +562,27 @@ def main():
     tt = gerbang_ok(); tt["platform"] = "tiktok"; tt.pop("knowledge_terpilih")
     expect("v0.34.21 kelengkapan tanpa knowledge -> TAHAN",
            G.verdict(G.cek_kelengkapan_platform([tt, gerbang_ok()])), "TAHAN")
+
+    # v0.34.23 ronde 1 Jan 01:56 + 07:56 seleksi gerbang
+    g = gerbang_ok(); g["knowledge_terpilih"]["penanda_orang"] = g["knowledge_terpilih"]["penanda_orang"][:1]
+    expect("v0.34.23 penanda orang <2 -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["kata_ganti"] = {"tujuan": "i_share", "teks": "would you climb?"}
+    expect("v0.34.23 kata ganti tujuan/teks beda -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["tatapan"] = {"jenis_campaign": "edukasi_aplikasi_fintech",
+        "arah": "tidak_langsung", "wajah_sangat_dekat_mengancam": False, "bukti": "tatapan samping 0:02"}
+    expect("v0.34.23 tatapan edukasi tidak langsung -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["reaksi_terdengar"]["laugh_track_stok"] = True
+    expect("v0.34.23 laugh track stok -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["arousal"] = {"emosi": "sedih_relaks", "bukti": "lagu sedih 0:10"}
+    expect("v0.34.23 sedih tanpa ekspektasi likes/save -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["frame0_objek"]["jumlah_objek_bersaing"] = 3
+    expect("v0.34.23 frame-0 objek bersaing -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["transkrip_buta"]["dibaca_utuh"] = False
+    expect("v0.34.23 transkrip buta tidak dibaca -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["prosodi"]["register"] = "tengah_brief"
+    expect("v0.34.23 prosodi tengah tanpa kunci brief -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["ekspor"]["generasi_ekspor"] = 2
+    expect("v0.34.23 ekspor ulang generasi 2 -> TAHAN", vonis(g), "TAHAN")
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0
 

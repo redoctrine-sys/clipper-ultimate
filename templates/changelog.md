@@ -2,6 +2,10 @@
 
 Perubahan skema dan templat. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.23 — 1 Jan 2027
+
+- `gerbang-posting.example.json` + `posting-checklist.md`: field v0.34.23 penanda_orang/kata_ganti/tatapan/reaksi_terdengar/arousal/frame0_objek/transkrip_buta/prosodi/ekspor dalam `knowledge_terpilih`.
+
 ## v0.34.21 — 31 Des 2026
 
 - `gerbang-posting.example.json` + `posting-checklist.md`: blok `knowledge_terpilih` wajib (jangkar/twist/CTA/re-hook/loop/kejenuhan/Part 2/teks layar/audio bahasa/submit/kesesuaian) ditegakkan mesin; tanpa field sah TAHAN.

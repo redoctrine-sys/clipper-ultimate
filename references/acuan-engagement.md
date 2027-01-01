@@ -65,6 +65,15 @@ brief diam tidak membatalkan):
 | Submit di dalam jendela papan | rencana menit ≤ jendela (Content Rewards 30 menit) |
 | Kesesuaian tertulis | kata kasar kuat di caption/cover ditolak; grafis wajib catatan plafon berangka |
 | Cover wajib (v0.34.18) | field `cover_thumbnail` (sudah mesin) |
+| Penanda orang ≥2 (1 Jan 01:56) | ≥2 jenis berbeda ber-bukti; faceless tetap |
+| Kata ganti per tujuan (1 Jan 01:56) | you=keterlibatan / I=share, teks persis dicek mesin |
+| Tatapan per jenis campaign (1 Jan 01:56) | edukasi/aplikasi langsung/POV; gaya hidup tidak langsung; dekat-mengancam hanya horor |
+| Reaksi terdengar (1 Jan 01:56) | detik gasp/tawa asli; laugh track stok ditolak |
+| Arousal dibayar (1 Jan 01:56) | emosi + detik_dibayar; sedih = likes/save bukan share |
+| Satu objek frame-0 (1 Jan 07:56) | jumlah bersaing 1, grafis bukan objek kedua; produk wajah kecil saat bukti |
+| Transkrip buta (1 Jan 07:56) | dibaca utuh + entitas spesifik + frasa template terhitung |
+| Register prosodi (1 Jan 07:56) | ujung U tenang/hidup; tengah hanya kunci brief; kasar konstan ditolak |
+| Ekspor satu generasi (1 Jan 07:56) | generasi 1, bitrate tercatat, rencana cek versi sajian |
 
 **Kelas B — checklist manusia** (selera/konteks, tidak bisa
 dibuktikan bentuknya; tetap diperiksa §6, penyimpangan dicatat):
@@ -73,7 +82,11 @@ variasi shot/bentuk U, beat-sync payoff di drop, kontinuitas format,
 niche 1–2 pilar, kontinuitas sebab-akibat, napas sambungan, J/L-cut
 opsi setara per masalah, cover subjek konkret terbaca (bukan abstrak),
 diagnosis tiga gerbang, jangan vonis klip <24 jam, views TikTok dari
-Studio.
+Studio, kemasan khas akun/niche (bukan template agregator),
+skor transkrip buta sebagai selera seleksi segmen, kalibrasi
+audiens dingin (engagement orang asing ±1/3 follower, lantai
+121–176 views normal, breakout dipisahkan skip rate ≤±36%
+bukan engagement %), cek versi sajian platform sesudah posting.
 
 **Kelas C — dibuang/dikoreksi** (jangan dipakai lagi): hashtag
 +11–18% Buffer (koreksi 1,03–1,04×), curiosity gap 60× bias
@@ -84,7 +97,13 @@ tatapan), produk close-up dulu +17% data iklan (organik tempat nyata
 +39–154% (dalam-kanal +1,2%/+1,9%), aturan kata kasar 7 detik
 pertama YouTube (dicabut Jul 2025), "let me know below"/minta
 like/comment bait, panjangkan klip demi korelasi durasi antar-akun,
-skor virality otomatis sebagai penentu.
+skor virality otomatis sebagai penentu, "you" sebagai trik judul
+generik (21% vs 27% video panjang; you di dalam klip tetap),
+"suara lebih berenergi" lurus (prosodi U; suara memilih hit
+36–40%), ekspor bitrate raksasa demi kualitas (sajian TikTok
+median 1,1 Mbit/s), laugh track stok, polesan studio untuk hook
+dingin (UGC 21,5% vs studio 15,0%; polesan menang brand recall
+saja, bukan metrik yang dibayar campaign).
 
 **Kontradiksi yang diputus di seleksi ini:**
 1. Banner persisten + subtitle keduanya vs teks dekoratif kalah +
@@ -105,6 +124,18 @@ skor virality otomatis sebagai penentu.
    maks 5, bukan tuas reach; waktu ke frasa topik + pertanyaan.
 8. Kontras cover vs saturasi bukan tuas → kontras teks ≥4,5:1
    keterbacaan wajib; regrade footage demi feed dilarang.
+9. Faceless vs penanda orang → tanpa wajah/suara kita tetap;
+   sinyal orang dipinjam kata ganti/tangan POV/reaksi asli/
+   konteks nyata, minimal dua. Bukan izin UGC wajah.
+10. You vs I vs entitas spesifik → you di overlay/caption untuk
+    keterlibatan, I untuk share, nama spesifik di judul/overlay;
+    jangan campur you+I satu caption, jangan you generik judul.
+11. Kompleksitas kaya vs objek bersaing → latar tekstur + suara
+    kaya boleh, satu objek pahlawan; banner/subtitle/kartu
+    jangan jadi objek kedua. Wajah untuk likes vs produk untuk
+    perhatian produk: metrik campaign yang menentukan.
+12. Kualitas ekspor vs file sajian → satu generasi dari master
+    ±8–12 Mbps; yang dinilai sesudah posting versi platform.
 
 ## 1. Urutan sebab (fondasi, ronde studi 28 Des 2026)
 
@@ -337,6 +368,23 @@ hashtag tidak menolong sebelum frame-0 beres.
   brief/hukum (0,61× vs 0,73×). Bentuk disclosure brief tetap
   menang atas angka ini. [T]
 
+- **Kata ganti peserta (1 Jan 2027 01:56):** "you/your" menaikkan
+  keterlibatan lewat self-referencing (eksperimen + data brand FB;
+  efek hilang pada kolektivisme tinggi — pasar kolektivis pasangkan
+  jangkar kelompok), "I/my" menaikkan niat share (3 eksperimen
+  n=887). You = komentar/keterlibatan, I = kepemilikan/share;
+  jangan campur dalam satu caption. Overlay orang ketiga deskriptif
+  tanpa peserta adalah penanda iklan. Ditegakkan mesin v0.34.23. [T]
+- **Transkrip utuh memprediksi (1 Jan 2027 07:56):** model membaca
+  transkrip utuh memilih hit 70% pasangan dalam kanal, judul 56%,
+  suara 36–40% (1.500 video panjang/72 pasangan — urutan informasi
+  yang dipindah, bukan angkanya mentah ke Shorts); hanya 1/94
+  ukuran teknis bertahan: frasa kasual template lebih sedikit
+  (±8 vs 9,5/1.000 kata). Nama alat/entitas spesifik di judul hit
+  43% vs 24%; "you" judul generik 21% vs 27% kalah. Seleksi segmen
+  wajib skor transkrip buta + entitas spesifik overlay/judul,
+  ditegakkan mesin v0.34.23. [T]
+
 ## 3. Jalur audio
 
 - Trending/official sound **7,99×** views lazim akun vs bicara sendiri
@@ -446,6 +494,21 @@ hashtag tidak menolong sebelum frame-0 beres.
   reaksi terdengar sesudah payoff, napas sambungan utuh (§7a.7(e));
   hitung **kata/menit jam-dinding** klip jadi, target ±148+ — di bawah
   itu periksa jeda sambungan, **bukan percepat suara**.
+
+- **Reaksi terdengar (1 Jan 2027 01:56):** tawa spontan orang lain
+  menaikkan kelucuan lelucon garing +15–20%, posed ±10% (Current
+  Biology 2019); tawa lebih menular lewat audio daripada visual,
+  hanya in-group yang bekerja. Pilih segmen gasp/tawa/teriakan
+  asli sesudah payoff, bukan reaksi senyap; laugh track stok
+  dilarang mesin v0.34.23. [T]
+- **Prosodi bentuk U (1 Jan 2027 07:56):** pitch/intensitas rendah
+  dan tinggi sama-sama mengalahkan tengah (40.742 observasi);
+  jitter/shimmer tengah terbaik; brightness/ZCR rata-rata negatif,
+  variansnya positif. TTS kita duduk di tengah datar — pilih
+  register tenang rendah (horor/dokumenter) atau hidup tinggi
+  (komedi/produk), variasi mengikuti beat, tanpa lapisan kasar
+  konstan di bawah dialog. "Lebih semangat" lurus dibuang (suara
+  memilih hit 36–40%). Ditegakkan mesin v0.34.23. [T]
 
 ## 4. Jalur visual
 
@@ -604,6 +667,20 @@ hashtag tidak menolong sebelum frame-0 beres.
   mid-aksi + janji terbaca tanpa suara) sebagai veto visual; still
   di-zoom semu dan panel poligon = kubu rendah (pelajaran Sad Baby/
   Stylit), bukan varian sah.
+
+- **Tatapan per jenis (1 Jan 2027 01:56):** tatapan langsung menang
+  edukasi/aplikasi/fintech (+59% view-rate 3 dtk contoh edukasi,
+  1,1 jt iklan VidMob), tatapan tidak langsung menang gaya
+  hidup/produk (+44% CTR contoh produk). Wajah sangat dekat +
+  tatapan langsung terasa mengancam (N=3.982) — hanya
+  horor/thriller. Faceless: pilih segmen footage/POV tangan.
+  Ditegakkan mesin v0.34.23. [T]
+- **Dua kompleksitas berlawanan (1 Jan 2027 07:56):** kompleksitas
+  tekstur + suara positif, kompleksitas objek negatif (880 iklan
+  TikTok); wajah +0,121 likes tapi −0,360 perhatian produk.
+  Satu objek pahlawan frame-0, latar boleh kaya tekstur, elemen
+  grafis jangan jadi objek kedua; campaign produk kecilkan wajah
+  saat bukti produk. Ditegakkan mesin v0.34.23. [T]
 
 ## 5. Jalur gabungan audio+visual
 
@@ -775,6 +852,29 @@ hashtag tidak menolong sebelum frame-0 beres.
   format bagus 70–80% melewati detik 3; hook yang menjawab
   pertanyaannya ≤5 dtk kehilangan 40% penonton sesudah jawaban [T vendor].
 
+- **Dikenali sebagai orang, bukan iklan (1 Jan 2027 01:56):**
+  klasifikasi sumber mendahului isi — creator-led TikTok +70% CTR/
+  +159% engagement vs non-creator CPM sama [T klaim platform,
+  sampel tidak dibuka], hook rate median UGC 21,5% vs studio
+  15,0%; polesan menang brand recall 62% vs 44%, bukan metrik
+  campaign. Klip kita berisiko tiga penanda iklan (tanpa tatapan,
+  TTS/template, banner seragam): minimal dua penanda orang
+  dipinjam (kata ganti, POV tangan, reaksi asli, konteks nyata),
+  kemasan dibedakan per akun/niche. Arousal membeli share
+  (kemarahan +34%, awe +30%, kecemasan +21%, kesedihan −16%,
+  Berger & Milkman ±6.956 artikel; replikasi arah sama tidak
+  semua efek) dan hook arousal wajib dibayar atau ditagih
+  kepuasan/"not interested". Ditegakkan mesin v0.34.23. [T]
+- **File yang sampai penonton + audiens dingin (1 Jan 2027
+  07:56):** median sajian TikTok 1,1 Mbit/s, Reels 2,1, Shorts 5,7
+  (135 video); re-encode 5 generasi PSNR 41,57→37,50 dB. Ekspor
+  satu generasi ±8–12 Mbps dari master, cek versi sajian sesudah
+  posting. Engagement orang asing ±1/3 follower (like/view 1,4%
+  vs 4,1% Trial Reels — kalibrasi saja, Meta tetap skip), lantai
+  121–176 views normal dekat median TikTok kita ±107–117;
+  breakout dipisahkan skip rate ≤±36%, bukan engagement %.
+  Ditegakkan mesin v0.34.23 (ekspor). [T]
+
 ## 6. Checklist acuan sebelum posting (di luar checklist brief)
 
 Brief lengkap + checklist brief + QC per butir tetap wajib lebih dulu
@@ -921,12 +1021,36 @@ Brief lengkap + checklist brief + QC per butir tetap wajib lebih dulu
     (Content Rewards 30 menit sesudah posting) dan delegasi
     memuatnya? Posting berhasil tanpa submit dalam jendela =
     views tidak terhitung.
+37. Minimal dua penanda orang ber-bukti, kata ganti sesuai tujuan
+    (you keterlibatan / I share), tatapan sesuai jenis campaign,
+    reaksi terdengar asli tanpa laugh track stok, arousal
+    dibayar / sedih dinilai likes-save?
+38. Frame-0 satu objek pahlawan (grafis bukan objek kedua, latar
+    tekstur boleh kaya); produk: wajah kecil saat bukti produk?
+39. Transkrip segmen dibaca utuh buta, entitas spesifik di
+    overlay/judul, frasa kasual template terhitung dan dikurangi?
+40. Register suara ujung U + tanpa lapisan kasar konstan; ekspor
+    satu generasi, dan sesudah posting versi sajian platform
+    dicek; penilaian memakai kalibrasi audiens dingin + skip
+    rate, bukan engagement % saja?
 
 Butir yang gagal karena brief = catat "brief menang". Butir yang gagal
 tanpa alasan brief = perbaiki atau catat penyimpangan sadar di
 production-log; jangan diam-diam lewat.
 
 ## 7. Riwayat stack
+
+- **1 Jan 2027 ronde 01:56 + 07:56 seleksi gerbang (v0.34.23):**
+  atas perintah pemilik "Stack" dua ronde di-stack per jalur +
+  checklist butir 37–40, lalu diseleksi §0b: kelas A gerbang
+  mesin penanda orang ≥2, kata ganti you/I, tatapan per jenis,
+  reaksi terdengar tanpa laugh track, arousal dibayar, satu
+  objek frame-0, transkrip buta + entitas spesifik, register
+  prosodi U, ekspor satu generasi + cek versi sajian; kelas B
+  kemasan khas akun, skor transkrip selera, kalibrasi audiens
+  dingin/skip rate; kelas C you judul generik, suara lebih
+  berenergi lurus, bitrate raksasa, laugh track, polesan hook
+  dingin. Kontradiksi 9–12 diputus. [T]
 
 - **31 Des 2026 seleksi knowledge + ronde 19:56 (v0.34.21):** atas
   perintah pemilik knowledge diseleksi tiga kelas (§0b): kelas A

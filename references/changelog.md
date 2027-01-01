@@ -2,6 +2,10 @@
 
 Perubahan acuan lintas kasus. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.23 — 1 Jan 2027
+
+- `acuan-engagement.md`: stack ronde 1 Jan 2027 01:56 (dikenali sebagai orang bukan iklan: creator-led +70% CTR/+159% engagement [T platform], you=keterlibatan/I=share, reaksi terdengar +15–20%, tatapan per jenis, arousal share) + 07:56 (objek bersaing negatif vs tekstur kaya, transkrip utuh 70%, prosodi U, sajian TikTok 1,1 Mbit/s, audiens dingin ±1/3) per jalur, seleksi §0b kelas A/B/C + kontradiksi 9–12, checklist butir 37–40. [T]
+
 ## v0.34.22 — 31 Des 2026
 
 - `editing-hook-cut-transisi.md` §3e: teknik `marker_penunjuk` atas perintah pemilik 31 Des 2026 ("masukan ke salah satu teknik") — border bulatan merah (lingkaran/oval) atau panah penunjuk mengikuti subjek/benda kecil, jauh, atau ramai yang mata penonton tak ketemu sendiri; opsi setara dipilih per masalah, bukan baku dan bukan wajib tiap klip. Satu subjek satu marker, masuk ±0,3–0,5 dtk sebelum momen penting, tracking mulus, lepas sebelum payoff selesai, garis tebal terbaca layar kecil tanpa menutup subjek/wajah/teks/logo/zona aman UI; subjek sudah jelas = jangan. Overlay di atas footage resmi; efek visual tunduk `prohibitions.efek_tambahan`/`prohibitions.teknik`; catat `subjek`+`rentang` decision log. Baris masalah baru di tabel §3e. [T] belum pernah dipakai di klip kita; lock/validasi tidak berubah.

@@ -2,6 +2,10 @@
 
 Perubahan script produksi. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.23 — 1 Jan 2027
+
+- `campaign/posting_gate.py`: gerbang `knowledge_terpilih` diperluas v0.34.23 — penanda orang ≥2 jenis ber-bukti, kata ganti you/I sesuai tujuan, tatapan per jenis campaign (dekat-mengancam hanya horor), reaksi terdengar berdetik + laugh track stok ditolak, arousal + detik_dibayar (sedih wajib ekspektasi likes/save), frame-0 satu objek bersaing + produk wajah kecil saat bukti, transkrip buta + entitas spesifik + frasa template terhitung, register prosodi ujung U (tengah hanya kunci brief) + lapisan kasar konstan ditolak, ekspor generasi 1 + bitrate tercatat + rencana cek versi sajian. Pengecualian hanya larangan eksplisit brief.
+
 ## v0.34.22 — 31 Des 2026
 
 - `render-qc/taste_check.py`: `marker_penunjuk` dikenal daftar `TEKNIK` (catatan decision log tidak lagi WARN tidak dikenal) dan masuk `TEKNIK_EFEK` — brief melarang efek tambahan = FAIL bila dipakai, sama seperti speed_ramp/freeze_frame.
