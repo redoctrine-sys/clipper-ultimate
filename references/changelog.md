@@ -2,6 +2,14 @@
 
 Perubahan acuan lintas kasus. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.25 — 1 Jan 2027
+
+- `acuan-engagement.md`: stack ronde 1 Jan 2027 19:56 taruhan terukur bergerak per jalur (presisi asli, perubahan terdengar, goal-gradient/endowed progress 34% vs 19%, prediksi reveal), seleksi §0b kelas A/B/C + kontradiksi 17–20, checklist butir 44–45. Belum ada uji langsung timer/progress-bar retensi klip pendek. [T]
+
+## v0.34.24 — 1 Jan 2027
+
+- `acuan-engagement.md`: stack ronde 1 Jan 2027 13:56 peristiwa mengalahkan pembicara per jalur (ucapan <40 karakter 123 rb vs bicara terus 68 rb, orang berbuat 1,80× vs bicara kamera 0,75×, jeda terencana room tone, zoom per isi, puncak+akhir), seleksi §0b kelas A/B/C + kontradiksi 13–16, checklist butir 41–43. [T]
+
 ## v0.34.23 — 1 Jan 2027
 
 - `acuan-engagement.md`: stack ronde 1 Jan 2027 01:56 (dikenali sebagai orang bukan iklan: creator-led +70% CTR/+159% engagement [T platform], you=keterlibatan/I=share, reaksi terdengar +15–20%, tatapan per jenis, arousal share) + 07:56 (objek bersaing negatif vs tekstur kaya, transkrip utuh 70%, prosodi U, sajian TikTok 1,1 Mbit/s, audiens dingin ±1/3) per jalur, seleksi §0b kelas A/B/C + kontradiksi 9–12, checklist butir 37–40. [T]

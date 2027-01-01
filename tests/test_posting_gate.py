@@ -91,6 +91,20 @@ def gerbang_ok():
                             "bukti": "register hidup, intensitas naik 0:18"},
                 "ekspor": {"generasi_ekspor": 1, "bitrate_mbps": 10,
                            "rencana_cek_versi_sajian": True},
+                                "beban_ucapan": {"karakter_ucapan": 0, "bukti": "tanpa ucapan, lirik official 0:00"},
+                "subjek_perbuatan": {"jenis": "kerumunan_beraksi", "bukti": "crowd beraksi 0:00"},
+                "jeda_payoff": {"mode": "masuk_build_official", "bukti": "masuk segmen di build 0:12, drop 0:20"},
+                "zoom_isi": {"isi": "aksi_bukti", "arah": "zoom_in", "bukti": "zoom-in ke penyanyi 0:15"},
+                "puncak_akhir": {"detik_puncak": 20.0, "bukti_puncak": "drop + teriakan 0:20",
+                                 "akhir_jenis": "reaksi_payoff_dengan_cta", "detik_akhir": 33.0},
+"taruhan_terukur": {"mode": "ada_taruhan", "jenis": "skor", "nilai_awal": "2-1",
+                                     "sumber": "footage", "bukti_asal": "skor 2-1 di layar 0:01",
+                                     "detik_tampil": 1.0, "detik_reveal": 26.0,
+                                     "keadaan_awal_bergerak": True, "bukti_keadaan_awal": "mulai skor 2-1 bukan 0-0",
+                                     "perubahan": [{"detik": 15.0, "nilai": "2-2"}],
+                                     "penanda_bunyi": {"mode": "bunyi_sumber_official", "bukti": "sorakan skor 0:15"},
+                                     "caption_tebakan": True, "minta_skor_komentar": False,
+                                     "angka_karangan": False, "timer_palsu": False},
                 "kesesuaian": {"kata_kasar_kuat_tertulis": False, "grafis_sugestif_teregulasi": False}},
             "official_sound": {"nama": "Hong Kong", "artis": "The Weeknd ft. Faye Wong",
                                "mode": "official_dimute_audio_klip",
@@ -583,6 +597,31 @@ def main():
     expect("v0.34.23 prosodi tengah tanpa kunci brief -> TAHAN", vonis(g), "TAHAN")
     g = gerbang_ok(); g["knowledge_terpilih"]["ekspor"]["generasi_ekspor"] = 2
     expect("v0.34.23 ekspor ulang generasi 2 -> TAHAN", vonis(g), "TAHAN")
+    # v0.34.24 ronde 1 Jan 13:56 peristiwa mengalahkan pembicara
+    g = gerbang_ok(); g["knowledge_terpilih"]["beban_ucapan"] = {"karakter_ucapan": 180, "bukti": "VO penuh 180 karakter"}
+    expect("v0.34.24 VO penuh tanpa alasan -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["subjek_perbuatan"] = {"jenis": "layar_tanpa_orang", "bukti": "slideshow statis 0:00"}
+    expect("v0.34.24 slideshow tanpa tuntutan brief -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["jeda_payoff"] = {"mode": "jeda_terencana", "detik_mulai": 19.9,
+        "durasi_detik": 0.8, "room_tone": False, "hening_digital": True, "detik_payoff": 20.0, "bukti": "hening digital 0:19,9"}
+    expect("v0.34.24 hening digital bukan jeda terencana -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["zoom_isi"] = {"isi": "aksi_bukti", "arah": "zoom_out", "bukti": "zoom-out aksi 0:15"}
+    expect("v0.34.24 zoom melawan isi -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["puncak_akhir"]["akhir_jenis"] = "ekor_logo"
+    expect("v0.34.24 akhir ekor logo -> TAHAN", vonis(g), "TAHAN")
+    # v0.34.25 ronde 1 Jan 19:56 taruhan terukur bergerak
+    g = gerbang_ok(); g["knowledge_terpilih"].pop("taruhan_terukur")
+    expect("v0.34.25 tanpa taruhan_terukur -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["taruhan_terukur"]["angka_karangan"] = True
+    expect("v0.34.25 angka karangan -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); tt=g["knowledge_terpilih"]["taruhan_terukur"]; tt["jenis"]="timer_nyata"; tt["timer_palsu"]=True
+    expect("v0.34.25 timer palsu -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["taruhan_terukur"]["perubahan"] = []
+    expect("v0.34.25 taruhan diam tanpa perubahan -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["taruhan_terukur"]["detik_reveal"] = 0.5
+    expect("v0.34.25 reveal sebelum taruhan tampil -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["taruhan_terukur"]["minta_skor_komentar"] = True
+    expect("v0.34.25 tebakan minta skor komentar -> TAHAN", vonis(g), "TAHAN")
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0
 

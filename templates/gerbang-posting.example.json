@@ -1,303 +1,386 @@
 {
- "_contoh": "Satu formulir per klip x per platform demand brief. platform_demand_brief WAJIB memuat SEMUA platform yang dituntut brief klip ini (TikTok ya TikTok, Instagram ya IG) dan sama di semua formulir klip itu; demand tidak boleh menyusut dari platforms berkas aturan. Batch ditutup hanya sesudah posting_gate.py --kelengkapan gerbang-posting-*.json membuktikan satu formulir per platform demand di luar owner-skip Meta (hilang/ganda = batch belum selesai). Satu formulir per klip x per platform; platform wajib sama dengan --platform tujuan. Isi bukti nyata berangka/detik/kutipan (klaim 'sudah dicek'/'sesuai brief'/'ok'/'aman'/'beres' tanpa itu ditolak mesin); posting_gate.py menolak bukti klaim, sha/caption/ffprobe tidak cocok, kanal belum_dinilai, dan vektor+skor kanal yang beda dari laporan QC (--qc). Hashtag wajib juga diambil dari berkas aturan (--rules caption_must/text_must); jumlah hashtag 4-5 kecuali hashtag_jumlah_brief di aturan. bitrate_min_kbps formulir hanya boleh menaikkan ambang kode per platform (instagram 6000 kbps [T]). Urutan isi: 1 caption, 2-3 brief, 4 Instagram/resolusi, lalu sisanya. v0.34.4 anti-ban+anti-lupa: status posting DEFAULT TAHAN — izin_pemilik bernama bertanggal per batch+platform wajib, tanpa izin mesin FAIL. batch_id sama di semua formulir batch. akun {handle, tanggal_dibuat} + waktu_rencana_posting ISO berzona waktu dipakai rate limit mesin dari ledger timestamp posting lokal (--ledger-posting, templat templates/ledger-posting.example.json): jeda min 30 menit + maks 2/jam akun+platform sama [T] ambang kehati-hatian kita BUKAN angka resmi platform, maks 5 post/hari PER PLATFORM total maks 10/hari (YouTube 5 + TikTok 5) tanpa ramp umur akun (perintah pemilik 30 Des 2026 malam). official_sound terstruktur {nama, artis, mode: official_terdengar|official_dimute_audio_klip|tanpa_official_brief(+alasan), url}. Delegasi posting DIGENERATE dari formulir ini: posting_gate.py --buat-delegasi gerbang-posting-<platform>.json --out delegasi-<platform>.json, lalu gerbang wajib --delegasi delegasi-<platform>.json; caption/sound/platform delegasi beda dari formulir = FAIL, teks bebas dilarang. Peringatan platform di ledger (processing_gagal/review/captcha/suspended/disabled) sesudah waktu izin = batch berhenti, lanjut wajib izin pemilik baru. v0.34.5: checklist_brief wajib (templat templates/checklist-brief.example.json) dari brief lengkap tersimpan workspace, butir per kategori + satu butir per platform demand, audit bukti per butir; gerbang wajib --brief <berkas brief lengkap> untuk cocok sha. Delegasi tanpa checklist brief tidak sah. v0.34.14 owner-skip Meta: demand brief tetap utuh; platform Meta yang diskip pemilik dicatat owner_skip_platform [{platform, nama, waktu, alasan, kutipan}] sama di semua formulir klip itu, butir checklist platform itu tidak_berlaku beralasan owner-skip, tanpa formulir/delegasi/link Meta, kelengkapan menghitung demand dikurangi owner-skip. Contoh ini platform instagram sehingga wajib meta_dibuka_pemilik {nama, waktu, platform, kutipan} bukti pemilik membalikkan skip Meta; tanpa itu mesin FAIL. Bawaan tanpa pembukaan: owner_skip_platform memuat instagram/facebook/threads yang dituntut brief dan tidak ada formulir Meta. v0.34.18 cover/thumbnail WAJIB posting (perintah pemilik 31 Des 2026): cover_thumbnail {mode frame_dipilih|upload_cover, detik_frame < detik_payoff, subjek satu wajah/objek fokus, teks_cover 2-4 kata tanpa kata kasar kuat, curiosity_gap pertanyaan terbuka, bukti_kontras rasio >=4,5:1, kotak_subjek_y_px + kotak_teks_y_px di band tengah 3:4 y 240-1680, bukti berangka/detik} wajib per formulir TikTok/YouTube (Meta bila dibuka); tanpa cover sah mesin TAHAN, delegasi memuat cover persis, kelengkapan menolak tanpa cover. Empat pemicu: kontras tinggi, wajah/subjek jelas, curiosity gap, teks pendek. v0.34.21 seleksi knowledge: knowledge_terpilih wajib fail-closed — jangkar_keakraban <=1 dtk, twist_paruh_akhir, cta_akhir eksplisit (bukan minta like/comment bait), rehook klip >25 dtk, loop hanya <=15 dtk, cek_kejenuhan, part2 hanya Part 1 >=2x median, teks_layar polos+offset<=150ms+center+zona aman+dwell+kontras, audio_bahasa satu saluran (VO tidak di atas lirik), submit rencana di dalam jendela papan (Content Rewards 30 menit), kesesuaian kata kasar tertulis false. Pengecualian hanya larangan eksplisit brief beralasan.",
- "akun": {
-  "handle": "@handle",
-  "tanggal_dibuat": "2026-11-01"
- },
- "batch_id": "<id batch, sama di semua formulir batch ini>",
- "bitrate_min_kbps": 6000,
- "butir": {
-  "1": {
-   "bukti": "",
-   "vonis": "tahan"
+  "_contoh": "Satu formulir per klip x per platform demand brief. platform_demand_brief WAJIB memuat SEMUA platform yang dituntut brief klip ini (TikTok ya TikTok, Instagram ya IG) dan sama di semua formulir klip itu; demand tidak boleh menyusut dari platforms berkas aturan. Batch ditutup hanya sesudah posting_gate.py --kelengkapan gerbang-posting-*.json membuktikan satu formulir per platform demand di luar owner-skip Meta (hilang/ganda = batch belum selesai). Satu formulir per klip x per platform; platform wajib sama dengan --platform tujuan. Isi bukti nyata berangka/detik/kutipan (klaim 'sudah dicek'/'sesuai brief'/'ok'/'aman'/'beres' tanpa itu ditolak mesin); posting_gate.py menolak bukti klaim, sha/caption/ffprobe tidak cocok, kanal belum_dinilai, dan vektor+skor kanal yang beda dari laporan QC (--qc). Hashtag wajib juga diambil dari berkas aturan (--rules caption_must/text_must); jumlah hashtag 4-5 kecuali hashtag_jumlah_brief di aturan. bitrate_min_kbps formulir hanya boleh menaikkan ambang kode per platform (instagram 6000 kbps [T]). Urutan isi: 1 caption, 2-3 brief, 4 Instagram/resolusi, lalu sisanya. v0.34.4 anti-ban+anti-lupa: status posting DEFAULT TAHAN — izin_pemilik bernama bertanggal per batch+platform wajib, tanpa izin mesin FAIL. batch_id sama di semua formulir batch. akun {handle, tanggal_dibuat} + waktu_rencana_posting ISO berzona waktu dipakai rate limit mesin dari ledger timestamp posting lokal (--ledger-posting, templat templates/ledger-posting.example.json): jeda min 30 menit + maks 2/jam akun+platform sama [T] ambang kehati-hatian kita BUKAN angka resmi platform, maks 5 post/hari PER PLATFORM total maks 10/hari (YouTube 5 + TikTok 5) tanpa ramp umur akun (perintah pemilik 30 Des 2026 malam). official_sound terstruktur {nama, artis, mode: official_terdengar|official_dimute_audio_klip|tanpa_official_brief(+alasan), url}. Delegasi posting DIGENERATE dari formulir ini: posting_gate.py --buat-delegasi gerbang-posting-<platform>.json --out delegasi-<platform>.json, lalu gerbang wajib --delegasi delegasi-<platform>.json; caption/sound/platform delegasi beda dari formulir = FAIL, teks bebas dilarang. Peringatan platform di ledger (processing_gagal/review/captcha/suspended/disabled) sesudah waktu izin = batch berhenti, lanjut wajib izin pemilik baru. v0.34.5: checklist_brief wajib (templat templates/checklist-brief.example.json) dari brief lengkap tersimpan workspace, butir per kategori + satu butir per platform demand, audit bukti per butir; gerbang wajib --brief <berkas brief lengkap> untuk cocok sha. Delegasi tanpa checklist brief tidak sah. v0.34.14 owner-skip Meta: demand brief tetap utuh; platform Meta yang diskip pemilik dicatat owner_skip_platform [{platform, nama, waktu, alasan, kutipan}] sama di semua formulir klip itu, butir checklist platform itu tidak_berlaku beralasan owner-skip, tanpa formulir/delegasi/link Meta, kelengkapan menghitung demand dikurangi owner-skip. Contoh ini platform instagram sehingga wajib meta_dibuka_pemilik {nama, waktu, platform, kutipan} bukti pemilik membalikkan skip Meta; tanpa itu mesin FAIL. Bawaan tanpa pembukaan: owner_skip_platform memuat instagram/facebook/threads yang dituntut brief dan tidak ada formulir Meta. v0.34.18 cover/thumbnail WAJIB posting (perintah pemilik 31 Des 2026): cover_thumbnail {mode frame_dipilih|upload_cover, detik_frame < detik_payoff, subjek satu wajah/objek fokus, teks_cover 2-4 kata tanpa kata kasar kuat, curiosity_gap pertanyaan terbuka, bukti_kontras rasio >=4,5:1, kotak_subjek_y_px + kotak_teks_y_px di band tengah 3:4 y 240-1680, bukti berangka/detik} wajib per formulir TikTok/YouTube (Meta bila dibuka); tanpa cover sah mesin TAHAN, delegasi memuat cover persis, kelengkapan menolak tanpa cover. Empat pemicu: kontras tinggi, wajah/subjek jelas, curiosity gap, teks pendek. v0.34.21 seleksi knowledge: knowledge_terpilih wajib fail-closed — jangkar_keakraban <=1 dtk, twist_paruh_akhir, cta_akhir eksplisit (bukan minta like/comment bait), rehook klip >25 dtk, loop hanya <=15 dtk, cek_kejenuhan, part2 hanya Part 1 >=2x median, teks_layar polos+offset<=150ms+center+zona aman+dwell+kontras, audio_bahasa satu saluran (VO tidak di atas lirik), submit rencana di dalam jendela papan (Content Rewards 30 menit), kesesuaian kata kasar tertulis false. Pengecualian hanya larangan eksplisit brief beralasan.",
+  "akun": {
+    "handle": "@handle",
+    "tanggal_dibuat": "2026-11-01"
   },
-  "2": {
-   "bukti": "",
-   "vonis": "tahan"
+  "batch_id": "<id batch, sama di semua formulir batch ini>",
+  "bitrate_min_kbps": 6000,
+  "butir": {
+    "1": {
+      "bukti": "",
+      "vonis": "tahan"
+    },
+    "2": {
+      "bukti": "",
+      "vonis": "tahan"
+    },
+    "3": {
+      "bukti": "",
+      "vonis": "tahan"
+    },
+    "4": {
+      "bukti": "",
+      "vonis": "tahan"
+    },
+    "5": {
+      "bukti": "",
+      "vonis": "tahan"
+    },
+    "6": {
+      "bukti": "",
+      "vonis": "tahan"
+    },
+    "7": {
+      "bukti": "",
+      "vonis": "tahan"
+    },
+    "8": {
+      "bukti": "",
+      "vonis": "tahan"
+    }
   },
-  "3": {
-   "bukti": "",
-   "vonis": "tahan"
+  "caption": "<teks caption persis: frasa kata kunci + konteks + pertanyaan + 4-5 hashtag>",
+  "checklist_brief": {
+    "brief_path": "produksi/<campaign>/brief-lengkap.md",
+    "brief_sha256": "<sha256 berkas brief lengkap>",
+    "butir": [
+      {
+        "bukti": "",
+        "id": "platform_tiktok",
+        "kategori": "platform_demand",
+        "platform": "tiktok",
+        "tuntutan": "<tuntutan brief apa adanya>",
+        "vonis": "tahan"
+      },
+      {
+        "bukti": "",
+        "id": "platform_instagram",
+        "kategori": "platform_demand",
+        "platform": "instagram",
+        "tuntutan": "<tuntutan brief apa adanya>",
+        "vonis": "tahan"
+      },
+      {
+        "bukti": "",
+        "id": "platform_youtube",
+        "kategori": "platform_demand",
+        "platform": "youtube",
+        "tuntutan": "<hanya bila brief menuntut YouTube; hapus bila tidak>",
+        "vonis": "tahan"
+      },
+      {
+        "bukti": "",
+        "id": "platform_facebook",
+        "kategori": "platform_demand",
+        "platform": "facebook",
+        "tuntutan": "<hanya bila brief menuntut Facebook; hapus bila tidak>",
+        "vonis": "tahan"
+      },
+      {
+        "bukti": "",
+        "id": "lane",
+        "kategori": "lane",
+        "tuntutan": "<tuntutan brief apa adanya>",
+        "vonis": "tahan"
+      },
+      {
+        "bukti": "",
+        "id": "durasi",
+        "kategori": "durasi",
+        "tuntutan": "<tuntutan brief apa adanya>",
+        "vonis": "tahan"
+      },
+      {
+        "bukti": "",
+        "id": "sumber",
+        "kategori": "sumber",
+        "tuntutan": "<tuntutan brief apa adanya>",
+        "vonis": "tahan"
+      },
+      {
+        "bukti": "",
+        "id": "teks",
+        "kategori": "teks",
+        "tuntutan": "<tuntutan brief apa adanya>",
+        "vonis": "tahan"
+      },
+      {
+        "bukti": "",
+        "id": "official_sound",
+        "kategori": "official_sound",
+        "tuntutan": "<tuntutan brief apa adanya>",
+        "vonis": "tahan"
+      },
+      {
+        "bukti": "",
+        "id": "caption_hashtag_tag",
+        "kategori": "caption_hashtag_tag",
+        "tuntutan": "<tuntutan brief apa adanya>",
+        "vonis": "tahan"
+      },
+      {
+        "bukti": "",
+        "id": "geo_engagement",
+        "kategori": "geo_engagement",
+        "tuntutan": "<tuntutan brief apa adanya>",
+        "vonis": "tahan"
+      },
+      {
+        "bukti": "",
+        "id": "larangan",
+        "kategori": "larangan",
+        "tuntutan": "<tuntutan brief apa adanya>",
+        "vonis": "tahan"
+      },
+      {
+        "bukti": "",
+        "id": "submit",
+        "kategori": "submit",
+        "tuntutan": "<tuntutan brief apa adanya>",
+        "vonis": "tahan"
+      },
+      {
+        "bukti": "",
+        "id": "cover_thumbnail",
+        "kategori": "cover_thumbnail",
+        "tuntutan": "cover/thumbnail wajib dipilih sebelum posting (aturan pemilik): frame sebelum payoff, subjek fokus, teks 2-4 kata, curiosity gap, kontras >=4,5:1, band tengah 3:4",
+        "vonis": "tahan"
+      }
+    ]
   },
-  "4": {
-   "bukti": "",
-   "vonis": "tahan"
+  "ffprobe": {
+    "bitrate_kbps": 8500,
+    "fps": 30.0,
+    "lebar": 1080,
+    "tinggi": 1920
   },
-  "5": {
-   "bukti": "",
-   "vonis": "tahan"
+  "hashtag_wajib": [
+    "#WajibBrief"
+  ],
+  "izin_pemilik": {
+    "batch": "<sama dengan batch_id>",
+    "kutipan": "<kata izin pemilik apa adanya>",
+    "nama": "<nama pemilik yang mengizinkan>",
+    "platform": [
+      "tiktok",
+      "instagram"
+    ],
+    "waktu": "2026-12-30T08:00:00+07:00"
   },
-  "6": {
-   "bukti": "",
-   "vonis": "tahan"
+  "kanal": {
+    "audio": {
+      "vonis": "belum_dinilai"
+    },
+    "gabungan": {
+      "vonis": "belum_dinilai"
+    },
+    "naskah": {
+      "vonis": "belum_dinilai"
+    },
+    "visual": {
+      "vonis": "belum_dinilai"
+    }
   },
-  "7": {
-   "bukti": "",
-   "vonis": "tahan"
+  "meta_dibuka_pemilik": {
+    "kutipan": "<kutipan pemilik membuka Meta untuk platform ini; hapus field ini bila Meta owner-skip>",
+    "nama": "<nama pemilik>",
+    "platform": [
+      "instagram"
+    ],
+    "waktu": "2026-12-30T07:00:00+07:00"
   },
-  "8": {
-   "bukti": "",
-   "vonis": "tahan"
+  "official_sound": {
+    "artis": "<artis>",
+    "mode": "official_dimute_audio_klip",
+    "nama": "<judul official sound persis brief>",
+    "url": "https://..."
+  },
+  "owner_skip_platform": [],
+  "platform": "instagram",
+  "platform_demand_brief": [
+    "tiktok",
+    "instagram"
+  ],
+  "video_sha256": "<sha256 file final yang diunggah>",
+  "waktu_rencana_posting": "2026-12-30T10:00:00+07:00",
+  "geo_target": {
+    "negara": "<kode negara geo brief, mis. US; hapus blok ini bila brief tanpa geo>",
+    "hashtag_lokal": [
+      "#<hashtag lokal geo>"
+    ],
+    "jendela_wib": [
+      "19:00",
+      "23:00"
+    ]
+  },
+  "link_posting": "<https://... diisi sesudah terposting; wajib untuk --kelengkapan>",
+  "status_posting": "terposting",
+  "cover_thumbnail": {
+    "mode": "frame_dipilih",
+    "detik_frame": 7.0,
+    "detik_payoff": 18.0,
+    "subjek": "<satu wajah berekspresi / objek fokus besar di tengah>",
+    "teks_cover": "<2-4 kata pendek>",
+    "curiosity_gap": "<pertanyaan terbuka: taruhan terlihat, hasil ditahan?>",
+    "bukti_kontras": "<teks putih outline hitam 7,2:1 terukur>",
+    "kotak_subjek_y_px": [
+      420,
+      1180
+    ],
+    "kotak_teks_y_px": [
+      1240,
+      1420
+    ],
+    "bukti": "<frame 0:07 dipilih sebelum payoff, grid preview 3:4 dicek>"
+  },
+  "knowledge_terpilih": {
+    "durasi_detik": 34.5,
+    "jangkar_keakraban": {
+      "jenis": "nama_dikenal|wajah_ip|bunyi_tanda_tangan|format_akrab_niche|tempat_dikenal",
+      "detik": 0.0,
+      "bukti": "<overlay nama dikenal frame 0:00>"
+    },
+    "twist_paruh_akhir": {
+      "teks": "<penyimpangan terbaca paruh akhir>",
+      "detik": 26.0
+    },
+    "cta_akhir": {
+      "jenis": "follow_part2|kirim_ke_orang|rekap_nilai|save_demo|tonton_lanjutan_brief",
+      "teks": "<CTA nyambung janji>",
+      "detik": 31.0
+    },
+    "rehook_detik": 15.0,
+    "varian_loop": false,
+    "cek_kejenuhan": {
+      "jumlah_klip_sama": 0,
+      "bukti": "<search hashtag: 0 dari 20 klip sama>"
+    },
+    "part2": {
+      "is_part2": false,
+      "kelipatan_median_part1": null
+    },
+    "teks_layar": {
+      "mode_subtitle": "polos",
+      "offset_subtitle_ms": 40,
+      "subtitle_center_x_px": 540,
+      "subtitle_baseline_y_px": 1330,
+      "dwell_detik_per_baris": 1.6,
+      "bukti_kontras_teks": "<putih outline hitam 7,2:1>"
+    },
+    "audio_bahasa": {
+      "musik_latar": "instrumental",
+      "vo_di_atas_lirik": false,
+      "ada_vo_atau_dialog": true
+    },
+    "submit": {
+      "jendela_menit": 30,
+      "rencana_menit_sesudah_posting": 5
+    },
+    "penanda_orang": [
+      {
+        "jenis": "kata_ganti_peserta",
+        "bukti": "<you di overlay 0:01>"
+      },
+      {
+        "jenis": "reaksi_terdengar",
+        "bukti": "<gasp asli 0:18>"
+      }
+    ],
+    "kata_ganti": {
+      "tujuan": "you_keterlibatan",
+      "teks": "<would you ...?>"
+    },
+    "tatapan": {
+      "jenis_campaign": "musik_live",
+      "arah": "tidak_langsung",
+      "wajah_sangat_dekat_mengancam": false,
+      "bukti": "<tatapan ke penonton 0:02>"
+    },
+    "reaksi_terdengar": {
+      "ada": true,
+      "detik": 18.0,
+      "laugh_track_stok": false,
+      "bukti": "<teriakan crowd asli 0:18>"
+    },
+    "arousal": {
+      "emosi": "kagum",
+      "detik_dibayar": 20.0,
+      "bukti": "<drop 0:20>"
+    },
+    "frame0_objek": {
+      "jumlah_objek_bersaing": 1,
+      "elemen_grafis_objek_kedua": false,
+      "campaign_produk": false,
+      "wajah_besar_saat_bukti_produk": false,
+      "bukti": "<frame-0 satu subjek, latar tekstur>"
+    },
+    "transkrip_buta": {
+      "dibaca_utuh": true,
+      "entitas_spesifik": "<nama entitas>",
+      "frasa_kasual_template_per_1000": 0,
+      "bukti": "<skor transkrip tanpa gambar>"
+    },
+    "prosodi": {
+      "register": "hidup_tinggi",
+      "lapisan_kasar_konstan": false,
+      "bukti": "<register + variasi intensitas>"
+    },
+    "ekspor": {
+      "generasi_ekspor": 1,
+      "bitrate_mbps": 10,
+      "rencana_cek_versi_sajian": true
+    },
+    "kesesuaian": {
+      "kata_kasar_kuat_tertulis": false,
+      "grafis_sugestif_teregulasi": false
+    },
+    "beban_ucapan": {
+      "karakter_ucapan": 32,
+      "bukti": "<transkrip ucapan 32 karakter, lirik official tidak dihitung>"
+    },
+    "subjek_perbuatan": {
+      "jenis": "orang_berbuat|kerumunan_beraksi|tangan_pov|hewan_beraksi|objek_peristiwa|bicara_kamera|layar_tanpa_orang",
+      "bukti": "<frame-0 subjek sedang berbuat>"
+    },
+    "jeda_payoff": {
+      "mode": "jeda_terencana|masuk_build_official",
+      "detik_mulai": 19.2,
+      "durasi_detik": 0.8,
+      "room_tone": true,
+      "hening_digital": false,
+      "detik_payoff": 20.0,
+      "bukti": "<waveform jeda room tone sebelum payoff>"
+    },
+    "zoom_isi": {
+      "isi": "aksi_bukti|tempat_suasana",
+      "arah": "zoom_in|zoom_out|tanpa_zoom",
+      "bukti": "<arah zoom sesuai isi>"
+    },
+    "taruhan_terukur": {
+      "mode": "ada_taruhan|tanpa_taruhan",
+      "jenis": "skor|timer_nyata|peringkat|harga|sisa_percobaan|jarak_target",
+      "nilai_awal": "<angka presisi asli footage/brief, mis. 2-1>",
+      "sumber": "footage|brief|layar_asli",
+      "bukti_asal": "<asal angka berdetik/kutipan brief>",
+      "detik_tampil": 1.0,
+      "detik_reveal": 20.0,
+      "deadline_nyata": true,
+      "keadaan_awal_bergerak": true,
+      "bukti_keadaan_awal": "<mulai sudah bergerak, bukan 0-0>",
+      "perubahan": [{"detik": 10.0, "nilai": "<nilai baru berangka>"}],
+      "penanda_bunyi": {"mode": "penanda_sama|bunyi_sumber_official|brief_larang_audio_tambahan", "bukti": "<bunyi perubahan>"},
+      "caption_tebakan": false,
+      "minta_skor_komentar": false,
+      "angka_karangan": false,
+      "timer_palsu": false,
+      "alasan_tanpa_taruhan": "<hanya mode tanpa_taruhan: footage/brief tidak punya angka asli>"
+    },
+    "puncak_akhir": {
+      "detik_puncak": 20.0,
+      "bukti_puncak": "<momen terkuat klip>",
+      "akhir_jenis": "puncak|reaksi_payoff|reaksi_payoff_dengan_cta",
+      "detik_akhir": 32.5
+    }
   }
- },
- "caption": "<teks caption persis: frasa kata kunci + konteks + pertanyaan + 4-5 hashtag>",
- "checklist_brief": {
-  "brief_path": "produksi/<campaign>/brief-lengkap.md",
-  "brief_sha256": "<sha256 berkas brief lengkap>",
-  "butir": [
-   {
-    "bukti": "",
-    "id": "platform_tiktok",
-    "kategori": "platform_demand",
-    "platform": "tiktok",
-    "tuntutan": "<tuntutan brief apa adanya>",
-    "vonis": "tahan"
-   },
-   {
-    "bukti": "",
-    "id": "platform_instagram",
-    "kategori": "platform_demand",
-    "platform": "instagram",
-    "tuntutan": "<tuntutan brief apa adanya>",
-    "vonis": "tahan"
-   },
-   {
-    "bukti": "",
-    "id": "platform_youtube",
-    "kategori": "platform_demand",
-    "platform": "youtube",
-    "tuntutan": "<hanya bila brief menuntut YouTube; hapus bila tidak>",
-    "vonis": "tahan"
-   },
-   {
-    "bukti": "",
-    "id": "platform_facebook",
-    "kategori": "platform_demand",
-    "platform": "facebook",
-    "tuntutan": "<hanya bila brief menuntut Facebook; hapus bila tidak>",
-    "vonis": "tahan"
-   },
-   {
-    "bukti": "",
-    "id": "lane",
-    "kategori": "lane",
-    "tuntutan": "<tuntutan brief apa adanya>",
-    "vonis": "tahan"
-   },
-   {
-    "bukti": "",
-    "id": "durasi",
-    "kategori": "durasi",
-    "tuntutan": "<tuntutan brief apa adanya>",
-    "vonis": "tahan"
-   },
-   {
-    "bukti": "",
-    "id": "sumber",
-    "kategori": "sumber",
-    "tuntutan": "<tuntutan brief apa adanya>",
-    "vonis": "tahan"
-   },
-   {
-    "bukti": "",
-    "id": "teks",
-    "kategori": "teks",
-    "tuntutan": "<tuntutan brief apa adanya>",
-    "vonis": "tahan"
-   },
-   {
-    "bukti": "",
-    "id": "official_sound",
-    "kategori": "official_sound",
-    "tuntutan": "<tuntutan brief apa adanya>",
-    "vonis": "tahan"
-   },
-   {
-    "bukti": "",
-    "id": "caption_hashtag_tag",
-    "kategori": "caption_hashtag_tag",
-    "tuntutan": "<tuntutan brief apa adanya>",
-    "vonis": "tahan"
-   },
-   {
-    "bukti": "",
-    "id": "geo_engagement",
-    "kategori": "geo_engagement",
-    "tuntutan": "<tuntutan brief apa adanya>",
-    "vonis": "tahan"
-   },
-   {
-    "bukti": "",
-    "id": "larangan",
-    "kategori": "larangan",
-    "tuntutan": "<tuntutan brief apa adanya>",
-    "vonis": "tahan"
-   },
-   {
-    "bukti": "",
-    "id": "submit",
-    "kategori": "submit",
-    "tuntutan": "<tuntutan brief apa adanya>",
-    "vonis": "tahan"
-   },
-   {
-    "bukti": "",
-    "id": "cover_thumbnail",
-    "kategori": "cover_thumbnail",
-    "tuntutan": "cover/thumbnail wajib dipilih sebelum posting (aturan pemilik): frame sebelum payoff, subjek fokus, teks 2-4 kata, curiosity gap, kontras >=4,5:1, band tengah 3:4",
-    "vonis": "tahan"
-   }
-  ]
- },
- "ffprobe": {
-  "bitrate_kbps": 8500,
-  "fps": 30.0,
-  "lebar": 1080,
-  "tinggi": 1920
- },
- "hashtag_wajib": [
-  "#WajibBrief"
- ],
- "izin_pemilik": {
-  "batch": "<sama dengan batch_id>",
-  "kutipan": "<kata izin pemilik apa adanya>",
-  "nama": "<nama pemilik yang mengizinkan>",
-  "platform": [
-   "tiktok",
-   "instagram"
-  ],
-  "waktu": "2026-12-30T08:00:00+07:00"
- },
- "kanal": {
-  "audio": {
-   "vonis": "belum_dinilai"
-  },
-  "gabungan": {
-   "vonis": "belum_dinilai"
-  },
-  "naskah": {
-   "vonis": "belum_dinilai"
-  },
-  "visual": {
-   "vonis": "belum_dinilai"
-  }
- },
- "meta_dibuka_pemilik": {
-  "kutipan": "<kutipan pemilik membuka Meta untuk platform ini; hapus field ini bila Meta owner-skip>",
-  "nama": "<nama pemilik>",
-  "platform": [
-   "instagram"
-  ],
-  "waktu": "2026-12-30T07:00:00+07:00"
- },
- "official_sound": {
-  "artis": "<artis>",
-  "mode": "official_dimute_audio_klip",
-  "nama": "<judul official sound persis brief>",
-  "url": "https://..."
- },
- "owner_skip_platform": [],
- "platform": "instagram",
- "platform_demand_brief": [
-  "tiktok",
-  "instagram"
- ],
- "video_sha256": "<sha256 file final yang diunggah>",
- "waktu_rencana_posting": "2026-12-30T10:00:00+07:00",
- "geo_target": {
-  "negara": "<kode negara geo brief, mis. US; hapus blok ini bila brief tanpa geo>",
-  "hashtag_lokal": [
-   "#<hashtag lokal geo>"
-  ],
-  "jendela_wib": [
-   "19:00",
-   "23:00"
-  ]
- },
- "link_posting": "<https://... diisi sesudah terposting; wajib untuk --kelengkapan>",
- "status_posting": "terposting",
- "cover_thumbnail": {
-  "mode": "frame_dipilih",
-  "detik_frame": 7.0,
-  "detik_payoff": 18.0,
-  "subjek": "<satu wajah berekspresi / objek fokus besar di tengah>",
-  "teks_cover": "<2-4 kata pendek>",
-  "curiosity_gap": "<pertanyaan terbuka: taruhan terlihat, hasil ditahan?>",
-  "bukti_kontras": "<teks putih outline hitam 7,2:1 terukur>",
-  "kotak_subjek_y_px": [
-   420,
-   1180
-  ],
-  "kotak_teks_y_px": [
-   1240,
-   1420
-  ],
-  "bukti": "<frame 0:07 dipilih sebelum payoff, grid preview 3:4 dicek>"
- },
- "knowledge_terpilih": {
-  "durasi_detik": 34.5,
-  "jangkar_keakraban": {
-   "jenis": "nama_dikenal|wajah_ip|bunyi_tanda_tangan|format_akrab_niche|tempat_dikenal",
-   "detik": 0.0,
-   "bukti": "<overlay nama dikenal frame 0:00>"
-  },
-  "twist_paruh_akhir": {
-   "teks": "<penyimpangan terbaca paruh akhir>",
-   "detik": 26.0
-  },
-  "cta_akhir": {
-   "jenis": "follow_part2|kirim_ke_orang|rekap_nilai|save_demo|tonton_lanjutan_brief",
-   "teks": "<CTA nyambung janji>",
-   "detik": 31.0
-  },
-  "rehook_detik": 15.0,
-  "varian_loop": false,
-  "cek_kejenuhan": {
-   "jumlah_klip_sama": 0,
-   "bukti": "<search hashtag: 0 dari 20 klip sama>"
-  },
-  "part2": {
-   "is_part2": false,
-   "kelipatan_median_part1": null
-  },
-  "teks_layar": {
-   "mode_subtitle": "polos",
-   "offset_subtitle_ms": 40,
-   "subtitle_center_x_px": 540,
-   "subtitle_baseline_y_px": 1330,
-   "dwell_detik_per_baris": 1.6,
-   "bukti_kontras_teks": "<putih outline hitam 7,2:1>"
-  },
-  "audio_bahasa": {
-   "musik_latar": "instrumental",
-   "vo_di_atas_lirik": false,
-   "ada_vo_atau_dialog": true
-  },
-  "submit": {
-   "jendela_menit": 30,
-   "rencana_menit_sesudah_posting": 5
-  },
-  "penanda_orang": [
-   {"jenis": "kata_ganti_peserta", "bukti": "<you di overlay 0:01>"},
-   {"jenis": "reaksi_terdengar", "bukti": "<gasp asli 0:18>"}],
-  "kata_ganti": {"tujuan": "you_keterlibatan", "teks": "<would you ...?>"},
-  "tatapan": {"jenis_campaign": "musik_live", "arah": "tidak_langsung",
-   "wajah_sangat_dekat_mengancam": false, "bukti": "<tatapan ke penonton 0:02>"},
-  "reaksi_terdengar": {"ada": true, "detik": 18.0, "laugh_track_stok": false,
-   "bukti": "<teriakan crowd asli 0:18>"},
-  "arousal": {"emosi": "kagum", "detik_dibayar": 20.0, "bukti": "<drop 0:20>"},
-  "frame0_objek": {"jumlah_objek_bersaing": 1, "elemen_grafis_objek_kedua": false,
-   "campaign_produk": false, "wajah_besar_saat_bukti_produk": false,
-   "bukti": "<frame-0 satu subjek, latar tekstur>"},
-  "transkrip_buta": {"dibaca_utuh": true, "entitas_spesifik": "<nama entitas>",
-   "frasa_kasual_template_per_1000": 0, "bukti": "<skor transkrip tanpa gambar>"},
-  "prosodi": {"register": "hidup_tinggi", "lapisan_kasar_konstan": false,
-   "bukti": "<register + variasi intensitas>"},
-  "ekspor": {"generasi_ekspor": 1, "bitrate_mbps": 10,
-   "rencana_cek_versi_sajian": true},
-  "kesesuaian": {
-   "kata_kasar_kuat_tertulis": false,
-   "grafis_sugestif_teregulasi": false
-  }
- }
 }

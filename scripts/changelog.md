@@ -2,6 +2,14 @@
 
 Perubahan script produksi. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.25 — 1 Jan 2027
+
+- `campaign/posting_gate.py`: gerbang `knowledge_terpilih` diperluas v0.34.25 — `taruhan_terukur` mode ada/tanpa beralasan, angka asli bersumber footage/brief/layar, tampil ≤3 dtk, perubahan berdetik + anak tangga tengah klip >15 dtk, reveal klip sama, angka karangan/timer palsu ditolak, penanda bunyi perubahan. Timer/progress-bar tidak digerbang sebagai hukum retensi.
+
+## v0.34.24 — 1 Jan 2027
+
+- `campaign/posting_gate.py`: gerbang `knowledge_terpilih` diperluas v0.34.24 — beban ucapan terhitung (≥40 wajib alasan brief/dialog), subjek perbuatan (bicara kamera/layar tanpa orang hanya tuntutan brief), jeda terencana 0,5–1 dtk room tone sebelum payoff atau masuk build official sound (hening digital ditolak), zoom mengikuti isi, puncak berdetik + akhir puncak/reaksi di 2 dtk terakhir (ekor logo/penjelasan ditolak). Posisi puncak 70–80% tidak digerbang.
+
 ## v0.34.23 — 1 Jan 2027
 
 - `campaign/posting_gate.py`: gerbang `knowledge_terpilih` diperluas v0.34.23 — penanda orang ≥2 jenis ber-bukti, kata ganti you/I sesuai tujuan, tatapan per jenis campaign (dekat-mengancam hanya horor), reaksi terdengar berdetik + laugh track stok ditolak, arousal + detik_dibayar (sedih wajib ekspektasi likes/save), frame-0 satu objek bersaing + produk wajah kecil saat bukti, transkrip buta + entitas spesifik + frasa template terhitung, register prosodi ujung U (tengah hanya kunci brief) + lapisan kasar konstan ditolak, ekspor generasi 1 + bitrate tercatat + rencana cek versi sajian. Pengecualian hanya larangan eksplisit brief.

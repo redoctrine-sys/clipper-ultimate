@@ -2,6 +2,14 @@
 
 Perubahan uji. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.25 — 1 Jan 2027
+
+- `test_posting_gate.py`: 6 uji negatif v0.34.25 (tanpa taruhan_terukur, angka karangan, timer palsu, taruhan diam, reveal sebelum tampil, minta skor komentar) — terbukti TAHAN. Fixture `test_campaign_rules_check.py` memuat field baru sah.
+
+## v0.34.24 — 1 Jan 2027
+
+- `test_posting_gate.py`: 5 uji negatif v0.34.24 (VO penuh tanpa alasan, slideshow tanpa tuntutan brief, hening digital, zoom melawan isi, akhir ekor logo) — terbukti TAHAN. Fixture `test_campaign_rules_check.py` memuat field baru sah.
+
 ## v0.34.23 — 1 Jan 2027
 
 - `test_posting_gate.py`: 9 uji negatif v0.34.23 (penanda orang <2, kata ganti beda tujuan, tatapan edukasi salah arah, laugh track stok, sedih tanpa ekspektasi, frame-0 objek bersaing, transkrip buta, prosodi tengah, ekspor generasi 2) — terbukti TAHAN. Fixture `test_campaign_rules_check.py` memuat field baru sah.

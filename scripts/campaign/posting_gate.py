@@ -82,6 +82,20 @@ kesesuaian kata kasar kuat tertulis ditolak juga di caption. Pengecualian
 hanya larangan eksplisit brief yang dicatat beralasan; brief diam tidak
 membatalkan. Knowledge selera/konteks tetap checklist manusia di
 references/acuan-engagement.md §0b seleksi.
+v0.34.24 ronde 1 Jan 13:56 peristiwa mengalahkan pembicara: beban ucapan
+terhitung (<40 karakter mode peristiwa; >=40 hanya brief/dialog momen
+beralasan), subjek perbuatan (bicara kamera/layar tanpa orang hanya
+tuntutan brief), jeda terencana 0,5-1 dtk room tone sebelum payoff atau
+masuk build official sound, arah zoom mengikuti isi, puncak jelas +
+akhir mendarat di puncak/reaksi (bukan ekor penjelasan/logo). Posisi
+puncak 70-80% TIDAK digerbang (belum terbukti).
+v0.34.25 ronde 1 Jan 19:56 taruhan terukur bergerak: taruhan skor/
+timer nyata/peringkat/harga/sisa percobaan/jarak target dari footage/
+brief tampil <=3 dtk, berubah berdetik, reveal di klip sama, angka
+karangan + timer palsu/reset ditolak, penanda bunyi perubahan sama/
+bunyi sumber official; tanpa taruhan hanya alasan footage/brief
+eksplisit (jangan karang angka). Timer/progress-bar sebagai hukum
+retensi TIDAK digerbang (belum ada uji langsung klip pendek).
 v0.34.15 deep review: status ledger tak dikenal = FAIL, handle dinormalkan
 tanpa @, peringatan platform/akun mana pun menghentikan batch, waktu rencana
 diikat ke sekarang (lewat >2 jam / >7 hari ke depan = FAIL) dan tanggal
@@ -866,6 +880,119 @@ def _masalah_knowledge(g, probe=None):
     if eks.get("rencana_cek_versi_sajian") is not True:
         m.append("ekspor.rencana_cek_versi_sajian wajib true (cek resolusi/bitrate yang "
                  "disajikan platform sesudah posting, bukan hanya file ekspor)")
+
+    # v0.34.24 ronde 1 Jan 13:56 peristiwa mengalahkan pembicara
+    bu = k.get("beban_ucapan") if isinstance(k.get("beban_ucapan"), dict) else {}
+    kar = bu.get("karakter_ucapan")
+    if not (_num(kar) and kar >= 0 and bukti_sah(bu.get("bukti"))):
+        m.append("beban_ucapan wajib {karakter_ucapan terhitung, bukti transkrip} "
+                 "(ucapan <40 karakter median 123 rb vs bicara terus 68 rb, 176.367 TikTok [T])")
+    elif kar >= 40 and not _alasan_brief(bu.get("alasan_brief_atau_dialog")):
+        m.append("ucapan >=40 karakter wajib alasan_brief_atau_dialog eksplisit "
+                 "(VO penuh konfigurasi kalah jangkauan; brief menang dicatat risiko)")
+    sp = k.get("subjek_perbuatan") if isinstance(k.get("subjek_perbuatan"), dict) else {}
+    if sp.get("jenis") not in ("orang_berbuat", "kerumunan_beraksi", "tangan_pov",
+                               "hewan_beraksi", "objek_peristiwa", "bicara_kamera",
+                               "layar_tanpa_orang") or not bukti_sah(sp.get("bukti")):
+        m.append("subjek_perbuatan wajib {jenis orang_berbuat|kerumunan_beraksi|tangan_pov|"
+                 "hewan_beraksi|objek_peristiwa|bicara_kamera|layar_tanpa_orang, bukti frame-0} "
+                 "(orang berbuat 1,80x vs bicara kamera 0,75x, 38.872 TikTok [T])")
+    elif sp["jenis"] in ("bicara_kamera", "layar_tanpa_orang") \
+            and not _alasan_brief(sp.get("alasan_brief")):
+        m.append("subjek bicara_kamera/layar_tanpa_orang hanya tuntutan eksplisit brief "
+                 "(slideshow statis konfigurasi terlemah; brief menang dicatat risiko)")
+    jp = k.get("jeda_payoff") if isinstance(k.get("jeda_payoff"), dict) else {}
+    if jp.get("mode") == "jeda_terencana":
+        if not (_num(jp.get("detik_mulai")) and _num(jp.get("durasi_detik"))
+                and 0.5 <= jp["durasi_detik"] <= 1.0 and jp.get("room_tone") is True
+                and jp.get("hening_digital") is False
+                and _num(jp.get("detik_payoff")) and dur
+                and jp["detik_mulai"] + jp["durasi_detik"] <= jp["detik_payoff"] < dur
+                and bukti_sah(jp.get("bukti"))):
+            m.append("jeda_terencana wajib {detik_mulai, durasi 0,5-1 dtk, room_tone true, "
+                     "hening_digital false, detik_payoff sesudah jeda, bukti waveform}")
+    elif jp.get("mode") == "masuk_build_official":
+        if not bukti_sah(jp.get("bukti")):
+            m.append("masuk_build_official wajib bukti titik masuk segmen di build, bukan tepat di drop")
+    elif not _alasan_brief(jp.get("tidak_berlaku_alasan_brief")):
+        m.append("jeda_payoff wajib mode jeda_terencana|masuk_build_official ber-bukti "
+                 "atau tidak_berlaku_alasan_brief (antisipasi terpisah dari payoff)")
+    zi = k.get("zoom_isi") if isinstance(k.get("zoom_isi"), dict) else {}
+    pasangan_zoom = {("aksi_bukti", "zoom_in"), ("tempat_suasana", "zoom_out")}
+    if zi.get("arah") == "tanpa_zoom":
+        if not bukti_sah(zi.get("bukti")):
+            m.append("zoom_isi tanpa_zoom wajib bukti (zoom asal bergerak dihapus)")
+    elif (zi.get("isi"), zi.get("arah")) not in pasangan_zoom \
+            and not _alasan_brief(zi.get("alasan_brief")):
+        m.append("zoom_isi wajib isi aksi_bukti->zoom_in / tempat_suasana->zoom_out ber-bukti "
+                 "atau alasan_brief (arah zoom mengikuti isi, 5 studi [T])")
+    elif not bukti_sah(zi.get("bukti")):
+        m.append("zoom_isi wajib bukti arah + isi")
+    pa = k.get("puncak_akhir") if isinstance(k.get("puncak_akhir"), dict) else {}
+    if not (_num(pa.get("detik_puncak")) and dur and 0 < pa["detik_puncak"] < dur
+            and bukti_sah(pa.get("bukti_puncak"))):
+        m.append("puncak_akhir wajib {detik_puncak, bukti_puncak momen terkuat} "
+                 "(penonton mengingat puncak+akhir, bukan rata-rata)")
+    if pa.get("akhir_jenis") not in ("puncak", "reaksi_payoff", "reaksi_payoff_dengan_cta"):
+        m.append("puncak_akhir.akhir_jenis wajib puncak|reaksi_payoff|reaksi_payoff_dengan_cta "
+                 "(ekor penjelasan/logo sesudah puncak ditolak; CTA menempel reaksi)")
+    elif not (_num(pa.get("detik_akhir")) and dur and dur - 2.0 <= pa["detik_akhir"] < dur):
+        m.append("puncak_akhir.detik_akhir wajib di 2 dtk terakhir klip")
+
+    # v0.34.25 ronde 1 Jan 19:56 taruhan terukur yang bergerak
+    tt3 = k.get("taruhan_terukur") if isinstance(k.get("taruhan_terukur"), dict) else {}
+    if tt3.get("angka_karangan") is not False or tt3.get("timer_palsu") is not False:
+        m.append("taruhan_terukur.angka_karangan + timer_palsu wajib false "
+                 "(presisi hanya sah dari footage/brief; timer reset = dark pattern)")
+    if tt3.get("mode") == "tanpa_taruhan":
+        if not _alasan_brief(tt3.get("alasan_tanpa_taruhan")):
+            m.append("tanpa_taruhan wajib alasan_tanpa_taruhan eksplisit footage/brief "
+                     "(tidak ada skor/harga/peringkat asli; jangan karang angka demi penghitung)")
+    elif tt3.get("mode") == "ada_taruhan":
+        nilai_awal = tt3.get("nilai_awal") if isinstance(tt3.get("nilai_awal"), str) else ""
+        if tt3.get("jenis") not in ("skor", "timer_nyata", "peringkat", "harga",
+                                    "sisa_percobaan", "jarak_target") \
+                or not re.search(r"\d", nilai_awal) \
+                or tt3.get("sumber") not in ("footage", "brief", "layar_asli") \
+                or not bukti_sah(tt3.get("bukti_asal")):
+            m.append("ada_taruhan wajib {jenis skor|timer_nyata|peringkat|harga|"
+                     "sisa_percobaan|jarak_target, nilai_awal berangka, sumber "
+                     "footage|brief|layar_asli, bukti_asal} (angka presisi asli, bukan superlatif)")
+        tampil = tt3.get("detik_tampil"); reveal = tt3.get("detik_reveal")
+        if not (_num(tampil) and 0 <= tampil <= 3.0 and _num(reveal) and dur
+                and tampil < reveal < dur):
+            m.append("taruhan wajib detik_tampil <=3 dan detik_reveal sesudahnya di klip sama "
+                     "(tebakan dibayar di klip ini, bukan Part 2/komentar)")
+        if tt3.get("jenis") == "timer_nyata" and tt3.get("deadline_nyata") is not True:
+            m.append("timer_nyata wajib deadline_nyata true dari adegan/brief "
+                     "(kelangkaan waktu d=0,31 niat beli saja; timer hiasan ditolak)")
+        if not isinstance(tt3.get("keadaan_awal_bergerak"), bool) \
+                or not bukti_sah(tt3.get("bukti_keadaan_awal")):
+            m.append("taruhan wajib keadaan_awal_bergerak bool + bukti_keadaan_awal "
+                     "(endowed progress dicatat; mulai 0-0 sah hanya tercatat sadar)")
+        ubah = tt3.get("perubahan") if isinstance(tt3.get("perubahan"), list) else []
+        ubah_sah = [x for x in ubah if isinstance(x, dict) and _num(x.get("detik"))
+                    and dur and 0 < x["detik"] < dur
+                    and isinstance(x.get("nilai"), str) and re.search(r"\d", x["nilai"])]
+        if not ubah_sah:
+            m.append("taruhan wajib perubahan >=1 {detik, nilai berangka} "
+                     "(angka diam = klaim; yang bergerak alasan bertahan)")
+        elif dur and dur > 15 and not any(dur / 3 <= x["detik"] <= 2 * dur / 3 for x in ubah_sah) \
+                and not _alasan_brief(tt3.get("alasan_tanpa_anak_tangga_tengah")):
+            m.append("klip >15 dtk wajib satu perubahan di sepertiga tengah atau alasan eksplisit "
+                     "(titik tengah zona bahaya goal-gradient; pecah anak tangga terukur)")
+        pb = tt3.get("penanda_bunyi") if isinstance(tt3.get("penanda_bunyi"), dict) else {}
+        if pb.get("mode") not in ("penanda_sama", "bunyi_sumber_official",
+                                  "brief_larang_audio_tambahan") or not bukti_sah(pb.get("bukti")):
+            m.append("penanda_bunyi wajib {mode penanda_sama|bunyi_sumber_official|"
+                     "brief_larang_audio_tambahan, bukti} (perubahan keadaan terdengar; "
+                     "official sound terkunci jangan ditimpa)")
+        if tt3.get("caption_tebakan") is True and tt3.get("minta_skor_komentar") is not False:
+            m.append("caption tebakan wajib minta_skor_komentar false "
+                     "(prediksi diikat taruhan + reveal klip sama, bukan comment bait)")
+    else:
+        m.append("taruhan_terukur wajib mode ada_taruhan|tanpa_taruhan ber-bukti "
+                 "(seleksi segmen ronde 19:56; tanpa deklarasi = TAHAN)")
     ks = k.get("kesesuaian") if isinstance(k.get("kesesuaian"), dict) else {}
     if ks.get("kata_kasar_kuat_tertulis") is not False:
         m.append("kesesuaian.kata_kasar_kuat_tertulis wajib false (overlay/banner/judul/caption/cover)")

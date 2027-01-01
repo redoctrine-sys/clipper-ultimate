@@ -2,6 +2,14 @@
 
 Perubahan skema dan templat. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.25 — 1 Jan 2027
+
+- `gerbang-posting.example.json` + `posting-checklist.md`: field v0.34.25 `taruhan_terukur` dalam `knowledge_terpilih`.
+
+## v0.34.24 — 1 Jan 2027
+
+- `gerbang-posting.example.json` + `posting-checklist.md`: field v0.34.24 beban_ucapan/subjek_perbuatan/jeda_payoff/zoom_isi/puncak_akhir dalam `knowledge_terpilih`.
+
 ## v0.34.23 — 1 Jan 2027
 
 - `gerbang-posting.example.json` + `posting-checklist.md`: field v0.34.23 penanda_orang/kata_ganti/tatapan/reaksi_terdengar/arousal/frame0_objek/transkrip_buta/prosodi/ekspor dalam `knowledge_terpilih`.

@@ -74,6 +74,12 @@ brief diam tidak membatalkan):
 | Transkrip buta (1 Jan 07:56) | dibaca utuh + entitas spesifik + frasa template terhitung |
 | Register prosodi (1 Jan 07:56) | ujung U tenang/hidup; tengah hanya kunci brief; kasar konstan ditolak |
 | Ekspor satu generasi (1 Jan 07:56) | generasi 1, bitrate tercatat, rencana cek versi sajian |
+| Beban ucapan (1 Jan 13:56) | karakter ucapan terhitung; ≥40 hanya alasan brief/dialog |
+| Subjek perbuatan (1 Jan 13:56) | jenis subjek frame-0; bicara kamera/layar tanpa orang hanya tuntutan brief |
+| Jeda payoff (1 Jan 13:56) | jeda 0,5–1 dtk room tone sebelum payoff, atau masuk build official sound |
+| Zoom mengikuti isi (1 Jan 13:56) | aksi/bukti→zoom-in, tempat/suasana→zoom-out, atau tanpa zoom ber-bukti |
+| Puncak+akhir (1 Jan 13:56) | detik puncak terkuat + akhir puncak/reaksi di 2 dtk terakhir; ekor logo/penjelasan ditolak |
+| Taruhan terukur bergerak (1 Jan 19:56) | mode ada/tanpa beralasan; jenis+nilai asli+sumber, tampil ≤3 dtk, perubahan berdetik (tengah klip >15 dtk), reveal klip sama, angka karangan/timer palsu ditolak, penanda bunyi mode tercatat |
 
 **Kelas B — checklist manusia** (selera/konteks, tidak bisa
 dibuktikan bentuknya; tetap diperiksa §6, penyimpangan dicatat):
@@ -86,7 +92,16 @@ Studio, kemasan khas akun/niche (bukan template agregator),
 skor transkrip buta sebagai selera seleksi segmen, kalibrasi
 audiens dingin (engagement orang asing ±1/3 follower, lantai
 121–176 views normal, breakout dipisahkan skip rate ≤±36%
-bukan engagement %), cek versi sajian platform sesudah posting.
+bukan engagement %), cek versi sajian platform sesudah posting,
+format peristiwa (challenge/komedi/reaksi) vs tutorial sebagai
+konteks seleksi, wajah membeli loyalitas vs peristiwa membeli
+jangkauan, target jeda terbaca penonton, kekontrasan puncak dari
+baseline klip, arah zoom sebagai hipotesis isi (konteks pariwisata),
+taruhan mana yang paling terbaca penonton dan seberapa besar
+penghitungnya, mulai sudah bergerak (endowed progress) sebagai
+pilihan segmen, urutan ranking item terkuat kedua/ketiga dulu
+terbaik terakhir, kerapatan bunyi mendekati payoff, tebakan
+caption sebagai bentuk pertanyaan.
 
 **Kelas C — dibuang/dikoreksi** (jangan dipakai lagi): hashtag
 +11–18% Buffer (koreksi 1,03–1,04×), curiosity gap 60× bias
@@ -103,7 +118,19 @@ generik (21% vs 27% video panjang; you di dalam klip tetap),
 36–40%), ekspor bitrate raksasa demi kualitas (sajian TikTok
 median 1,1 Mbit/s), laugh track stok, polesan studio untuk hook
 dingin (UGC 21,5% vs studio 15,0%; polesan menang brand recall
-saja, bukan metrik yang dibayar campaign).
+saja, bukan metrik yang dibayar campaign), posisi puncak 70–80%
+sebagai gerbang (praktik editor, belum ada dataset short-form),
+panjang jeda ideal sebagai hukum (0,5–1 dtk titik mulai uji [T]),
+senyap+teks 1,59× (n=741 goyang), hewan tertinggi sebagai aturan
+universal, median format challenge/tutorial sebagai kuota seleksi,
+mekanisme dopamin antisipasi sebagai bukti sebab edit,
+timer/progress-bar menaikkan retensi klip pendek sebagai hukum
+(belum ada uji langsung; kelangkaan d=0,31 niat beli saja),
+angka presisi karangan agar terlihat berdasar, timer reset/
+palsu, harga per hari/donasi spesifik sebagai angka views,
+leaderboard aplikasi belajar sebagai bukti klip, minta skor
+komentar sebagai engagement (comment bait), penghitung besar
+jadi objek kedua frame-0.
 
 **Kontradiksi yang diputus di seleksi ini:**
 1. Banner persisten + subtitle keduanya vs teks dekoratif kalah +
@@ -136,6 +163,31 @@ saja, bukan metrik yang dibayar campaign).
     perhatian produk: metrik campaign yang menentukan.
 12. Kualitas ekspor vs file sajian → satu generasi dari master
     ±8–12 Mbps; yang dinilai sesudah posting versi platform.
+13. Penanda orang/wajah vs perbuatan → yang menang jangkauan
+    perbuatan terlihat (1,80×), bukan wajah bicara (0,75×);
+    faceless tetap, penanda orang dipinjam dari perbuatan/tangan/
+    reaksi. Wajah untuk loyalitas, peristiwa untuk jangkauan.
+14. CTA akhir vs puncak+akhir → CTA menempel di reaksi payoff,
+    bukan ekor sesudah puncak; akhir klip tetap puncak/reaksinya.
+15. Napas/dead air vs jeda terencana → hening sambungan tak
+    sengaja dibuang; jeda terencana ber-target + room tone
+    dipertahankan. Hening digital total = glitch, ditolak mesin.
+16. Informasi brief vs ucapan <40 + slideshow brief vs layar
+    tanpa orang → brief eksplisit menang, dicatat alasan + risiko
+    jangkauan di gerbang; brief diam tidak membatalkan. Tambah
+    tangan/perbuatan bila brief mengizinkan.
+17. Taruhan terukur vs angka karangan/presisi palsu → hanya angka
+    asli footage/brief/layar; tidak ada angka asli = mode tanpa
+    taruhan beralasan, jangan karang penghitung.
+18. Penghitung persisten vs satu objek frame-0 + zona aman →
+    penghitung kecil di zona aman, bukan objek kedua; subjek/
+    perbuatan tetap pahlawan, taruhan terbaca ≤3 dtk.
+19. Caption tebakan vs comment bait + CTA → prediksi satu angka/
+    pilihan dibayar reveal klip sama; minta skor komentar dan
+    menahan jawaban ke Part 2 ditolak.
+20. Penanda bunyi perubahan vs official sound terkunci + satu
+    saluran bahasa → brief mengizinkan: penanda non-bahasa sama;
+    official terkunci: bunyi sumber, jangan timpa lirik/dialog.
 
 ## 1. Urutan sebab (fondasi, ronde studi 28 Des 2026)
 
@@ -385,6 +437,21 @@ hashtag tidak menolong sebelum frame-0 beres.
   wajib skor transkrip buta + entitas spesifik overlay/judul,
   ditegakkan mesin v0.34.23. [T]
 
+- **Sedikit kata menang (1 Jan 2027 13:56):** ucapan <40 karakter
+  median 123 rb views/20,2% tembus 1 jt vs bicara terus 68 rb/11,9%
+  (176.367 TikTok ≥1.000 likes, Revid [T korelasi sampel penyintas]).
+  Satu baris janji lalu bukti visual bicara; VO penuh hanya tuntutan
+  brief/dialog momen, dicatat risiko. Ditegakkan mesin v0.34.24. [T]
+
+- **Taruhan presisi asli (1 Jan 2027 19:56):** angka presisi dibaca
+  hasil perhitungan (6 studi negosiasi ±1.367 orang; permintaan
+  spesifik +60% donasi, harga per hari 4× dinilai bagus — konteks
+  jualan, arah saja). Overlay menyebut taruhan asli footage/brief
+  (skor/harga/peringkat/sisa percobaan), bukan superlatif bulat dan
+  bukan angka karangan. Kelangkaan waktu d=0,31 hanya niat beli
+  (193 effect size, 6/416 lapangan): timer hanya deadline nyata,
+  timer reset/palsu dark pattern. Ditegakkan mesin v0.34.25. [T]
+
 ## 3. Jalur audio
 
 - Trending/official sound **7,99×** views lazim akun vs bicara sendiri
@@ -509,6 +576,21 @@ hashtag tidak menolong sebelum frame-0 beres.
   (komedi/produk), variasi mengikuti beat, tanpa lapisan kasar
   konstan di bawah dialog. "Lebih semangat" lurus dibuang (suara
   memilih hit 36–40%). Ditegakkan mesin v0.34.23. [T]
+
+- **Jeda terencana sebelum payoff (1 Jan 2027 13:56):** antisipasi
+  dan payoff fase berbeda (Salimpoor 2011, mekanisme bukan bukti
+  edit); praktik jeda 0,5–1 dtk room tone sebelum reveal, satu-dua
+  per klip, target terbaca. Official sound terkunci: masuk segmen
+  di build, bukan tepat di drop. Ditegakkan mesin v0.34.24. [T]
+
+- **Perubahan keadaan terdengar (1 Jan 2027 19:56):** bunyi teratur
+  + kerapatan/pitch naik membangun ketegangan (mekanisme skor film;
+  tempo cepat menaikkan arousal); ding/buzz/klik tally konvensi
+  format, bukan angka efektivitas. Tiap perubahan skor/peringkat
+  diberi penanda bunyi yang sama bila brief mengizinkan; official
+  sound terkunci jangan ditimpa — pilih bunyi perubahan sumber.
+  Klip musik rata kita tidak punya perubahan terdengar. Mesin
+  v0.34.25 mencatat modenya. [T]
 
 ## 4. Jalur visual
 
@@ -681,6 +763,23 @@ hashtag tidak menolong sebelum frame-0 beres.
   Satu objek pahlawan frame-0, latar boleh kaya tekstur, elemen
   grafis jangan jadi objek kedua; campaign produk kecilkan wajah
   saat bukti produk. Ditegakkan mesin v0.34.23. [T]
+
+- **Orang berbuat mengalahkan bicara (1 Jan 2027 13:56):** orang
+  sibuk berbuat 1,80×, bicara ke kamera 0,75×, layar tanpa orang
+  0,95× (38.872 TikTok Virlo [T korelasi]); faceless 114 rb vs satu
+  orang kamera 67 rb (Revid). Slideshow statis konfigurasi terlemah.
+  Arah zoom mengikuti isi: zoom-in aksi/bukti, zoom-out tempat/
+  suasana (5 studi Tourism Management 2026, konteks pariwisata).
+  Ditegakkan mesin v0.34.24. [T]
+
+- **Kemajuan terlihat + tengah anak tangga (1 Jan 2027 19:56):**
+  goal-gradient jarak pembelian memendek ±20% (Kivetz 2006);
+  endowed progress 34% vs 19% selesai (Nunes & Drèze 2006) — mulai
+  dari keadaan sudah bergerak (skor 2–1, percobaan ketiga), bukan
+  0–0. Motivasi terendah di tengah: ranking/countdown memecahnya
+  anak tangga nomor/skor. Penghitung persisten kecil di zona aman,
+  bukan objek kedua frame-0. Mesin v0.34.25: perubahan berdetik,
+  klip >15 dtk satu anak tangga sepertiga tengah/alasan. [T]
 
 ## 5. Jalur gabungan audio+visual
 
@@ -875,6 +974,23 @@ hashtag tidak menolong sebelum frame-0 beres.
   breakout dipisahkan skip rate ≤±36%, bukan engagement %.
   Ditegakkan mesin v0.34.23 (ekspor). [T]
 
+- **Puncak+akhir (1 Jan 2027 13:56):** ingatan penonton mengikuti
+  momen terkuat + akhir, bukan rata-rata (peak-end Fredrickson &
+  Kahneman 1993 — hukum ingatan, bukan watch-time; hook tetap
+  menentukan sampai ke puncak). Satu puncak kontras dari baseline,
+  akhir mendarat di puncak/reaksi, bukan ekor penjelasan/logo.
+  Posisi 70–80% belum terbukti, tidak digerbang. Mesin v0.34.24. [T]
+
+- **Taruhan bergerak + prediksi dibayar (1 Jan 2027 19:56):**
+  leaderboard RCT ±10.000 siswa +45% selesai saat kontes, +76%
+  12 minggu sesudah insentif dicabut (aplikasi belajar, pinjaman
+  mekanisme). Tebak satu angka/pilihan lalu reveal di klip sama
+  belum ada angka retensi klip pendek [T]. Belum ditemukan uji
+  langsung timer/progress-bar terhadap retensi klip pendek —
+  pola seleksi + deklarasi mesin, bukan hukum. Caption tebakan
+  diikat taruhan klip, bukan minta skor komentar (comment bait).
+  Nilai hasil per platform, definisi view beda. Mesin v0.34.25. [T]
+
 ## 6. Checklist acuan sebelum posting (di luar checklist brief)
 
 Brief lengkap + checklist brief + QC per butir tetap wajib lebih dulu
@@ -1034,11 +1150,53 @@ Brief lengkap + checklist brief + QC per butir tetap wajib lebih dulu
     dicek; penilaian memakai kalibrasi audiens dingin + skip
     rate, bukan engagement % saja?
 
+41. Karakter ucapan terhitung; format peristiwa satu baris janji
+    lalu bukti visual (<40 karakter), VO penuh hanya tuntutan
+    brief/dialog beralasan? Subjek frame-0 perbuatan terlihat,
+    bukan bicara kamera/layar diam tanpa tuntutan brief?
+42. Satu jeda terencana 0,5–1 dtk room tone sebelum payoff
+    (target terbaca), atau official sound masuk di build?
+    Arah zoom mengikuti isi, zoom asal bergerak dihapus?
+43. Satu momen puncak terkuat disebut berdetik dan akhir klip
+    mendarat di puncak/reaksinya (CTA menempel reaksi), bukan
+    ekor penjelasan/logo? Posisi puncak tidak dipaksa 70–80%.
+
+44. Ada taruhan terukur bergerak asli (skor/timer nyata/
+    peringkat/harga/sisa percobaan/jarak target) tampil ≤3 dtk,
+    berubah berdetik, reveal di klip sama? Tanpa angka asli
+    dicatat tanpa taruhan, bukan dikarang; timer hanya deadline
+    nyata?
+45. Tengah klip dipecah anak tangga terukur dan perubahan
+    keadaan terdengar (penanda sama/bunyi sumber), penghitung
+    tidak jadi objek kedua/zona UI, caption tebakan tidak minta
+    skor komentar? Mulai sudah bergerak bila footage bisa?
+
 Butir yang gagal karena brief = catat "brief menang". Butir yang gagal
 tanpa alasan brief = perbaiki atau catat penyimpangan sadar di
 production-log; jangan diam-diam lewat.
 
 ## 7. Riwayat stack
+
+- **1 Jan 2027 ronde 19:56 seleksi gerbang (v0.34.25):** atas
+  perintah pemilik "Stack" ronde taruhan terukur bergerak
+  di-stack per jalur + checklist butir 44–45, diseleksi §0b:
+  kelas A gerbang mesin deklarasi taruhan ada/tanpa, angka asli
+  bersumber, tampil ≤3 dtk, perubahan berdetik + anak tangga
+  tengah, reveal klip sama, angka karangan/timer palsu ditolak,
+  penanda bunyi; kelas B pilihan taruhan/mulai bergerak/urutan
+  ranking/kerapatan bunyi; kelas C timer/progress-bar hukum
+  retensi, presisi karangan, timer reset, angka donasi/harga
+  sebagai views, minta skor komentar. Kontradiksi 17–20. [T]
+
+- **1 Jan 2027 ronde 13:56 seleksi gerbang (v0.34.24):** atas
+  perintah pemilik "Stack" ronde peristiwa mengalahkan pembicara
+  di-stack per jalur + checklist butir 41–43, diseleksi §0b:
+  kelas A gerbang mesin beban ucapan terhitung, subjek perbuatan,
+  jeda terencana/build, zoom per isi, puncak+akhir; kelas B format
+  peristiwa, loyalitas vs jangkauan, target jeda, kontras puncak;
+  kelas C posisi puncak 70–80%, jeda ideal sebagai hukum,
+  senyap+teks n=741, hewan universal, kuota format, dopamin
+  sebagai bukti sebab. Kontradiksi 13–16 diputus. [T]
 
 - **1 Jan 2027 ronde 01:56 + 07:56 seleksi gerbang (v0.34.23):**
   atas perintah pemilik "Stack" dua ronde di-stack per jalur +
