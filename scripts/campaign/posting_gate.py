@@ -993,6 +993,51 @@ def _masalah_knowledge(g, probe=None):
     else:
         m.append("taruhan_terukur wajib mode ada_taruhan|tanpa_taruhan ber-bukti "
                  "(seleksi segmen ronde 19:56; tanpa deklarasi = TAHAN)")
+    # v0.34.26 ronde 2 Jan 01:56 klip sensorik ASMR
+    sn = k.get("sensorik") if isinstance(k.get("sensorik"), dict) else {}
+    if sn.get("klaim_besar") is not False:
+        m.append("sensorik.klaim_besar wajib false (klaim besar 4,8% tembus 2x; "
+                 "hook janji proses/nama tekstur konkret)")
+    if sn.get("mode") == "tanpa_sensorik":
+        if not _alasan_brief(sn.get("alasan_tanpa_sensorik")):
+            m.append("tanpa_sensorik wajib alasan_tanpa_sensorik eksplisit footage/brief "
+                     "(tidak ada bunyi khas + proses berubah; jangan paksa format sensorik)")
+    elif sn.get("mode") == "ada_sensorik":
+        if sn.get("bunyi_jenis") not in ("klik", "potong", "tuang", "pecah", "dengung",
+                                         "manipulasi_objek") \
+                or not bukti_sah(sn.get("bukti_bunyi")) \
+                or not (_num(sn.get("detik_bunyi")) and 0 <= sn["detik_bunyi"] <= 1.0):
+            m.append("ada_sensorik wajib {bunyi_jenis klik|potong|tuang|pecah|dengung|"
+                     "manipulasi_objek, detik_bunyi <=1, bukti_bunyi} "
+                     "(satu bunyi khas dinamai di detik pertama)")
+        if sn.get("frame0_jenis") not in ("tekstur_closeup", "tangan_bergerak") \
+                or not bukti_sah(sn.get("bukti_frame0")):
+            m.append("sensorik frame-0 wajib tekstur_closeup|tangan_bergerak ber-bukti "
+                     "(34,6% tembus 2x vs bicara kamera 11,8%; bukan logo)")
+        if sn.get("hook_teks_jenis") not in ("janji_proses", "nama_tekstur") \
+                or not bukti_sah(sn.get("bukti_hook_teks")):
+            m.append("hook teks sensorik wajib janji_proses|nama_tekstur ber-bukti "
+                     "(39,1% tembus 2x vs klaim besar 4,8%)")
+        if sn.get("proses_selesai_jenis") not in ("penuh", "terpotong", "pecah_terakhir",
+                                                 "tugas_selesai") \
+                or not (_num(sn.get("detik_proses_selesai")) and dur
+                        and sn.get("detik_bunyi", 0) < sn["detik_proses_selesai"] < dur) \
+                or not bukti_sah(sn.get("bukti_proses_selesai")):
+            m.append("sensorik wajib proses selesai terlihat {jenis penuh|terpotong|"
+                     "pecah_terakhir|tugas_selesai, detik di klip sama, bukti} "
+                     "(pegang-putar/tapping tanpa tujuan = demo 1,03x ditolak)")
+        if sn.get("bunyi_mulut_hook") is True and not _alasan_brief(sn.get("alasan_bunyi_mulut")):
+            m.append("bunyi mulut/kunyah hook hanya niche makanan pilihan sadar beralasan "
+                     "(pemicu ASMR terlemah 20%, misofonia +-18% populasi)")
+        if sn.get("musik_latar_mode") not in ("diturunkan", "dimatikan",
+                                              "official_terkunci", "brief_mengatur") \
+                or not bukti_sah(sn.get("bukti_musik_latar")):
+            m.append("musik latar sensorik wajib mode diturunkan|dimatikan|"
+                     "official_terkunci|brief_mengatur ber-bukti "
+                     "(bunyi khas dominan; official terkunci jangan ditimpa)")
+    else:
+        m.append("sensorik wajib mode ada_sensorik|tanpa_sensorik ber-bukti "
+                 "(seleksi segmen ronde 01:56; tanpa deklarasi = TAHAN)")
     ks = k.get("kesesuaian") if isinstance(k.get("kesesuaian"), dict) else {}
     if ks.get("kata_kasar_kuat_tertulis") is not False:
         m.append("kesesuaian.kata_kasar_kuat_tertulis wajib false (overlay/banner/judul/caption/cover)")

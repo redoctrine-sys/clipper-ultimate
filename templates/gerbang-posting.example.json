@@ -376,6 +376,25 @@
       "timer_palsu": false,
       "alasan_tanpa_taruhan": "<hanya mode tanpa_taruhan: footage/brief tidak punya angka asli>"
     },
+    "sensorik": {
+      "mode": "ada_sensorik|tanpa_sensorik",
+      "klaim_besar": false,
+      "bunyi_jenis": "klik|potong|tuang|pecah|dengung|manipulasi_objek",
+      "detik_bunyi": 0.0,
+      "bukti_bunyi": "<satu bunyi khas dinamai detik pertama>",
+      "frame0_jenis": "tekstur_closeup|tangan_bergerak",
+      "bukti_frame0": "<extreme close-up tekstur/tangan bergerak>",
+      "hook_teks_jenis": "janji_proses|nama_tekstur",
+      "bukti_hook_teks": "<teks janji proses/nama tekstur konkret>",
+      "proses_selesai_jenis": "penuh|terpotong|pecah_terakhir|tugas_selesai",
+      "detik_proses_selesai": 20.0,
+      "bukti_proses_selesai": "<proses selesai terlihat di klip sama>",
+      "bunyi_mulut_hook": false,
+      "alasan_bunyi_mulut": "<hanya niche makanan pilihan sadar>",
+      "musik_latar_mode": "diturunkan|dimatikan|official_terkunci|brief_mengatur",
+      "bukti_musik_latar": "<bunyi khas dominan>",
+      "alasan_tanpa_sensorik": "<hanya mode tanpa_sensorik: footage/brief tanpa proses sensorik>"
+    },
     "puncak_akhir": {
       "detik_puncak": 20.0,
       "bukti_puncak": "<momen terkuat klip>",

@@ -2,6 +2,10 @@
 
 Perubahan acuan lintas kasus. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.26 — 2 Jan 2027
+
+- `acuan-engagement.md`: stack ronde 2 Jan 2027 01:56 klip sensorik ASMR per jalur (hook janji proses 39,1% vs klaim besar 4,8% tembus 2×, frame-0 tekstur close-up 34,6%, bunyi manipulasi objek, proses selesai terlihat, metrik save), seleksi §0b kelas A/B/C + kontradiksi 21–24, checklist butir 46–47. Format generik jenuh 0,81–1,04×, bukan jalan pintas akun kecil. [T]
+
 ## v0.34.25 — 1 Jan 2027
 
 - `acuan-engagement.md`: stack ronde 1 Jan 2027 19:56 taruhan terukur bergerak per jalur (presisi asli, perubahan terdengar, goal-gradient/endowed progress 34% vs 19%, prediksi reveal), seleksi §0b kelas A/B/C + kontradiksi 17–20, checklist butir 44–45. Belum ada uji langsung timer/progress-bar retensi klip pendek. [T]

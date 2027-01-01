@@ -80,6 +80,7 @@ brief diam tidak membatalkan):
 | Zoom mengikuti isi (1 Jan 13:56) | aksi/bukti→zoom-in, tempat/suasana→zoom-out, atau tanpa zoom ber-bukti |
 | Puncak+akhir (1 Jan 13:56) | detik puncak terkuat + akhir puncak/reaksi di 2 dtk terakhir; ekor logo/penjelasan ditolak |
 | Taruhan terukur bergerak (1 Jan 19:56) | mode ada/tanpa beralasan; jenis+nilai asli+sumber, tampil ≤3 dtk, perubahan berdetik (tengah klip >15 dtk), reveal klip sama, angka karangan/timer palsu ditolak, penanda bunyi mode tercatat |
+| Sensorik ASMR (2 Jan 01:56) | mode ada/tanpa beralasan; bunyi khas dinamai ≤1 dtk, frame-0 tekstur close-up/tangan bergerak, hook janji proses/nama tekstur, klaim besar ditolak, proses selesai terlihat di klip sama, bunyi mulut hook hanya niche makanan sadar, musik latar mode tercatat |
 
 **Kelas B — checklist manusia** (selera/konteks, tidak bisa
 dibuktikan bentuknya; tetap diperiksa §6, penyimpangan dicatat):
@@ -101,7 +102,10 @@ taruhan mana yang paling terbaca penonton dan seberapa besar
 penghitungnya, mulai sudah bergerak (endowed progress) sebagai
 pilihan segmen, urutan ranking item terkuat kedua/ketiga dulu
 terbaik terakhir, kerapatan bunyi mendekati payoff, tebakan
-caption sebagai bentuk pertanyaan.
+caption sebagai bentuk pertanyaan, bunyi khas/tekstur mana yang
+paling terbaca, produk dijual lewat tugas nyata before-after
+bukan demo pegang-putar, metrik sensorik penyelesaian + save
+per 1.000 views bukan komentar/share.
 
 **Kelas C — dibuang/dikoreksi** (jangan dipakai lagi): hashtag
 +11–18% Buffer (koreksi 1,03–1,04×), curiosity gap 60× bias
@@ -130,7 +134,12 @@ angka presisi karangan agar terlihat berdasar, timer reset/
 palsu, harga per hari/donasi spesifik sebagai angka views,
 leaderboard aplikasi belajar sebagai bukti klip, minta skor
 komentar sebagai engagement (comment bait), penghitung besar
-jadi objek kedua frame-0.
+jadi objek kedua frame-0, ASMR generik sebagai jalan pintas
+akun kecil (terbaru 0,81–1,04× lazim akun, median Shorts kanal
+<10 rb subscriber 1.700 views), klaim besar hook sensorik
+(4,8% tembus 2×), bunyi mulut/kunyah hook umum, demo produk
+pegang-putar/tapping tanpa proses selesai (1,03×), memaksa
+format sensorik ke aplikasi/layar tanpa bunyi-tekstur khas.
 
 **Kontradiksi yang diputus di seleksi ini:**
 1. Banner persisten + subtitle keduanya vs teks dekoratif kalah +
@@ -188,6 +197,18 @@ jadi objek kedua frame-0.
 20. Penanda bunyi perubahan vs official sound terkunci + satu
     saluran bahasa → brief mengizinkan: penanda non-bahasa sama;
     official terkunci: bunyi sumber, jangan timpa lirik/dialog.
+21. Tekstur extreme close-up frame-0 vs tempat nyata/satu objek
+    → segmen sensorik: tekstur/tangan bergerak adalah objek
+    pahlawannya; segmen lain aturan tempat/objek tetap.
+22. Bunyi khas dominan vs official sound/satu saluran → brief
+    mengizinkan: musik latar turun/mati; official terkunci:
+    mode official_terkunci, jangan timpa.
+23. Hook janji proses vs curiosity gap taruhan → sensorik
+    menamai proses/tekstur konkret, yang ditahan selesainya
+    proses; klaim besar dilarang format ini.
+24. Metrik save/penyelesaian vs CTA komentar/share → klip
+    sensorik dinilai penyelesaian + save/1.000 views; CTA akhir
+    tetap satu, nyambung janji, bukan minta komentar.
 
 ## 1. Urutan sebab (fondasi, ronde studi 28 Des 2026)
 
@@ -1171,11 +1192,32 @@ Brief lengkap + checklist brief + QC per butir tetap wajib lebih dulu
     tidak jadi objek kedua/zona UI, caption tebakan tidak minta
     skor komentar? Mulai sudah bergerak bila footage bisa?
 
+46. Ada satu bunyi khas dinamai (klik/potong/tuang/pecah/
+    dengung) ≤1 dtk menempel proses yang berubah sampai
+    selesai terlihat? Tanpa itu dicatat tanpa sensorik, bukan
+    dipaksa; pegang-putar/tapping tanpa tujuan turun prioritas?
+47. Frame-0 tekstur close-up/tangan bergerak, hook janji
+    proses/nama tekstur konkret tanpa klaim besar, bunyi mulut
+    bukan hook umum, musik latar tidak menimpa bunyi khas?
+    Dinilai dari penyelesaian + save, bukan komentar?
+
 Butir yang gagal karena brief = catat "brief menang". Butir yang gagal
 tanpa alasan brief = perbaiki atau catat penyimpangan sadar di
 production-log; jangan diam-diam lewat.
 
 ## 7. Riwayat stack
+
+- **2 Jan 2027 ronde 01:56 seleksi gerbang (v0.34.26):** atas
+  perintah pemilik "Stack" ronde klip sensorik ASMR di-stack
+  per jalur + checklist butir 46–47, diseleksi §0b: kelas A
+  gerbang mesin deklarasi sensorik ada/tanpa, bunyi khas ≤1
+  dtk, frame-0 tekstur/tangan, hook janji proses/nama tekstur,
+  klaim besar ditolak, proses selesai terlihat, bunyi mulut
+  hook dibatasi, musik latar mode tercatat; kelas B pilihan
+  bunyi/tekstur, tugas nyata before-after, metrik save; kelas
+  C ASMR jalan pintas akun kecil, klaim besar, bunyi mulut
+  hook umum, demo pegang-putar, paksa sensorik ke layar.
+  Kontradiksi 21–24. [T]
 
 - **1 Jan 2027 ronde 19:56 seleksi gerbang (v0.34.25):** atas
   perintah pemilik "Stack" ronde taruhan terukur bergerak

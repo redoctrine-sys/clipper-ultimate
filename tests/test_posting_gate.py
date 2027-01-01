@@ -105,6 +105,8 @@ def gerbang_ok():
                                      "penanda_bunyi": {"mode": "bunyi_sumber_official", "bukti": "sorakan skor 0:15"},
                                      "caption_tebakan": True, "minta_skor_komentar": False,
                                      "angka_karangan": False, "timer_palsu": False},
+                "sensorik": {"mode": "tanpa_sensorik", "klaim_besar": False,
+                                     "alasan_tanpa_sensorik": "footage musik live brief, tanpa proses sensorik berubah"},
                 "kesesuaian": {"kata_kasar_kuat_tertulis": False, "grafis_sugestif_teregulasi": False}},
             "official_sound": {"nama": "Hong Kong", "artis": "The Weeknd ft. Faye Wong",
                                "mode": "official_dimute_audio_klip",
@@ -622,6 +624,25 @@ def main():
     expect("v0.34.25 reveal sebelum taruhan tampil -> TAHAN", vonis(g), "TAHAN")
     g = gerbang_ok(); g["knowledge_terpilih"]["taruhan_terukur"]["minta_skor_komentar"] = True
     expect("v0.34.25 tebakan minta skor komentar -> TAHAN", vonis(g), "TAHAN")
+    # v0.34.26 ronde 2 Jan 01:56 klip sensorik
+    g = gerbang_ok(); g["knowledge_terpilih"].pop("sensorik")
+    expect("v0.34.26 tanpa sensorik -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["sensorik"]["klaim_besar"] = True
+    expect("v0.34.26 klaim besar sensorik -> TAHAN", vonis(g), "TAHAN")
+    sn_ok = {"mode": "ada_sensorik", "klaim_besar": False, "bunyi_jenis": "pecah",
+             "detik_bunyi": 0.0, "bukti_bunyi": "bunyi pecah balon 0:00",
+             "frame0_jenis": "tekstur_closeup", "bukti_frame0": "close-up balon 0:00",
+             "hook_teks_jenis": "janji_proses", "bukti_hook_teks": "watch it fill",
+             "proses_selesai_jenis": "pecah_terakhir", "detik_proses_selesai": 20.0,
+             "bukti_proses_selesai": "balon terakhir pecah 0:20",
+             "bunyi_mulut_hook": False, "musik_latar_mode": "dimatikan",
+             "bukti_musik_latar": "tanpa musik latar"}
+    g = gerbang_ok(); s=dict(sn_ok); s["proses_selesai_jenis"]="pegang_putar"; g["knowledge_terpilih"]["sensorik"]=s
+    expect("v0.34.26 sensorik tanpa proses selesai -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); s=dict(sn_ok); s["bunyi_mulut_hook"]=True; g["knowledge_terpilih"]["sensorik"]=s
+    expect("v0.34.26 bunyi mulut hook tanpa alasan -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); s=dict(sn_ok); s["detik_bunyi"]=5.0; g["knowledge_terpilih"]["sensorik"]=s
+    expect("v0.34.26 bunyi khas telat -> TAHAN", vonis(g), "TAHAN")
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0
 
