@@ -2,6 +2,10 @@
 
 Perubahan uji. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.28 — 2 Jan 2027
+
+- `test_posting_gate.py`: 6 uji negatif v0.34.28 (tanpa ketegangan, infrasound, banner penjelas, payoff tanpa masa menunggu, ancaman penuh frame-0, dampak grafis).
+
 ## v0.34.27 — 2 Jan 2027
 
 - `test_posting_gate.py`: 6 uji negatif v0.34.27 (tanpa humor, laugh track, banner bocor punchline, humor kata lintas bahasa, tawa dipotong, humor tempelan produk).

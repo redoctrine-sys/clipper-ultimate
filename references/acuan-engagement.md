@@ -225,6 +225,19 @@ format sensorik ke aplikasi/layar tanpa bunyi-tekstur khas.
     tempelan di depan demo ditolak. Film/podcast/streamer
     humor adalah produknya, pajak itu tidak berlaku.
 
+29. Ancaman frame-0 vs masa menunggu → klip ketegangan
+    frame-0 wajah takut/ruang gelap, ancaman masuk belakangan;
+    payoff penuh-terang di awal hanya klip bahaya non-horor.
+30. Banner hook persisten vs teks horor → dilema personal
+    atau tanpa teks penjelasan; banner penjelas adegan ditolak
+    mesin, brief mewajibkan teks dicatat brief menang.
+31. Stinger bunyi kasar vs official sound terkunci → stinger
+    hanya bunyi asli footage; official terkunci tidak ditimpa,
+    infrasound/drone buatan ditolak mesin.
+32. Takut maksimal vs feed tidak memilih → mulai ketegangan
+    ringan aman; titik rumah hantu tidak dipindah mentah,
+    dampak grafis tidak membeli share dan membatasi distribusi.
+
 ## 1. Urutan sebab (fondasi, ronde studi 28 Des 2026)
 
 View tinggi bukan engagement dulu. Urutannya: **berhenti scroll
@@ -1227,11 +1240,34 @@ Brief lengkap + checklist brief + QC per butir tetap wajib lebih dulu
     masalah/hasil produk, dinilai share/1.000 + likes bukan
     komentar/save?
 
+50. Segmen ketegangan lolos uji masa-menunggu (ancaman
+    terasa belum terlihat, wajah takut menatap keluar frame /
+    ruang gelap, payoff belakangan)? Teks dilema personal
+    atau tanpa penjelasan, bukan banner penjelas?
+51. Audio lingkungan asli dipindai lalu menipis ke
+    nyaris-hening, stinger asli footage, tanpa infrasound
+    buatan? Dinilai save+share/1.000 dan ekor ≥3,4× lazim
+    akun, bukan komentar/median? Ketegangan ringan aman
+    untuk feed yang tidak memilih takut?
+
 Butir yang gagal karena brief = catat "brief menang". Butir yang gagal
 tanpa alasan brief = perbaiki atau catat penyimpangan sadar di
 production-log; jangan diam-diam lewat.
 
 ## 7. Riwayat stack
+
+- **2 Jan 2027 ronde 13:56 seleksi gerbang (v0.34.28):** atas
+  perintah pemilik "Stack" ronde ketegangan/horor di-stack per
+  jalur + checklist butir 50–51, diseleksi §0b: kelas A
+  gerbang mesin deklarasi ketegangan ada/tanpa, infrasound
+  buatan + banner penjelas + dampak grafis jualan ditolak,
+  masa menunggu ≥2 dtk sebelum payoff berdetik, frame-0 wajah
+  takut/ruang gelap, teks dilema/tanpa teks, audio lingkungan
+  ke hening; kelas B uji masa-menunggu selera, titik takut
+  feed, metrik save+share/ekor; kelas C infrasound lore,
+  jumpscare sebagai mesin, label found-footage, durasi/median
+  vendor sebagai hukum, titik rumah hantu dipindah mentah.
+  Kontradiksi 29–32. [T]
 
 - **2 Jan 2027 ronde 07:56 seleksi gerbang (v0.34.27):** atas
   perintah pemilik "Stack" ronde humor dan tawa di-stack per

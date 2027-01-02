@@ -2,6 +2,10 @@
 
 Perubahan acuan lintas kasus. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.28 — 2 Jan 2027
+
+- `acuan-engagement.md`: stack ronde 2 Jan 13:56 ketegangan/horor diseleksi §0b, checklist butir 50–51, kontradiksi 29–32, riwayat stack v0.34.28.
+
 ## v0.34.27 — 2 Jan 2027
 
 - `acuan-engagement.md`: stack ronde 2 Jan 07:56 humor diseleksi §0b, checklist butir 48–49, kontradiksi 25–28, riwayat stack v0.34.27.

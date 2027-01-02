@@ -413,6 +413,22 @@
       "bukti_produk_mode": "<lelucon menempel masalah/hasil produk, atau bukan produk>",
       "alasan_tanpa_humor": "<hanya mode tanpa_humor: footage/brief momen bukan humor>"
     },
+    "ketegangan": {
+      "mode": "ada_ketegangan|tanpa_ketegangan",
+      "infrasound_buatan": false,
+      "banner_penjelas_adegan": false,
+      "dampak_grafis_jualan": false,
+      "detik_masa_menunggu_mulai": 0.0,
+      "detik_payoff": 14.0,
+      "bukti_masa_menunggu": "<ancaman terasa belum terlihat sebelum payoff>",
+      "frame0_jenis": "wajah_takut_tatapan_keluar|ruang_gelap_negatif|ancaman_belum_terlihat|brief_mengatur",
+      "bukti_frame0": "<frame-0 ketegangan, bukan ancaman penuh>",
+      "teks_mode": "dilema_personal|tanpa_teks_penjelasan|brief_mewajibkan_teks",
+      "bukti_teks_mode": "<kutub teks horor pemenang>",
+      "audio_mode": "lingkungan_ke_hening|official_terkunci|brief_mengatur",
+      "bukti_audio_mode": "<bunyi lingkungan menipis ke nyaris-hening>",
+      "alasan_tanpa_ketegangan": "<hanya mode tanpa_ketegangan: footage/brief momen bukan horor>"
+    },
     "puncak_akhir": {
       "detik_puncak": 20.0,
       "bukti_puncak": "<momen terkuat klip>",

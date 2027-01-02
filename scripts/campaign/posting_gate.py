@@ -1086,6 +1086,48 @@ def _masalah_knowledge(g, probe=None):
     else:
         m.append("humor wajib mode ada_humor|tanpa_humor ber-bukti "
                  "(seleksi segmen ronde 07:56; tanpa deklarasi = TAHAN)")
+
+    # v0.34.28 ronde 2 Jan 13:56 ketegangan dan horor
+    tg = k.get("ketegangan") if isinstance(k.get("ketegangan"), dict) else {}
+    if tg.get("infrasound_buatan") is not False:
+        m.append("ketegangan.infrasound_buatan wajib false (bukti lore, speaker HP "
+                 "tidak mereproduksi <20Hz; drone sub-bass buatan ditolak)")
+    if tg.get("banner_penjelas_adegan") is not False:
+        m.append("ketegangan.banner_penjelas_adegan wajib false (teks horor pemenang "
+                 "dilema personal atau tanpa teks; banner penjelas di tengah kalah)")
+    if tg.get("dampak_grafis_jualan") is not False:
+        m.append("ketegangan.dampak_grafis_jualan wajib false (kecemasan diteruskan "
+                 "+21% share, jijik tidak signifikan; jual masa menunggu)")
+    if tg.get("mode") == "tanpa_ketegangan":
+        if not _alasan_brief(tg.get("alasan_tanpa_ketegangan")):
+            m.append("tanpa_ketegangan wajib alasan eksplisit footage/brief "
+                     "(momen bukan horor/bahaya; jangan paksa jumpscare)")
+    elif tg.get("mode") == "ada_ketegangan":
+        mulai, payoff = tg.get("detik_masa_menunggu_mulai"), tg.get("detik_payoff")
+        if not (_num(mulai) and _num(payoff) and dur and 0 <= mulai < payoff < dur
+                and payoff - mulai >= 2.0 and bukti_sah(tg.get("bukti_masa_menunggu"))):
+            m.append("ada_ketegangan wajib masa menunggu >=2 dtk sebelum detik_payoff "
+                     "ber-bukti (suspense berkelanjutan yang menahan, bukan jumpscare)")
+        if tg.get("frame0_jenis") not in ("wajah_takut_tatapan_keluar", "ruang_gelap_negatif",
+                                          "ancaman_belum_terlihat", "brief_mengatur") \
+                or not bukti_sah(tg.get("bukti_frame0")):
+            m.append("frame-0 ketegangan wajib wajah_takut_tatapan_keluar|ruang_gelap_"
+                     "negatif|ancaman_belum_terlihat|brief_mengatur ber-bukti "
+                     "(ancaman penuh-terang frame-0 = payoff tanpa ketegangan)")
+        if tg.get("teks_mode") not in ("dilema_personal", "tanpa_teks_penjelasan",
+                                       "brief_mewajibkan_teks") \
+                or not bukti_sah(tg.get("bukti_teks_mode")):
+            m.append("teks ketegangan wajib dilema_personal|tanpa_teks_penjelasan|"
+                     "brief_mewajibkan_teks ber-bukti (dua kutub pemenang format)")
+        if tg.get("audio_mode") not in ("lingkungan_ke_hening", "official_terkunci",
+                                        "brief_mengatur") \
+                or not bukti_sah(tg.get("bukti_audio_mode")):
+            m.append("audio ketegangan wajib lingkungan_ke_hening|official_terkunci|"
+                     "brief_mengatur ber-bukti (bunyi lingkungan dipindai, tipis ke "
+                     "nyaris-hening, satu stinger asli; official terkunci jangan ditimpa)")
+    else:
+        m.append("ketegangan wajib mode ada_ketegangan|tanpa_ketegangan ber-bukti "
+                 "(seleksi segmen ronde 13:56; tanpa deklarasi = TAHAN)")
     ks = k.get("kesesuaian") if isinstance(k.get("kesesuaian"), dict) else {}
     if ks.get("kata_kasar_kuat_tertulis") is not False:
         m.append("kesesuaian.kata_kasar_kuat_tertulis wajib false (overlay/banner/judul/caption/cover)")
