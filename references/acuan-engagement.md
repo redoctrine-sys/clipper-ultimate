@@ -209,6 +209,21 @@ format sensorik ke aplikasi/layar tanpa bunyi-tekstur khas.
 24. Metrik save/penyelesaian vs CTA komentar/share → klip
     sensorik dinilai penyelesaian + save/1.000 views; CTA akhir
     tetap satu, nyambung janji, bukan minta komentar.
+25. Banner janji persisten vs bocor punchline → klip humor
+    banner menyebut situasi, tidak pernah kata punchline-nya;
+    callback berjeda di dalam klip sah, spoiler tepat sebelum
+    momen ditolak mesin.
+26. Jeda terencana sebelum payoff vs timing punchline → reveal
+    non-humor jeda room tone tetap; rangkaian setup→punchline→
+    tawa tidak diutak-atik, jeda buatan tidak terbukti membantu.
+27. Humor fisik universal vs paradoks geo → fisik/status
+    reversal boleh lintas bahasa, tapi mengencerkan %negara
+    target; brief bergerbang geo tetap menang. Humor kata/
+    dialog cepat/deadpan hanya akun bahasa sumber.
+28. Humor produk attention vs kredibilitas/ingatan brand →
+    hanya lelucon masalah/hasil produknya sendiri; humor
+    tempelan di depan demo ditolak. Film/podcast/streamer
+    humor adalah produknya, pajak itu tidak berlaku.
 
 ## 1. Urutan sebab (fondasi, ronde studi 28 Des 2026)
 
@@ -1201,11 +1216,35 @@ Brief lengkap + checklist brief + QC per butir tetap wajib lebih dulu
     bukan hook umum, musik latar tidak menimpa bunyi khas?
     Dinilai dari penyelesaian + save, bukan komentar?
 
+48. Momen humor lulus uji benign violation: norma yang
+    dilanggar disebut dan alasan penonton aman menertawakan
+    jelas? Tawa asli sesudah punchline dipertahankan utuh,
+    tanpa laugh track buatan, timing rangkaian tidak
+    diutak-atik, banner menyebut situasi bukan punchline?
+49. Jenis humor sesuai bahasa akun (fisik/status reversal
+    lintas bahasa dengan catatan geo; kata/deadpan/dialog
+    cepat bahasa sumber saja)? Campaign produk leluconnya
+    masalah/hasil produk, dinilai share/1.000 + likes bukan
+    komentar/save?
+
 Butir yang gagal karena brief = catat "brief menang". Butir yang gagal
 tanpa alasan brief = perbaiki atau catat penyimpangan sadar di
 production-log; jangan diam-diam lewat.
 
 ## 7. Riwayat stack
+
+- **2 Jan 2027 ronde 07:56 seleksi gerbang (v0.34.27):** atas
+  perintah pemilik "Stack" ronde humor dan tawa di-stack per
+  jalur + checklist butir 48–49, diseleksi §0b: kelas A
+  gerbang mesin deklarasi humor ada/tanpa, laugh track buatan
+  dan banner bocor punchline ditolak, jenis humor + bahasa
+  akun, norma dilanggar + alasan aman ber-bukti, tawa asli
+  dipertahankan berdetik, timing tidak diutak-atik, mode
+  produk; kelas B uji benign violation selera, pilihan momen,
+  metrik share; kelas C humor viral 3,5× korelasi penyintas
+  sebagai hukum, happiness umum sebagai tuas share, laugh
+  track tambalan, jeda buatan sebelum punchline, humor
+  tempelan produk. Kontradiksi 25–28. [T]
 
 - **2 Jan 2027 ronde 01:56 seleksi gerbang (v0.34.26):** atas
   perintah pemilik "Stack" ronde klip sensorik ASMR di-stack

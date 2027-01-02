@@ -2,6 +2,10 @@
 
 Perubahan script produksi. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.27 — 2 Jan 2027
+
+- `campaign/posting_gate.py`: gerbang `knowledge_terpilih` diperluas v0.34.27 — `humor` mode ada/tanpa beralasan, laugh track buatan + banner bocor punchline ditolak, jenis + bahasa akun, benign violation ber-bukti, tawa asli berdetik, timing tidak diutak-atik, mode produk.
+
 ## v0.34.26 — 2 Jan 2027
 
 - `campaign/posting_gate.py`: gerbang `knowledge_terpilih` diperluas v0.34.26 — `sensorik` mode ada/tanpa beralasan, bunyi khas dinamai ≤1 dtk, frame-0 tekstur close-up/tangan bergerak, hook janji proses/nama tekstur, klaim besar ditolak, proses selesai terlihat di klip sama, bunyi mulut hook hanya niche makanan sadar, musik latar mode tercatat.

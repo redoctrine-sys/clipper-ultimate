@@ -395,6 +395,24 @@
       "bukti_musik_latar": "<bunyi khas dominan>",
       "alasan_tanpa_sensorik": "<hanya mode tanpa_sensorik: footage/brief tanpa proses sensorik>"
     },
+    "humor": {
+      "mode": "ada_humor|tanpa_humor",
+      "laugh_track_buatan": false,
+      "banner_bocorkan_punchline": false,
+      "jenis": "fisik|status_reversal|kata|dialog_cepat|deadpan",
+      "bukti_jenis": "<momen humor teramati>",
+      "bahasa_akun_sama_sumber": true,
+      "norma_dilanggar": "<norma yang dilanggar momen ini>",
+      "alasan_aman": "<kenapa penonton merasa aman menertawakannya>",
+      "tawa_asli_mode": "dipertahankan|tidak_ada_di_footage|brief_mengatur",
+      "bukti_tawa_asli": "<tawa asli footage sesudah punchline>",
+      "detik_punchline": 18.0,
+      "detik_tawa_selesai": 21.0,
+      "timing_diutak_atik": false,
+      "produk_mode": "bukan_produk|lelucon_masalah_produk|lelucon_hasil_produk|brief_mengatur",
+      "bukti_produk_mode": "<lelucon menempel masalah/hasil produk, atau bukan produk>",
+      "alasan_tanpa_humor": "<hanya mode tanpa_humor: footage/brief momen bukan humor>"
+    },
     "puncak_akhir": {
       "detik_puncak": 20.0,
       "bukti_puncak": "<momen terkuat klip>",

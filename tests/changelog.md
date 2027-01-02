@@ -2,6 +2,10 @@
 
 Perubahan uji. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.27 — 2 Jan 2027
+
+- `test_posting_gate.py`: 6 uji negatif v0.34.27 (tanpa humor, laugh track, banner bocor punchline, humor kata lintas bahasa, tawa dipotong, humor tempelan produk).
+
 ## v0.34.26 — 2 Jan 2027
 
 - `test_posting_gate.py`: 5 uji negatif v0.34.26 (tanpa sensorik, klaim besar, tanpa proses selesai, bunyi mulut hook tanpa alasan, bunyi khas telat) — terbukti TAHAN. Fixture `test_campaign_rules_check.py` memuat field baru sah.

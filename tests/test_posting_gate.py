@@ -107,6 +107,9 @@ def gerbang_ok():
                                      "angka_karangan": False, "timer_palsu": False},
                 "sensorik": {"mode": "tanpa_sensorik", "klaim_besar": False,
                                      "alasan_tanpa_sensorik": "footage musik live brief, tanpa proses sensorik berubah"},
+                "humor": {"mode": "tanpa_humor", "laugh_track_buatan": False,
+                          "banner_bocorkan_punchline": False,
+                          "alasan_tanpa_humor": "footage musik live brief, momen bukan humor"},
                 "kesesuaian": {"kata_kasar_kuat_tertulis": False, "grafis_sugestif_teregulasi": False}},
             "official_sound": {"nama": "Hong Kong", "artis": "The Weeknd ft. Faye Wong",
                                "mode": "official_dimute_audio_klip",
@@ -643,6 +646,27 @@ def main():
     expect("v0.34.26 bunyi mulut hook tanpa alasan -> TAHAN", vonis(g), "TAHAN")
     g = gerbang_ok(); s=dict(sn_ok); s["detik_bunyi"]=5.0; g["knowledge_terpilih"]["sensorik"]=s
     expect("v0.34.26 bunyi khas telat -> TAHAN", vonis(g), "TAHAN")
+    # v0.34.27 ronde 2 Jan 07:56 humor
+    g = gerbang_ok(); g["knowledge_terpilih"].pop("humor")
+    expect("v0.34.27 tanpa humor -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); g["knowledge_terpilih"]["humor"]["laugh_track_buatan"] = True
+    expect("v0.34.27 laugh track buatan -> TAHAN", vonis(g), "TAHAN")
+    hm_ok = {"mode": "ada_humor", "laugh_track_buatan": False,
+             "banner_bocorkan_punchline": False, "jenis": "fisik",
+             "bukti_jenis": "tari minimarket 0:02", "bahasa_akun_sama_sumber": True,
+             "norma_dilanggar": "menari di depan kasir", "alasan_aman": "tidak ada korban",
+             "tawa_asli_mode": "dipertahankan", "bukti_tawa_asli": "kasir tertawa 0:18-0:21",
+             "detik_punchline": 18.0, "detik_tawa_selesai": 21.0,
+             "timing_diutak_atik": False, "produk_mode": "bukan_produk",
+             "bukti_produk_mode": "klip film, humor produknya"}
+    g = gerbang_ok(); h=dict(hm_ok); h["banner_bocorkan_punchline"]=True; g["knowledge_terpilih"]["humor"]=h
+    expect("v0.34.27 banner bocorkan punchline -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); h=dict(hm_ok); h["jenis"]="kata"; h["bahasa_akun_sama_sumber"]=False; g["knowledge_terpilih"]["humor"]=h
+    expect("v0.34.27 humor kata lintas bahasa -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); h=dict(hm_ok); h["detik_tawa_selesai"]=17.0; g["knowledge_terpilih"]["humor"]=h
+    expect("v0.34.27 tawa dipotong sebelum punchline -> TAHAN", vonis(g), "TAHAN")
+    g = gerbang_ok(); h=dict(hm_ok); h["produk_mode"]="tempelan"; g["knowledge_terpilih"]["humor"]=h
+    expect("v0.34.27 humor tempelan produk -> TAHAN", vonis(g), "TAHAN")
     print("\nSEMUA PASS" if not FAILS else f"\n{len(FAILS)} GAGAL: {FAILS}")
     return 1 if FAILS else 0
 

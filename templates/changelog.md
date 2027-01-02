@@ -2,6 +2,10 @@
 
 Perubahan skema dan templat. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.27 — 2 Jan 2027
+
+- `gerbang-posting.example.json` + `posting-checklist.md`: field v0.34.27 `humor` dalam `knowledge_terpilih`.
+
 ## v0.34.26 — 2 Jan 2027
 
 - `gerbang-posting.example.json` + `posting-checklist.md`: field v0.34.26 `sensorik` dalam `knowledge_terpilih`.

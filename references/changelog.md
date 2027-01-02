@@ -2,6 +2,10 @@
 
 Perubahan acuan lintas kasus. Naik: [changelog root](../changelog.md) · Folder: [README](README.md)
 
+## v0.34.27 — 2 Jan 2027
+
+- `acuan-engagement.md`: stack ronde 2 Jan 07:56 humor diseleksi §0b, checklist butir 48–49, kontradiksi 25–28, riwayat stack v0.34.27.
+
 ## v0.34.26 — 2 Jan 2027
 
 - `acuan-engagement.md`: stack ronde 2 Jan 2027 01:56 klip sensorik ASMR per jalur (hook janji proses 39,1% vs klaim besar 4,8% tembus 2×, frame-0 tekstur close-up 34,6%, bunyi manipulasi objek, proses selesai terlihat, metrik save), seleksi §0b kelas A/B/C + kontradiksi 21–24, checklist butir 46–47. Format generik jenuh 0,81–1,04×, bukan jalan pintas akun kecil. [T]

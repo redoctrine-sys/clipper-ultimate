@@ -1038,6 +1038,54 @@ def _masalah_knowledge(g, probe=None):
     else:
         m.append("sensorik wajib mode ada_sensorik|tanpa_sensorik ber-bukti "
                  "(seleksi segmen ronde 01:56; tanpa deklarasi = TAHAN)")
+    # v0.34.27 ronde 2 Jan 07:56 humor dan tawa
+    hm = k.get("humor") if isinstance(k.get("humor"), dict) else {}
+    if hm.get("laugh_track_buatan") is not False:
+        m.append("humor.laugh_track_buatan wajib false (tawa posed +10% lab, "
+                 "melemah bila ketahuan, nol di uji Scrubs; tawa asli +15-20%)")
+    if hm.get("banner_bocorkan_punchline") is not False:
+        m.append("humor.banner_bocorkan_punchline wajib false (kata punchline tepat "
+                 "sebelum momen menurunkan penilaian lucu; banner menyebut situasi)")
+    if hm.get("mode") == "tanpa_humor":
+        if not _alasan_brief(hm.get("alasan_tanpa_humor")):
+            m.append("tanpa_humor wajib alasan_tanpa_humor eksplisit footage/brief "
+                     "(momen bukan humor; jangan paksa lelucon tempelan)")
+    elif hm.get("mode") == "ada_humor":
+        if hm.get("jenis") not in ("fisik", "status_reversal", "kata",
+                                   "dialog_cepat", "deadpan") \
+                or not bukti_sah(hm.get("bukti_jenis")):
+            m.append("ada_humor wajib {jenis fisik|status_reversal|kata|dialog_cepat|"
+                     "deadpan, bukti_jenis}")
+        if hm.get("jenis") in ("kata", "dialog_cepat", "deadpan") \
+                and hm.get("bahasa_akun_sama_sumber") is not True:
+            m.append("humor kata/dialog cepat/deadpan hanya akun bahasa sumber "
+                     "(subtitle tidak menyelamatkan; fisik/status reversal yang lintas bahasa)")
+        if not bukti_sah(hm.get("norma_dilanggar")) \
+                or not bukti_sah(hm.get("alasan_aman")):
+            m.append("ada_humor wajib {norma_dilanggar, alasan_aman} ber-bukti "
+                     "(benign violation: melanggar norma tapi terasa aman)")
+        if hm.get("tawa_asli_mode") not in ("dipertahankan", "tidak_ada_di_footage",
+                                            "brief_mengatur") \
+                or not bukti_sah(hm.get("bukti_tawa_asli")):
+            m.append("tawa asli wajib mode dipertahankan|tidak_ada_di_footage|"
+                     "brief_mengatur ber-bukti (jangan potong tawa asli demi durasi)")
+        if hm.get("tawa_asli_mode") == "dipertahankan" and not (
+                _num(hm.get("detik_punchline")) and _num(hm.get("detik_tawa_selesai"))
+                and dur and 0 <= hm["detik_punchline"] < hm["detik_tawa_selesai"] <= dur):
+            m.append("tawa dipertahankan wajib detik_punchline < detik_tawa_selesai "
+                     "di dalam durasi klip")
+        if hm.get("timing_diutak_atik") is not False:
+            m.append("humor.timing_diutak_atik wajib false (jeda pra-punchline "
+                     "200-1800 ms tidak mengubah penilaian lucu; potong batas luar saja)")
+        if hm.get("produk_mode") not in ("bukan_produk", "lelucon_masalah_produk",
+                                         "lelucon_hasil_produk", "brief_mengatur") \
+                or not bukti_sah(hm.get("bukti_produk_mode")):
+            m.append("humor produk wajib mode bukan_produk|lelucon_masalah_produk|"
+                     "lelucon_hasil_produk|brief_mengatur ber-bukti "
+                     "(attention r=0,416 tapi kredibilitas/ingatan brand turun bila tempelan)")
+    else:
+        m.append("humor wajib mode ada_humor|tanpa_humor ber-bukti "
+                 "(seleksi segmen ronde 07:56; tanpa deklarasi = TAHAN)")
     ks = k.get("kesesuaian") if isinstance(k.get("kesesuaian"), dict) else {}
     if ks.get("kata_kasar_kuat_tertulis") is not False:
         m.append("kesesuaian.kata_kasar_kuat_tertulis wajib false (overlay/banner/judul/caption/cover)")
